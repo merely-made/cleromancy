@@ -52,7 +52,7 @@ pub fn fixture_on(
         3,
     ))
     .unwrap();
-    let template=pollster::block_on(c.save_spread_template_at(SpreadTemplateDraft::new("Three concerns","foundation | What I must release\nattention | What needs attention\nnext | A next step").with_relations("foundation | rel:questions | attention | release and attention\nnext | rel:next-step | attention | a possible next step"),3)).unwrap();
+    let template=pollster::block_on(c.save_spread_template_at(SpreadTemplateDraft::new("Three concerns","foundation | What I must release\nattention | What needs attention\nnext | A next step").with_relations("foundation | rel:questions | attention | release and attention\nattention | rel:next-step | next | a possible next step"),3)).unwrap();
     // An explicit synthetic arrangement of replayable calculated readings.
     // No fixture entropy is represented as an operating-system random draw.
     let mut host = c.into_host();
