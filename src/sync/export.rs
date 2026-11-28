@@ -5,12 +5,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use incipit_session::personal_sync::PersonalGraphEvent;
-use mere::model::EdgeAssertion;
+use incipit_session::personal_sync::{PersonalGraphEvent, RelationClaim};
+use mere::profile::core::{self as core_pack, ids as core_ids};
+use mere::profile::intern::TermId;
 use muniment::Backend;
 
 use super::collect::{SelectedTruth, collect_selected};
-use super::shared::{append_node_events, batch_digest, generic_semantic_kind, invalid};
+use super::shared::{append_node_events, batch_digest, invalid};
 use super::{CleromancySyncBatch, CleromancySyncError, CleromancySyncSelection, SYNC_BATCH_SCHEMA};
 use crate::{CleromancyHost, HostError, ThreeCardRelationKind};
 
@@ -184,9 +185,7 @@ pub fn export_sync_batch<B: Backend>(
             assertion_version: None,
             from: node.id,
             to: context,
-            assertion: EdgeAssertion::Provenance {
-                sub_kind: mere::model::ProvenanceSubKind::GeneratedFrom,
-            },
+            relation: claim(core_ids::REL_PROVENANCE_GENERATED_FROM, None),
         });
         let Some(&field) = field_ids.get(&reading.receipt.field_digest) else {
             return Err(CleromancySyncError::MissingField {
@@ -201,9 +200,7 @@ pub fn export_sync_batch<B: Backend>(
             assertion_version: None,
             from: node.id,
             to: field,
-            assertion: EdgeAssertion::Provenance {
-                sub_kind: mere::model::ProvenanceSubKind::GeneratedFrom,
-            },
+            relation: claim(core_ids::REL_PROVENANCE_GENERATED_FROM, None),
         });
     }
     for (session, node) in &sessions {
@@ -220,9 +217,7 @@ pub fn export_sync_batch<B: Backend>(
             assertion_version: None,
             from: node.id,
             to: context,
-            assertion: EdgeAssertion::Provenance {
-                sub_kind: mere::model::ProvenanceSubKind::GeneratedFrom,
-            },
+            relation: claim(core_ids::REL_PROVENANCE_GENERATED_FROM, None),
         });
         let Some(&field) = field_ids.get(&session.field_digest) else {
             return Err(CleromancySyncError::MissingSessionField {
@@ -237,9 +232,7 @@ pub fn export_sync_batch<B: Backend>(
             assertion_version: None,
             from: node.id,
             to: field,
-            assertion: EdgeAssertion::Provenance {
-                sub_kind: mere::model::ProvenanceSubKind::GeneratedFrom,
-            },
+            relation: claim(core_ids::REL_PROVENANCE_GENERATED_FROM, None),
         });
         for placement in &session.placements {
             let Some(&reading) = reading_ids.get(&placement.reading_id) else {
@@ -255,9 +248,7 @@ pub fn export_sync_batch<B: Backend>(
                 assertion_version: None,
                 from: node.id,
                 to: reading,
-                assertion: EdgeAssertion::Containment {
-                    sub_kind: mere::model::ContainmentSubKind::CollectionMember,
-                },
+                relation: claim(core_ids::REL_CONTAINMENT_COLLECTION_MEMBER, None),
             });
         }
     }
@@ -275,9 +266,7 @@ pub fn export_sync_batch<B: Backend>(
             assertion_version: None,
             from: node.id,
             to: session,
-            assertion: EdgeAssertion::Provenance {
-                sub_kind: mere::model::ProvenanceSubKind::GeneratedFrom,
-            },
+            relation: claim(core_ids::REL_PROVENANCE_GENERATED_FROM, None),
         });
         let placement_ids = spread
             .placements
@@ -298,9 +287,7 @@ pub fn export_sync_batch<B: Backend>(
                 assertion_version: None,
                 from: node.id,
                 to: reading,
-                assertion: EdgeAssertion::Containment {
-                    sub_kind: mere::model::ContainmentSubKind::CollectionMember,
-                },
+                relation: claim(core_ids::REL_CONTAINMENT_COLLECTION_MEMBER, None),
             });
         }
         for relation in &spread.relations {
@@ -317,17 +304,13 @@ pub fn export_sync_batch<B: Backend>(
                 assertion_version: None,
                 from: reading_ids[from_id],
                 to: reading_ids[to_id],
-                assertion: EdgeAssertion::Semantic {
-                    sub_kind: match relation.kind {
-                        ThreeCardRelationKind::Questions => {
-                            mere::model::SemanticSubKind::Questions
-                        },
-                        ThreeCardRelationKind::NextStep => {
-                            mere::model::SemanticSubKind::NextStep
-                        },
+                relation: claim(
+                    match relation.kind {
+                        ThreeCardRelationKind::Questions => core_ids::REL_QUESTIONS,
+                        ThreeCardRelationKind::NextStep => core_ids::REL_NEXT_STEP,
                     },
-                    label: Some(relation.label.clone()),
-                },
+                    Some(relation.label.clone()),
+                ),
             });
         }
     }
@@ -371,9 +354,7 @@ pub fn export_sync_batch<B: Backend>(
             assertion_version: None,
             from: node.id,
             to: session,
-            assertion: EdgeAssertion::Provenance {
-                sub_kind: mere::model::ProvenanceSubKind::GeneratedFrom,
-            },
+            relation: claim(core_ids::REL_PROVENANCE_GENERATED_FROM, None),
         });
         events.push(PersonalGraphEvent::AssertRelation {
             statement_id: None,
@@ -382,9 +363,7 @@ pub fn export_sync_batch<B: Backend>(
             assertion_version: None,
             from: node.id,
             to: template,
-            assertion: EdgeAssertion::Provenance {
-                sub_kind: mere::model::ProvenanceSubKind::GeneratedFrom,
-            },
+            relation: claim(core_ids::REL_PROVENANCE_GENERATED_FROM, None),
         });
         let placement_ids = session_value
             .placements
@@ -405,9 +384,7 @@ pub fn export_sync_batch<B: Backend>(
                 assertion_version: None,
                 from: node.id,
                 to: reading,
-                assertion: EdgeAssertion::Containment {
-                    sub_kind: mere::model::ContainmentSubKind::CollectionMember,
-                },
+                relation: claim(core_ids::REL_CONTAINMENT_COLLECTION_MEMBER, None),
             });
         }
         for relation in &template_value.relations {
@@ -424,10 +401,10 @@ pub fn export_sync_batch<B: Backend>(
                 assertion_version: None,
                 from: reading_ids[*from_id],
                 to: reading_ids[*to_id],
-                assertion: EdgeAssertion::Semantic {
-                    sub_kind: generic_semantic_kind(relation.kind),
-                    label: Some(relation.label.clone()),
-                },
+                relation: RelationClaim::new(
+                    crate::host::semantic_predicate(relation.kind),
+                    Some(relation.label.clone()),
+                ),
             });
         }
     }
@@ -445,9 +422,7 @@ pub fn export_sync_batch<B: Backend>(
             assertion_version: None,
             from: node.id,
             to: chart,
-            assertion: EdgeAssertion::Provenance {
-                sub_kind: mere::model::ProvenanceSubKind::GeneratedFrom,
-            },
+            relation: claim(core_ids::REL_PROVENANCE_GENERATED_FROM, None),
         });
     }
     for (concurrence, node) in &concurrences {
@@ -465,9 +440,7 @@ pub fn export_sync_batch<B: Backend>(
                 assertion_version: None,
                 from: node.id,
                 to: member_id,
-                assertion: EdgeAssertion::Containment {
-                    sub_kind: mere::model::ContainmentSubKind::CollectionMember,
-                },
+                relation: claim(core_ids::REL_CONTAINMENT_COLLECTION_MEMBER, None),
             });
         }
     }
@@ -485,10 +458,7 @@ pub fn export_sync_batch<B: Backend>(
             assertion_version: None,
             from: node.id,
             to: session,
-            assertion: EdgeAssertion::Semantic {
-                sub_kind: mere::model::SemanticSubKind::Elaborates,
-                label: Some("reflects on".to_string()),
-            },
+            relation: claim(core_ids::REL_ELABORATES, Some("reflects on".to_string())),
         });
     }
 
@@ -507,9 +477,7 @@ pub fn export_sync_batch<B: Backend>(
             assertion_version: None,
             from: node.id,
             to: session.1.id,
-            assertion: EdgeAssertion::Provenance {
-                sub_kind: mere::model::ProvenanceSubKind::GeneratedFrom,
-            },
+            relation: claim(core_ids::REL_PROVENANCE_GENERATED_FROM, None),
         });
     }
     for (record, node) in &inferences {
@@ -526,9 +494,7 @@ pub fn export_sync_batch<B: Backend>(
                 assertion_version: None,
                 from: node.id,
                 to: *target,
-                assertion: EdgeAssertion::Provenance {
-                    sub_kind: mere::model::ProvenanceSubKind::GeneratedFrom,
-                },
+                relation: claim(core_ids::REL_PROVENANCE_GENERATED_FROM, None),
             });
         }
     }
@@ -558,4 +524,9 @@ pub fn export_sync_batch<B: Backend>(
         reflections: reflections.len(),
         digest,
     })
+}
+
+/// A sync claim of the core predicate `id` (declared-lens D20, D28).
+fn claim(id: TermId, label: Option<String>) -> RelationClaim {
+    RelationClaim::new(core_pack::iri(id), label)
 }

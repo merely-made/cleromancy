@@ -3,17 +3,17 @@
 
 use std::path::{Path, PathBuf};
 
+use chirograph::{
+    Carrier, CarrierRequestBody, CarrierResponseBody, IntentInvocation, IntentResult,
+    ProjectionSnapshot,
+};
 use cleromancy::servitor::{Cap, Grant, Mode, Subject};
 use cleromancy::{
     CleromancyApp, CleromancyHost, READ_INTENT, READ_SCOPE, Reading, ReadingIntentPayload,
     a0_fixture,
 };
 use graphshell_endpoint::local::LocalCarrier;
-use chirograph::{
-    Carrier, CarrierRequestBody, CarrierResponseBody, IntentInvocation, IntentResult,
-    ProjectionSnapshot,
-};
-use mere::model::{ProvenanceSubKind, RelationKind};
+use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;
 use serde::Serialize;
 
@@ -96,9 +96,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .graph()
         .projected_relations()
         .map(|(_, relation)| relation)
-        .filter(|relation| {
-            relation.kind == RelationKind::Provenance(ProvenanceSubKind::GeneratedFrom)
-        })
+        .filter(|relation| relation.kind.id() == Some(core_ids::REL_PROVENANCE_GENERATED_FROM))
         .count();
     let receipt = FieldReceipt {
         schema: "cleromancy.proof/a5-field-provenance-v1",
@@ -132,7 +130,7 @@ fn discover_request(
     {
         CarrierResponseBody::Descriptor(descriptor) => {
             Ok(descriptor.projections[0].request.clone())
-        }
+        },
         response => Err(format!("unexpected discovery response: {response:?}").into()),
     }
 }

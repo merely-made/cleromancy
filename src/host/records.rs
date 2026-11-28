@@ -4,9 +4,9 @@
 //! Insertion and recording of contexts, fields, readings, sessions,
 //! reflections, astrology records, and pattern occasions.
 
+use kernel::graph::RelationClaim;
 use kernel::graph::apply::{assert_relation, assert_semantic_relation_in_scope};
 use mere::model::GraphScope;
-use mere::model::{ContainmentSubKind, EdgeAssertion, ProvenanceSubKind};
 
 use super::*;
 use crate::{AstrologyChart, Concurrence, Reflection};
@@ -77,9 +77,7 @@ impl<B: Backend> CleromancyHost<B> {
             &mut self.graph,
             facts_key,
             chart_key,
-            EdgeAssertion::Provenance {
-                sub_kind: ProvenanceSubKind::GeneratedFrom,
-            },
+            RelationClaim::of(core_ids::REL_PROVENANCE_GENERATED_FROM),
         );
         self.changed();
         Ok((chart_key, facts_key))
@@ -117,9 +115,7 @@ impl<B: Backend> CleromancyHost<B> {
                 &mut self.graph,
                 key,
                 member_key,
-                EdgeAssertion::Containment {
-                    sub_kind: ContainmentSubKind::CollectionMember,
-                },
+                RelationClaim::of(core_ids::REL_CONTAINMENT_COLLECTION_MEMBER),
             );
         }
         self.changed();
@@ -197,17 +193,13 @@ impl<B: Backend> CleromancyHost<B> {
             &mut self.graph,
             key,
             context_key,
-            EdgeAssertion::Provenance {
-                sub_kind: ProvenanceSubKind::GeneratedFrom,
-            },
+            RelationClaim::of(core_ids::REL_PROVENANCE_GENERATED_FROM),
         );
         assert_relation(
             &mut self.graph,
             key,
             field_key,
-            EdgeAssertion::Provenance {
-                sub_kind: ProvenanceSubKind::GeneratedFrom,
-            },
+            RelationClaim::of(core_ids::REL_PROVENANCE_GENERATED_FROM),
         );
         self.changed();
         Ok(key)
@@ -313,26 +305,20 @@ impl<B: Backend> CleromancyHost<B> {
             &mut self.graph,
             key,
             context_key,
-            EdgeAssertion::Provenance {
-                sub_kind: ProvenanceSubKind::GeneratedFrom,
-            },
+            RelationClaim::of(core_ids::REL_PROVENANCE_GENERATED_FROM),
         );
         assert_relation(
             &mut self.graph,
             key,
             field_key,
-            EdgeAssertion::Provenance {
-                sub_kind: ProvenanceSubKind::GeneratedFrom,
-            },
+            RelationClaim::of(core_ids::REL_PROVENANCE_GENERATED_FROM),
         );
         for reading_key in reading_keys {
             assert_relation(
                 &mut self.graph,
                 key,
                 reading_key,
-                EdgeAssertion::Containment {
-                    sub_kind: ContainmentSubKind::CollectionMember,
-                },
+                RelationClaim::of(core_ids::REL_CONTAINMENT_COLLECTION_MEMBER),
             );
         }
         self.changed();
@@ -366,7 +352,7 @@ impl<B: Backend> CleromancyHost<B> {
             &mut self.graph,
             key,
             session_key,
-            SemanticSubKind::Elaborates,
+            core_pack::iri(core_ids::REL_ELABORATES),
             Some("reflects on".to_string()),
             GraphScope::Default,
         );

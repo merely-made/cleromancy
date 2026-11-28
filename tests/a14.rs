@@ -5,7 +5,7 @@ use cleromancy::{
     CleromancyApp, CleromancyHost, HostError, calculate_with_adapter,
 };
 use graphshell_client::ResolvedContent;
-use mere::model::{ProvenanceSubKind, RelationKind};
+use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;
 
 struct FixtureAdapter;
@@ -84,7 +84,7 @@ fn astrology_chart_and_facts_are_graph_truth_and_project_as_cards() {
             .projected_relations()
             .map(|(_, relation)| relation)
             .filter(|relation| {
-                relation.kind == RelationKind::Provenance(ProvenanceSubKind::GeneratedFrom)
+                relation.kind.id() == Some(core_ids::REL_PROVENANCE_GENERATED_FROM)
             })
             .count(),
         1

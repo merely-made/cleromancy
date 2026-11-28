@@ -44,6 +44,32 @@ fn signed_personal_replicas_rematerialize_a_replayable_reading() {
         }
         assert_eq!(relations, 2);
 
+        // A batch signed before L7 named each relation by family and
+        // sub-kind (`{"assertion": {"Provenance": {"sub_kind": "GeneratedFrom"}}}`).
+        // It still reads, as the same predicates (declared-lens D17).
+        for event in &batch.events {
+            if let PersonalGraphEvent::AssertRelation { relation, .. } = event {
+                let mut wire = serde_json::to_value(event).unwrap();
+                let tagged = wire.get("AssertRelation").is_some();
+                let body = if tagged {
+                    &mut wire["AssertRelation"]
+                } else {
+                    &mut wire
+                };
+                let object = body.as_object_mut().unwrap();
+                object.remove("predicate_uuid");
+                object.remove("predicate");
+                object.remove("label");
+                let (family, sub_kind) = old_name(&relation.predicate);
+                object.insert(
+                    "assertion".into(),
+                    serde_json::json!({ family: { "sub_kind": sub_kind } }),
+                );
+                let decoded: PersonalGraphEvent = serde_json::from_value(wire).unwrap();
+                assert_eq!(decoded, *event);
+            }
+        }
+
         let alice_identity = InMemoryProvider::from_seed([0x11; 32]);
         let bob_identity = InMemoryProvider::from_seed([0x22; 32]);
         let alice_subject = alice_identity.master_public_key().to_bytes();
@@ -109,7 +135,7 @@ fn concurrent_cleromancy_facet_values_are_not_silently_imported() {
                     if facet == cleromancy::host::CONTEXT_FACET =>
                 {
                     Some(value)
-                }
+                },
                 _ => None,
             })
             .unwrap();
@@ -210,4 +236,16 @@ fn readings(host: &CleromancyHost<MemoryBackend>) -> Vec<Reading> {
                 .and_then(|value| serde_json::from_value(value.clone()).ok())
         })
         .collect()
+}
+
+/// The family and sub-kind name a pre-L7 event gave a core predicate.
+fn old_name(predicate: &str) -> (&'static str, &'static str) {
+    use mere::profile::core::{ids, iri};
+    if predicate == iri(ids::REL_PROVENANCE_GENERATED_FROM) {
+        ("Provenance", "GeneratedFrom")
+    } else if predicate == iri(ids::REL_CONTAINMENT_COLLECTION_MEMBER) {
+        ("Containment", "CollectionMember")
+    } else {
+        panic!("no old name for {predicate}")
+    }
 }

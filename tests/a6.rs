@@ -8,7 +8,7 @@ use cleromancy::{
     Candidate, CleromancyApp, CleromancyHost, ContextSnapshot, EXTERNAL_TERM_WEIGHT_RULE, Field,
     ReadingEngine, ReadingError, TarotPack, TarotQualification, UNIFORM_RULE,
 };
-use mere::model::{ProvenanceSubKind, RelationKind};
+use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;
 
 #[test]
@@ -67,7 +67,7 @@ fn uniform_and_contextual_tarot_disclose_different_qualification() {
             .projected_relations()
             .map(|(_, relation)| relation)
             .filter(|relation| {
-                relation.kind == RelationKind::Provenance(ProvenanceSubKind::GeneratedFrom)
+                relation.kind.id() == Some(core_ids::REL_PROVENANCE_GENERATED_FROM)
             })
             .count(),
         4

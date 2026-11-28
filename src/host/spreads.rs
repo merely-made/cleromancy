@@ -4,9 +4,9 @@
 //! Recording and insertion of the fixed three-card layout and authored
 //! spread templates with their session-bound instances.
 
+use kernel::graph::RelationClaim;
 use kernel::graph::apply::{assert_relation, assert_semantic_relation_in_scope};
 use mere::model::GraphScope;
-use mere::model::{ContainmentSubKind, EdgeAssertion, ProvenanceSubKind};
 
 use super::*;
 use crate::{Spread, SpreadTemplate, ThreeCardPosition, ThreeCardRelationKind, ThreeCardSpread};
@@ -275,18 +275,14 @@ impl<B: Backend> CleromancyHost<B> {
             &mut self.graph,
             key,
             session_key,
-            EdgeAssertion::Provenance {
-                sub_kind: ProvenanceSubKind::GeneratedFrom,
-            },
+            RelationClaim::of(core_ids::REL_PROVENANCE_GENERATED_FROM),
         );
         for reading_key in reading_keys.values() {
             assert_relation(
                 &mut self.graph,
                 key,
                 *reading_key,
-                EdgeAssertion::Containment {
-                    sub_kind: ContainmentSubKind::CollectionMember,
-                },
+                RelationClaim::of(core_ids::REL_CONTAINMENT_COLLECTION_MEMBER),
             );
         }
         for relation in &spread.relations {
@@ -294,10 +290,10 @@ impl<B: Backend> CleromancyHost<B> {
                 &mut self.graph,
                 reading_keys[&relation.from],
                 reading_keys[&relation.to],
-                match relation.kind {
-                    ThreeCardRelationKind::Questions => SemanticSubKind::Questions,
-                    ThreeCardRelationKind::NextStep => SemanticSubKind::NextStep,
-                },
+                core_pack::iri(match relation.kind {
+                    ThreeCardRelationKind::Questions => core_ids::REL_QUESTIONS,
+                    ThreeCardRelationKind::NextStep => core_ids::REL_NEXT_STEP,
+                }),
                 Some(relation.label.clone()),
                 GraphScope::Default,
             );
@@ -392,26 +388,20 @@ impl<B: Backend> CleromancyHost<B> {
             &mut self.graph,
             key,
             session_key,
-            EdgeAssertion::Provenance {
-                sub_kind: ProvenanceSubKind::GeneratedFrom,
-            },
+            RelationClaim::of(core_ids::REL_PROVENANCE_GENERATED_FROM),
         );
         assert_relation(
             &mut self.graph,
             key,
             template_key,
-            EdgeAssertion::Provenance {
-                sub_kind: ProvenanceSubKind::GeneratedFrom,
-            },
+            RelationClaim::of(core_ids::REL_PROVENANCE_GENERATED_FROM),
         );
         for reading_key in reading_keys.values() {
             assert_relation(
                 &mut self.graph,
                 key,
                 *reading_key,
-                EdgeAssertion::Containment {
-                    sub_kind: ContainmentSubKind::CollectionMember,
-                },
+                RelationClaim::of(core_ids::REL_CONTAINMENT_COLLECTION_MEMBER),
             );
         }
         for relation in &template.relations {
@@ -419,7 +409,7 @@ impl<B: Backend> CleromancyHost<B> {
                 &mut self.graph,
                 reading_keys[relation.from.as_str()],
                 reading_keys[relation.to.as_str()],
-                semantic_kind(relation.kind),
+                semantic_predicate(relation.kind),
                 Some(relation.label.clone()),
                 GraphScope::Default,
             );

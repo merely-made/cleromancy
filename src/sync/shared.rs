@@ -12,7 +12,6 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{CleromancySyncError, CleromancySyncSelection};
-use crate::SpreadRelationKind;
 
 #[derive(Clone)]
 pub(super) struct SelectedNode {
@@ -98,18 +97,6 @@ pub(super) fn batch_digest(
     })
     .expect("Cleromancy sync events always serialize");
     blake3::hash(&bytes).to_hex().to_string()
-}
-
-pub(super) fn generic_semantic_kind(
-    kind: SpreadRelationKind,
-) -> mere::model::SemanticSubKind {
-    match kind {
-        SpreadRelationKind::Supports => mere::model::SemanticSubKind::Supports,
-        SpreadRelationKind::Contradicts => mere::model::SemanticSubKind::Contradicts,
-        SpreadRelationKind::Questions => mere::model::SemanticSubKind::Questions,
-        SpreadRelationKind::NextStep => mere::model::SemanticSubKind::NextStep,
-        SpreadRelationKind::Elaborates => mere::model::SemanticSubKind::Elaborates,
-    }
 }
 
 pub(super) fn invalid(node: Uuid, reason: impl Into<String>) -> CleromancySyncError {

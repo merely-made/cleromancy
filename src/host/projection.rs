@@ -288,7 +288,7 @@ impl<B: Backend> CleromancyHost<B> {
                     Vec2::new(from_position.x, from_position.y),
                     Vec2::new(to_position.x, to_position.y),
                 ],
-                kind: Some(relation_kind_label(relation.kind).to_string()),
+                kind: Some(relation_kind_label(&relation.kind).to_string()),
                 weight: Some(1.0),
             });
         }

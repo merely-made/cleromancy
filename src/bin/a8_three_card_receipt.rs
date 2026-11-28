@@ -9,7 +9,7 @@ use cleromancy::{
     CleromancyApp, CleromancyHost, ContextSnapshot, Reading, ReadingError, TarotPack,
     TarotQualification, ThreeCardSpread,
 };
-use mere::model::{RelationKind, SemanticSubKind};
+use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;
 use serde::Serialize;
 
@@ -61,11 +61,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .projected_relations()
         .map(|(_, relation)| relation)
         .filter(|relation| {
-            matches!(
-                relation.kind,
-                RelationKind::Semantic(SemanticSubKind::Questions)
-                    | RelationKind::Semantic(SemanticSubKind::NextStep)
-            )
+            [Some(core_ids::REL_QUESTIONS), Some(core_ids::REL_NEXT_STEP)]
+                .contains(&relation.kind.id())
         })
         .count();
     if authored_relationships != 2 {

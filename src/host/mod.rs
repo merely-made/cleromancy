@@ -10,21 +10,22 @@
 use std::collections::{BTreeMap, HashMap};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use portolan::{FacetError, FacetId};
 use chirograph::{ContentHash, ProjectionSession};
 #[cfg(not(feature = "portable-core"))]
 use chirograph::{ProjectionRequest, ProtocolVersion};
 use kernel::geometry::PortablePoint;
 #[cfg(feature = "legacy-receipts")]
 use kernel::graph::NodeFacetStore;
+use kernel::graph::RelationTerm;
 use kernel::graph::apply::{GraphDelta, add_node, apply_graph_delta};
 use kernel::graph::{Graph, NodeKey};
 #[cfg(feature = "legacy-receipts")]
 use kernel::persistence::GraphSnapshot;
-use mere::model::{RelationKind, SemanticSubKind};
+use mere::profile::core::{self as core_pack, ids as core_ids};
 #[cfg(feature = "legacy-receipts")]
 use muniment::JsonSlots;
 use muniment::{Backend, StoreError};
+use portolan::{FacetError, FacetId};
 use sceno::InstanceId;
 use scenotime::{Revision, SceneEpoch};
 use serde::de::DeserializeOwned;
@@ -220,27 +221,50 @@ fn unix_time_ms() -> Result<u64, HostError> {
     u64::try_from(duration.as_millis()).map_err(|_| HostError::Clock)
 }
 
-fn semantic_kind(kind: SpreadRelationKind) -> SemanticSubKind {
-    match kind {
-        SpreadRelationKind::Supports => SemanticSubKind::Supports,
-        SpreadRelationKind::Contradicts => SemanticSubKind::Contradicts,
-        SpreadRelationKind::Questions => SemanticSubKind::Questions,
-        SpreadRelationKind::NextStep => SemanticSubKind::NextStep,
-        SpreadRelationKind::Elaborates => SemanticSubKind::Elaborates,
-    }
+/// The core predicate a spread relation is written as (declared-lens D20).
+pub(crate) fn semantic_predicate(kind: SpreadRelationKind) -> &'static str {
+    core_pack::iri(match kind {
+        SpreadRelationKind::Supports => core_ids::REL_SUPPORTS,
+        SpreadRelationKind::Contradicts => core_ids::REL_CONTRADICTS,
+        SpreadRelationKind::Questions => core_ids::REL_QUESTIONS,
+        SpreadRelationKind::NextStep => core_ids::REL_NEXT_STEP,
+        SpreadRelationKind::Elaborates => core_ids::REL_ELABORATES,
+    })
 }
 
-fn relation_kind_label(kind: RelationKind) -> &'static str {
-    match kind {
-        // `OpenPredicate` joined the taxonomy in mere `51329461` and projects
-        // to `EdgeFamily::Semantic`, so it carries the semantic label.
-        RelationKind::Semantic(_) | RelationKind::OpenPredicate => "semantic",
-        RelationKind::Traversal => "traversal",
-        RelationKind::Containment(_) => "containment",
-        RelationKind::Arrangement(_) => "arrangement",
-        RelationKind::Imported(_) => "imported",
-        RelationKind::Provenance(_) => "provenance",
-    }
+/// A relation's family name (`semantic`); an open predicate counts as
+/// semantic.
+fn relation_kind_label(kind: &RelationTerm) -> &'static str {
+    kernel::workspace::family_name(kind.family())
 }
 
 mod operations;
+
+#[cfg(test)]
+mod relation_tests {
+    use super::*;
+
+    /// Each spread relation is written as the core predicate whose pack label
+    /// names it (declared-lens D20, D29).
+    #[test]
+    fn spread_relations_name_their_core_predicates() {
+        for (kind, label) in [
+            (SpreadRelationKind::Supports, "Supports"),
+            (SpreadRelationKind::Contradicts, "Contradicts"),
+            (SpreadRelationKind::Questions, "Questions"),
+            (SpreadRelationKind::NextStep, "Next step"),
+            (SpreadRelationKind::Elaborates, "Elaborates on"),
+        ] {
+            let id = kernel::workspace::id(semantic_predicate(kind)).expect("a core predicate");
+            assert_eq!(
+                kernel::workspace::family_of(semantic_predicate(kind)),
+                core_ids::FAMILY_SEMANTIC
+            );
+            assert_eq!(
+                kernel::workspace::predicate_label(id, false),
+                Some(label),
+                "{kind:?}"
+            );
+        }
+    }
+}

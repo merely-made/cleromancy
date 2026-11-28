@@ -9,7 +9,7 @@ use cleromancy::{
     CleromancyApp, CleromancyHost, ReadingEngine, ReadingError, SelectionMode, a0_fixture,
 };
 use graphshell_client::ResolvedContent;
-use mere::model::{ProvenanceSubKind, RelationKind};
+use mere::profile::core::ids as core_ids;
 use muniment::{Backend, RedbBackend};
 
 #[test]
@@ -79,7 +79,7 @@ fn mere_truth_reopens_and_graphshell_resolves_every_card() {
             .projected_relations()
             .map(|(_, relation)| relation)
             .filter(|relation| {
-                relation.kind == RelationKind::Provenance(ProvenanceSubKind::GeneratedFrom)
+                relation.kind.id() == Some(core_ids::REL_PROVENANCE_GENERATED_FROM)
             })
             .count(),
         4

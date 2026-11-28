@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 #![cfg(feature = "legacy-receipts")]
-
 #![cfg(feature = "sky-timeline")]
 
 use cleromancy::CleromancyHost;
@@ -12,7 +11,7 @@ use cleromancy::sky::{
     SkyNumericalPolicy, SkyRule, SkyRulePack, SkySearchControls, SkyTwilightMeasurement,
     SkyTwilightPolicy, UtcCivilDay, Wgs84Observer, interpret_sky_day,
 };
-use mere::model::{ProvenanceSubKind, RelationKind};
+use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;
 
 fn dallas() -> Wgs84Observer {
@@ -108,7 +107,7 @@ fn dallas_eclipse_day_is_a_durable_turquet_timeline_with_authored_interpretation
             .projected_relations()
             .map(|(_, relation)| relation)
             .filter(|relation| {
-                relation.kind == RelationKind::Provenance(ProvenanceSubKind::GeneratedFrom)
+                relation.kind.id() == Some(core_ids::REL_PROVENANCE_GENERATED_FROM)
             })
             .count(),
         1
@@ -122,7 +121,7 @@ fn dallas_eclipse_day_is_a_durable_turquet_timeline_with_authored_interpretation
             .projected_relations()
             .map(|(_, relation)| relation)
             .filter(|relation| {
-                relation.kind == RelationKind::Provenance(ProvenanceSubKind::GeneratedFrom)
+                relation.kind.id() == Some(core_ids::REL_PROVENANCE_GENERATED_FROM)
             })
             .count(),
         1

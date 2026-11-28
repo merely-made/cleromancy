@@ -8,7 +8,7 @@ use cleromancy::{
     CleromancyHost, ReadingError, TarotPack, TarotQualification, ThreeCardPosition,
     ThreeCardRelationKind,
 };
-use mere::model::{RelationKind, SemanticSubKind};
+use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;
 
 #[test]
@@ -55,8 +55,8 @@ fn fixed_three_card_spread_is_authored_replayable_and_graph_visible() {
         .projected_relations()
         .map(|(_, relation)| relation)
         .filter(|relation| {
-            relation.kind == RelationKind::Semantic(SemanticSubKind::Questions)
-                || relation.kind == RelationKind::Semantic(SemanticSubKind::NextStep)
+            relation.kind.id() == Some(core_ids::REL_QUESTIONS)
+                || relation.kind.id() == Some(core_ids::REL_NEXT_STEP)
         })
         .count();
     assert_eq!(semantic, 2);
@@ -64,10 +64,10 @@ fn fixed_three_card_spread_is_authored_replayable_and_graph_visible() {
         host.graph()
             .projected_relations()
             .map(|(_, relation)| relation)
-            .any(|relation| matches!(
-                relation.kind,
-                RelationKind::Containment(_) | RelationKind::Provenance(_)
-            ))
+            .any(
+                |relation| [core_ids::FAMILY_CONTAINMENT, core_ids::FAMILY_PROVENANCE]
+                    .contains(&relation.kind.family())
+            )
     );
 
     let mut tampered = spread.clone();

@@ -9,7 +9,7 @@ use cleromancy::{
     CleromancyApp, CleromancyHost, Reading, ReadingEngine, ReadingError, ReadingSession,
     Reflection, a0_fixture,
 };
-use mere::model::RelationKind;
+use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;
 use serde::Serialize;
 
@@ -85,7 +85,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .graph()
             .projected_relations()
             .map(|(_, relation)| relation)
-            .filter(|relation| matches!(relation.kind, RelationKind::Semantic(_)))
+            .filter(|relation| {
+                relation.kind.family() == core_ids::FAMILY_SEMANTIC && !relation.kind.is_open()
+            })
             .count(),
     };
     let mut app = CleromancyApp::new(host);

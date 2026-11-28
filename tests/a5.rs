@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 use cleromancy::{Candidate, CleromancyHost, ContextSnapshot, Field, HostError, ReadingEngine};
-use mere::model::{ProvenanceSubKind, RelationKind};
+use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;
 
 #[test]
@@ -33,7 +33,7 @@ fn graph_resident_field_replays_after_the_callers_field_is_gone() {
             .projected_relations()
             .map(|(_, relation)| relation)
             .filter(|relation| {
-                relation.kind == RelationKind::Provenance(ProvenanceSubKind::GeneratedFrom)
+                relation.kind.id() == Some(core_ids::REL_PROVENANCE_GENERATED_FROM)
             })
             .count(),
         2

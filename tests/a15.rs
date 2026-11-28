@@ -9,7 +9,7 @@ use cleromancy::{
     TarotPack, TarotQualification,
 };
 use graphshell_client::ResolvedContent;
-use mere::model::{ContainmentSubKind, RelationKind};
+use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;
 
 #[test]
@@ -96,8 +96,7 @@ fn astrology_and_tarot_share_an_inspectable_occasion_without_a_causal_claim() {
             .map(|(_, relation)| relation)
             .filter(|relation| {
                 relation.from == concurrence_key
-                    && relation.kind
-                        == RelationKind::Containment(ContainmentSubKind::CollectionMember)
+                    && relation.kind.id() == Some(core_ids::REL_CONTAINMENT_COLLECTION_MEMBER)
             })
             .count(),
         2

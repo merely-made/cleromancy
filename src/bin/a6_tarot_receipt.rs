@@ -9,7 +9,7 @@ use cleromancy::{
     CleromancyApp, CleromancyHost, ContextSnapshot, Reading, ReadingEngine, ReadingError,
     TarotPack, TarotQualification,
 };
-use mere::model::{ProvenanceSubKind, RelationKind};
+use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;
 use serde::Serialize;
 
@@ -71,9 +71,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .graph()
         .projected_relations()
         .map(|(_, relation)| relation)
-        .filter(|relation| {
-            relation.kind == RelationKind::Provenance(ProvenanceSubKind::GeneratedFrom)
-        })
+        .filter(|relation| relation.kind.id() == Some(core_ids::REL_PROVENANCE_GENERATED_FROM))
         .count();
     let receipt = TarotReceipt {
         schema: "cleromancy.proof/a6-tarot-pack-v1",

@@ -7,7 +7,7 @@ use cleromancy::sky::{
     UtcCivilDay, Wgs84Observer,
 };
 use cleromancy::{CleromancyHost, HostError};
-use mere::model::{ProvenanceSubKind, RelationKind};
+use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;
 
 fn facts() -> SkyDayFacts {
@@ -81,7 +81,7 @@ fn sky_records_persist_as_distinct_digest_nodes_with_provenance() {
             .projected_relations()
             .map(|(_, relation)| relation)
             .filter(|relation| {
-                relation.kind == RelationKind::Provenance(ProvenanceSubKind::GeneratedFrom)
+                relation.kind.id() == Some(core_ids::REL_PROVENANCE_GENERATED_FROM)
             })
             .count(),
         1

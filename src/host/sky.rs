@@ -7,8 +7,9 @@
 //! interpretation points back to its facts by digest and carries its own rule
 //! pack provenance; the host does not invent a rule-pack graph node.
 
+use kernel::graph::RelationClaim;
 use kernel::graph::apply::assert_relation;
-use mere::model::{EdgeAssertion, ProvenanceSubKind};
+use mere::profile::core::ids as core_ids;
 
 use super::*;
 use crate::sky::{SkyDayFacts, SkyInterpretation};
@@ -102,9 +103,7 @@ impl<B: Backend> CleromancyHost<B> {
             &mut self.graph,
             key,
             facts_key,
-            EdgeAssertion::Provenance {
-                sub_kind: ProvenanceSubKind::GeneratedFrom,
-            },
+            RelationClaim::of(core_ids::REL_PROVENANCE_GENERATED_FROM),
         );
         self.changed();
         Ok(key)

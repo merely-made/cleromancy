@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 use super::*;
 use crate::inference::*;
+use kernel::graph::RelationClaim;
 use kernel::graph::apply::assert_relation;
-use mere::model::{EdgeAssertion, ProvenanceSubKind};
+use mere::profile::core::ids as core_ids;
 
 fn invalid(e: impl std::fmt::Display) -> HostError {
     HostError::InvalidStoredFacet {
@@ -207,9 +208,7 @@ impl<B: Backend> CleromancyHost<B> {
                 &mut self.graph,
                 key,
                 source,
-                EdgeAssertion::Provenance {
-                    sub_kind: ProvenanceSubKind::GeneratedFrom,
-                },
+                RelationClaim::of(core_ids::REL_PROVENANCE_GENERATED_FROM),
             );
         }
         self.changed();
