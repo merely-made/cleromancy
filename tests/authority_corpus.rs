@@ -276,10 +276,12 @@ struct Case {
 }
 
 /// The six product graphs of the seven moving tests and `per_fixture` single-leaf tampers of
-/// each, with their native verdicts. A tamper that no longer parses as a batch, or whose
-/// stable id no longer parses (which panics inside the kernel's replay before any validator
-/// runs), cannot reach the validator over the resident's wire and is not a case.
-fn corpus(per_fixture: usize) -> Vec<Case> {
+/// each, with their native verdicts, and how many tampers the strict reader refused. A
+/// tamper that no longer parses as a batch is refused at the trust boundary (declared-lens
+/// D28: a tampered predicate UUID is refused there) and counted, but it cannot reach the
+/// validator over the resident's wire, so it is not a case. One whose stable id no longer
+/// parses panics inside the kernel's replay before any validator runs and is skipped.
+fn corpus(per_fixture: usize) -> (Vec<Case>, usize) {
     let fixtures = [
         ("published-reading", [false, false, false, false, false]),
         ("typed-decks", [true, false, false, false, false]),
@@ -290,6 +292,7 @@ fn corpus(per_fixture: usize) -> Vec<Case> {
     ];
     std::panic::set_hook(Box::new(|_| {}));
     let mut cases = Vec::new();
+    let mut unreadable = 0;
     for (name, [typed, ambient, shuffled, situation, inference]) in fixtures {
         let (edits, _facets, _reading) =
             product_fixture(typed, ambient, shuffled, situation, inference);
@@ -307,6 +310,7 @@ fn corpus(per_fixture: usize) -> Vec<Case> {
         }
         for (case, value) in variants {
             let Ok(batch) = serde_json::from_value::<Vec<CapturedDelta>>(value.clone()) else {
+                unreadable += 1;
                 continue;
             };
             let Ok(native) = std::panic::catch_unwind(|| verdict(batch)) else {
@@ -315,7 +319,7 @@ fn corpus(per_fixture: usize) -> Vec<Case> {
             cases.push(Case { name: case, deltas: value, native });
         }
     }
-    cases
+    (cases, unreadable)
 }
 
 fn tampers_per_fixture(default: usize) -> usize {
@@ -332,8 +336,8 @@ fn the_seven_tests_graphs_and_their_tampers_have_native_verdicts() {
         std::fs::create_dir_all(dir).unwrap();
     }
     // A written corpus wants breadth; the ordinary run only needs the controls.
-    let cases = corpus(tampers_per_fixture(if out.is_some() { 40 } else { 3 }));
-    let refused = cases.iter().filter(|case| case.native.is_err()).count();
+    let (cases, unreadable) = corpus(tampers_per_fixture(if out.is_some() { 40 } else { 3 }));
+    let refused = unreadable + cases.iter().filter(|case| case.native.is_err()).count();
     if let Some(dir) = &out {
         for case in &cases {
             let record = serde_json::json!({
@@ -350,7 +354,11 @@ fn the_seven_tests_graphs_and_their_tampers_have_native_verdicts() {
         }
     }
     assert!(cases.len() > 6, "tampered cases exist");
-    assert!(refused > 0, "tampering is refused at least once ({refused}/{})", cases.len());
+    assert!(
+        refused > 0,
+        "tampering is refused at least once ({refused}/{})",
+        cases.len() + unreadable
+    );
 }
 
 /// The guest, installed as the owner approves it, gives the native validator's verdict and
@@ -374,7 +382,7 @@ fn the_guest_agrees_with_the_native_validator_on_every_case() {
         "the component is {component_bytes} bytes against the 8 MiB ceiling (16 MiB cap)"
     );
 
-    let cases = corpus(tampers_per_fixture(150));
+    let (cases, _) = corpus(tampers_per_fixture(150));
     let (mut agree, mut same_text, mut admitted, mut refused) = (0usize, 0usize, 0usize, 0usize);
     let mut disagreements = Vec::new();
     let (mut native_times, mut guest_times) = (Vec::new(), Vec::new());
