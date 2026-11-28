@@ -9,7 +9,7 @@ use kernel::graph::apply::{assert_relation, assert_semantic_relation_in_scope};
 use mere::model::GraphScope;
 
 use super::*;
-use crate::{Spread, SpreadTemplate, ThreeCardPosition, ThreeCardRelationKind, ThreeCardSpread};
+use crate::{Spread, SpreadTemplate, ThreeCardPosition, ThreeCardSpread};
 
 impl<B: Backend> CleromancyHost<B> {
     /// Cast the fixed authored three-card layout and save its ordered session
@@ -286,14 +286,14 @@ impl<B: Backend> CleromancyHost<B> {
             );
         }
         for relation in &spread.relations {
+            let (from, to, predicate) = relation
+                .resolved()
+                .expect("a validated spread's relations resolve");
             assert_semantic_relation_in_scope(
                 &mut self.graph,
-                reading_keys[&relation.from],
-                reading_keys[&relation.to],
-                core_pack::iri(match relation.kind {
-                    ThreeCardRelationKind::Questions => core_ids::REL_QUESTIONS,
-                    ThreeCardRelationKind::NextStep => core_ids::REL_NEXT_STEP,
-                }),
+                reading_keys[&from],
+                reading_keys[&to],
+                core_pack::iri(predicate),
                 Some(relation.label.clone()),
                 GraphScope::Default,
             );
@@ -405,11 +405,14 @@ impl<B: Backend> CleromancyHost<B> {
             );
         }
         for relation in &template.relations {
+            let (from, to, predicate) = relation
+                .reading()
+                .expect("a validated template's relations resolve");
             assert_semantic_relation_in_scope(
                 &mut self.graph,
-                reading_keys[relation.from.as_str()],
-                reading_keys[relation.to.as_str()],
-                semantic_predicate(relation.kind),
+                reading_keys[from],
+                reading_keys[to],
+                core_pack::iri(predicate),
                 Some(relation.label.clone()),
                 GraphScope::Default,
             );

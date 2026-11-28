@@ -15,9 +15,7 @@ use crate::field::{
 };
 use crate::reading_scene::position_label;
 use crate::tarot::{RWS_MAJOR_ARCANA_ID, RWS_MAJOR_ARCANA_TITLE};
-use crate::{
-    ConsultationDetail, Field, Reading, SelectionMode, SpreadRelationKind, SpreadTemplate,
-};
+use crate::{ConsultationDetail, Field, Reading, SelectionMode, SpreadTemplate};
 
 /// Built-in layouts identify themselves by their exact ordered position
 /// names. An authored template bound to the session always takes precedence,
@@ -227,18 +225,22 @@ fn authored_position(template: &SpreadTemplate, name: &str) -> PositionMeaning {
     let label = label_of(name);
     let mut sentences = Vec::new();
     for relation in &template.relations {
-        if relation.from == name {
+        // A validated template's relations resolve; an old `next_step` reads
+        // in its predicate's direction (declared-lens D42).
+        let Some((from, to, predicate)) = relation.reading() else {
+            continue;
+        };
+        let verb = crate::spread_relation::verb(predicate);
+        if from == name {
             sentences.push(format!(
-                "It {} “{}”: {}.",
-                relation_verb(relation.kind),
-                label_of(&relation.to),
+                "It {verb} “{}”: {}.",
+                label_of(to),
                 relation.label.trim_end_matches('.')
             ));
-        } else if relation.to == name {
+        } else if to == name {
             sentences.push(format!(
-                "“{}” {} it: {}.",
-                label_of(&relation.from),
-                relation_verb(relation.kind),
+                "“{}” {verb} it: {}.",
+                label_of(from),
                 relation.label.trim_end_matches('.')
             ));
         }
@@ -281,16 +283,6 @@ fn built_in_position(name: &str, pack: &crate::content::PositionPack) -> Positio
                     .to_string(),
             source: MeaningSource::Unnamed,
         },
-    }
-}
-
-fn relation_verb(kind: SpreadRelationKind) -> &'static str {
-    match kind {
-        SpreadRelationKind::Supports => "supports",
-        SpreadRelationKind::Contradicts => "contradicts",
-        SpreadRelationKind::Questions => "questions",
-        SpreadRelationKind::NextStep => "follows on from",
-        SpreadRelationKind::Elaborates => "elaborates",
     }
 }
 

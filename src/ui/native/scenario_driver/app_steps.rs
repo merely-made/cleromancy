@@ -331,7 +331,7 @@ impl ScenarioDriver<'_, '_> {
                     let ui = &mut state.consultation;
                     ui.template_label = cambium::TextInput::new("C2 Letting go");
                     ui.template_positions = cambium::TextInput::new("foundation | What I must release\ntension | What resists\nnext_step | What I can try");
-                    ui.template_relations = cambium::TextInput::new("tension | questions | foundation | presses on what I hold");
+                    ui.template_relations = cambium::TextInput::new("tension | rel:questions | foundation | presses on what I hold");
                     let action = ui.request_spread_template();
                     ui.record_action(action);
                 });

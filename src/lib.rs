@@ -35,8 +35,8 @@ pub mod moirai;
 pub mod narrative;
 pub mod natal;
 pub mod natal_aspects;
-pub mod natal_houses;
 pub mod natal_cap;
+pub mod natal_houses;
 #[cfg(not(feature = "portable-core"))]
 mod projection;
 pub mod reading;
@@ -46,6 +46,7 @@ pub mod session;
 pub mod situation;
 pub mod sky;
 pub mod spread;
+pub mod spread_relation;
 #[cfg(all(
     not(feature = "portable-core"),
     feature = "personal-sync",
@@ -147,8 +148,8 @@ pub use sky::{
 };
 pub use spread::{
     SPREAD_SCHEMA, SPREAD_TEMPLATE_SCHEMA, Spread, SpreadError, SpreadPosition, SpreadRelation,
-    SpreadRelationKind, SpreadTemplate, THREE_CARD_SPREAD_SCHEMA, ThreeCardPlacement,
-    ThreeCardPosition, ThreeCardRelation, ThreeCardRelationKind, ThreeCardSpread,
+    SpreadTemplate, THREE_CARD_SPREAD_SCHEMA, ThreeCardPlacement, ThreeCardPosition,
+    ThreeCardRelation, ThreeCardSpread,
 };
 #[cfg(all(
     not(feature = "portable-core"),

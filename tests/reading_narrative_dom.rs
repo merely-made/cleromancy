@@ -50,7 +50,7 @@ fn authored_reading() -> (
             "Letting go",
             "foundation | What I must release\ntension | What resists\nnext_step | What I can try",
         )
-        .with_relations("tension | questions | foundation | presses on what I hold"),
+        .with_relations("tension | rel:questions | foundation | presses on what I hold"),
         3,
     ))
     .unwrap();

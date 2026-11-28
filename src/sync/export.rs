@@ -13,7 +13,7 @@ use muniment::Backend;
 use super::collect::{SelectedTruth, collect_selected};
 use super::shared::{append_node_events, batch_digest, invalid};
 use super::{CleromancySyncBatch, CleromancySyncError, CleromancySyncSelection, SYNC_BATCH_SCHEMA};
-use crate::{CleromancyHost, HostError, ThreeCardRelationKind};
+use crate::{CleromancyHost, HostError};
 
 /// Project the current local graph into the generic H7 event vocabulary.
 /// These structural and saved-template links carry no asserted evidence basis.
@@ -291,10 +291,13 @@ pub fn export_sync_batch<B: Backend>(
             });
         }
         for relation in &spread.relations {
-            let Some(from_id) = placement_ids.get(&relation.from) else {
+            let Some((from, to, predicate)) = relation.resolved() else {
+                return Err(invalid(node.id, "spread relation kind"));
+            };
+            let Some(from_id) = placement_ids.get(&from) else {
                 return Err(invalid(node.id, "spread relation source position"));
             };
-            let Some(to_id) = placement_ids.get(&relation.to) else {
+            let Some(to_id) = placement_ids.get(&to) else {
                 return Err(invalid(node.id, "spread relation target position"));
             };
             events.push(PersonalGraphEvent::AssertRelation {
@@ -304,13 +307,7 @@ pub fn export_sync_batch<B: Backend>(
                 assertion_version: None,
                 from: reading_ids[from_id],
                 to: reading_ids[to_id],
-                relation: claim(
-                    match relation.kind {
-                        ThreeCardRelationKind::Questions => core_ids::REL_QUESTIONS,
-                        ThreeCardRelationKind::NextStep => core_ids::REL_NEXT_STEP,
-                    },
-                    Some(relation.label.clone()),
-                ),
+                relation: claim(predicate, Some(relation.label.clone())),
             });
         }
     }
@@ -388,10 +385,13 @@ pub fn export_sync_batch<B: Backend>(
             });
         }
         for relation in &template_value.relations {
-            let Some(from_id) = placement_ids.get(relation.from.as_str()) else {
+            let Some((from, to, predicate)) = relation.reading() else {
+                return Err(invalid(node.id, "spread relation kind"));
+            };
+            let Some(from_id) = placement_ids.get(from) else {
                 return Err(invalid(node.id, "spread relation source position"));
             };
-            let Some(to_id) = placement_ids.get(relation.to.as_str()) else {
+            let Some(to_id) = placement_ids.get(to) else {
                 return Err(invalid(node.id, "spread relation target position"));
             };
             events.push(PersonalGraphEvent::AssertRelation {
@@ -401,10 +401,7 @@ pub fn export_sync_batch<B: Backend>(
                 assertion_version: None,
                 from: reading_ids[*from_id],
                 to: reading_ids[*to_id],
-                relation: RelationClaim::new(
-                    crate::host::semantic_predicate(relation.kind),
-                    Some(relation.label.clone()),
-                ),
+                relation: claim(predicate, Some(relation.label.clone())),
             });
         }
     }

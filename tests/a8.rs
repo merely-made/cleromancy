@@ -4,10 +4,7 @@
 use std::collections::VecDeque;
 
 use cleromancy::moirai::clotho::EntropySource;
-use cleromancy::{
-    CleromancyHost, ReadingError, TarotPack, TarotQualification, ThreeCardPosition,
-    ThreeCardRelationKind,
-};
+use cleromancy::{CleromancyHost, ReadingError, TarotPack, TarotQualification, ThreeCardPosition};
 use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;
 
@@ -46,8 +43,14 @@ fn fixed_three_card_spread_is_authored_replayable_and_graph_visible() {
             .collect::<Vec<_>>(),
         ThreeCardPosition::ALL
     );
-    assert_eq!(spread.relations[0].kind, ThreeCardRelationKind::Questions);
-    assert_eq!(spread.relations[1].kind, ThreeCardRelationKind::NextStep);
+    // New spreads store CURIEs (declared-lens D41) and state next-step from
+    // the earlier card to the later (D42).
+    assert_eq!(spread.relations[0].kind, "rel:questions");
+    assert_eq!(spread.relations[1].kind, "rel:next-step");
+    assert_eq!(
+        (spread.relations[1].from, spread.relations[1].to),
+        (ThreeCardPosition::Tension, ThreeCardPosition::NextStep)
+    );
     assert_eq!(host.replay_three_card_spread(&spread).unwrap(), readings);
 
     let semantic = host

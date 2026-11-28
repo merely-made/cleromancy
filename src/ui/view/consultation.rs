@@ -294,11 +294,8 @@ pub(super) fn consultation_region(ui: &ConsultationUi) -> ConsultationView {
             template_relations_state,
         ),
         Box::new(
-            el::<_, ConsultationUi, ()>(
-                "p",
-                "Positions use name | label. Relationships use from | supports, contradicts, questions, next_step, or elaborates | to | label.",
-            )
-            .attr("class", "context-explanation"),
+            el::<_, ConsultationUi, ()>("p", relationship_help())
+                .attr("class", "context-explanation"),
         ) as ConsultationView,
         Box::new(
             button("Save layout", |ui: &mut ConsultationUi, _| {
@@ -397,4 +394,22 @@ fn template_positions_state(ui: &mut ConsultationUi) -> &mut TextInput {
 
 fn template_relations_state(ui: &mut ConsultationUi) -> &mut TextInput {
     &mut ui.template_relations
+}
+
+/// How a layout names its relationships: a semantic relation's CURIE, the
+/// examples read from the core pack's ids (declared-lens D41).
+fn relationship_help() -> String {
+    use mere::profile::core::ids;
+    let examples = [
+        ids::REL_SUPPORTS,
+        ids::REL_CONTRADICTS,
+        ids::REL_QUESTIONS,
+        ids::REL_NEXT_STEP,
+        ids::REL_ELABORATES,
+    ]
+    .map(crate::spread_relation::curie)
+    .join(", ");
+    format!(
+        "Positions use name | label. Relationships use from | relation | to | label, the relation a CURIE such as {examples}, or a full IRI."
+    )
 }

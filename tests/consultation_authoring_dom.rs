@@ -6,11 +6,12 @@
 #[path = "support/cleromancy_dom.rs"]
 mod support;
 
+use cleromancy::spread_relation::curie;
 use cleromancy::{
     AstrologyChart, AstrologyMoment, AstrologyPosition, CleromancyHost, Consultation,
-    ConsultationAction, ConsultationLayout, SpreadPosition, SpreadRelation, SpreadRelationKind,
-    SpreadTemplate,
+    ConsultationAction, ConsultationLayout, SpreadPosition, SpreadRelation, SpreadTemplate,
 };
+use mere::profile::core::ids;
 use muniment::MemoryBackend;
 use support::{choose, click_key, harness, one, select, switch_surface, type_into};
 
@@ -30,7 +31,7 @@ fn retained_consultation_dispatches_authored_layout_and_chart_input_actions() {
         ],
         [SpreadRelation::new(
             "east",
-            SpreadRelationKind::Questions,
+            curie(ids::REL_QUESTIONS),
             "north",
             "tests the north",
         )],
@@ -105,7 +106,7 @@ fn retained_consultation_dispatches_authored_layout_and_chart_input_actions() {
         ("Layout positions", "here | Here\nthere | There"),
         (
             "Layout relationships",
-            "there | supports | here | supports here",
+            "there | rel:supports | here | supports here",
         ),
     ] {
         type_into(&mut h, label, value);
@@ -114,7 +115,10 @@ fn retained_consultation_dispatches_authored_layout_and_chart_input_actions() {
         ConsultationAction::SaveSpreadTemplate { draft } => {
             assert_eq!(draft.label, "Compass");
             assert_eq!(draft.positions, "here | Here\nthere | There");
-            assert_eq!(draft.relations, "there | supports | here | supports here");
+            assert_eq!(
+                draft.relations,
+                "there | rel:supports | here | supports here"
+            );
         },
         other => panic!("expected authored layout action, found {other:?}"),
     }

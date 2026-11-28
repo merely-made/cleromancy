@@ -6,10 +6,12 @@
 use std::collections::VecDeque;
 
 use cleromancy::moirai::clotho::EntropySource;
+use cleromancy::spread_relation::curie;
 use cleromancy::{
-    CleromancyHost, ContextSnapshot, ReadingError, SpreadPosition, SpreadRelation,
-    SpreadRelationKind, SpreadTemplate, TarotPack, TarotQualification,
+    CleromancyHost, ContextSnapshot, ReadingError, SpreadPosition, SpreadRelation, SpreadTemplate,
+    TarotPack, TarotQualification,
 };
+use mere::profile::core::ids;
 use muniment::RedbBackend;
 
 #[test]
@@ -32,14 +34,14 @@ fn authored_spread_replays_its_template_session_and_relations_after_reopen() {
         [
             SpreadRelation::new(
                 "east",
-                SpreadRelationKind::Questions,
+                curie(ids::REL_QUESTIONS),
                 "north",
                 "tests the north",
             ),
             SpreadRelation::new(
-                "south",
-                SpreadRelationKind::NextStep,
                 "east",
+                curie(ids::REL_NEXT_STEP),
+                "south",
                 "answers the east",
             ),
         ],
@@ -55,7 +57,7 @@ fn authored_spread_replays_its_template_session_and_relations_after_reopen() {
         ],
         [SpreadRelation::new(
             "south",
-            SpreadRelationKind::Supports,
+            curie(ids::REL_SUPPORTS),
             "east",
             "supports the east",
         )],
@@ -120,7 +122,7 @@ fn authored_template_rejects_unknown_or_repeated_positions() {
             [SpreadPosition::new("focus", "Focus")],
             [SpreadRelation::new(
                 "focus",
-                SpreadRelationKind::Questions,
+                curie(ids::REL_QUESTIONS),
                 "missing",
                 "asks the missing position",
             )],

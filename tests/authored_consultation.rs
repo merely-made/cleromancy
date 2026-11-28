@@ -35,7 +35,7 @@ fn consultation_persists_an_authored_cast_and_source_qualified_chart_concurrence
             "north | North\neast | East\nsouth | South\nwest | West",
         )
         .with_relations(
-            "east | questions | north | tests the north\nsouth | next_step | east | answers the east",
+            "east | rel:questions | north | tests the north\neast | rel:next-step | south | answers the east",
         ),
         3,
     ))

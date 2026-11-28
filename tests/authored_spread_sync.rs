@@ -6,12 +6,14 @@
 use std::collections::VecDeque;
 
 use cleromancy::moirai::clotho::EntropySource;
+use cleromancy::spread_relation::curie;
 use cleromancy::{
     CleromancyHost, CleromancySyncSelection, ContextSnapshot, ReadingError, SpreadPosition,
-    SpreadRelation, SpreadRelationKind, SpreadTemplate, TarotPack, TarotQualification,
-    export_sync_batch, import_sync_projection,
+    SpreadRelation, SpreadTemplate, TarotPack, TarotQualification, export_sync_batch,
+    import_sync_projection,
 };
 use incipit_session::personal_sync::{IncipitFold, PersonalGraphReplica, SyncRoster};
+use mere::profile::core::ids;
 use muniment::MemoryBackend;
 use personae::{IdentityProvider, InMemoryProvider};
 
@@ -31,14 +33,14 @@ fn selected_sync_round_trips_the_generic_template_before_its_bound_cast() {
             [
                 SpreadRelation::new(
                     "east",
-                    SpreadRelationKind::Questions,
+                    curie(ids::REL_QUESTIONS),
                     "north",
                     "tests the north",
                 ),
                 SpreadRelation::new(
-                    "south",
-                    SpreadRelationKind::NextStep,
                     "east",
+                    curie(ids::REL_NEXT_STEP),
+                    "south",
                     "answers the east",
                 ),
             ],
@@ -94,7 +96,10 @@ fn selected_sync_round_trips_the_generic_template_before_its_bound_cast() {
                 .await
                 .expect("accept signed operation")
         );
-        let projection = bob.projection_with(&IncipitFold).await.expect("project replica");
+        let projection = bob
+            .projection_with(&IncipitFold)
+            .await
+            .expect("project replica");
         let mut target = CleromancyHost::empty(MemoryBackend::new());
         let imported = import_sync_projection(&mut target, &projection, selection)
             .expect("import selected projection");

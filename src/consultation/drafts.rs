@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use super::ConsultationError;
 use crate::{
     AstrologyChart, AstrologyMoment, AstrologyPosition, ContextSnapshot, SpreadPosition,
-    SpreadRelation, SpreadRelationKind, SpreadTemplate,
+    SpreadRelation, SpreadTemplate,
 };
 
 pub const MANUAL_CONTEXT_SCHEMA: &str = "cleromancy.context/manual/v1";
@@ -86,21 +86,16 @@ fn parse_spread_relation(line: &str) -> Result<SpreadRelation, ConsultationError
             "each relationship must use from | relationship | to | label",
         ));
     };
-    let kind = match kind.to_ascii_lowercase().replace('-', "_").as_str() {
-        "supports" => SpreadRelationKind::Supports,
-        "contradicts" => SpreadRelationKind::Contradicts,
-        "questions" => SpreadRelationKind::Questions,
-        "next_step" => SpreadRelationKind::NextStep,
-        "elaborates" => SpreadRelationKind::Elaborates,
-        _ => {
-            return Err(ConsultationError::InvalidSpread(
-                "relationship is supports, contradicts, questions, next_step, or elaborates",
-            ));
-        }
+    // A CURIE (`rel:supports`) or a full IRI naming a core semantic predicate,
+    // stored as its CURIE (declared-lens D36, D41).
+    let Some(predicate) = crate::spread_relation::authored(kind) else {
+        return Err(ConsultationError::InvalidSpread(
+            "relationship is a semantic relation's CURIE, such as rel:supports, or its full IRI",
+        ));
     };
     Ok(SpreadRelation::new(
         from.to_ascii_lowercase(),
-        kind,
+        crate::spread_relation::curie(predicate),
         to.to_ascii_lowercase(),
         *label,
     ))
@@ -191,12 +186,12 @@ fn moment_and_orb(
         (None, None) => AstrologyMoment::global(instant_utc.trim()),
         (Some(latitude), Some(longitude)) => {
             AstrologyMoment::at(instant_utc.trim(), latitude, longitude)
-        }
+        },
         _ => {
             return Err(ConsultationError::InvalidAstrology(
                 "latitude and longitude are both required when either is given",
             ));
-        }
+        },
     };
     let orb = orb_millidegrees
         .trim()

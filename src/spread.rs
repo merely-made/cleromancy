@@ -8,6 +8,9 @@ use thiserror::Error;
 
 use crate::context::canonical_digest;
 use crate::session::ReadingPlacement;
+use crate::spread_relation::{self, LayoutRelation};
+use mere::profile::core::ids;
+use mere::profile::intern::TermId;
 
 pub const THREE_CARD_SPREAD_SCHEMA: &str = "cleromancy.three-card-spread/v1";
 pub const SPREAD_TEMPLATE_SCHEMA: &str = "cleromancy.spread-template/v1";
@@ -40,13 +43,6 @@ impl ThreeCardPosition {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ThreeCardRelationKind {
-    Questions,
-    NextStep,
-}
-
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ThreeCardPlacement {
@@ -59,7 +55,9 @@ pub struct ThreeCardPlacement {
 pub struct ThreeCardRelation {
     pub from: ThreeCardPosition,
     pub to: ThreeCardPosition,
-    pub kind: ThreeCardRelationKind,
+    /// The relation's kind as written: a CURIE, or a name stored before L7
+    /// (declared-lens D36, D40). [`spread_relation::resolve`] reads it.
+    pub kind: String,
     pub label: String,
 }
 
@@ -90,26 +88,57 @@ pub struct SpreadPosition {
     pub label: String,
 }
 
-/// The finite semantic relationship kinds a spread author may state between
-/// positions. They describe the layout, never a discovered card meaning.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum SpreadRelationKind {
-    Supports,
-    Contradicts,
-    Questions,
-    NextStep,
-    Elaborates,
-}
-
-/// One authored relationship between two named positions in a layout.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+/// One authored relationship between two named positions in a layout. It
+/// describes the layout, never a discovered card meaning. Its kind is the
+/// text it was written with, a core semantic predicate's CURIE
+/// (`rel:supports`) or a name stored before L7; identity and canonical order
+/// are computed over that text (declared-lens D36, D40, D41).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SpreadRelation {
     pub from: String,
     pub to: String,
-    pub kind: SpreadRelationKind,
+    pub kind: String,
     pub label: String,
+}
+
+impl SpreadRelation {
+    /// The predicate the kind text names, with its stored direction.
+    pub fn resolved(&self) -> Option<LayoutRelation> {
+        spread_relation::resolve(&self.kind)
+    }
+
+    /// The relation as its predicate reads it: from, to and predicate, the
+    /// stored direction undone for an old `next_step` (D42).
+    pub fn reading(&self) -> Option<(&str, &str, TermId)> {
+        let kind = self.resolved()?;
+        Some(if kind.reversed {
+            (self.to.as_str(), self.from.as_str(), kind.predicate)
+        } else {
+            (self.from.as_str(), self.to.as_str(), kind.predicate)
+        })
+    }
+
+    fn order_key(&self) -> (&str, &str, (usize, &str), &str) {
+        (
+            &self.from,
+            &self.to,
+            spread_relation::order_key(&self.kind),
+            &self.label,
+        )
+    }
+}
+
+impl Ord for SpreadRelation {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.order_key().cmp(&other.order_key())
+    }
+}
+
+impl PartialOrd for SpreadRelation {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
 /// A reusable, content-addressed layout. It contains only explicit authorial
@@ -135,6 +164,37 @@ pub struct Spread {
     pub session_id: String,
 }
 
+/// The fixed layout's two relations, each stated from the earlier card to
+/// the later (declared-lens D42): the tension questions the foundation, and
+/// leads to the next step.
+const THREE_CARD_RELATIONS: [(ThreeCardPosition, ThreeCardPosition, TermId, &str); 2] = [
+    (
+        ThreeCardPosition::Tension,
+        ThreeCardPosition::Foundation,
+        ids::REL_QUESTIONS,
+        "tests the foundation",
+    ),
+    (
+        ThreeCardPosition::Tension,
+        ThreeCardPosition::NextStep,
+        ids::REL_NEXT_STEP,
+        "answers the tension",
+    ),
+];
+
+impl ThreeCardRelation {
+    /// The relation as its predicate reads it: from, to and predicate, the
+    /// stored direction undone for an old `next_step` (D42).
+    pub fn resolved(&self) -> Option<(ThreeCardPosition, ThreeCardPosition, TermId)> {
+        let kind = spread_relation::resolve(&self.kind)?;
+        Some(if kind.reversed {
+            (self.to, self.from, kind.predicate)
+        } else {
+            (self.from, self.to, kind.predicate)
+        })
+    }
+}
+
 impl ThreeCardSpread {
     pub fn new(
         session_id: impl Into<String>,
@@ -155,20 +215,14 @@ impl ThreeCardSpread {
                 })
             })
             .collect::<Result<Vec<_>, SpreadError>>()?;
-        let relations = vec![
-            ThreeCardRelation {
-                from: ThreeCardPosition::Tension,
-                to: ThreeCardPosition::Foundation,
-                kind: ThreeCardRelationKind::Questions,
-                label: "tests the foundation".to_string(),
-            },
-            ThreeCardRelation {
-                from: ThreeCardPosition::NextStep,
-                to: ThreeCardPosition::Tension,
-                kind: ThreeCardRelationKind::NextStep,
-                label: "answers the tension".to_string(),
-            },
-        ];
+        let relations = THREE_CARD_RELATIONS
+            .map(|(from, to, predicate, label)| ThreeCardRelation {
+                from,
+                to,
+                kind: spread_relation::curie(predicate),
+                label: label.to_string(),
+            })
+            .to_vec();
         let id = three_card_spread_id(&session_id, &placements, &relations);
         let spread = Self {
             schema: THREE_CARD_SPREAD_SCHEMA.to_string(),
@@ -205,21 +259,17 @@ impl ThreeCardSpread {
                 ));
             }
         }
-        let expected_relations = vec![
-            ThreeCardRelation {
-                from: ThreeCardPosition::Tension,
-                to: ThreeCardPosition::Foundation,
-                kind: ThreeCardRelationKind::Questions,
-                label: "tests the foundation".to_string(),
-            },
-            ThreeCardRelation {
-                from: ThreeCardPosition::NextStep,
-                to: ThreeCardPosition::Tension,
-                kind: ThreeCardRelationKind::NextStep,
-                label: "answers the tension".to_string(),
-            },
-        ];
-        if self.relations != expected_relations {
+        // Old spreads keep their stored names and direction (D40, D42).
+        let resolved = self
+            .relations
+            .iter()
+            .map(|relation| {
+                relation
+                    .resolved()
+                    .map(|(from, to, predicate)| (from, to, predicate, relation.label.as_str()))
+            })
+            .collect::<Option<Vec<_>>>();
+        if resolved.as_deref() != Some(&THREE_CARD_RELATIONS[..]) {
             return Err(SpreadError::InvalidSpread("authored relations".to_string()));
         }
         if self.id != three_card_spread_id(&self.session_id, &self.placements, &self.relations) {
@@ -241,14 +291,14 @@ impl SpreadPosition {
 impl SpreadRelation {
     pub fn new(
         from: impl Into<String>,
-        kind: SpreadRelationKind,
+        kind: impl Into<String>,
         to: impl Into<String>,
         label: impl Into<String>,
     ) -> Self {
         Self {
             from: from.into(),
             to: to.into(),
-            kind,
+            kind: kind.into(),
             label: label.into(),
         }
     }
@@ -313,6 +363,9 @@ impl SpreadTemplate {
             }
             if relation.label.trim().is_empty() || relation.label.len() > MAX_LABEL_BYTES {
                 return Err(SpreadError::InvalidSpread("relation label".to_string()));
+            }
+            if relation.resolved().is_none() {
+                return Err(SpreadError::InvalidSpread("relation kind".to_string()));
             }
             if !seen_relations.insert(relation) {
                 return Err(SpreadError::InvalidSpread("duplicate relation".to_string()));
@@ -451,3 +504,7 @@ fn is_digest(value: &str) -> bool {
             .bytes()
             .all(|byte| byte.is_ascii_digit() || matches!(byte, b'a'..=b'f'))
 }
+
+#[cfg(test)]
+#[path = "spread/stored_tests.rs"]
+mod stored_tests;
