@@ -30,6 +30,7 @@ mod appearance_host;
 mod appearance_tests;
 mod appearance_view;
 mod fonts;
+mod placement;
 mod scenario_driver;
 
 use appearance_view::{ApplicationUi, Child};
@@ -48,12 +49,16 @@ pub fn run(data_root: &Path) -> Result<(), String> {
     let consultation =
         ConsultationUi::with_ontology_directory(empty_catalog(), directory.as_deref())
             .map_err(|error| format!("load reading ontology: {error}"))?;
-    let state = Rc::new(RefCell::new(NativeState::new(scenario::load())));
+    let scenario = scenario::load();
+    let placement_path = scenario.is_none().then(|| data_root.join("window.json"));
+    let initial_geometry = placement_path.as_deref().and_then(placement::load);
+    let state = Rc::new(RefCell::new(NativeState::new(scenario)));
     let init_state = state.clone();
     let (selection, library) = appearance::paths(data_root);
     let appearance = appearance::AppearanceState::load(selection, library, data_root.to_path_buf());
     let options = HostOptions {
         title: "Cleromancy".to_string(),
+        initial_geometry,
         initial_logical_size: (1160.0, 760.0),
         window_frame: WindowFrame::App,
         ..Default::default()
@@ -87,7 +92,17 @@ pub fn run(data_root: &Path) -> Result<(), String> {
                 images: Vec::new(),
             }
         },
-        hooks(state),
+        {
+            let mut hooks = hooks(state);
+            if let Some(path) = placement_path {
+                hooks = hooks.save_window_placement_on_exit(move |geometry| {
+                    if let Err(error) = placement::save(&path, geometry) {
+                        eprintln!("Cleromancy could not save its window placement: {error}");
+                    }
+                });
+            }
+            hooks
+        },
     )
     .map_err(|error| format!("run Cleromancy native host: {error}"))
 }
