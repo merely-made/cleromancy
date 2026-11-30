@@ -280,7 +280,9 @@ fn editor(state: &ApplicationUi) -> Child {
     )];
     children.extend(notices(state, "cleromancy-editor-notice"));
     children.push(Box::new(lens(
-        |workshop: &mut tabard_workshop::WorkshopState| tabard_workshop::workshop_view(workshop),
+        |workshop: &mut tabard_workshop::WorkshopState| {
+            tabard_workshop::embedded_workshop_view(workshop)
+        },
         |state: &mut ApplicationUi| &mut state.appearance.workshop,
     )));
     Box::new(el("div", children).attr("class", "cleromancy-editor"))
