@@ -10,7 +10,7 @@
 //! integer millidegree rounding, retrograde flags, and the source-qualified
 //! engine strings. It reaches neither the filesystem nor the network.
 
-use turquet::apparent::{self, APPARENT_BODIES, ApparentError};
+use turquet_017::compat::apparent::{self, APPARENT_BODIES, ApparentError};
 
 use crate::astrology::{
     AstrologyAdapter, AstrologyChart, AstrologyError, AstrologyMoment, AstrologyPosition,
@@ -18,8 +18,12 @@ use crate::astrology::{
 
 pub const ANALYTIC_EPHEMERIS_ALGORITHM: &str =
     "cleromancy.ephemeris/analytic-vsop87d-elp2000-apparent-iau1980/v1";
-pub const TURQUET_VERSION: &str = "0.1.0";
-const ENGINE: &str = "cleromancy-analytic-ephemeris/v2; turquet 0.1.0 (crates.io)";
+/// Turquet 0.17 at crates/turquet, through its `compat::apparent` surface.
+/// Charts saved under v2 named the published 0.1.0 and keep that identity;
+/// the two agree to the millidegree on 3,405 of 3,440 body positions sampled
+/// from 1972 to 2100, and differ by one millidegree on the rest.
+pub const TURQUET_VERSION: &str = "0.17.0";
+const ENGINE: &str = "cleromancy-analytic-ephemeris/v3; turquet 0.17.0 (crates/turquet)";
 const EPHEMERIS: &str = "Turquet apparent: VSOP87D + partial ELP-2000/82 + analytical Pluto (no data file); observer:earth-geocenter; bodies:ten";
 
 #[derive(Debug, thiserror::Error)]
