@@ -158,7 +158,7 @@ kernel = { package = "incipit-graph", git = "https://github.com/merely-made/grap
 # The resident task set the app door used to export (Mere 8f26d9629 moved it here).
 armillary = { git = "https://github.com/merely-made/armillary.git", branch = "main" }
 async-trait = "0.1"
-castellan = { git = "https://github.com/merely-made/dramatis.git", branch = "main", features = ["keeper"] }
+castellan = { git = "https://github.com/merely-made/dramatis.git", branch = "main", features = ["keeper", "test-support"] }
 mere-resident = { git = "https://github.com/merely-made/graphshell.git", branch = "main", default-features = false, features = ["in-process-custody"] }
 tempfile = "3"
 # The authority guest tests sign the component into the pack the owner reviews.
@@ -200,7 +200,6 @@ portolan = { git = "https://github.com/merely-made/eidetic.git", branch = "main"
 quadstore = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 eidetic = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 esp = { git = "https://github.com/merely-made/distillery.git", branch = "main" }
-luggage = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 servitor = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 stickleback = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 muniment = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }

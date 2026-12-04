@@ -10,6 +10,9 @@
 //! The test harness reads durable bytes as evidence; the attached application uses only
 //! admitted carrier requests.
 
+#[allow(dead_code)]
+#[path = "common/fixture_wallet.rs"]
+mod fixture_wallet;
 mod common {
     #[allow(dead_code)]
     pub mod authority_pack {
@@ -103,6 +106,10 @@ fn identity() -> Arc<dyn dramatis_resident::custody_host::ResidentCustody> {
         None,
         VaultProtectionView::Ephemeral,
     ))
+}
+/// The custody an embedded attachment builds from `identity()`.
+fn custody(shared_root: &Path, persona: PersonaId) -> mere_resident::reservoir_custody::ReservoirCustody {
+    mere_resident::reservoir_custody::ReservoirCustody::new(identity(), shared_root.to_path_buf(), persona)
 }
 struct Process {
     child: Child,
@@ -231,6 +238,7 @@ fn durable_files_for(root: &Path, domain: &str) -> BTreeMap<PathBuf, Vec<u8>> {
 async fn published_divination_authority_survives_three_real_resident_owner_processes() {
     let root = tempfile::tempdir().unwrap();
     install_divination_guest(root.path(), persona());
+    crate::fixture_wallet::provision(root.path(), persona());
     let unusable = root.path().join("no-client-store");
     std::fs::write(&unusable, b"client cannot open a private store").unwrap();
     for (phase, mode) in ["embedded", "daemon", "embedded"].into_iter().enumerate() {
@@ -300,6 +308,7 @@ async fn child_serves_the_divination_domain() {
         return;
     };
     let config = options(Path::new(&root), &address);
+    fixture_wallet::unlock(&config.shared_root);
     let registered = Arc::new(AtomicBool::new(false));
     let mut daemon = None;
     let mut attached = if mode == "embedded" {
@@ -315,7 +324,7 @@ async fn child_serves_the_divination_domain() {
         .await
         .unwrap()
     } else {
-        let reservoir = ResidentReservoir::open(&config.shared_root, config.persona)
+        let reservoir = ResidentReservoir::open(&config.shared_root, custody(&config.shared_root, config.persona))
             .await
             .unwrap();
         let catalog = AppEndpointCatalog::new(ResidentEndpointCatalog::new());
@@ -334,7 +343,7 @@ async fn child_serves_the_divination_domain() {
         let routes = routes.with_resident_defaults().unwrap();
         registered.store(true, Ordering::SeqCst);
         routes.load_access(&reservoir).await.unwrap();
-        for mere in reservoir.meres().await {
+        for mere in reservoir.meres().await.unwrap() {
             routes.serve(&mere).await.unwrap();
         }
         catalog
@@ -397,7 +406,7 @@ async fn child_serves_the_divination_domain() {
             .await;
         drop(reservoir);
     }
-    ResidentReservoir::open(&config.shared_root, config.persona)
+    ResidentReservoir::open(&config.shared_root, custody(&config.shared_root, config.persona))
         .await
         .unwrap();
     println!(

@@ -16,6 +16,7 @@ pub(super) async fn owner_replay(
 ) {
     let root = tempfile::tempdir().unwrap();
     install_divination_guest(root.path(), persona());
+    crate::fixture_wallet::provision(root.path(), persona());
     let unusable = root.path().join("no-attached-client-store");
     std::fs::write(
         &unusable,

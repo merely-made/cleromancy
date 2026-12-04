@@ -7,6 +7,9 @@
 //! owner-approved guest installed, and checks that two applications share admitted natal
 //! readings and that a tampered record, a re-sealed result or a changed rule is refused.
 
+#[allow(dead_code)]
+#[path = "common/fixture_wallet.rs"]
+mod fixture_wallet;
 mod common {
     #[allow(dead_code)]
     pub mod authority_pack {
@@ -40,6 +43,22 @@ use uuid::Uuid;
 
 const DOMAIN: &str = "divination";
 
+/// Reservoir custody over an ephemeral in-memory vault.
+fn custody(shared_root: &std::path::Path) -> mere_resident::reservoir_custody::ReservoirCustody {
+    use castellan::custody::{IdentityVault, InMemoryStorage, Profile};
+    let profile = Profile::new(
+        personae::ProfileId("natal-fixture".into()),
+        "Natal fixture",
+        personae::Ed25519Keypair::from_seed([0x4e; 32]),
+    );
+    let host = Arc::new(castellan::authority::PersonaeHost::new(
+        IdentityVault::with_profile(InMemoryStorage::new(), profile),
+        None,
+        dramatis::view::VaultProtectionView::Ephemeral,
+    ));
+    mere_resident::reservoir_custody::ReservoirCustody::new(host, shared_root.to_path_buf(), persona())
+}
+
 fn persona() -> PersonaId {
     PersonaId::from_uuid(Uuid::from_u128(0x4e41_5441_4c))
 }
@@ -69,7 +88,8 @@ impl Fixture {
 async fn fixture() -> Fixture {
     let root = tempfile::tempdir().unwrap();
     install_divination_guest(root.path(), persona());
-    let reservoir = ResidentReservoir::open(root.path(), persona()).await.unwrap();
+    crate::fixture_wallet::provision(root.path(), persona());
+    let reservoir = ResidentReservoir::open(root.path(), custody(root.path())).await.unwrap();
     let catalog = AppEndpointCatalog::new(ResidentEndpointCatalog::new());
     let grants = AppRouteGrants::new(AllowedAppRoutes::none());
     let declaration = mere_resident::resident_reservoir::mere_client_declaration();
@@ -491,7 +511,7 @@ async fn natal_aspects_authority_admits_cross_app_and_refuses_resealed_results_a
         cleromancy::CleromancyHost::candidate(current.clone().into_graph().unwrap())
             .unwrap();
     assert_eq!(host.natal_readings().unwrap(), vec![record.clone()]);
-    let mere = fixture.reservoir.meres().await.remove(0);
+    let mere = fixture.reservoir.meres().await.unwrap().remove(0);
     let sessions = mere_dir(fixture._root.path(), persona(), mere.id).join("sessions");
     let product_snapshot = graph(&mut product);
     let product_current = disclosed_graph(&mut product, &product_snapshot);

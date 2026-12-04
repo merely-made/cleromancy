@@ -1,5 +1,8 @@
 // Copyright 2026 Mark AB (markik)
 // SPDX-License-Identifier: MIT OR Apache-2.0
+#[allow(dead_code)]
+#[path = "common/fixture_wallet.rs"]
+mod fixture_wallet;
 use incipit_session::IncipitSessions;
 use castellan::{
     authority::PersonaeHost,
@@ -32,6 +35,9 @@ async fn neighboring_preview_requires_its_own_live_grant_and_clears_on_revocatio
         .prefix("c4-grant-")
         .tempdir_in("/tmp")
         .unwrap();
+    #[cfg(windows)]
+    let endpoint = format!(r"\\.\pipe\cleromancy-c4-{}", uuid::Uuid::new_v4());
+    #[cfg(not(windows))]
     let endpoint = root.path().join("door.sock").to_string_lossy().to_string();
     let persona = PersonaId::from_uuid("00000000-0000-0000-0000-0000c4202610".parse().unwrap());
     let owner = AppId::new("owner-fixture");
@@ -91,7 +97,21 @@ async fn neighboring_preview_requires_its_own_live_grant_and_clears_on_revocatio
         session.flush(SystemTime::now()).await.unwrap();
         mere
     };
-    let reservoir = ResidentReservoir::open(root.path(), persona)
+    let identity = Arc::new(PersonaeHost::new(
+        IdentityVault::with_profile(
+            InMemoryStorage::new(),
+            Profile::new(
+                ProfileId("c4-public".into()),
+                "C4 public fixture",
+                Ed25519Keypair::from_seed([0xc4; 32]),
+            ),
+        ),
+        None,
+        VaultProtectionView::Ephemeral,
+    ));
+    fixture_wallet::provision(root.path(), persona);
+    let keys = mere_resident::reservoir_custody::ReservoirCustody::new(identity.clone(), root.path().into(), persona);
+    let reservoir = ResidentReservoir::open(root.path(), keys)
         .await
         .unwrap();
     let catalog = AppEndpointCatalog::new(ResidentEndpointCatalog::new());
@@ -117,18 +137,6 @@ async fn neighboring_preview_requires_its_own_live_grant_and_clears_on_revocatio
         .update(|catalog| reservoir.register(catalog, Some(routes.clone())))
         .await
         .unwrap();
-    let identity = Arc::new(PersonaeHost::new(
-        IdentityVault::with_profile(
-            InMemoryStorage::new(),
-            Profile::new(
-                ProfileId("c4-public".into()),
-                "C4 public fixture",
-                Ed25519Keypair::from_seed([0xc4; 32]),
-            ),
-        ),
-        None,
-        VaultProtectionView::Ephemeral,
-    ));
     let tasks = ResidentTasks::new();
     let scope = tasks.clone();
     let address = endpoint.clone();
