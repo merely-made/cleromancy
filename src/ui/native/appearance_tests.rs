@@ -287,18 +287,15 @@ fn neutral_workshop_headings_remain_readable_inside_dark_and_authored_hosts() {
         action(&mut host, "edit-appearance");
         for (width, height) in [(1160.0, 760.0), (420.0, 1000.0)] {
             host.layout_at(width, height);
-            let header = host.with_dom(|dom| {
-                let workshop =
-                    taproot::matching_classes(dom, &Selector::class("tabard-workshop"))[0];
-                dom.dom_children(workshop)
-                    .find(|node| dom.has_class(*node, "cambium-title-bar"))
-                    .expect("shared workshop title bar")
+            let bars = host.with_dom(|dom| {
+                taproot::matching_classes(dom, &Selector::class("cambium-title-bar"))
             });
+            assert_eq!(bars.len(), 1, "the application owns the window title");
+            assert!(host.visible_rect(bars[0]).is_some());
             let editor = host.with_dom(|dom| {
                 taproot::matching_classes(dom, &Selector::class("theme-editor"))[0]
             });
             for (container, label, background) in [
-                ("brand-title", "Tabard", header),
                 ("workspace-pane-heading", "Your theme", editor),
                 ("control-group", "Seed colours", editor),
             ] {
@@ -435,10 +432,7 @@ fn focus_selector(host: &mut Host, selector: Selector) {
     panic!("font control unreachable: {selector:?}");
 }
 
-#[test]
-fn shared_mere_and_focused_reading_share_the_ordinary_wide_viewport() {
-    let dir = tempfile::tempdir().unwrap();
-    let mut host = mounted(&dir);
+fn present_test_reading(host: &mut Host) {
     let mut consultation = crate::Consultation::new(
         crate::CleromancyHost::candidate(kernel::graph::Graph::new()).unwrap(),
     );
@@ -454,6 +448,15 @@ fn shared_mere_and_focused_reading_share_the_ordinary_wide_viewport() {
     let catalog = consultation.catalog().unwrap();
     host.update(|state| {
         state.consultation.present_reading(catalog, detail);
+    });
+}
+
+#[test]
+fn shared_mere_and_focused_reading_share_the_ordinary_wide_viewport() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut host = mounted(&dir);
+    present_test_reading(&mut host);
+    host.update(|state| {
         state.mere.width = 420;
         state.mere.height = 718;
         state.mere.wide = true;
@@ -565,3 +568,28 @@ mod lifecycle;
 
 #[path = "appearance_tests/fonts.rs"]
 mod fonts;
+
+#[test]
+fn scrolling_consultation_keeps_window_controls_stationary() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut host = mounted(&dir);
+    present_test_reading(&mut host);
+    host.layout_at(680.0, 420.0);
+    let find = |class| {
+        host.with_dom(|dom| taproot::matching_classes(dom, &Selector::class(class))[0])
+    };
+    let bar = find("cambium-title-bar");
+    let header = find("app-header");
+    let before = host.painted_rect(bar).unwrap();
+    let content_y = host.painted_rect(header).unwrap().1;
+    host.move_to(340.0, 240.0);
+    host.wheel(0.0, 180.0);
+    assert!(host.painted_rect(header).unwrap().1 < content_y);
+    assert_eq!(host.visible_rect(bar), Some(before));
+    for _ in 0..12 {
+        host.wheel(0.0, 600.0);
+    }
+    assert_eq!(host.visible_rect(bar), Some(before));
+    action(&mut host, "toggle-appearance");
+    assert!(host.state().appearance.open);
+}

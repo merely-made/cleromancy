@@ -78,7 +78,7 @@ pub(super) fn root(state: &ApplicationUi, captions: Child) -> Child {
         ),
         captions,
     );
-    let mut children = vec![chrome];
+    let mut children = Vec::new();
     if state.appearance.editor_open {
         children.push(editor(state));
     } else {
@@ -111,7 +111,16 @@ pub(super) fn root(state: &ApplicationUi, captions: Child) -> Child {
             )));
         }
     }
-    Box::new(el("div", children).attr("class", "cleromancy-desktop"))
+    Box::new(
+        el(
+            "div",
+            (
+                chrome,
+                el("div", children).attr("class", "cambium-window-body cleromancy-body"),
+            ),
+        )
+        .attr("class", "cambium-window cleromancy-desktop"),
+    )
 }
 
 fn notices(state: &ApplicationUi, class: &str) -> Vec<Child> {
@@ -213,7 +222,7 @@ fn panel(state: &ApplicationUi) -> Child {
     if state.appearance.authoring_available {
         children.push(Box::new(
             button(
-                "Edit themes…",
+                "Edit themesâ€¦",
                 |state: &mut ApplicationUi, _: PointerClick| {
                     state.appearance.notice = state.appearance.begin_edit().err();
                 },
@@ -230,7 +239,7 @@ fn panel(state: &ApplicationUi) -> Child {
     for message in state.appearance.font_diagnostics() {
         children.push(Box::new(el("p", text(message)).attr("role", "status")));
     }
-    children.push(Box::new(el("p", text("Bundled: IBM Plex Mono and Source Serif 4. Choose… lists the families available here.")).attr("class", "cleromancy-font-inventory")));
+    children.push(Box::new(el("p", text("Bundled: IBM Plex Mono and Source Serif 4. Chooseâ€¦ lists the families available here.")).attr("class", "cleromancy-font-inventory")));
     children.push(Box::new(
         button(
             "Reload theme library",
@@ -290,7 +299,8 @@ fn editor(state: &ApplicationUi) -> Child {
 
 pub(super) const CHROME_CSS: &str = "
 .cleromancy-desktop { display:flex;flex-direction:column;height:100vh;min-height:0;overflow:hidden;color:var(--tabard-color-text,#f1ede4);background:var(--tabard-color-bg,#181714);font-family:var(--tabard-font-interface,sans-serif); }
-.cleromancy-desktop > .cleromancy-consultation { flex:1;min-height:0;overflow:auto; }
+.cleromancy-body { display:flex;flex-direction:column; }
+.cleromancy-body > .cleromancy-consultation { flex:1;min-height:0;overflow:auto; }
 .cleromancy-header-actions { display:flex;align-items:center;gap:8px; }
 .cleromancy-header-actions button { margin:0;padding:6px 10px; }
 .cleromancy-mere-workspace { display:flex;flex:1;min-height:0;overflow:hidden; }
