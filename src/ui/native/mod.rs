@@ -306,6 +306,7 @@ fn apply_mere_publication(
         state.mere.view.focused = None;
         state.mere.view.hovered = None;
     }
+    state.mere.has_publication = true;
     state.mere.model = model;
     if state.mere.view.focused.as_ref().is_some_and(|key| {
         !state

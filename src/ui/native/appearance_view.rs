@@ -17,6 +17,7 @@ pub(super) const MERE_LEAF: u64 = 0x434c45524d455245;
 
 #[derive(Default)]
 pub(super) struct MereUi {
+    pub has_publication: bool,
     pub model: mere_view::MereViewModel,
     pub view: mere_view::MereViewState,
     pub open: bool,
@@ -53,8 +54,19 @@ pub(super) fn root(state: &ApplicationUi, captions: Child) -> Child {
             el(
                 "div",
                 vec![
+                    cambium_genet_winit_host::mere_button(|state: &ApplicationUi| {
+                        if state.appearance.editor_open || !state.mere.has_publication {
+                            return None;
+                        }
+                        let graph = state.mere.model.sessions.iter().find(|s| s.attached && !s.trashed);
+                        Some(cambium::MereFocus {
+                            domain: "divination".into(),
+                            mere_id: state.mere.model.mere_id.map(|id| id.to_string()),
+                            graph: graph.map(|s| s.id.as_uuid().to_string()),
+                        })
+                    }),
                     Box::new(
-                        button("Mere", |state: &mut ApplicationUi, _: PointerClick| {
+                        button("Graph workspace", |state: &mut ApplicationUi, _: PointerClick| {
                             state.mere.open = !state.mere.open;
                         })
                         .attr("data-action", "toggle-mere")
