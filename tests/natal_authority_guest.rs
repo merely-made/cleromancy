@@ -39,7 +39,6 @@ use mere_resident::resident_reservoir::{
 use ostiary::app_admission::AppId;
 use personae::PersonaId;
 use sceno::InstanceId;
-use uuid::Uuid;
 
 const DOMAIN: &str = "divination";
 
@@ -49,7 +48,7 @@ fn custody(shared_root: &std::path::Path) -> mere_resident::reservoir_custody::R
     let profile = Profile::new(
         personae::ProfileId("natal-fixture".into()),
         "Natal fixture",
-        personae::Ed25519Keypair::from_seed([0x4e; 32]),
+        personae::Ed25519Keypair::from_seed(MASTER_SEED),
     );
     let host = Arc::new(castellan::authority::PersonaeHost::new(
         IdentityVault::with_profile(InMemoryStorage::new(), profile),
@@ -59,8 +58,10 @@ fn custody(shared_root: &std::path::Path) -> mere_resident::reservoir_custody::R
     mere_resident::reservoir_custody::ReservoirCustody::new(host, shared_root.to_path_buf(), persona())
 }
 
+const MASTER_SEED: [u8; 32] = [0x4e; 32];
+
 fn persona() -> PersonaId {
-    PersonaId::from_uuid(Uuid::from_u128(0x4e41_5441_4c))
+    fixture_wallet::chain_root(MASTER_SEED).persona_id()
 }
 
 fn context(app: &str) -> AdmittedEndpointContext {
@@ -88,7 +89,7 @@ impl Fixture {
 async fn fixture() -> Fixture {
     let root = tempfile::tempdir().unwrap();
     install_divination_guest(root.path(), persona());
-    crate::fixture_wallet::provision(root.path(), persona());
+    crate::fixture_wallet::provision(root.path(), fixture_wallet::chain_root(MASTER_SEED));
     let reservoir = ResidentReservoir::open(root.path(), custody(root.path())).await.unwrap();
     let catalog = AppEndpointCatalog::new(ResidentEndpointCatalog::new());
     let grants = AppRouteGrants::new(AllowedAppRoutes::none());

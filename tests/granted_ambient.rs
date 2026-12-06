@@ -20,7 +20,7 @@ use dramatis::view::VaultProtectionView;
 use armillary::tasks::ResidentTasks;
 use graphshell_host::endpoint_catalog::ResidentEndpointCatalog;
 use pandect::{Author, DomainId, ReservoirStore, open_mere_backend, open_reservoir_backend};
-use personae::{Ed25519Keypair, PersonaId, ProfileId};
+use personae::{Ed25519Keypair, ProfileId};
 use std::{
     sync::Arc,
     time::{Duration, SystemTime},
@@ -39,7 +39,9 @@ async fn neighboring_preview_requires_its_own_live_grant_and_clears_on_revocatio
     let endpoint = format!(r"\\.\pipe\cleromancy-c4-{}", uuid::Uuid::new_v4());
     #[cfg(not(windows))]
     let endpoint = root.path().join("door.sock").to_string_lossy().to_string();
-    let persona = PersonaId::from_uuid("00000000-0000-0000-0000-0000c4202610".parse().unwrap());
+    const MASTER_SEED: [u8; 32] = [0xc4; 32];
+    let owner_root = fixture_wallet::chain_root(MASTER_SEED);
+    let persona = owner_root.persona_id();
     let owner = AppId::new("owner-fixture");
     let app = AppId::new("cleromancy");
     let author = Author::person(persona.as_uuid().to_string()).via("owner-fixture");
@@ -103,13 +105,13 @@ async fn neighboring_preview_requires_its_own_live_grant_and_clears_on_revocatio
             Profile::new(
                 ProfileId("c4-public".into()),
                 "C4 public fixture",
-                Ed25519Keypair::from_seed([0xc4; 32]),
+                Ed25519Keypair::from_seed(MASTER_SEED),
             ),
         ),
         None,
         VaultProtectionView::Ephemeral,
     ));
-    fixture_wallet::provision(root.path(), persona);
+    fixture_wallet::provision(root.path(), owner_root);
     let keys = mere_resident::reservoir_custody::ReservoirCustody::new(identity.clone(), root.path().into(), persona);
     let reservoir = ResidentReservoir::open(root.path(), keys)
         .await

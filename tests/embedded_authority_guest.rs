@@ -72,8 +72,10 @@ impl dramatis_resident::startup_vault::Prompt for NoLocalPrompt {
     }
 }
 
+const MASTER_SEED: [u8; 32] = [0x35; 32];
+
 fn persona() -> PersonaId {
-    PersonaId::from_uuid(Uuid::from_u128(0x5633_5635))
+    fixture_wallet::chain_root(MASTER_SEED).persona_id()
 }
 fn endpoint() -> String {
     #[cfg(windows)]
@@ -100,7 +102,7 @@ fn identity() -> Arc<dyn dramatis_resident::custody_host::ResidentCustody> {
             Profile::new(
                 ProfileId("v35-fixture".into()),
                 "V3/V5 fixture",
-                Ed25519Keypair::from_seed([0x35; 32]),
+                Ed25519Keypair::from_seed(MASTER_SEED),
             ),
         ),
         None,
@@ -238,7 +240,7 @@ fn durable_files_for(root: &Path, domain: &str) -> BTreeMap<PathBuf, Vec<u8>> {
 async fn published_divination_authority_survives_three_real_resident_owner_processes() {
     let root = tempfile::tempdir().unwrap();
     install_divination_guest(root.path(), persona());
-    crate::fixture_wallet::provision(root.path(), persona());
+    crate::fixture_wallet::provision(root.path(), fixture_wallet::chain_root(MASTER_SEED));
     let unusable = root.path().join("no-client-store");
     std::fs::write(&unusable, b"client cannot open a private store").unwrap();
     for (phase, mode) in ["embedded", "daemon", "embedded"].into_iter().enumerate() {
