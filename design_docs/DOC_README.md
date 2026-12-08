@@ -131,6 +131,12 @@ All archived (landed) in `archive_docs/2026-11-01/`.
 
 The active engine and shared sky consolidation are indexed above. Product milestone plans below remain archived in `archive_docs/2026-11-01/`.
 
+- [Astrology gaps](2026-12-08_astrology_gaps_plan.md): plan, 2026-12-08;
+  closes the nine natal and Turquet gaps (date range and civil time, unknown
+  birth time, chart points, aspects, timing techniques, sidereal zodiac, house
+  systems, place lookup, fixed stars) behind a new natal v2 record, with v1
+  replay frozen.
+
 - [A13 astrology facts](archive_docs/2026-11-01/2026-08-04_a13_astrology_facts.md): positions to
   source-qualified placements and aspects.
 - [A14 astrology adapter graph](archive_docs/2026-11-01/2026-08-04_a14_astrology_adapter_graph.md):
