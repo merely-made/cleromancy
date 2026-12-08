@@ -1,0 +1,5914 @@
+[
+  {
+    "aspects": {
+      "method": "cleromancy.natal-aspects/shortest-longitude-inclusive-orbs/v1",
+      "outcome": {
+        "kind": "unavailable",
+        "reason": "An exact resolved natal chart is required for aspects; none were invented."
+      },
+      "rules": {
+        "conjunction_millidegrees": 8000,
+        "opposition_millidegrees": 8000,
+        "sextile_millidegrees": 4000,
+        "square_millidegrees": 6000,
+        "trine_millidegrees": 6000
+      },
+      "schema": "cleromancy.natal-aspects/v1"
+    },
+    "birth": {
+      "facts": {
+        "date": {
+          "day": 15,
+          "month": 6,
+          "year": 1990
+        },
+        "place": {
+          "label": "Public synthetic coordinate fixture",
+          "latitude_microdegrees": 40712800,
+          "longitude_microdegrees": -74006000,
+          "precision": "Public synthetic"
+        },
+        "schema": "dramatis.birth-facts/v1",
+        "source": {
+          "label": "Public synthetic birth fixture",
+          "reference": null
+        },
+        "subject": {
+          "Profile": {
+            "id": "synthetic-subject"
+          }
+        },
+        "time": "Unknown",
+        "timezone": "America/New_York"
+      },
+      "resource": {
+        "domain": "personal-facts",
+        "id": "mere://personal-facts/birth/5aebd50c438f1cfdd2b5fd1972f30b8f105eb279c906cd54c19c30eb8f7a29c5",
+        "revision": "5aebd50c438f1cfdd2b5fd1972f30b8f105eb279c906cd54c19c30eb8f7a29c5"
+      }
+    },
+    "created_at_ms": 1792149302000,
+    "fold": "refuse",
+    "houses": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "method": "cleromancy.natal-houses/turquet-tropical-iau2006-2000a/v1",
+      "outcome": {
+        "kind": "unavailable",
+        "reason": "An exact resolved birth time is required for houses and ascendant; none were invented."
+      },
+      "schema": "cleromancy.natal-houses/v1",
+      "supplier": "Turquet 0.17.0@e2f65c021a6bf744ab5fe77121e0441a46b47306",
+      "system": "whole_sign",
+      "ut1_minus_utc_milliseconds": 0
+    },
+    "id": "1d8f7c8d8e5dd8c6eb3103fcefe1000db50562a1811228867313dfbb7966c287",
+    "nonce": "0000000000000000000000000000000b",
+    "orb_millidegrees": 1000,
+    "outcome": {
+      "kind": "unavailable",
+      "reason": "Birth time is unknown. No exact chart, houses or rising sign were invented."
+    },
+    "persona": "acting-persona",
+    "question": "How might I reflect on this occasion?",
+    "schema": "cleromancy.natal-reading/v1",
+    "subject_label": "Other synthetic person",
+    "supplement": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "house_system": "placidus",
+      "houses": {
+        "kind": "unavailable",
+        "reason": "An exact resolved birth time is required for houses and ascendant."
+      },
+      "motion": {
+        "kind": "unavailable",
+        "reason": "An exact resolved birth time is required for apparent longitudinal motion."
+      },
+      "observed_values": null,
+      "orientation": null,
+      "orientation_digest": null,
+      "schema": "cleromancy.natal-supplement/v1",
+      "supplier": "Turquet 0.17.0@8e3755bbd0d40343eb4750b072801c941ff32802"
+    }
+  },
+  {
+    "aspects": {
+      "method": "cleromancy.natal-aspects/shortest-longitude-inclusive-orbs/v1",
+      "outcome": {
+        "kind": "unavailable",
+        "reason": "An exact resolved natal chart is required for aspects; none were invented."
+      },
+      "rules": {
+        "conjunction_millidegrees": 8000,
+        "opposition_millidegrees": 8000,
+        "sextile_millidegrees": 4000,
+        "square_millidegrees": 6000,
+        "trine_millidegrees": 6000
+      },
+      "schema": "cleromancy.natal-aspects/v1"
+    },
+    "birth": {
+      "facts": {
+        "date": {
+          "day": 15,
+          "month": 6,
+          "year": 1990
+        },
+        "place": {
+          "label": "Public synthetic coordinate fixture",
+          "latitude_microdegrees": 40712800,
+          "longitude_microdegrees": -74006000,
+          "precision": "Public synthetic"
+        },
+        "schema": "dramatis.birth-facts/v1",
+        "source": {
+          "label": "Public synthetic birth fixture",
+          "reference": null
+        },
+        "subject": {
+          "Profile": {
+            "id": "synthetic-subject"
+          }
+        },
+        "time": {
+          "Approximate": {
+            "hour": 12,
+            "minute": 0,
+            "second": 0,
+            "uncertainty_seconds": 3600
+          }
+        },
+        "timezone": "America/New_York"
+      },
+      "resource": {
+        "domain": "personal-facts",
+        "id": "mere://personal-facts/birth/33c77f74c39ca14c23778c4949782f857ea50f72389a69413e3b8984d8dccf8c",
+        "revision": "33c77f74c39ca14c23778c4949782f857ea50f72389a69413e3b8984d8dccf8c"
+      }
+    },
+    "created_at_ms": 1792149302000,
+    "fold": "refuse",
+    "houses": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "method": "cleromancy.natal-houses/turquet-tropical-iau2006-2000a/v1",
+      "outcome": {
+        "kind": "unavailable",
+        "reason": "An exact resolved birth time is required for houses and ascendant; none were invented."
+      },
+      "schema": "cleromancy.natal-houses/v1",
+      "supplier": "Turquet 0.17.0@e2f65c021a6bf744ab5fe77121e0441a46b47306",
+      "system": "whole_sign",
+      "ut1_minus_utc_milliseconds": 0
+    },
+    "id": "981e00499a9c64d45d043156e3d8f3a1b46006b6e9a5ad0aefe901b922467278",
+    "nonce": "0000000000000000000000000000000c",
+    "orb_millidegrees": 1000,
+    "outcome": {
+      "kind": "unavailable",
+      "reason": "Birth time is approximate. This first natal edition requires exact time; no exact chart was invented."
+    },
+    "persona": "acting-persona",
+    "question": "How might I reflect on this occasion?",
+    "schema": "cleromancy.natal-reading/v1",
+    "subject_label": "Other synthetic person",
+    "supplement": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "house_system": "placidus",
+      "houses": {
+        "kind": "unavailable",
+        "reason": "An exact resolved birth time is required for houses and ascendant."
+      },
+      "motion": {
+        "kind": "unavailable",
+        "reason": "An exact resolved birth time is required for apparent longitudinal motion."
+      },
+      "observed_values": null,
+      "orientation": null,
+      "orientation_digest": null,
+      "schema": "cleromancy.natal-supplement/v1",
+      "supplier": "Turquet 0.17.0@8e3755bbd0d40343eb4750b072801c941ff32802"
+    }
+  },
+  {
+    "birth": {
+      "facts": {
+        "date": {
+          "day": 15,
+          "month": 6,
+          "year": 1990
+        },
+        "place": {
+          "label": "Public synthetic coordinate fixture",
+          "latitude_microdegrees": 40712800,
+          "longitude_microdegrees": -74006000,
+          "precision": "Public synthetic"
+        },
+        "schema": "dramatis.birth-facts/v1",
+        "source": {
+          "label": "Public synthetic birth fixture",
+          "reference": null
+        },
+        "subject": {
+          "Profile": {
+            "id": "synthetic-subject"
+          }
+        },
+        "time": {
+          "Known": {
+            "hour": 10,
+            "minute": 0,
+            "second": 0
+          }
+        },
+        "timezone": null
+      },
+      "resource": {
+        "domain": "personal-facts",
+        "id": "mere://personal-facts/birth/6796163f86001c71adccc736c434b5dc86e619f3fff7f5e0d4d1c916021ad67f",
+        "revision": "6796163f86001c71adccc736c434b5dc86e619f3fff7f5e0d4d1c916021ad67f"
+      }
+    },
+    "created_at_ms": 1792149302000,
+    "fold": "refuse",
+    "houses": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "method": "cleromancy.natal-houses/turquet-tropical-iau2006-2000a/v1",
+      "outcome": {
+        "kind": "unavailable",
+        "reason": "An exact resolved birth time is required for houses and ascendant; none were invented."
+      },
+      "schema": "cleromancy.natal-houses/v1",
+      "supplier": "Turquet 0.17.0@e2f65c021a6bf744ab5fe77121e0441a46b47306",
+      "system": "equal",
+      "ut1_minus_utc_milliseconds": 0
+    },
+    "id": "55bed4e880207846ff22178da1e87babf65396dc9c98e630d21dfcb9eedc4b29",
+    "nonce": "0000000000000000000000000000000d",
+    "orb_millidegrees": 1000,
+    "outcome": {
+      "kind": "unavailable",
+      "reason": "An explicit IANA timezone is needed to resolve the civil birth time."
+    },
+    "persona": "acting-persona",
+    "question": "How might I reflect on this occasion?",
+    "schema": "cleromancy.natal-reading/v1",
+    "subject_label": "Other synthetic person"
+  },
+  {
+    "aspects": {
+      "method": "cleromancy.natal-aspects/shortest-longitude-inclusive-orbs/v1",
+      "outcome": {
+        "chart_digest": "d297553dd1b14bada3e3de96d6b84649c28324c093f874750c97919056d111fc",
+        "hits": [
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 530,
+            "second": "venus",
+            "separation_millidegrees": 179470
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 917,
+            "second": "mercury",
+            "separation_millidegrees": 120917
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 415,
+            "second": "moon",
+            "separation_millidegrees": 120415
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 2214,
+            "second": "neptune",
+            "separation_millidegrees": 122214
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mars",
+            "kind": "opposition",
+            "orb_millidegrees": 86,
+            "second": "pluto",
+            "separation_millidegrees": 179914
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mars",
+            "kind": "sextile",
+            "orb_millidegrees": 3862,
+            "second": "uranus",
+            "separation_millidegrees": 63862
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mercury",
+            "kind": "conjunction",
+            "orb_millidegrees": 502,
+            "second": "moon",
+            "separation_millidegrees": 502
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mercury",
+            "kind": "trine",
+            "orb_millidegrees": 3131,
+            "second": "neptune",
+            "separation_millidegrees": 116869
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mercury",
+            "kind": "sextile",
+            "orb_millidegrees": 831,
+            "second": "pluto",
+            "separation_millidegrees": 59169
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mercury",
+            "kind": "opposition",
+            "orb_millidegrees": 4779,
+            "second": "uranus",
+            "separation_millidegrees": 175221
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "moon",
+            "kind": "trine",
+            "orb_millidegrees": 2629,
+            "second": "neptune",
+            "separation_millidegrees": 117371
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "moon",
+            "kind": "sextile",
+            "orb_millidegrees": 329,
+            "second": "pluto",
+            "separation_millidegrees": 59671
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "moon",
+            "kind": "opposition",
+            "orb_millidegrees": 4277,
+            "second": "uranus",
+            "separation_millidegrees": 175723
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "neptune",
+            "kind": "sextile",
+            "orb_millidegrees": 2300,
+            "second": "pluto",
+            "separation_millidegrees": 57700
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "neptune",
+            "kind": "sextile",
+            "orb_millidegrees": 1648,
+            "second": "uranus",
+            "separation_millidegrees": 58352
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "pluto",
+            "kind": "trine",
+            "orb_millidegrees": 3948,
+            "second": "uranus",
+            "separation_millidegrees": 116052
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "saturn",
+            "kind": "trine",
+            "orb_millidegrees": 1538,
+            "second": "sun",
+            "separation_millidegrees": 121538
+          }
+        ],
+        "kind": "calculated"
+      },
+      "rules": {
+        "conjunction_millidegrees": 8000,
+        "opposition_millidegrees": 8000,
+        "sextile_millidegrees": 4000,
+        "square_millidegrees": 6000,
+        "trine_millidegrees": 6000
+      },
+      "schema": "cleromancy.natal-aspects/v1"
+    },
+    "birth": {
+      "facts": {
+        "date": {
+          "day": 3,
+          "month": 11,
+          "year": 2024
+        },
+        "place": {
+          "label": "Public synthetic coordinate fixture",
+          "latitude_microdegrees": 40712800,
+          "longitude_microdegrees": -74006000,
+          "precision": "Public synthetic"
+        },
+        "schema": "dramatis.birth-facts/v1",
+        "source": {
+          "label": "Public synthetic birth fixture",
+          "reference": null
+        },
+        "subject": {
+          "Profile": {
+            "id": "synthetic-subject"
+          }
+        },
+        "time": {
+          "Known": {
+            "hour": 1,
+            "minute": 30,
+            "second": 0
+          }
+        },
+        "timezone": "America/New_York"
+      },
+      "resource": {
+        "domain": "personal-facts",
+        "id": "mere://personal-facts/birth/0d9153a91e22eeca9e3aded3be49c3f07c50d0ad1cca8862fdfcbd447f3c0882",
+        "revision": "0d9153a91e22eeca9e3aded3be49c3f07c50d0ad1cca8862fdfcbd447f3c0882"
+      }
+    },
+    "created_at_ms": 1792149302000,
+    "fold": "earlier",
+    "id": "ba6b3eaf8dc3e6846060f80f92eb202a2fba5b4a5fde5a1c4b18b8d68ecb1377",
+    "nonce": "0000000000000000000000000000000e",
+    "orb_millidegrees": 1000,
+    "outcome": {
+      "chart": {
+        "algorithm": "cleromancy.natal/turquet-0.17-30875f30/v1",
+        "engine": "Turquet 0.17.0@30875f30",
+        "ephemeris": "analytical apparent geocentric tropical; no houses, ascendant or retrograde calculation",
+        "moment": {
+          "instant_utc": "2024-11-03T05:30:00+00:00"
+        },
+        "positions": [
+          {
+            "body": "jupiter",
+            "latitude_millidegrees": -716,
+            "longitude_millidegrees": 80311
+          },
+          {
+            "body": "mars",
+            "latitude_millidegrees": 1468,
+            "longitude_millidegrees": 119674
+          },
+          {
+            "body": "mercury",
+            "latitude_millidegrees": -2177,
+            "longitude_millidegrees": 240591
+          },
+          {
+            "body": "moon",
+            "latitude_millidegrees": -4190,
+            "longitude_millidegrees": 240089
+          },
+          {
+            "body": "neptune",
+            "latitude_millidegrees": -1319,
+            "longitude_millidegrees": 357460
+          },
+          {
+            "body": "pluto",
+            "latitude_millidegrees": -3260,
+            "longitude_millidegrees": 299760
+          },
+          {
+            "body": "saturn",
+            "latitude_millidegrees": -2134,
+            "longitude_millidegrees": 342826
+          },
+          {
+            "body": "sun",
+            "latitude_millidegrees": 0,
+            "longitude_millidegrees": 221288
+          },
+          {
+            "body": "uranus",
+            "latitude_millidegrees": -265,
+            "longitude_millidegrees": 55812
+          },
+          {
+            "body": "venus",
+            "latitude_millidegrees": -1862,
+            "longitude_millidegrees": 259781
+          }
+        ],
+        "schema": "cleromancy.astrology-chart/v1"
+      },
+      "edition": "cleromancy.astrology/natal-reflective-v1",
+      "edition_digest": "cc97dc721838fa8aab9480774056d67fc12c320959480b54dddb6ba5489ff928",
+      "facts": {
+        "algorithm": "cleromancy.astrology/signs-and-aspects-from-positions/v1",
+        "aspects": [
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 530,
+            "second": "venus",
+            "separation_millidegrees": 179470
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 917,
+            "second": "mercury",
+            "separation_millidegrees": 120917
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 415,
+            "second": "moon",
+            "separation_millidegrees": 120415
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mars",
+            "kind": "opposition",
+            "orb_millidegrees": 86,
+            "second": "pluto",
+            "separation_millidegrees": 179914
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mercury",
+            "kind": "conjunction",
+            "orb_millidegrees": 502,
+            "second": "moon",
+            "separation_millidegrees": 502
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mercury",
+            "kind": "sextile",
+            "orb_millidegrees": 831,
+            "second": "pluto",
+            "separation_millidegrees": 59169
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "moon",
+            "kind": "sextile",
+            "orb_millidegrees": 329,
+            "second": "pluto",
+            "separation_millidegrees": 59671
+          }
+        ],
+        "chart_digest": "d297553dd1b14bada3e3de96d6b84649c28324c093f874750c97919056d111fc",
+        "orb_millidegrees": 1000,
+        "placements": [
+          {
+            "body": "jupiter",
+            "degree_millidegrees": 20311,
+            "latitude_millidegrees": -716,
+            "sign": "gemini"
+          },
+          {
+            "body": "mars",
+            "degree_millidegrees": 29674,
+            "latitude_millidegrees": 1468,
+            "sign": "cancer"
+          },
+          {
+            "body": "mercury",
+            "degree_millidegrees": 591,
+            "latitude_millidegrees": -2177,
+            "sign": "sagittarius"
+          },
+          {
+            "body": "moon",
+            "degree_millidegrees": 89,
+            "latitude_millidegrees": -4190,
+            "sign": "sagittarius"
+          },
+          {
+            "body": "neptune",
+            "degree_millidegrees": 27460,
+            "latitude_millidegrees": -1319,
+            "sign": "pisces"
+          },
+          {
+            "body": "pluto",
+            "degree_millidegrees": 29760,
+            "latitude_millidegrees": -3260,
+            "sign": "capricorn"
+          },
+          {
+            "body": "saturn",
+            "degree_millidegrees": 12826,
+            "latitude_millidegrees": -2134,
+            "sign": "pisces"
+          },
+          {
+            "body": "sun",
+            "degree_millidegrees": 11288,
+            "latitude_millidegrees": 0,
+            "sign": "scorpio"
+          },
+          {
+            "body": "uranus",
+            "degree_millidegrees": 25812,
+            "latitude_millidegrees": -265,
+            "sign": "taurus"
+          },
+          {
+            "body": "venus",
+            "degree_millidegrees": 19781,
+            "latitude_millidegrees": -1862,
+            "sign": "sagittarius"
+          }
+        ],
+        "schema": "cleromancy.astrology-facts/v1"
+      },
+      "kind": "calculated",
+      "prompts": [
+        {
+          "key": "astrology-prompt:sun",
+          "text": "Consider purpose and self-expression through depth and trust. What needs an honest encounter rather than a quick explanation?",
+          "title": "Sun in Scorpio"
+        },
+        {
+          "key": "astrology-prompt:moon",
+          "text": "Consider emotional needs and familiar habits through exploration and meaning. Which assumption would benefit from a wider view?",
+          "title": "Moon in Sagittarius"
+        },
+        {
+          "key": "astrology-prompt:mercury",
+          "text": "Consider thinking, learning, and communication through exploration and meaning. Which assumption would benefit from a wider view?",
+          "title": "Mercury in Sagittarius"
+        },
+        {
+          "key": "astrology-prompt:venus",
+          "text": "Consider affection, pleasure, and what you value through exploration and meaning. Which assumption would benefit from a wider view?",
+          "title": "Venus in Sagittarius"
+        },
+        {
+          "key": "astrology-prompt:mars",
+          "text": "Consider initiative, desire, and the use of effort through care and belonging. What helps you feel supported enough to respond honestly?",
+          "title": "Mars in Cancer"
+        },
+        {
+          "key": "astrology-prompt:jupiter",
+          "text": "Consider growth, confidence, and possibility through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Jupiter in Gemini"
+        },
+        {
+          "key": "astrology-prompt:saturn",
+          "text": "Consider limits, responsibility, and patient work through sensitivity and imagination. Where could compassion help, and where would a clearer boundary help?",
+          "title": "Saturn in Pisces"
+        },
+        {
+          "key": "astrology-prompt:uranus",
+          "text": "Consider freedom and changes to established patterns through steadiness and tangible needs. What deserves patient care, and what are you holding too tightly?",
+          "title": "Uranus in Taurus"
+        },
+        {
+          "key": "astrology-prompt:neptune",
+          "text": "Consider imagination, ideals, and uncertainty through sensitivity and imagination. Where could compassion help, and where would a clearer boundary help?",
+          "title": "Neptune in Pisces"
+        },
+        {
+          "key": "astrology-prompt:pluto",
+          "text": "Consider power, endings, and deep change through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Pluto in Capricorn"
+        },
+        {
+          "key": "astrology-aspect:0",
+          "text": "Consider growth, confidence, and possibility alongside affection, pleasure, and what you value. Consider these themes as two ends of a conversation. What does each need from the other?",
+          "title": "jupiter · Opposition · venus"
+        },
+        {
+          "key": "astrology-aspect:1",
+          "text": "Consider initiative, desire, and the use of effort alongside thinking, learning, and communication. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "mars · Trine · mercury"
+        },
+        {
+          "key": "astrology-aspect:2",
+          "text": "Consider initiative, desire, and the use of effort alongside emotional needs and familiar habits. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "mars · Trine · moon"
+        },
+        {
+          "key": "astrology-aspect:3",
+          "text": "Consider initiative, desire, and the use of effort alongside power, endings, and deep change. Consider these themes as two ends of a conversation. What does each need from the other?",
+          "title": "mars · Opposition · pluto"
+        },
+        {
+          "key": "astrology-aspect:4",
+          "text": "Consider thinking, learning, and communication alongside emotional needs and familiar habits. Bring these themes together. Where do they reinforce each other, and where might they become difficult to separate?",
+          "title": "mercury · Conjunction · moon"
+        },
+        {
+          "key": "astrology-aspect:5",
+          "text": "Consider thinking, learning, and communication alongside power, endings, and deep change. Look for an opening between these themes. What small act could help them cooperate?",
+          "title": "mercury · Sextile · pluto"
+        },
+        {
+          "key": "astrology-aspect:6",
+          "text": "Consider emotional needs and familiar habits alongside power, endings, and deep change. Look for an opening between these themes. What small act could help them cooperate?",
+          "title": "moon · Sextile · pluto"
+        }
+      ],
+      "resolution": {
+        "fold": "earlier",
+        "offset_seconds": -14400,
+        "timezone": "America/New_York",
+        "tzdb": "2025b",
+        "utc": "2024-11-03T05:30:00+00:00"
+      }
+    },
+    "persona": "acting-persona",
+    "question": "How might I reflect on this occasion?",
+    "schema": "cleromancy.natal-reading/v1",
+    "subject_label": "Other synthetic person",
+    "supplement": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "house_system": "equal",
+      "houses": {
+        "ascendant_microdegrees": 149555689,
+        "cusps_microdegrees": [
+          149555689,
+          179555689,
+          209555689,
+          239555689,
+          269555689,
+          299555689,
+          329555689,
+          359555689,
+          29555689,
+          59555689,
+          89555689,
+          119555689
+        ],
+        "kind": "calculated",
+        "midheaven_microdegrees": 53844188,
+        "placements": [
+          {
+            "body": "jupiter",
+            "house": 10
+          },
+          {
+            "body": "mars",
+            "house": 12
+          },
+          {
+            "body": "mercury",
+            "house": 4
+          },
+          {
+            "body": "moon",
+            "house": 4
+          },
+          {
+            "body": "neptune",
+            "house": 7
+          },
+          {
+            "body": "pluto",
+            "house": 6
+          },
+          {
+            "body": "saturn",
+            "house": 7
+          },
+          {
+            "body": "sun",
+            "house": 3
+          },
+          {
+            "body": "uranus",
+            "house": 9
+          },
+          {
+            "body": "venus",
+            "house": 4
+          }
+        ]
+      },
+      "motion": {
+        "kind": "calculated",
+        "near_station_microdegrees_per_day": 1000,
+        "planets": [
+          {
+            "body": "sun",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1001906
+          },
+          {
+            "body": "moon",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 12208993
+          },
+          {
+            "body": "mercury",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1386000
+          },
+          {
+            "body": "venus",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1200134
+          },
+          {
+            "body": "mars",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 348546
+          },
+          {
+            "body": "jupiter",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -80625
+          },
+          {
+            "body": "saturn",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -21457
+          },
+          {
+            "body": "uranus",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -39951
+          },
+          {
+            "body": "neptune",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -18042
+          },
+          {
+            "body": "pluto",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 10657
+          }
+        ],
+        "sample_half_interval_seconds": 864
+      },
+      "observed_values": null,
+      "orientation": null,
+      "orientation_digest": null,
+      "schema": "cleromancy.natal-supplement/v1",
+      "supplier": "Turquet 0.17.0@8e3755bbd0d40343eb4750b072801c941ff32802"
+    }
+  },
+  {
+    "aspects": {
+      "method": "cleromancy.natal-aspects/shortest-longitude-inclusive-orbs/v1",
+      "outcome": {
+        "chart_digest": "54a18ab1ea582335232dea33f9ea0371992ece950ac33863156ddaa7bcb386b7",
+        "hits": [
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 477,
+            "second": "venus",
+            "separation_millidegrees": 179523
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 959,
+            "second": "mercury",
+            "separation_millidegrees": 120959
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 909,
+            "second": "moon",
+            "separation_millidegrees": 120909
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 2229,
+            "second": "neptune",
+            "separation_millidegrees": 122229
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mars",
+            "kind": "opposition",
+            "orb_millidegrees": 72,
+            "second": "pluto",
+            "separation_millidegrees": 179928
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mars",
+            "kind": "sextile",
+            "orb_millidegrees": 3879,
+            "second": "uranus",
+            "separation_millidegrees": 63879
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mercury",
+            "kind": "conjunction",
+            "orb_millidegrees": 50,
+            "second": "moon",
+            "separation_millidegrees": 50
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mercury",
+            "kind": "trine",
+            "orb_millidegrees": 3188,
+            "second": "neptune",
+            "separation_millidegrees": 116812
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mercury",
+            "kind": "sextile",
+            "orb_millidegrees": 887,
+            "second": "pluto",
+            "separation_millidegrees": 59113
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mercury",
+            "kind": "opposition",
+            "orb_millidegrees": 4838,
+            "second": "uranus",
+            "separation_millidegrees": 175162
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "moon",
+            "kind": "trine",
+            "orb_millidegrees": 3138,
+            "second": "neptune",
+            "separation_millidegrees": 116862
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "moon",
+            "kind": "sextile",
+            "orb_millidegrees": 837,
+            "second": "pluto",
+            "separation_millidegrees": 59163
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "moon",
+            "kind": "opposition",
+            "orb_millidegrees": 4788,
+            "second": "uranus",
+            "separation_millidegrees": 175212
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "neptune",
+            "kind": "sextile",
+            "orb_millidegrees": 2301,
+            "second": "pluto",
+            "separation_millidegrees": 57699
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "neptune",
+            "kind": "sextile",
+            "orb_millidegrees": 1650,
+            "second": "uranus",
+            "separation_millidegrees": 58350
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "pluto",
+            "kind": "trine",
+            "orb_millidegrees": 3951,
+            "second": "uranus",
+            "separation_millidegrees": 116049
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "saturn",
+            "kind": "trine",
+            "orb_millidegrees": 1495,
+            "second": "sun",
+            "separation_millidegrees": 121495
+          }
+        ],
+        "kind": "calculated"
+      },
+      "rules": {
+        "conjunction_millidegrees": 8000,
+        "opposition_millidegrees": 8000,
+        "sextile_millidegrees": 4000,
+        "square_millidegrees": 6000,
+        "trine_millidegrees": 6000
+      },
+      "schema": "cleromancy.natal-aspects/v1"
+    },
+    "birth": {
+      "facts": {
+        "date": {
+          "day": 3,
+          "month": 11,
+          "year": 2024
+        },
+        "place": {
+          "label": "Public synthetic coordinate fixture",
+          "latitude_microdegrees": 40712800,
+          "longitude_microdegrees": -74006000,
+          "precision": "Public synthetic"
+        },
+        "schema": "dramatis.birth-facts/v1",
+        "source": {
+          "label": "Public synthetic birth fixture",
+          "reference": null
+        },
+        "subject": {
+          "Profile": {
+            "id": "synthetic-subject"
+          }
+        },
+        "time": {
+          "Known": {
+            "hour": 1,
+            "minute": 30,
+            "second": 0
+          }
+        },
+        "timezone": "America/New_York"
+      },
+      "resource": {
+        "domain": "personal-facts",
+        "id": "mere://personal-facts/birth/0d9153a91e22eeca9e3aded3be49c3f07c50d0ad1cca8862fdfcbd447f3c0882",
+        "revision": "0d9153a91e22eeca9e3aded3be49c3f07c50d0ad1cca8862fdfcbd447f3c0882"
+      }
+    },
+    "created_at_ms": 1792149302000,
+    "fold": "later",
+    "id": "4599c7e72b50e2455428d374f0018b902b2c263a36ca05725b9629a5a0517837",
+    "nonce": "0000000000000000000000000000000f",
+    "orb_millidegrees": 1000,
+    "outcome": {
+      "chart": {
+        "algorithm": "cleromancy.natal/turquet-0.17-30875f30/v1",
+        "engine": "Turquet 0.17.0@30875f30",
+        "ephemeris": "analytical apparent geocentric tropical; no houses, ascendant or retrograde calculation",
+        "moment": {
+          "instant_utc": "2024-11-03T06:30:00+00:00"
+        },
+        "positions": [
+          {
+            "body": "jupiter",
+            "latitude_millidegrees": -716,
+            "longitude_millidegrees": 80308
+          },
+          {
+            "body": "mars",
+            "latitude_millidegrees": 1469,
+            "longitude_millidegrees": 119689
+          },
+          {
+            "body": "mercury",
+            "latitude_millidegrees": -2180,
+            "longitude_millidegrees": 240648
+          },
+          {
+            "body": "moon",
+            "latitude_millidegrees": -4217,
+            "longitude_millidegrees": 240598
+          },
+          {
+            "body": "neptune",
+            "latitude_millidegrees": -1319,
+            "longitude_millidegrees": 357460
+          },
+          {
+            "body": "pluto",
+            "latitude_millidegrees": -3260,
+            "longitude_millidegrees": 299761
+          },
+          {
+            "body": "saturn",
+            "latitude_millidegrees": -2133,
+            "longitude_millidegrees": 342825
+          },
+          {
+            "body": "sun",
+            "latitude_millidegrees": 0,
+            "longitude_millidegrees": 221330
+          },
+          {
+            "body": "uranus",
+            "latitude_millidegrees": -265,
+            "longitude_millidegrees": 55810
+          },
+          {
+            "body": "venus",
+            "latitude_millidegrees": -1864,
+            "longitude_millidegrees": 259831
+          }
+        ],
+        "schema": "cleromancy.astrology-chart/v1"
+      },
+      "edition": "cleromancy.astrology/natal-reflective-v1",
+      "edition_digest": "cc97dc721838fa8aab9480774056d67fc12c320959480b54dddb6ba5489ff928",
+      "facts": {
+        "algorithm": "cleromancy.astrology/signs-and-aspects-from-positions/v1",
+        "aspects": [
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 477,
+            "second": "venus",
+            "separation_millidegrees": 179523
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 959,
+            "second": "mercury",
+            "separation_millidegrees": 120959
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 909,
+            "second": "moon",
+            "separation_millidegrees": 120909
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mars",
+            "kind": "opposition",
+            "orb_millidegrees": 72,
+            "second": "pluto",
+            "separation_millidegrees": 179928
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mercury",
+            "kind": "conjunction",
+            "orb_millidegrees": 50,
+            "second": "moon",
+            "separation_millidegrees": 50
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mercury",
+            "kind": "sextile",
+            "orb_millidegrees": 887,
+            "second": "pluto",
+            "separation_millidegrees": 59113
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "moon",
+            "kind": "sextile",
+            "orb_millidegrees": 837,
+            "second": "pluto",
+            "separation_millidegrees": 59163
+          }
+        ],
+        "chart_digest": "54a18ab1ea582335232dea33f9ea0371992ece950ac33863156ddaa7bcb386b7",
+        "orb_millidegrees": 1000,
+        "placements": [
+          {
+            "body": "jupiter",
+            "degree_millidegrees": 20308,
+            "latitude_millidegrees": -716,
+            "sign": "gemini"
+          },
+          {
+            "body": "mars",
+            "degree_millidegrees": 29689,
+            "latitude_millidegrees": 1469,
+            "sign": "cancer"
+          },
+          {
+            "body": "mercury",
+            "degree_millidegrees": 648,
+            "latitude_millidegrees": -2180,
+            "sign": "sagittarius"
+          },
+          {
+            "body": "moon",
+            "degree_millidegrees": 598,
+            "latitude_millidegrees": -4217,
+            "sign": "sagittarius"
+          },
+          {
+            "body": "neptune",
+            "degree_millidegrees": 27460,
+            "latitude_millidegrees": -1319,
+            "sign": "pisces"
+          },
+          {
+            "body": "pluto",
+            "degree_millidegrees": 29761,
+            "latitude_millidegrees": -3260,
+            "sign": "capricorn"
+          },
+          {
+            "body": "saturn",
+            "degree_millidegrees": 12825,
+            "latitude_millidegrees": -2133,
+            "sign": "pisces"
+          },
+          {
+            "body": "sun",
+            "degree_millidegrees": 11330,
+            "latitude_millidegrees": 0,
+            "sign": "scorpio"
+          },
+          {
+            "body": "uranus",
+            "degree_millidegrees": 25810,
+            "latitude_millidegrees": -265,
+            "sign": "taurus"
+          },
+          {
+            "body": "venus",
+            "degree_millidegrees": 19831,
+            "latitude_millidegrees": -1864,
+            "sign": "sagittarius"
+          }
+        ],
+        "schema": "cleromancy.astrology-facts/v1"
+      },
+      "kind": "calculated",
+      "prompts": [
+        {
+          "key": "astrology-prompt:sun",
+          "text": "Consider purpose and self-expression through depth and trust. What needs an honest encounter rather than a quick explanation?",
+          "title": "Sun in Scorpio"
+        },
+        {
+          "key": "astrology-prompt:moon",
+          "text": "Consider emotional needs and familiar habits through exploration and meaning. Which assumption would benefit from a wider view?",
+          "title": "Moon in Sagittarius"
+        },
+        {
+          "key": "astrology-prompt:mercury",
+          "text": "Consider thinking, learning, and communication through exploration and meaning. Which assumption would benefit from a wider view?",
+          "title": "Mercury in Sagittarius"
+        },
+        {
+          "key": "astrology-prompt:venus",
+          "text": "Consider affection, pleasure, and what you value through exploration and meaning. Which assumption would benefit from a wider view?",
+          "title": "Venus in Sagittarius"
+        },
+        {
+          "key": "astrology-prompt:mars",
+          "text": "Consider initiative, desire, and the use of effort through care and belonging. What helps you feel supported enough to respond honestly?",
+          "title": "Mars in Cancer"
+        },
+        {
+          "key": "astrology-prompt:jupiter",
+          "text": "Consider growth, confidence, and possibility through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Jupiter in Gemini"
+        },
+        {
+          "key": "astrology-prompt:saturn",
+          "text": "Consider limits, responsibility, and patient work through sensitivity and imagination. Where could compassion help, and where would a clearer boundary help?",
+          "title": "Saturn in Pisces"
+        },
+        {
+          "key": "astrology-prompt:uranus",
+          "text": "Consider freedom and changes to established patterns through steadiness and tangible needs. What deserves patient care, and what are you holding too tightly?",
+          "title": "Uranus in Taurus"
+        },
+        {
+          "key": "astrology-prompt:neptune",
+          "text": "Consider imagination, ideals, and uncertainty through sensitivity and imagination. Where could compassion help, and where would a clearer boundary help?",
+          "title": "Neptune in Pisces"
+        },
+        {
+          "key": "astrology-prompt:pluto",
+          "text": "Consider power, endings, and deep change through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Pluto in Capricorn"
+        },
+        {
+          "key": "astrology-aspect:0",
+          "text": "Consider growth, confidence, and possibility alongside affection, pleasure, and what you value. Consider these themes as two ends of a conversation. What does each need from the other?",
+          "title": "jupiter · Opposition · venus"
+        },
+        {
+          "key": "astrology-aspect:1",
+          "text": "Consider initiative, desire, and the use of effort alongside thinking, learning, and communication. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "mars · Trine · mercury"
+        },
+        {
+          "key": "astrology-aspect:2",
+          "text": "Consider initiative, desire, and the use of effort alongside emotional needs and familiar habits. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "mars · Trine · moon"
+        },
+        {
+          "key": "astrology-aspect:3",
+          "text": "Consider initiative, desire, and the use of effort alongside power, endings, and deep change. Consider these themes as two ends of a conversation. What does each need from the other?",
+          "title": "mars · Opposition · pluto"
+        },
+        {
+          "key": "astrology-aspect:4",
+          "text": "Consider thinking, learning, and communication alongside emotional needs and familiar habits. Bring these themes together. Where do they reinforce each other, and where might they become difficult to separate?",
+          "title": "mercury · Conjunction · moon"
+        },
+        {
+          "key": "astrology-aspect:5",
+          "text": "Consider thinking, learning, and communication alongside power, endings, and deep change. Look for an opening between these themes. What small act could help them cooperate?",
+          "title": "mercury · Sextile · pluto"
+        },
+        {
+          "key": "astrology-aspect:6",
+          "text": "Consider emotional needs and familiar habits alongside power, endings, and deep change. Look for an opening between these themes. What small act could help them cooperate?",
+          "title": "moon · Sextile · pluto"
+        }
+      ],
+      "resolution": {
+        "fold": "later",
+        "offset_seconds": -18000,
+        "timezone": "America/New_York",
+        "tzdb": "2025b",
+        "utc": "2024-11-03T06:30:00+00:00"
+      }
+    },
+    "persona": "acting-persona",
+    "question": "How might I reflect on this occasion?",
+    "schema": "cleromancy.natal-reading/v1",
+    "subject_label": "Other synthetic person",
+    "supplement": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "house_system": "equal",
+      "houses": {
+        "ascendant_microdegrees": 161387871,
+        "cusps_microdegrees": [
+          161387871,
+          191387871,
+          221387871,
+          251387871,
+          281387871,
+          311387871,
+          341387871,
+          11387871,
+          41387871,
+          71387871,
+          101387871,
+          131387871
+        ],
+        "kind": "calculated",
+        "midheaven_microdegrees": 68257370,
+        "placements": [
+          {
+            "body": "jupiter",
+            "house": 10
+          },
+          {
+            "body": "mars",
+            "house": 11
+          },
+          {
+            "body": "mercury",
+            "house": 3
+          },
+          {
+            "body": "moon",
+            "house": 3
+          },
+          {
+            "body": "neptune",
+            "house": 7
+          },
+          {
+            "body": "pluto",
+            "house": 5
+          },
+          {
+            "body": "saturn",
+            "house": 7
+          },
+          {
+            "body": "sun",
+            "house": 2
+          },
+          {
+            "body": "uranus",
+            "house": 9
+          },
+          {
+            "body": "venus",
+            "house": 4
+          }
+        ]
+      },
+      "motion": {
+        "kind": "calculated",
+        "near_station_microdegrees_per_day": 1000,
+        "planets": [
+          {
+            "body": "sun",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1001927
+          },
+          {
+            "body": "moon",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 12215643
+          },
+          {
+            "body": "mercury",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1385416
+          },
+          {
+            "body": "venus",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1200106
+          },
+          {
+            "body": "mars",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 348241
+          },
+          {
+            "body": "jupiter",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -80745
+          },
+          {
+            "body": "saturn",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -21386
+          },
+          {
+            "body": "uranus",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -39961
+          },
+          {
+            "body": "neptune",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -18024
+          },
+          {
+            "body": "pluto",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 10677
+          }
+        ],
+        "sample_half_interval_seconds": 864
+      },
+      "observed_values": null,
+      "orientation": null,
+      "orientation_digest": null,
+      "schema": "cleromancy.natal-supplement/v1",
+      "supplier": "Turquet 0.17.0@8e3755bbd0d40343eb4750b072801c941ff32802"
+    }
+  },
+  {
+    "birth": {
+      "facts": {
+        "date": {
+          "day": 1,
+          "month": 1,
+          "year": 1972
+        },
+        "place": {
+          "label": "Public synthetic coordinate fixture",
+          "latitude_microdegrees": 40712800,
+          "longitude_microdegrees": -74006000,
+          "precision": "Public synthetic"
+        },
+        "schema": "dramatis.birth-facts/v1",
+        "source": {
+          "label": "Public synthetic birth fixture",
+          "reference": null
+        },
+        "subject": {
+          "Profile": {
+            "id": "synthetic-subject"
+          }
+        },
+        "time": {
+          "Known": {
+            "hour": 0,
+            "minute": 0,
+            "second": 0
+          }
+        },
+        "timezone": "UTC"
+      },
+      "resource": {
+        "domain": "personal-facts",
+        "id": "mere://personal-facts/birth/f5891f9c21708663f3625899522a4359a01c9f78f2a076a17292ca388db1fa11",
+        "revision": "f5891f9c21708663f3625899522a4359a01c9f78f2a076a17292ca388db1fa11"
+      }
+    },
+    "created_at_ms": 1792149302000,
+    "fold": "refuse",
+    "houses": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "method": "cleromancy.natal-houses/turquet-tropical-iau2006-2000a/v1",
+      "outcome": {
+        "ascendant_microdegrees": 129441819,
+        "cusps_microdegrees": [
+          129441819,
+          159441819,
+          189441819,
+          219441819,
+          249441819,
+          279441819,
+          309441819,
+          339441819,
+          9441819,
+          39441819,
+          69441819,
+          99441819
+        ],
+        "kind": "calculated",
+        "midheaven_microdegrees": 27732747,
+        "placements": [
+          {
+            "body": "jupiter",
+            "house": 5
+          },
+          {
+            "body": "mars",
+            "house": 8
+          },
+          {
+            "body": "mercury",
+            "house": 5
+          },
+          {
+            "body": "moon",
+            "house": 12
+          },
+          {
+            "body": "neptune",
+            "house": 4
+          },
+          {
+            "body": "pluto",
+            "house": 2
+          },
+          {
+            "body": "saturn",
+            "house": 10
+          },
+          {
+            "body": "sun",
+            "house": 6
+          },
+          {
+            "body": "uranus",
+            "house": 3
+          },
+          {
+            "body": "venus",
+            "house": 7
+          }
+        ]
+      },
+      "schema": "cleromancy.natal-houses/v1",
+      "supplier": "Turquet 0.17.0@e2f65c021a6bf744ab5fe77121e0441a46b47306",
+      "system": "equal",
+      "ut1_minus_utc_milliseconds": 0
+    },
+    "id": "b2162bfed6f418d55427c5cfda3aa5c3154e391dc6493966e933d1420b2be139",
+    "nonce": "00000000000000000000000000000010",
+    "orb_millidegrees": 1000,
+    "outcome": {
+      "chart": {
+        "algorithm": "cleromancy.natal/turquet-0.17-30875f30/v1",
+        "engine": "Turquet 0.17.0@30875f30",
+        "ephemeris": "analytical apparent geocentric tropical; no houses, ascendant or retrograde calculation",
+        "moment": {
+          "instant_utc": "1972-01-01T00:00:00+00:00"
+        },
+        "positions": [
+          {
+            "body": "jupiter",
+            "latitude_millidegrees": 398,
+            "longitude_millidegrees": 262350
+          },
+          {
+            "body": "mars",
+            "latitude_millidegrees": -160,
+            "longitude_millidegrees": 3380
+          },
+          {
+            "body": "mercury",
+            "latitude_millidegrees": 1986,
+            "longitude_millidegrees": 257126
+          },
+          {
+            "body": "moon",
+            "latitude_millidegrees": 2104,
+            "longitude_millidegrees": 101629
+          },
+          {
+            "body": "neptune",
+            "latitude_millidegrees": 1606,
+            "longitude_millidegrees": 244099
+          },
+          {
+            "body": "pluto",
+            "latitude_millidegrees": 16261,
+            "longitude_millidegrees": 182049
+          },
+          {
+            "body": "saturn",
+            "latitude_millidegrees": -2059,
+            "longitude_millidegrees": 60424
+          },
+          {
+            "body": "sun",
+            "latitude_millidegrees": 0,
+            "longitude_millidegrees": 279663
+          },
+          {
+            "body": "uranus",
+            "latitude_millidegrees": 657,
+            "longitude_millidegrees": 198090
+          },
+          {
+            "body": "venus",
+            "latitude_millidegrees": -1792,
+            "longitude_millidegrees": 310791
+          }
+        ],
+        "schema": "cleromancy.astrology-chart/v1"
+      },
+      "edition": "cleromancy.astrology/natal-reflective-v1",
+      "edition_digest": "cc97dc721838fa8aab9480774056d67fc12c320959480b54dddb6ba5489ff928",
+      "facts": {
+        "algorithm": "cleromancy.astrology/signs-and-aspects-from-positions/v1",
+        "aspects": [
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 719,
+            "second": "neptune",
+            "separation_millidegrees": 119281
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mercury",
+            "kind": "sextile",
+            "orb_millidegrees": 964,
+            "second": "uranus",
+            "separation_millidegrees": 59036
+          }
+        ],
+        "chart_digest": "475dc0818f5966277b5b4c80c5088d3908e64b3da69c9f641893beaec8add45a",
+        "orb_millidegrees": 1000,
+        "placements": [
+          {
+            "body": "jupiter",
+            "degree_millidegrees": 22350,
+            "latitude_millidegrees": 398,
+            "sign": "sagittarius"
+          },
+          {
+            "body": "mars",
+            "degree_millidegrees": 3380,
+            "latitude_millidegrees": -160,
+            "sign": "aries"
+          },
+          {
+            "body": "mercury",
+            "degree_millidegrees": 17126,
+            "latitude_millidegrees": 1986,
+            "sign": "sagittarius"
+          },
+          {
+            "body": "moon",
+            "degree_millidegrees": 11629,
+            "latitude_millidegrees": 2104,
+            "sign": "cancer"
+          },
+          {
+            "body": "neptune",
+            "degree_millidegrees": 4099,
+            "latitude_millidegrees": 1606,
+            "sign": "sagittarius"
+          },
+          {
+            "body": "pluto",
+            "degree_millidegrees": 2049,
+            "latitude_millidegrees": 16261,
+            "sign": "libra"
+          },
+          {
+            "body": "saturn",
+            "degree_millidegrees": 424,
+            "latitude_millidegrees": -2059,
+            "sign": "gemini"
+          },
+          {
+            "body": "sun",
+            "degree_millidegrees": 9663,
+            "latitude_millidegrees": 0,
+            "sign": "capricorn"
+          },
+          {
+            "body": "uranus",
+            "degree_millidegrees": 18090,
+            "latitude_millidegrees": 657,
+            "sign": "libra"
+          },
+          {
+            "body": "venus",
+            "degree_millidegrees": 10791,
+            "latitude_millidegrees": -1792,
+            "sign": "aquarius"
+          }
+        ],
+        "schema": "cleromancy.astrology-facts/v1"
+      },
+      "kind": "calculated",
+      "prompts": [
+        {
+          "key": "astrology-prompt:sun",
+          "text": "Consider purpose and self-expression through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Sun in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:moon",
+          "text": "Consider emotional needs and familiar habits through care and belonging. What helps you feel supported enough to respond honestly?",
+          "title": "Moon in Cancer"
+        },
+        {
+          "key": "astrology-prompt:mercury",
+          "text": "Consider thinking, learning, and communication through exploration and meaning. Which assumption would benefit from a wider view?",
+          "title": "Mercury in Sagittarius"
+        },
+        {
+          "key": "astrology-prompt:venus",
+          "text": "Consider affection, pleasure, and what you value through independence and collective possibility. What pattern could you question with others?",
+          "title": "Venus in Aquarius"
+        },
+        {
+          "key": "astrology-prompt:mars",
+          "text": "Consider initiative, desire, and the use of effort through initiative and directness. Where would taking a first step clarify things?",
+          "title": "Mars in Aries"
+        },
+        {
+          "key": "astrology-prompt:jupiter",
+          "text": "Consider growth, confidence, and possibility through exploration and meaning. Which assumption would benefit from a wider view?",
+          "title": "Jupiter in Sagittarius"
+        },
+        {
+          "key": "astrology-prompt:saturn",
+          "text": "Consider limits, responsibility, and patient work through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Saturn in Gemini"
+        },
+        {
+          "key": "astrology-prompt:uranus",
+          "text": "Consider freedom and changes to established patterns through reciprocity and balance. Whose perspective could help you make a fairer choice?",
+          "title": "Uranus in Libra"
+        },
+        {
+          "key": "astrology-prompt:neptune",
+          "text": "Consider imagination, ideals, and uncertainty through exploration and meaning. Which assumption would benefit from a wider view?",
+          "title": "Neptune in Sagittarius"
+        },
+        {
+          "key": "astrology-prompt:pluto",
+          "text": "Consider power, endings, and deep change through reciprocity and balance. Whose perspective could help you make a fairer choice?",
+          "title": "Pluto in Libra"
+        },
+        {
+          "key": "astrology-aspect:0",
+          "text": "Consider initiative, desire, and the use of effort alongside imagination, ideals, and uncertainty. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "mars · Trine · neptune"
+        },
+        {
+          "key": "astrology-aspect:1",
+          "text": "Consider thinking, learning, and communication alongside freedom and changes to established patterns. Look for an opening between these themes. What small act could help them cooperate?",
+          "title": "mercury · Sextile · uranus"
+        }
+      ],
+      "resolution": {
+        "fold": "refuse",
+        "offset_seconds": 0,
+        "timezone": "UTC",
+        "tzdb": "2025b",
+        "utc": "1972-01-01T00:00:00+00:00"
+      }
+    },
+    "persona": "acting-persona",
+    "question": "How might I reflect on this occasion?",
+    "schema": "cleromancy.natal-reading/v1",
+    "subject_label": "Other synthetic person",
+    "supplement": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "house_system": "placidus",
+      "houses": {
+        "ascendant_microdegrees": 129441819,
+        "cusps_microdegrees": [
+          129441819,
+          150313239,
+          175880768,
+          207732747,
+          244160755,
+          279298663,
+          309441819,
+          330313239,
+          355880768,
+          27732747,
+          64160755,
+          99298663
+        ],
+        "kind": "calculated",
+        "midheaven_microdegrees": 27732747,
+        "placements": [
+          {
+            "body": "jupiter",
+            "house": 5
+          },
+          {
+            "body": "mars",
+            "house": 9
+          },
+          {
+            "body": "mercury",
+            "house": 5
+          },
+          {
+            "body": "moon",
+            "house": 12
+          },
+          {
+            "body": "neptune",
+            "house": 4
+          },
+          {
+            "body": "pluto",
+            "house": 3
+          },
+          {
+            "body": "saturn",
+            "house": 10
+          },
+          {
+            "body": "sun",
+            "house": 6
+          },
+          {
+            "body": "uranus",
+            "house": 3
+          },
+          {
+            "body": "venus",
+            "house": 7
+          }
+        ]
+      },
+      "motion": {
+        "kind": "calculated",
+        "near_station_microdegrees_per_day": 1000,
+        "planets": [
+          {
+            "body": "sun",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1019002
+          },
+          {
+            "body": "moon",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 13847130
+          },
+          {
+            "body": "mercury",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 972946
+          },
+          {
+            "body": "venus",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1234134
+          },
+          {
+            "body": "mars",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 646299
+          },
+          {
+            "body": "jupiter",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 221801
+          },
+          {
+            "body": "saturn",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -53348
+          },
+          {
+            "body": "uranus",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 20782
+          },
+          {
+            "body": "neptune",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 32077
+          },
+          {
+            "body": "pluto",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 2132
+          }
+        ],
+        "sample_half_interval_seconds": 864
+      },
+      "observed_values": null,
+      "orientation": null,
+      "orientation_digest": null,
+      "schema": "cleromancy.natal-supplement/v1",
+      "supplier": "Turquet 0.17.0@8e3755bbd0d40343eb4750b072801c941ff32802"
+    }
+  },
+  {
+    "birth": {
+      "facts": {
+        "date": {
+          "day": 31,
+          "month": 12,
+          "year": 2098
+        },
+        "place": {
+          "label": "Public synthetic coordinate fixture",
+          "latitude_microdegrees": 40712800,
+          "longitude_microdegrees": -74006000,
+          "precision": "Public synthetic"
+        },
+        "schema": "dramatis.birth-facts/v1",
+        "source": {
+          "label": "Public synthetic birth fixture",
+          "reference": null
+        },
+        "subject": {
+          "Profile": {
+            "id": "synthetic-subject"
+          }
+        },
+        "time": {
+          "Known": {
+            "hour": 23,
+            "minute": 59,
+            "second": 59
+          }
+        },
+        "timezone": "UTC"
+      },
+      "resource": {
+        "domain": "personal-facts",
+        "id": "mere://personal-facts/birth/0e67bdafb8e098eaf2c3272a529f05c2c2b34e26d40a28e61fab59e263fc6f5d",
+        "revision": "0e67bdafb8e098eaf2c3272a529f05c2c2b34e26d40a28e61fab59e263fc6f5d"
+      }
+    },
+    "created_at_ms": 1792149302000,
+    "fold": "refuse",
+    "houses": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "method": "cleromancy.natal-houses/turquet-tropical-iau2006-2000a/v1",
+      "outcome": {
+        "ascendant_microdegrees": 130388532,
+        "cusps_microdegrees": [
+          130388532,
+          160388532,
+          190388532,
+          220388532,
+          250388532,
+          280388532,
+          310388532,
+          340388532,
+          10388532,
+          40388532,
+          70388532,
+          100388532
+        ],
+        "kind": "calculated",
+        "midheaven_microdegrees": 29008055,
+        "placements": [
+          {
+            "body": "jupiter",
+            "house": 2
+          },
+          {
+            "body": "mars",
+            "house": 4
+          },
+          {
+            "body": "mercury",
+            "house": 5
+          },
+          {
+            "body": "moon",
+            "house": 9
+          },
+          {
+            "body": "neptune",
+            "house": 2
+          },
+          {
+            "body": "pluto",
+            "house": 9
+          },
+          {
+            "body": "saturn",
+            "house": 3
+          },
+          {
+            "body": "sun",
+            "house": 6
+          },
+          {
+            "body": "uranus",
+            "house": 9
+          },
+          {
+            "body": "venus",
+            "house": 4
+          }
+        ]
+      },
+      "schema": "cleromancy.natal-houses/v1",
+      "supplier": "Turquet 0.17.0@e2f65c021a6bf744ab5fe77121e0441a46b47306",
+      "system": "equal",
+      "ut1_minus_utc_milliseconds": 0
+    },
+    "id": "8b333c74bd9e0c82be0edf41ff62f6ad06042ef6395be34af6bd3671a7947738",
+    "nonce": "00000000000000000000000000000011",
+    "orb_millidegrees": 1000,
+    "outcome": {
+      "chart": {
+        "algorithm": "cleromancy.natal/turquet-0.17-30875f30/v1",
+        "engine": "Turquet 0.17.0@30875f30",
+        "ephemeris": "analytical apparent geocentric tropical; no houses, ascendant or retrograde calculation",
+        "moment": {
+          "instant_utc": "2098-12-31T23:59:59+00:00"
+        },
+        "positions": [
+          {
+            "body": "jupiter",
+            "latitude_millidegrees": 1230,
+            "longitude_millidegrees": 173187
+          },
+          {
+            "body": "mars",
+            "latitude_millidegrees": 328,
+            "longitude_millidegrees": 240011
+          },
+          {
+            "body": "mercury",
+            "latitude_millidegrees": -1370,
+            "longitude_millidegrees": 276280
+          },
+          {
+            "body": "moon",
+            "latitude_millidegrees": 1218,
+            "longitude_millidegrees": 24179
+          },
+          {
+            "body": "neptune",
+            "latitude_millidegrees": 908,
+            "longitude_millidegrees": 165073
+          },
+          {
+            "body": "pluto",
+            "latitude_millidegrees": -16968,
+            "longitude_millidegrees": 31425
+          },
+          {
+            "body": "saturn",
+            "latitude_millidegrees": 2379,
+            "longitude_millidegrees": 193830
+          },
+          {
+            "body": "sun",
+            "latitude_millidegrees": 0,
+            "longitude_millidegrees": 280853
+          },
+          {
+            "body": "uranus",
+            "latitude_millidegrees": -657,
+            "longitude_millidegrees": 13778
+          },
+          {
+            "body": "venus",
+            "latitude_millidegrees": 2910,
+            "longitude_millidegrees": 235059
+          }
+        ],
+        "schema": "cleromancy.astrology-chart/v1"
+      },
+      "edition": "cleromancy.astrology/natal-reflective-v1",
+      "edition_digest": "cc97dc721838fa8aab9480774056d67fc12c320959480b54dddb6ba5489ff928",
+      "facts": {
+        "algorithm": "cleromancy.astrology/signs-and-aspects-from-positions/v1",
+        "aspects": [
+          {
+            "exact_millidegrees": 180000,
+            "first": "saturn",
+            "kind": "opposition",
+            "orb_millidegrees": 52,
+            "second": "uranus",
+            "separation_millidegrees": 179948
+          }
+        ],
+        "chart_digest": "da465eadd764ec19a9a778fe589525338259f56dc57b2199e32ec0e4b7ba1cd6",
+        "orb_millidegrees": 1000,
+        "placements": [
+          {
+            "body": "jupiter",
+            "degree_millidegrees": 23187,
+            "latitude_millidegrees": 1230,
+            "sign": "virgo"
+          },
+          {
+            "body": "mars",
+            "degree_millidegrees": 11,
+            "latitude_millidegrees": 328,
+            "sign": "sagittarius"
+          },
+          {
+            "body": "mercury",
+            "degree_millidegrees": 6280,
+            "latitude_millidegrees": -1370,
+            "sign": "capricorn"
+          },
+          {
+            "body": "moon",
+            "degree_millidegrees": 24179,
+            "latitude_millidegrees": 1218,
+            "sign": "aries"
+          },
+          {
+            "body": "neptune",
+            "degree_millidegrees": 15073,
+            "latitude_millidegrees": 908,
+            "sign": "virgo"
+          },
+          {
+            "body": "pluto",
+            "degree_millidegrees": 1425,
+            "latitude_millidegrees": -16968,
+            "sign": "taurus"
+          },
+          {
+            "body": "saturn",
+            "degree_millidegrees": 13830,
+            "latitude_millidegrees": 2379,
+            "sign": "libra"
+          },
+          {
+            "body": "sun",
+            "degree_millidegrees": 10853,
+            "latitude_millidegrees": 0,
+            "sign": "capricorn"
+          },
+          {
+            "body": "uranus",
+            "degree_millidegrees": 13778,
+            "latitude_millidegrees": -657,
+            "sign": "aries"
+          },
+          {
+            "body": "venus",
+            "degree_millidegrees": 25059,
+            "latitude_millidegrees": 2910,
+            "sign": "scorpio"
+          }
+        ],
+        "schema": "cleromancy.astrology-facts/v1"
+      },
+      "kind": "calculated",
+      "prompts": [
+        {
+          "key": "astrology-prompt:sun",
+          "text": "Consider purpose and self-expression through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Sun in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:moon",
+          "text": "Consider emotional needs and familiar habits through initiative and directness. Where would taking a first step clarify things?",
+          "title": "Moon in Aries"
+        },
+        {
+          "key": "astrology-prompt:mercury",
+          "text": "Consider thinking, learning, and communication through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Mercury in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:venus",
+          "text": "Consider affection, pleasure, and what you value through depth and trust. What needs an honest encounter rather than a quick explanation?",
+          "title": "Venus in Scorpio"
+        },
+        {
+          "key": "astrology-prompt:mars",
+          "text": "Consider initiative, desire, and the use of effort through exploration and meaning. Which assumption would benefit from a wider view?",
+          "title": "Mars in Sagittarius"
+        },
+        {
+          "key": "astrology-prompt:jupiter",
+          "text": "Consider growth, confidence, and possibility through attention and useful practice. What small adjustment would improve the whole?",
+          "title": "Jupiter in Virgo"
+        },
+        {
+          "key": "astrology-prompt:saturn",
+          "text": "Consider limits, responsibility, and patient work through reciprocity and balance. Whose perspective could help you make a fairer choice?",
+          "title": "Saturn in Libra"
+        },
+        {
+          "key": "astrology-prompt:uranus",
+          "text": "Consider freedom and changes to established patterns through initiative and directness. Where would taking a first step clarify things?",
+          "title": "Uranus in Aries"
+        },
+        {
+          "key": "astrology-prompt:neptune",
+          "text": "Consider imagination, ideals, and uncertainty through attention and useful practice. What small adjustment would improve the whole?",
+          "title": "Neptune in Virgo"
+        },
+        {
+          "key": "astrology-prompt:pluto",
+          "text": "Consider power, endings, and deep change through steadiness and tangible needs. What deserves patient care, and what are you holding too tightly?",
+          "title": "Pluto in Taurus"
+        },
+        {
+          "key": "astrology-aspect:0",
+          "text": "Consider limits, responsibility, and patient work alongside freedom and changes to established patterns. Consider these themes as two ends of a conversation. What does each need from the other?",
+          "title": "saturn · Opposition · uranus"
+        }
+      ],
+      "resolution": {
+        "fold": "refuse",
+        "offset_seconds": 0,
+        "timezone": "UTC",
+        "tzdb": "2025b",
+        "utc": "2098-12-31T23:59:59+00:00"
+      }
+    },
+    "persona": "acting-persona",
+    "question": "How might I reflect on this occasion?",
+    "schema": "cleromancy.natal-reading/v1",
+    "subject_label": "Other synthetic person",
+    "supplement": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "house_system": "placidus",
+      "houses": {
+        "ascendant_microdegrees": 130388532,
+        "cusps_microdegrees": [
+          130388532,
+          151353591,
+          177059238,
+          209008055,
+          245380952,
+          280358878,
+          310388532,
+          331353591,
+          357059238,
+          29008055,
+          65380952,
+          100358878
+        ],
+        "kind": "calculated",
+        "midheaven_microdegrees": 29008055,
+        "placements": [
+          {
+            "body": "jupiter",
+            "house": 2
+          },
+          {
+            "body": "mars",
+            "house": 4
+          },
+          {
+            "body": "mercury",
+            "house": 5
+          },
+          {
+            "body": "moon",
+            "house": 9
+          },
+          {
+            "body": "neptune",
+            "house": 2
+          },
+          {
+            "body": "pluto",
+            "house": 10
+          },
+          {
+            "body": "saturn",
+            "house": 3
+          },
+          {
+            "body": "sun",
+            "house": 6
+          },
+          {
+            "body": "uranus",
+            "house": 9
+          },
+          {
+            "body": "venus",
+            "house": 4
+          }
+        ]
+      },
+      "motion": {
+        "kind": "calculated",
+        "near_station_microdegrees_per_day": 1000,
+        "planets": [
+          {
+            "body": "sun",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1019007
+          },
+          {
+            "body": "moon",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 12360300
+          },
+          {
+            "body": "mercury",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1580273
+          },
+          {
+            "body": "venus",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1114441
+          },
+          {
+            "body": "mars",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 673675
+          },
+          {
+            "body": "jupiter",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 20335
+          },
+          {
+            "body": "saturn",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 38444
+          },
+          {
+            "body": "uranus",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 8221
+          },
+          {
+            "body": "neptune",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -8540
+          },
+          {
+            "body": "pluto",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -4983
+          }
+        ],
+        "sample_half_interval_seconds": 864
+      },
+      "observed_values": null,
+      "orientation": null,
+      "orientation_digest": null,
+      "schema": "cleromancy.natal-supplement/v1",
+      "supplier": "Turquet 0.17.0@8e3755bbd0d40343eb4750b072801c941ff32802"
+    }
+  },
+  {
+    "birth": {
+      "facts": {
+        "date": {
+          "day": 15,
+          "month": 6,
+          "year": 1990
+        },
+        "place": {
+          "label": "Public synthetic coordinate fixture",
+          "latitude_microdegrees": 40712800,
+          "longitude_microdegrees": -74006000,
+          "precision": "Public synthetic"
+        },
+        "schema": "dramatis.birth-facts/v1",
+        "source": {
+          "label": "Public synthetic birth fixture",
+          "reference": null
+        },
+        "subject": {
+          "Profile": {
+            "id": "synthetic-subject"
+          }
+        },
+        "time": {
+          "Known": {
+            "hour": 9,
+            "minute": 30,
+            "second": 0
+          }
+        },
+        "timezone": "America/New_York"
+      },
+      "resource": {
+        "domain": "personal-facts",
+        "id": "mere://personal-facts/birth/763d7990a3371669e47edb6b010bfe6ae03d915c5eb6a22160c2eff0091d6c17",
+        "revision": "763d7990a3371669e47edb6b010bfe6ae03d915c5eb6a22160c2eff0091d6c17"
+      }
+    },
+    "created_at_ms": 1792149302000,
+    "fold": "refuse",
+    "id": "7309cd643f6cdb21d4fb639375c7d3daffa1133a4f522400baa4ea5ee2cd3c81",
+    "nonce": "00000000000000000000000000000012",
+    "orb_millidegrees": 1000,
+    "outcome": {
+      "chart": {
+        "algorithm": "cleromancy.natal/turquet-0.17-30875f30/v1",
+        "engine": "Turquet 0.17.0@30875f30",
+        "ephemeris": "analytical apparent geocentric tropical; no houses, ascendant or retrograde calculation",
+        "moment": {
+          "instant_utc": "1990-06-15T13:30:00+00:00"
+        },
+        "positions": [
+          {
+            "body": "jupiter",
+            "latitude_millidegrees": 186,
+            "longitude_millidegrees": 105903
+          },
+          {
+            "body": "mars",
+            "latitude_millidegrees": -1986,
+            "longitude_millidegrees": 11086
+          },
+          {
+            "body": "mercury",
+            "latitude_millidegrees": -1652,
+            "longitude_millidegrees": 65798
+          },
+          {
+            "body": "moon",
+            "latitude_millidegrees": 3190,
+            "longitude_millidegrees": 346194
+          },
+          {
+            "body": "neptune",
+            "latitude_millidegrees": 876,
+            "longitude_millidegrees": 283716
+          },
+          {
+            "body": "pluto",
+            "latitude_millidegrees": 15853,
+            "longitude_millidegrees": 225400
+          },
+          {
+            "body": "saturn",
+            "latitude_millidegrees": 116,
+            "longitude_millidegrees": 294028
+          },
+          {
+            "body": "sun",
+            "latitude_millidegrees": 0,
+            "longitude_millidegrees": 84189
+          },
+          {
+            "body": "uranus",
+            "latitude_millidegrees": -324,
+            "longitude_millidegrees": 278163
+          },
+          {
+            "body": "venus",
+            "latitude_millidegrees": -1945,
+            "longitude_millidegrees": 48851
+          }
+        ],
+        "schema": "cleromancy.astrology-chart/v1"
+      },
+      "edition": "cleromancy.astrology/natal-reflective-v1",
+      "edition_digest": "cc97dc721838fa8aab9480774056d67fc12c320959480b54dddb6ba5489ff928",
+      "facts": {
+        "algorithm": "cleromancy.astrology/signs-and-aspects-from-positions/v1",
+        "aspects": [
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 291,
+            "second": "moon",
+            "separation_millidegrees": 119709
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 503,
+            "second": "pluto",
+            "separation_millidegrees": 119497
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "moon",
+            "kind": "trine",
+            "orb_millidegrees": 794,
+            "second": "pluto",
+            "separation_millidegrees": 120794
+          }
+        ],
+        "chart_digest": "e47e9635544df28b6dc11aa478c0b671aae6058f7615f35bf99940a6eea580bf",
+        "orb_millidegrees": 1000,
+        "placements": [
+          {
+            "body": "jupiter",
+            "degree_millidegrees": 15903,
+            "latitude_millidegrees": 186,
+            "sign": "cancer"
+          },
+          {
+            "body": "mars",
+            "degree_millidegrees": 11086,
+            "latitude_millidegrees": -1986,
+            "sign": "aries"
+          },
+          {
+            "body": "mercury",
+            "degree_millidegrees": 5798,
+            "latitude_millidegrees": -1652,
+            "sign": "gemini"
+          },
+          {
+            "body": "moon",
+            "degree_millidegrees": 16194,
+            "latitude_millidegrees": 3190,
+            "sign": "pisces"
+          },
+          {
+            "body": "neptune",
+            "degree_millidegrees": 13716,
+            "latitude_millidegrees": 876,
+            "sign": "capricorn"
+          },
+          {
+            "body": "pluto",
+            "degree_millidegrees": 15400,
+            "latitude_millidegrees": 15853,
+            "sign": "scorpio"
+          },
+          {
+            "body": "saturn",
+            "degree_millidegrees": 24028,
+            "latitude_millidegrees": 116,
+            "sign": "capricorn"
+          },
+          {
+            "body": "sun",
+            "degree_millidegrees": 24189,
+            "latitude_millidegrees": 0,
+            "sign": "gemini"
+          },
+          {
+            "body": "uranus",
+            "degree_millidegrees": 8163,
+            "latitude_millidegrees": -324,
+            "sign": "capricorn"
+          },
+          {
+            "body": "venus",
+            "degree_millidegrees": 18851,
+            "latitude_millidegrees": -1945,
+            "sign": "taurus"
+          }
+        ],
+        "schema": "cleromancy.astrology-facts/v1"
+      },
+      "kind": "calculated",
+      "prompts": [
+        {
+          "key": "astrology-prompt:sun",
+          "text": "Consider purpose and self-expression through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Sun in Gemini"
+        },
+        {
+          "key": "astrology-prompt:moon",
+          "text": "Consider emotional needs and familiar habits through sensitivity and imagination. Where could compassion help, and where would a clearer boundary help?",
+          "title": "Moon in Pisces"
+        },
+        {
+          "key": "astrology-prompt:mercury",
+          "text": "Consider thinking, learning, and communication through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Mercury in Gemini"
+        },
+        {
+          "key": "astrology-prompt:venus",
+          "text": "Consider affection, pleasure, and what you value through steadiness and tangible needs. What deserves patient care, and what are you holding too tightly?",
+          "title": "Venus in Taurus"
+        },
+        {
+          "key": "astrology-prompt:mars",
+          "text": "Consider initiative, desire, and the use of effort through initiative and directness. Where would taking a first step clarify things?",
+          "title": "Mars in Aries"
+        },
+        {
+          "key": "astrology-prompt:jupiter",
+          "text": "Consider growth, confidence, and possibility through care and belonging. What helps you feel supported enough to respond honestly?",
+          "title": "Jupiter in Cancer"
+        },
+        {
+          "key": "astrology-prompt:saturn",
+          "text": "Consider limits, responsibility, and patient work through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Saturn in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:uranus",
+          "text": "Consider freedom and changes to established patterns through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Uranus in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:neptune",
+          "text": "Consider imagination, ideals, and uncertainty through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Neptune in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:pluto",
+          "text": "Consider power, endings, and deep change through depth and trust. What needs an honest encounter rather than a quick explanation?",
+          "title": "Pluto in Scorpio"
+        },
+        {
+          "key": "astrology-aspect:0",
+          "text": "Consider growth, confidence, and possibility alongside emotional needs and familiar habits. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "jupiter · Trine · moon"
+        },
+        {
+          "key": "astrology-aspect:1",
+          "text": "Consider growth, confidence, and possibility alongside power, endings, and deep change. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "jupiter · Trine · pluto"
+        },
+        {
+          "key": "astrology-aspect:2",
+          "text": "Consider emotional needs and familiar habits alongside power, endings, and deep change. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "moon · Trine · pluto"
+        }
+      ],
+      "resolution": {
+        "fold": "refuse",
+        "offset_seconds": -14400,
+        "timezone": "America/New_York",
+        "tzdb": "2025b",
+        "utc": "1990-06-15T13:30:00+00:00"
+      }
+    },
+    "persona": "acting-persona",
+    "question": "How might I reflect on this occasion?",
+    "schema": "cleromancy.natal-reading/v1",
+    "subject_label": "Other synthetic person",
+    "supplement": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "house_system": "whole_sign",
+      "houses": {
+        "ascendant_microdegrees": 134385019,
+        "cusps_microdegrees": [
+          120000000,
+          150000000,
+          180000000,
+          210000000,
+          240000000,
+          270000000,
+          300000000,
+          330000000,
+          0,
+          30000000,
+          60000000,
+          90000000
+        ],
+        "kind": "calculated",
+        "midheaven_microdegrees": 34327650,
+        "placements": [
+          {
+            "body": "jupiter",
+            "house": 12
+          },
+          {
+            "body": "mars",
+            "house": 9
+          },
+          {
+            "body": "mercury",
+            "house": 11
+          },
+          {
+            "body": "moon",
+            "house": 8
+          },
+          {
+            "body": "neptune",
+            "house": 6
+          },
+          {
+            "body": "pluto",
+            "house": 4
+          },
+          {
+            "body": "saturn",
+            "house": 6
+          },
+          {
+            "body": "sun",
+            "house": 11
+          },
+          {
+            "body": "uranus",
+            "house": 6
+          },
+          {
+            "body": "venus",
+            "house": 10
+          }
+        ]
+      },
+      "motion": {
+        "kind": "calculated",
+        "near_station_microdegrees_per_day": 1000,
+        "planets": [
+          {
+            "body": "sun",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 955096
+          },
+          {
+            "body": "moon",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 13383670
+          },
+          {
+            "body": "mercury",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1718805
+          },
+          {
+            "body": "venus",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1176042
+          },
+          {
+            "body": "mars",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 718874
+          },
+          {
+            "body": "jupiter",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 216675
+          },
+          {
+            "body": "saturn",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -58701
+          },
+          {
+            "body": "uranus",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -38943
+          },
+          {
+            "body": "neptune",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -25040
+          },
+          {
+            "body": "pluto",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -20156
+          }
+        ],
+        "sample_half_interval_seconds": 864
+      },
+      "observed_values": null,
+      "orientation": null,
+      "orientation_digest": null,
+      "schema": "cleromancy.natal-supplement/v1",
+      "supplier": "Turquet 0.17.0@8e3755bbd0d40343eb4750b072801c941ff32802"
+    }
+  },
+  {
+    "birth": {
+      "facts": {
+        "date": {
+          "day": 15,
+          "month": 6,
+          "year": 1990
+        },
+        "place": {
+          "label": "Public synthetic coordinate fixture",
+          "latitude_microdegrees": 69649200,
+          "longitude_microdegrees": 18955300,
+          "precision": "Public synthetic"
+        },
+        "schema": "dramatis.birth-facts/v1",
+        "source": {
+          "label": "Public synthetic birth fixture",
+          "reference": null
+        },
+        "subject": {
+          "Profile": {
+            "id": "synthetic-subject"
+          }
+        },
+        "time": {
+          "Known": {
+            "hour": 9,
+            "minute": 30,
+            "second": 0
+          }
+        },
+        "timezone": "Europe/Oslo"
+      },
+      "resource": {
+        "domain": "personal-facts",
+        "id": "mere://personal-facts/birth/4906c8a163b3134223e7b1c9c0c39fb3db816d57b37211b3c5ac2ed5bc8fa7d0",
+        "revision": "4906c8a163b3134223e7b1c9c0c39fb3db816d57b37211b3c5ac2ed5bc8fa7d0"
+      }
+    },
+    "created_at_ms": 1792149302000,
+    "fold": "refuse",
+    "id": "60c6aada31d61ceb3e893b463705f742d8fb0444b4f3acc85960993ed91ae9c7",
+    "nonce": "00000000000000000000000000000013",
+    "orb_millidegrees": 1000,
+    "outcome": {
+      "chart": {
+        "algorithm": "cleromancy.natal/turquet-0.17-30875f30/v1",
+        "engine": "Turquet 0.17.0@30875f30",
+        "ephemeris": "analytical apparent geocentric tropical; no houses, ascendant or retrograde calculation",
+        "moment": {
+          "instant_utc": "1990-06-15T07:30:00+00:00"
+        },
+        "positions": [
+          {
+            "body": "jupiter",
+            "latitude_millidegrees": 185,
+            "longitude_millidegrees": 105849
+          },
+          {
+            "body": "mars",
+            "latitude_millidegrees": -1984,
+            "longitude_millidegrees": 10907
+          },
+          {
+            "body": "mercury",
+            "latitude_millidegrees": -1697,
+            "longitude_millidegrees": 65370
+          },
+          {
+            "body": "moon",
+            "latitude_millidegrees": 2948,
+            "longitude_millidegrees": 342859
+          },
+          {
+            "body": "neptune",
+            "latitude_millidegrees": 876,
+            "longitude_millidegrees": 283722
+          },
+          {
+            "body": "pluto",
+            "latitude_millidegrees": 15855,
+            "longitude_millidegrees": 225405
+          },
+          {
+            "body": "saturn",
+            "latitude_millidegrees": 117,
+            "longitude_millidegrees": 294043
+          },
+          {
+            "body": "sun",
+            "latitude_millidegrees": 0,
+            "longitude_millidegrees": 83950
+          },
+          {
+            "body": "uranus",
+            "latitude_millidegrees": -324,
+            "longitude_millidegrees": 278173
+          },
+          {
+            "body": "venus",
+            "latitude_millidegrees": -1949,
+            "longitude_millidegrees": 48557
+          }
+        ],
+        "schema": "cleromancy.astrology-chart/v1"
+      },
+      "edition": "cleromancy.astrology/natal-reflective-v1",
+      "edition_digest": "cc97dc721838fa8aab9480774056d67fc12c320959480b54dddb6ba5489ff928",
+      "facts": {
+        "algorithm": "cleromancy.astrology/signs-and-aspects-from-positions/v1",
+        "aspects": [
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 444,
+            "second": "pluto",
+            "separation_millidegrees": 119556
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "moon",
+            "kind": "sextile",
+            "orb_millidegrees": 863,
+            "second": "neptune",
+            "separation_millidegrees": 59137
+          }
+        ],
+        "chart_digest": "bf17073cbe087b5691f7a12cd2f78e7391f9a96f26a152e397ffe8cb7f1583e2",
+        "orb_millidegrees": 1000,
+        "placements": [
+          {
+            "body": "jupiter",
+            "degree_millidegrees": 15849,
+            "latitude_millidegrees": 185,
+            "sign": "cancer"
+          },
+          {
+            "body": "mars",
+            "degree_millidegrees": 10907,
+            "latitude_millidegrees": -1984,
+            "sign": "aries"
+          },
+          {
+            "body": "mercury",
+            "degree_millidegrees": 5370,
+            "latitude_millidegrees": -1697,
+            "sign": "gemini"
+          },
+          {
+            "body": "moon",
+            "degree_millidegrees": 12859,
+            "latitude_millidegrees": 2948,
+            "sign": "pisces"
+          },
+          {
+            "body": "neptune",
+            "degree_millidegrees": 13722,
+            "latitude_millidegrees": 876,
+            "sign": "capricorn"
+          },
+          {
+            "body": "pluto",
+            "degree_millidegrees": 15405,
+            "latitude_millidegrees": 15855,
+            "sign": "scorpio"
+          },
+          {
+            "body": "saturn",
+            "degree_millidegrees": 24043,
+            "latitude_millidegrees": 117,
+            "sign": "capricorn"
+          },
+          {
+            "body": "sun",
+            "degree_millidegrees": 23950,
+            "latitude_millidegrees": 0,
+            "sign": "gemini"
+          },
+          {
+            "body": "uranus",
+            "degree_millidegrees": 8173,
+            "latitude_millidegrees": -324,
+            "sign": "capricorn"
+          },
+          {
+            "body": "venus",
+            "degree_millidegrees": 18557,
+            "latitude_millidegrees": -1949,
+            "sign": "taurus"
+          }
+        ],
+        "schema": "cleromancy.astrology-facts/v1"
+      },
+      "kind": "calculated",
+      "prompts": [
+        {
+          "key": "astrology-prompt:sun",
+          "text": "Consider purpose and self-expression through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Sun in Gemini"
+        },
+        {
+          "key": "astrology-prompt:moon",
+          "text": "Consider emotional needs and familiar habits through sensitivity and imagination. Where could compassion help, and where would a clearer boundary help?",
+          "title": "Moon in Pisces"
+        },
+        {
+          "key": "astrology-prompt:mercury",
+          "text": "Consider thinking, learning, and communication through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Mercury in Gemini"
+        },
+        {
+          "key": "astrology-prompt:venus",
+          "text": "Consider affection, pleasure, and what you value through steadiness and tangible needs. What deserves patient care, and what are you holding too tightly?",
+          "title": "Venus in Taurus"
+        },
+        {
+          "key": "astrology-prompt:mars",
+          "text": "Consider initiative, desire, and the use of effort through initiative and directness. Where would taking a first step clarify things?",
+          "title": "Mars in Aries"
+        },
+        {
+          "key": "astrology-prompt:jupiter",
+          "text": "Consider growth, confidence, and possibility through care and belonging. What helps you feel supported enough to respond honestly?",
+          "title": "Jupiter in Cancer"
+        },
+        {
+          "key": "astrology-prompt:saturn",
+          "text": "Consider limits, responsibility, and patient work through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Saturn in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:uranus",
+          "text": "Consider freedom and changes to established patterns through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Uranus in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:neptune",
+          "text": "Consider imagination, ideals, and uncertainty through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Neptune in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:pluto",
+          "text": "Consider power, endings, and deep change through depth and trust. What needs an honest encounter rather than a quick explanation?",
+          "title": "Pluto in Scorpio"
+        },
+        {
+          "key": "astrology-aspect:0",
+          "text": "Consider growth, confidence, and possibility alongside power, endings, and deep change. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "jupiter · Trine · pluto"
+        },
+        {
+          "key": "astrology-aspect:1",
+          "text": "Consider emotional needs and familiar habits alongside imagination, ideals, and uncertainty. Look for an opening between these themes. What small act could help them cooperate?",
+          "title": "moon · Sextile · neptune"
+        }
+      ],
+      "resolution": {
+        "fold": "refuse",
+        "offset_seconds": 7200,
+        "timezone": "Europe/Oslo",
+        "tzdb": "2025b",
+        "utc": "1990-06-15T07:30:00+00:00"
+      }
+    },
+    "persona": "acting-persona",
+    "question": "How might I reflect on this occasion?",
+    "schema": "cleromancy.natal-reading/v1",
+    "subject_label": "Other synthetic person",
+    "supplement": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "house_system": "placidus",
+      "houses": {
+        "kind": "unavailable",
+        "reason": "Placidus unavailable: Placidus houses unavailable: circumpolar geometry or unsolved cusps. No alternate house system was substituted."
+      },
+      "motion": {
+        "kind": "calculated",
+        "near_station_microdegrees_per_day": 1000,
+        "planets": [
+          {
+            "body": "sun",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 955121
+          },
+          {
+            "body": "moon",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 13295079
+          },
+          {
+            "body": "mercury",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1707342
+          },
+          {
+            "body": "venus",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1175813
+          },
+          {
+            "body": "mars",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 719156
+          },
+          {
+            "body": "jupiter",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 216535
+          },
+          {
+            "body": "saturn",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -58446
+          },
+          {
+            "body": "uranus",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -38882
+          },
+          {
+            "body": "neptune",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -24987
+          },
+          {
+            "body": "pluto",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -20249
+          }
+        ],
+        "sample_half_interval_seconds": 864
+      },
+      "observed_values": null,
+      "orientation": null,
+      "orientation_digest": null,
+      "schema": "cleromancy.natal-supplement/v1",
+      "supplier": "Turquet 0.17.0@8e3755bbd0d40343eb4750b072801c941ff32802"
+    }
+  },
+  {
+    "birth": {
+      "facts": {
+        "date": {
+          "day": 15,
+          "month": 6,
+          "year": 1990
+        },
+        "place": null,
+        "schema": "dramatis.birth-facts/v1",
+        "source": {
+          "label": "Public synthetic birth fixture",
+          "reference": null
+        },
+        "subject": {
+          "Profile": {
+            "id": "synthetic-subject"
+          }
+        },
+        "time": {
+          "Known": {
+            "hour": 9,
+            "minute": 30,
+            "second": 0
+          }
+        },
+        "timezone": "America/New_York"
+      },
+      "resource": {
+        "domain": "personal-facts",
+        "id": "mere://personal-facts/birth/85d1d1f899a85a93e61c2ba198523a198f8a20232cdd13d719047fdee3a3052a",
+        "revision": "85d1d1f899a85a93e61c2ba198523a198f8a20232cdd13d719047fdee3a3052a"
+      }
+    },
+    "created_at_ms": 1792149302000,
+    "fold": "refuse",
+    "houses": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "method": "cleromancy.natal-houses/turquet-tropical-iau2006-2000a/v1",
+      "outcome": {
+        "kind": "unavailable",
+        "reason": "No recorded birthplace coordinates. Houses and ascendant require explicit latitude and longitude; no place was inferred."
+      },
+      "schema": "cleromancy.natal-houses/v1",
+      "supplier": "Turquet 0.17.0@e2f65c021a6bf744ab5fe77121e0441a46b47306",
+      "system": "equal",
+      "ut1_minus_utc_milliseconds": 0
+    },
+    "id": "02fb378180b6fe4eab8cec996a58cbd0db64a44563ca4a4f8351625611907627",
+    "nonce": "00000000000000000000000000000014",
+    "orb_millidegrees": 1000,
+    "outcome": {
+      "chart": {
+        "algorithm": "cleromancy.natal/turquet-0.17-30875f30/v1",
+        "engine": "Turquet 0.17.0@30875f30",
+        "ephemeris": "analytical apparent geocentric tropical; no houses, ascendant or retrograde calculation",
+        "moment": {
+          "instant_utc": "1990-06-15T13:30:00+00:00"
+        },
+        "positions": [
+          {
+            "body": "jupiter",
+            "latitude_millidegrees": 186,
+            "longitude_millidegrees": 105903
+          },
+          {
+            "body": "mars",
+            "latitude_millidegrees": -1986,
+            "longitude_millidegrees": 11086
+          },
+          {
+            "body": "mercury",
+            "latitude_millidegrees": -1652,
+            "longitude_millidegrees": 65798
+          },
+          {
+            "body": "moon",
+            "latitude_millidegrees": 3190,
+            "longitude_millidegrees": 346194
+          },
+          {
+            "body": "neptune",
+            "latitude_millidegrees": 876,
+            "longitude_millidegrees": 283716
+          },
+          {
+            "body": "pluto",
+            "latitude_millidegrees": 15853,
+            "longitude_millidegrees": 225400
+          },
+          {
+            "body": "saturn",
+            "latitude_millidegrees": 116,
+            "longitude_millidegrees": 294028
+          },
+          {
+            "body": "sun",
+            "latitude_millidegrees": 0,
+            "longitude_millidegrees": 84189
+          },
+          {
+            "body": "uranus",
+            "latitude_millidegrees": -324,
+            "longitude_millidegrees": 278163
+          },
+          {
+            "body": "venus",
+            "latitude_millidegrees": -1945,
+            "longitude_millidegrees": 48851
+          }
+        ],
+        "schema": "cleromancy.astrology-chart/v1"
+      },
+      "edition": "cleromancy.astrology/natal-reflective-v1",
+      "edition_digest": "cc97dc721838fa8aab9480774056d67fc12c320959480b54dddb6ba5489ff928",
+      "facts": {
+        "algorithm": "cleromancy.astrology/signs-and-aspects-from-positions/v1",
+        "aspects": [
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 291,
+            "second": "moon",
+            "separation_millidegrees": 119709
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 503,
+            "second": "pluto",
+            "separation_millidegrees": 119497
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "moon",
+            "kind": "trine",
+            "orb_millidegrees": 794,
+            "second": "pluto",
+            "separation_millidegrees": 120794
+          }
+        ],
+        "chart_digest": "e47e9635544df28b6dc11aa478c0b671aae6058f7615f35bf99940a6eea580bf",
+        "orb_millidegrees": 1000,
+        "placements": [
+          {
+            "body": "jupiter",
+            "degree_millidegrees": 15903,
+            "latitude_millidegrees": 186,
+            "sign": "cancer"
+          },
+          {
+            "body": "mars",
+            "degree_millidegrees": 11086,
+            "latitude_millidegrees": -1986,
+            "sign": "aries"
+          },
+          {
+            "body": "mercury",
+            "degree_millidegrees": 5798,
+            "latitude_millidegrees": -1652,
+            "sign": "gemini"
+          },
+          {
+            "body": "moon",
+            "degree_millidegrees": 16194,
+            "latitude_millidegrees": 3190,
+            "sign": "pisces"
+          },
+          {
+            "body": "neptune",
+            "degree_millidegrees": 13716,
+            "latitude_millidegrees": 876,
+            "sign": "capricorn"
+          },
+          {
+            "body": "pluto",
+            "degree_millidegrees": 15400,
+            "latitude_millidegrees": 15853,
+            "sign": "scorpio"
+          },
+          {
+            "body": "saturn",
+            "degree_millidegrees": 24028,
+            "latitude_millidegrees": 116,
+            "sign": "capricorn"
+          },
+          {
+            "body": "sun",
+            "degree_millidegrees": 24189,
+            "latitude_millidegrees": 0,
+            "sign": "gemini"
+          },
+          {
+            "body": "uranus",
+            "degree_millidegrees": 8163,
+            "latitude_millidegrees": -324,
+            "sign": "capricorn"
+          },
+          {
+            "body": "venus",
+            "degree_millidegrees": 18851,
+            "latitude_millidegrees": -1945,
+            "sign": "taurus"
+          }
+        ],
+        "schema": "cleromancy.astrology-facts/v1"
+      },
+      "kind": "calculated",
+      "prompts": [
+        {
+          "key": "astrology-prompt:sun",
+          "text": "Consider purpose and self-expression through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Sun in Gemini"
+        },
+        {
+          "key": "astrology-prompt:moon",
+          "text": "Consider emotional needs and familiar habits through sensitivity and imagination. Where could compassion help, and where would a clearer boundary help?",
+          "title": "Moon in Pisces"
+        },
+        {
+          "key": "astrology-prompt:mercury",
+          "text": "Consider thinking, learning, and communication through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Mercury in Gemini"
+        },
+        {
+          "key": "astrology-prompt:venus",
+          "text": "Consider affection, pleasure, and what you value through steadiness and tangible needs. What deserves patient care, and what are you holding too tightly?",
+          "title": "Venus in Taurus"
+        },
+        {
+          "key": "astrology-prompt:mars",
+          "text": "Consider initiative, desire, and the use of effort through initiative and directness. Where would taking a first step clarify things?",
+          "title": "Mars in Aries"
+        },
+        {
+          "key": "astrology-prompt:jupiter",
+          "text": "Consider growth, confidence, and possibility through care and belonging. What helps you feel supported enough to respond honestly?",
+          "title": "Jupiter in Cancer"
+        },
+        {
+          "key": "astrology-prompt:saturn",
+          "text": "Consider limits, responsibility, and patient work through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Saturn in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:uranus",
+          "text": "Consider freedom and changes to established patterns through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Uranus in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:neptune",
+          "text": "Consider imagination, ideals, and uncertainty through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Neptune in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:pluto",
+          "text": "Consider power, endings, and deep change through depth and trust. What needs an honest encounter rather than a quick explanation?",
+          "title": "Pluto in Scorpio"
+        },
+        {
+          "key": "astrology-aspect:0",
+          "text": "Consider growth, confidence, and possibility alongside emotional needs and familiar habits. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "jupiter · Trine · moon"
+        },
+        {
+          "key": "astrology-aspect:1",
+          "text": "Consider growth, confidence, and possibility alongside power, endings, and deep change. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "jupiter · Trine · pluto"
+        },
+        {
+          "key": "astrology-aspect:2",
+          "text": "Consider emotional needs and familiar habits alongside power, endings, and deep change. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "moon · Trine · pluto"
+        }
+      ],
+      "resolution": {
+        "fold": "refuse",
+        "offset_seconds": -14400,
+        "timezone": "America/New_York",
+        "tzdb": "2025b",
+        "utc": "1990-06-15T13:30:00+00:00"
+      }
+    },
+    "persona": "acting-persona",
+    "question": "How might I reflect on this occasion?",
+    "schema": "cleromancy.natal-reading/v1",
+    "subject_label": "Other synthetic person",
+    "supplement": {
+      "earth_rotation": "UT1 approximated as UTC (UT1−UTC = 0); no polar-motion correction or downloaded Earth-orientation data",
+      "house_system": "equal",
+      "houses": {
+        "kind": "unavailable",
+        "reason": "No recorded birthplace coordinates. Houses and ascendant require explicit latitude and longitude; no place was inferred."
+      },
+      "motion": {
+        "kind": "calculated",
+        "near_station_microdegrees_per_day": 1000,
+        "planets": [
+          {
+            "body": "sun",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 955096
+          },
+          {
+            "body": "moon",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 13383670
+          },
+          {
+            "body": "mercury",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1718805
+          },
+          {
+            "body": "venus",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 1176042
+          },
+          {
+            "body": "mars",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 718874
+          },
+          {
+            "body": "jupiter",
+            "classification": "direct",
+            "microdegrees_per_tt_day": 216675
+          },
+          {
+            "body": "saturn",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -58701
+          },
+          {
+            "body": "uranus",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -38943
+          },
+          {
+            "body": "neptune",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -25040
+          },
+          {
+            "body": "pluto",
+            "classification": "retrograde",
+            "microdegrees_per_tt_day": -20156
+          }
+        ],
+        "sample_half_interval_seconds": 864
+      },
+      "observed_values": null,
+      "orientation": null,
+      "orientation_digest": null,
+      "schema": "cleromancy.natal-supplement/v1",
+      "supplier": "Turquet 0.17.0@8e3755bbd0d40343eb4750b072801c941ff32802"
+    }
+  },
+  {
+    "aspects": {
+      "method": "cleromancy.natal-aspects/shortest-longitude-inclusive-orbs/v1",
+      "outcome": {
+        "chart_digest": "e47e9635544df28b6dc11aa478c0b671aae6058f7615f35bf99940a6eea580bf",
+        "hits": [],
+        "kind": "calculated"
+      },
+      "rules": {
+        "conjunction_millidegrees": 0,
+        "opposition_millidegrees": 0,
+        "sextile_millidegrees": 0,
+        "square_millidegrees": 0,
+        "trine_millidegrees": 0
+      },
+      "schema": "cleromancy.natal-aspects/v1"
+    },
+    "birth": {
+      "facts": {
+        "date": {
+          "day": 15,
+          "month": 6,
+          "year": 1990
+        },
+        "place": {
+          "label": "Public synthetic coordinate fixture",
+          "latitude_microdegrees": 40712800,
+          "longitude_microdegrees": -74006000,
+          "precision": "Public synthetic"
+        },
+        "schema": "dramatis.birth-facts/v1",
+        "source": {
+          "label": "Public synthetic birth fixture",
+          "reference": null
+        },
+        "subject": {
+          "Profile": {
+            "id": "synthetic-subject"
+          }
+        },
+        "time": {
+          "Known": {
+            "hour": 9,
+            "minute": 30,
+            "second": 0
+          }
+        },
+        "timezone": "America/New_York"
+      },
+      "resource": {
+        "domain": "personal-facts",
+        "id": "mere://personal-facts/birth/763d7990a3371669e47edb6b010bfe6ae03d915c5eb6a22160c2eff0091d6c17",
+        "revision": "763d7990a3371669e47edb6b010bfe6ae03d915c5eb6a22160c2eff0091d6c17"
+      }
+    },
+    "created_at_ms": 1792149302000,
+    "fold": "refuse",
+    "id": "7e67d597432b053f68fe849c970ade654271b0fd50f1e229bf330e6ab50263d4",
+    "nonce": "00000000000000000000000000000015",
+    "orb_millidegrees": 1000,
+    "outcome": {
+      "chart": {
+        "algorithm": "cleromancy.natal/turquet-0.17-30875f30/v1",
+        "engine": "Turquet 0.17.0@30875f30",
+        "ephemeris": "analytical apparent geocentric tropical; no houses, ascendant or retrograde calculation",
+        "moment": {
+          "instant_utc": "1990-06-15T13:30:00+00:00"
+        },
+        "positions": [
+          {
+            "body": "jupiter",
+            "latitude_millidegrees": 186,
+            "longitude_millidegrees": 105903
+          },
+          {
+            "body": "mars",
+            "latitude_millidegrees": -1986,
+            "longitude_millidegrees": 11086
+          },
+          {
+            "body": "mercury",
+            "latitude_millidegrees": -1652,
+            "longitude_millidegrees": 65798
+          },
+          {
+            "body": "moon",
+            "latitude_millidegrees": 3190,
+            "longitude_millidegrees": 346194
+          },
+          {
+            "body": "neptune",
+            "latitude_millidegrees": 876,
+            "longitude_millidegrees": 283716
+          },
+          {
+            "body": "pluto",
+            "latitude_millidegrees": 15853,
+            "longitude_millidegrees": 225400
+          },
+          {
+            "body": "saturn",
+            "latitude_millidegrees": 116,
+            "longitude_millidegrees": 294028
+          },
+          {
+            "body": "sun",
+            "latitude_millidegrees": 0,
+            "longitude_millidegrees": 84189
+          },
+          {
+            "body": "uranus",
+            "latitude_millidegrees": -324,
+            "longitude_millidegrees": 278163
+          },
+          {
+            "body": "venus",
+            "latitude_millidegrees": -1945,
+            "longitude_millidegrees": 48851
+          }
+        ],
+        "schema": "cleromancy.astrology-chart/v1"
+      },
+      "edition": "cleromancy.astrology/natal-reflective-v1",
+      "edition_digest": "cc97dc721838fa8aab9480774056d67fc12c320959480b54dddb6ba5489ff928",
+      "facts": {
+        "algorithm": "cleromancy.astrology/signs-and-aspects-from-positions/v1",
+        "aspects": [
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 291,
+            "second": "moon",
+            "separation_millidegrees": 119709
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 503,
+            "second": "pluto",
+            "separation_millidegrees": 119497
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "moon",
+            "kind": "trine",
+            "orb_millidegrees": 794,
+            "second": "pluto",
+            "separation_millidegrees": 120794
+          }
+        ],
+        "chart_digest": "e47e9635544df28b6dc11aa478c0b671aae6058f7615f35bf99940a6eea580bf",
+        "orb_millidegrees": 1000,
+        "placements": [
+          {
+            "body": "jupiter",
+            "degree_millidegrees": 15903,
+            "latitude_millidegrees": 186,
+            "sign": "cancer"
+          },
+          {
+            "body": "mars",
+            "degree_millidegrees": 11086,
+            "latitude_millidegrees": -1986,
+            "sign": "aries"
+          },
+          {
+            "body": "mercury",
+            "degree_millidegrees": 5798,
+            "latitude_millidegrees": -1652,
+            "sign": "gemini"
+          },
+          {
+            "body": "moon",
+            "degree_millidegrees": 16194,
+            "latitude_millidegrees": 3190,
+            "sign": "pisces"
+          },
+          {
+            "body": "neptune",
+            "degree_millidegrees": 13716,
+            "latitude_millidegrees": 876,
+            "sign": "capricorn"
+          },
+          {
+            "body": "pluto",
+            "degree_millidegrees": 15400,
+            "latitude_millidegrees": 15853,
+            "sign": "scorpio"
+          },
+          {
+            "body": "saturn",
+            "degree_millidegrees": 24028,
+            "latitude_millidegrees": 116,
+            "sign": "capricorn"
+          },
+          {
+            "body": "sun",
+            "degree_millidegrees": 24189,
+            "latitude_millidegrees": 0,
+            "sign": "gemini"
+          },
+          {
+            "body": "uranus",
+            "degree_millidegrees": 8163,
+            "latitude_millidegrees": -324,
+            "sign": "capricorn"
+          },
+          {
+            "body": "venus",
+            "degree_millidegrees": 18851,
+            "latitude_millidegrees": -1945,
+            "sign": "taurus"
+          }
+        ],
+        "schema": "cleromancy.astrology-facts/v1"
+      },
+      "kind": "calculated",
+      "prompts": [
+        {
+          "key": "astrology-prompt:sun",
+          "text": "Consider purpose and self-expression through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Sun in Gemini"
+        },
+        {
+          "key": "astrology-prompt:moon",
+          "text": "Consider emotional needs and familiar habits through sensitivity and imagination. Where could compassion help, and where would a clearer boundary help?",
+          "title": "Moon in Pisces"
+        },
+        {
+          "key": "astrology-prompt:mercury",
+          "text": "Consider thinking, learning, and communication through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Mercury in Gemini"
+        },
+        {
+          "key": "astrology-prompt:venus",
+          "text": "Consider affection, pleasure, and what you value through steadiness and tangible needs. What deserves patient care, and what are you holding too tightly?",
+          "title": "Venus in Taurus"
+        },
+        {
+          "key": "astrology-prompt:mars",
+          "text": "Consider initiative, desire, and the use of effort through initiative and directness. Where would taking a first step clarify things?",
+          "title": "Mars in Aries"
+        },
+        {
+          "key": "astrology-prompt:jupiter",
+          "text": "Consider growth, confidence, and possibility through care and belonging. What helps you feel supported enough to respond honestly?",
+          "title": "Jupiter in Cancer"
+        },
+        {
+          "key": "astrology-prompt:saturn",
+          "text": "Consider limits, responsibility, and patient work through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Saturn in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:uranus",
+          "text": "Consider freedom and changes to established patterns through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Uranus in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:neptune",
+          "text": "Consider imagination, ideals, and uncertainty through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Neptune in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:pluto",
+          "text": "Consider power, endings, and deep change through depth and trust. What needs an honest encounter rather than a quick explanation?",
+          "title": "Pluto in Scorpio"
+        },
+        {
+          "key": "astrology-aspect:0",
+          "text": "Consider growth, confidence, and possibility alongside emotional needs and familiar habits. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "jupiter · Trine · moon"
+        },
+        {
+          "key": "astrology-aspect:1",
+          "text": "Consider growth, confidence, and possibility alongside power, endings, and deep change. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "jupiter · Trine · pluto"
+        },
+        {
+          "key": "astrology-aspect:2",
+          "text": "Consider emotional needs and familiar habits alongside power, endings, and deep change. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "moon · Trine · pluto"
+        }
+      ],
+      "resolution": {
+        "fold": "refuse",
+        "offset_seconds": -14400,
+        "timezone": "America/New_York",
+        "tzdb": "2025b",
+        "utc": "1990-06-15T13:30:00+00:00"
+      }
+    },
+    "persona": "acting-persona",
+    "question": "How might I reflect on this occasion?",
+    "schema": "cleromancy.natal-reading/v1",
+    "subject_label": "Other synthetic person"
+  },
+  {
+    "aspects": {
+      "method": "cleromancy.natal-aspects/shortest-longitude-inclusive-orbs/v1",
+      "outcome": {
+        "chart_digest": "e47e9635544df28b6dc11aa478c0b671aae6058f7615f35bf99940a6eea580bf",
+        "hits": [
+          {
+            "exact_millidegrees": 0,
+            "first": "jupiter",
+            "kind": "conjunction",
+            "orb_millidegrees": 94817,
+            "second": "mars",
+            "separation_millidegrees": 94817
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "jupiter",
+            "kind": "sextile",
+            "orb_millidegrees": 34817,
+            "second": "mars",
+            "separation_millidegrees": 94817
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "jupiter",
+            "kind": "square",
+            "orb_millidegrees": 4817,
+            "second": "mars",
+            "separation_millidegrees": 94817
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 25183,
+            "second": "mars",
+            "separation_millidegrees": 94817
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 85183,
+            "second": "mars",
+            "separation_millidegrees": 94817
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "jupiter",
+            "kind": "conjunction",
+            "orb_millidegrees": 40105,
+            "second": "mercury",
+            "separation_millidegrees": 40105
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "jupiter",
+            "kind": "sextile",
+            "orb_millidegrees": 19895,
+            "second": "mercury",
+            "separation_millidegrees": 40105
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "jupiter",
+            "kind": "square",
+            "orb_millidegrees": 49895,
+            "second": "mercury",
+            "separation_millidegrees": 40105
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 79895,
+            "second": "mercury",
+            "separation_millidegrees": 40105
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 139895,
+            "second": "mercury",
+            "separation_millidegrees": 40105
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "jupiter",
+            "kind": "conjunction",
+            "orb_millidegrees": 119709,
+            "second": "moon",
+            "separation_millidegrees": 119709
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "jupiter",
+            "kind": "sextile",
+            "orb_millidegrees": 59709,
+            "second": "moon",
+            "separation_millidegrees": 119709
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "jupiter",
+            "kind": "square",
+            "orb_millidegrees": 29709,
+            "second": "moon",
+            "separation_millidegrees": 119709
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 291,
+            "second": "moon",
+            "separation_millidegrees": 119709
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 60291,
+            "second": "moon",
+            "separation_millidegrees": 119709
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "jupiter",
+            "kind": "conjunction",
+            "orb_millidegrees": 177813,
+            "second": "neptune",
+            "separation_millidegrees": 177813
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "jupiter",
+            "kind": "sextile",
+            "orb_millidegrees": 117813,
+            "second": "neptune",
+            "separation_millidegrees": 177813
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "jupiter",
+            "kind": "square",
+            "orb_millidegrees": 87813,
+            "second": "neptune",
+            "separation_millidegrees": 177813
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 57813,
+            "second": "neptune",
+            "separation_millidegrees": 177813
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 2187,
+            "second": "neptune",
+            "separation_millidegrees": 177813
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "jupiter",
+            "kind": "conjunction",
+            "orb_millidegrees": 119497,
+            "second": "pluto",
+            "separation_millidegrees": 119497
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "jupiter",
+            "kind": "sextile",
+            "orb_millidegrees": 59497,
+            "second": "pluto",
+            "separation_millidegrees": 119497
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "jupiter",
+            "kind": "square",
+            "orb_millidegrees": 29497,
+            "second": "pluto",
+            "separation_millidegrees": 119497
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 503,
+            "second": "pluto",
+            "separation_millidegrees": 119497
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 60503,
+            "second": "pluto",
+            "separation_millidegrees": 119497
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "jupiter",
+            "kind": "conjunction",
+            "orb_millidegrees": 171875,
+            "second": "saturn",
+            "separation_millidegrees": 171875
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "jupiter",
+            "kind": "sextile",
+            "orb_millidegrees": 111875,
+            "second": "saturn",
+            "separation_millidegrees": 171875
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "jupiter",
+            "kind": "square",
+            "orb_millidegrees": 81875,
+            "second": "saturn",
+            "separation_millidegrees": 171875
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 51875,
+            "second": "saturn",
+            "separation_millidegrees": 171875
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 8125,
+            "second": "saturn",
+            "separation_millidegrees": 171875
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "jupiter",
+            "kind": "conjunction",
+            "orb_millidegrees": 21714,
+            "second": "sun",
+            "separation_millidegrees": 21714
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "jupiter",
+            "kind": "sextile",
+            "orb_millidegrees": 38286,
+            "second": "sun",
+            "separation_millidegrees": 21714
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "jupiter",
+            "kind": "square",
+            "orb_millidegrees": 68286,
+            "second": "sun",
+            "separation_millidegrees": 21714
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 98286,
+            "second": "sun",
+            "separation_millidegrees": 21714
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 158286,
+            "second": "sun",
+            "separation_millidegrees": 21714
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "jupiter",
+            "kind": "conjunction",
+            "orb_millidegrees": 172260,
+            "second": "uranus",
+            "separation_millidegrees": 172260
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "jupiter",
+            "kind": "sextile",
+            "orb_millidegrees": 112260,
+            "second": "uranus",
+            "separation_millidegrees": 172260
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "jupiter",
+            "kind": "square",
+            "orb_millidegrees": 82260,
+            "second": "uranus",
+            "separation_millidegrees": 172260
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 52260,
+            "second": "uranus",
+            "separation_millidegrees": 172260
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 7740,
+            "second": "uranus",
+            "separation_millidegrees": 172260
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "jupiter",
+            "kind": "conjunction",
+            "orb_millidegrees": 57052,
+            "second": "venus",
+            "separation_millidegrees": 57052
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "jupiter",
+            "kind": "sextile",
+            "orb_millidegrees": 2948,
+            "second": "venus",
+            "separation_millidegrees": 57052
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "jupiter",
+            "kind": "square",
+            "orb_millidegrees": 32948,
+            "second": "venus",
+            "separation_millidegrees": 57052
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 62948,
+            "second": "venus",
+            "separation_millidegrees": 57052
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "jupiter",
+            "kind": "opposition",
+            "orb_millidegrees": 122948,
+            "second": "venus",
+            "separation_millidegrees": 57052
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mars",
+            "kind": "conjunction",
+            "orb_millidegrees": 54712,
+            "second": "mercury",
+            "separation_millidegrees": 54712
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mars",
+            "kind": "sextile",
+            "orb_millidegrees": 5288,
+            "second": "mercury",
+            "separation_millidegrees": 54712
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mars",
+            "kind": "square",
+            "orb_millidegrees": 35288,
+            "second": "mercury",
+            "separation_millidegrees": 54712
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 65288,
+            "second": "mercury",
+            "separation_millidegrees": 54712
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mars",
+            "kind": "opposition",
+            "orb_millidegrees": 125288,
+            "second": "mercury",
+            "separation_millidegrees": 54712
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mars",
+            "kind": "conjunction",
+            "orb_millidegrees": 24892,
+            "second": "moon",
+            "separation_millidegrees": 24892
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mars",
+            "kind": "sextile",
+            "orb_millidegrees": 35108,
+            "second": "moon",
+            "separation_millidegrees": 24892
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mars",
+            "kind": "square",
+            "orb_millidegrees": 65108,
+            "second": "moon",
+            "separation_millidegrees": 24892
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 95108,
+            "second": "moon",
+            "separation_millidegrees": 24892
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mars",
+            "kind": "opposition",
+            "orb_millidegrees": 155108,
+            "second": "moon",
+            "separation_millidegrees": 24892
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mars",
+            "kind": "conjunction",
+            "orb_millidegrees": 87370,
+            "second": "neptune",
+            "separation_millidegrees": 87370
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mars",
+            "kind": "sextile",
+            "orb_millidegrees": 27370,
+            "second": "neptune",
+            "separation_millidegrees": 87370
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mars",
+            "kind": "square",
+            "orb_millidegrees": 2630,
+            "second": "neptune",
+            "separation_millidegrees": 87370
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 32630,
+            "second": "neptune",
+            "separation_millidegrees": 87370
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mars",
+            "kind": "opposition",
+            "orb_millidegrees": 92630,
+            "second": "neptune",
+            "separation_millidegrees": 87370
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mars",
+            "kind": "conjunction",
+            "orb_millidegrees": 145686,
+            "second": "pluto",
+            "separation_millidegrees": 145686
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mars",
+            "kind": "sextile",
+            "orb_millidegrees": 85686,
+            "second": "pluto",
+            "separation_millidegrees": 145686
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mars",
+            "kind": "square",
+            "orb_millidegrees": 55686,
+            "second": "pluto",
+            "separation_millidegrees": 145686
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 25686,
+            "second": "pluto",
+            "separation_millidegrees": 145686
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mars",
+            "kind": "opposition",
+            "orb_millidegrees": 34314,
+            "second": "pluto",
+            "separation_millidegrees": 145686
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mars",
+            "kind": "conjunction",
+            "orb_millidegrees": 77058,
+            "second": "saturn",
+            "separation_millidegrees": 77058
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mars",
+            "kind": "sextile",
+            "orb_millidegrees": 17058,
+            "second": "saturn",
+            "separation_millidegrees": 77058
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mars",
+            "kind": "square",
+            "orb_millidegrees": 12942,
+            "second": "saturn",
+            "separation_millidegrees": 77058
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 42942,
+            "second": "saturn",
+            "separation_millidegrees": 77058
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mars",
+            "kind": "opposition",
+            "orb_millidegrees": 102942,
+            "second": "saturn",
+            "separation_millidegrees": 77058
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mars",
+            "kind": "conjunction",
+            "orb_millidegrees": 73103,
+            "second": "sun",
+            "separation_millidegrees": 73103
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mars",
+            "kind": "sextile",
+            "orb_millidegrees": 13103,
+            "second": "sun",
+            "separation_millidegrees": 73103
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mars",
+            "kind": "square",
+            "orb_millidegrees": 16897,
+            "second": "sun",
+            "separation_millidegrees": 73103
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 46897,
+            "second": "sun",
+            "separation_millidegrees": 73103
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mars",
+            "kind": "opposition",
+            "orb_millidegrees": 106897,
+            "second": "sun",
+            "separation_millidegrees": 73103
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mars",
+            "kind": "conjunction",
+            "orb_millidegrees": 92923,
+            "second": "uranus",
+            "separation_millidegrees": 92923
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mars",
+            "kind": "sextile",
+            "orb_millidegrees": 32923,
+            "second": "uranus",
+            "separation_millidegrees": 92923
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mars",
+            "kind": "square",
+            "orb_millidegrees": 2923,
+            "second": "uranus",
+            "separation_millidegrees": 92923
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 27077,
+            "second": "uranus",
+            "separation_millidegrees": 92923
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mars",
+            "kind": "opposition",
+            "orb_millidegrees": 87077,
+            "second": "uranus",
+            "separation_millidegrees": 92923
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mars",
+            "kind": "conjunction",
+            "orb_millidegrees": 37765,
+            "second": "venus",
+            "separation_millidegrees": 37765
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mars",
+            "kind": "sextile",
+            "orb_millidegrees": 22235,
+            "second": "venus",
+            "separation_millidegrees": 37765
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mars",
+            "kind": "square",
+            "orb_millidegrees": 52235,
+            "second": "venus",
+            "separation_millidegrees": 37765
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mars",
+            "kind": "trine",
+            "orb_millidegrees": 82235,
+            "second": "venus",
+            "separation_millidegrees": 37765
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mars",
+            "kind": "opposition",
+            "orb_millidegrees": 142235,
+            "second": "venus",
+            "separation_millidegrees": 37765
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mercury",
+            "kind": "conjunction",
+            "orb_millidegrees": 79604,
+            "second": "moon",
+            "separation_millidegrees": 79604
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mercury",
+            "kind": "sextile",
+            "orb_millidegrees": 19604,
+            "second": "moon",
+            "separation_millidegrees": 79604
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mercury",
+            "kind": "square",
+            "orb_millidegrees": 10396,
+            "second": "moon",
+            "separation_millidegrees": 79604
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mercury",
+            "kind": "trine",
+            "orb_millidegrees": 40396,
+            "second": "moon",
+            "separation_millidegrees": 79604
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mercury",
+            "kind": "opposition",
+            "orb_millidegrees": 100396,
+            "second": "moon",
+            "separation_millidegrees": 79604
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mercury",
+            "kind": "conjunction",
+            "orb_millidegrees": 142082,
+            "second": "neptune",
+            "separation_millidegrees": 142082
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mercury",
+            "kind": "sextile",
+            "orb_millidegrees": 82082,
+            "second": "neptune",
+            "separation_millidegrees": 142082
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mercury",
+            "kind": "square",
+            "orb_millidegrees": 52082,
+            "second": "neptune",
+            "separation_millidegrees": 142082
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mercury",
+            "kind": "trine",
+            "orb_millidegrees": 22082,
+            "second": "neptune",
+            "separation_millidegrees": 142082
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mercury",
+            "kind": "opposition",
+            "orb_millidegrees": 37918,
+            "second": "neptune",
+            "separation_millidegrees": 142082
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mercury",
+            "kind": "conjunction",
+            "orb_millidegrees": 159602,
+            "second": "pluto",
+            "separation_millidegrees": 159602
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mercury",
+            "kind": "sextile",
+            "orb_millidegrees": 99602,
+            "second": "pluto",
+            "separation_millidegrees": 159602
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mercury",
+            "kind": "square",
+            "orb_millidegrees": 69602,
+            "second": "pluto",
+            "separation_millidegrees": 159602
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mercury",
+            "kind": "trine",
+            "orb_millidegrees": 39602,
+            "second": "pluto",
+            "separation_millidegrees": 159602
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mercury",
+            "kind": "opposition",
+            "orb_millidegrees": 20398,
+            "second": "pluto",
+            "separation_millidegrees": 159602
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mercury",
+            "kind": "conjunction",
+            "orb_millidegrees": 131770,
+            "second": "saturn",
+            "separation_millidegrees": 131770
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mercury",
+            "kind": "sextile",
+            "orb_millidegrees": 71770,
+            "second": "saturn",
+            "separation_millidegrees": 131770
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mercury",
+            "kind": "square",
+            "orb_millidegrees": 41770,
+            "second": "saturn",
+            "separation_millidegrees": 131770
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mercury",
+            "kind": "trine",
+            "orb_millidegrees": 11770,
+            "second": "saturn",
+            "separation_millidegrees": 131770
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mercury",
+            "kind": "opposition",
+            "orb_millidegrees": 48230,
+            "second": "saturn",
+            "separation_millidegrees": 131770
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mercury",
+            "kind": "conjunction",
+            "orb_millidegrees": 18391,
+            "second": "sun",
+            "separation_millidegrees": 18391
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mercury",
+            "kind": "sextile",
+            "orb_millidegrees": 41609,
+            "second": "sun",
+            "separation_millidegrees": 18391
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mercury",
+            "kind": "square",
+            "orb_millidegrees": 71609,
+            "second": "sun",
+            "separation_millidegrees": 18391
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mercury",
+            "kind": "trine",
+            "orb_millidegrees": 101609,
+            "second": "sun",
+            "separation_millidegrees": 18391
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mercury",
+            "kind": "opposition",
+            "orb_millidegrees": 161609,
+            "second": "sun",
+            "separation_millidegrees": 18391
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mercury",
+            "kind": "conjunction",
+            "orb_millidegrees": 147635,
+            "second": "uranus",
+            "separation_millidegrees": 147635
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mercury",
+            "kind": "sextile",
+            "orb_millidegrees": 87635,
+            "second": "uranus",
+            "separation_millidegrees": 147635
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mercury",
+            "kind": "square",
+            "orb_millidegrees": 57635,
+            "second": "uranus",
+            "separation_millidegrees": 147635
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mercury",
+            "kind": "trine",
+            "orb_millidegrees": 27635,
+            "second": "uranus",
+            "separation_millidegrees": 147635
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mercury",
+            "kind": "opposition",
+            "orb_millidegrees": 32365,
+            "second": "uranus",
+            "separation_millidegrees": 147635
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "mercury",
+            "kind": "conjunction",
+            "orb_millidegrees": 16947,
+            "second": "venus",
+            "separation_millidegrees": 16947
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "mercury",
+            "kind": "sextile",
+            "orb_millidegrees": 43053,
+            "second": "venus",
+            "separation_millidegrees": 16947
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "mercury",
+            "kind": "square",
+            "orb_millidegrees": 73053,
+            "second": "venus",
+            "separation_millidegrees": 16947
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "mercury",
+            "kind": "trine",
+            "orb_millidegrees": 103053,
+            "second": "venus",
+            "separation_millidegrees": 16947
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "mercury",
+            "kind": "opposition",
+            "orb_millidegrees": 163053,
+            "second": "venus",
+            "separation_millidegrees": 16947
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "moon",
+            "kind": "conjunction",
+            "orb_millidegrees": 62478,
+            "second": "neptune",
+            "separation_millidegrees": 62478
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "moon",
+            "kind": "sextile",
+            "orb_millidegrees": 2478,
+            "second": "neptune",
+            "separation_millidegrees": 62478
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "moon",
+            "kind": "square",
+            "orb_millidegrees": 27522,
+            "second": "neptune",
+            "separation_millidegrees": 62478
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "moon",
+            "kind": "trine",
+            "orb_millidegrees": 57522,
+            "second": "neptune",
+            "separation_millidegrees": 62478
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "moon",
+            "kind": "opposition",
+            "orb_millidegrees": 117522,
+            "second": "neptune",
+            "separation_millidegrees": 62478
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "moon",
+            "kind": "conjunction",
+            "orb_millidegrees": 120794,
+            "second": "pluto",
+            "separation_millidegrees": 120794
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "moon",
+            "kind": "sextile",
+            "orb_millidegrees": 60794,
+            "second": "pluto",
+            "separation_millidegrees": 120794
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "moon",
+            "kind": "square",
+            "orb_millidegrees": 30794,
+            "second": "pluto",
+            "separation_millidegrees": 120794
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "moon",
+            "kind": "trine",
+            "orb_millidegrees": 794,
+            "second": "pluto",
+            "separation_millidegrees": 120794
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "moon",
+            "kind": "opposition",
+            "orb_millidegrees": 59206,
+            "second": "pluto",
+            "separation_millidegrees": 120794
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "moon",
+            "kind": "conjunction",
+            "orb_millidegrees": 52166,
+            "second": "saturn",
+            "separation_millidegrees": 52166
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "moon",
+            "kind": "sextile",
+            "orb_millidegrees": 7834,
+            "second": "saturn",
+            "separation_millidegrees": 52166
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "moon",
+            "kind": "square",
+            "orb_millidegrees": 37834,
+            "second": "saturn",
+            "separation_millidegrees": 52166
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "moon",
+            "kind": "trine",
+            "orb_millidegrees": 67834,
+            "second": "saturn",
+            "separation_millidegrees": 52166
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "moon",
+            "kind": "opposition",
+            "orb_millidegrees": 127834,
+            "second": "saturn",
+            "separation_millidegrees": 52166
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "moon",
+            "kind": "conjunction",
+            "orb_millidegrees": 97995,
+            "second": "sun",
+            "separation_millidegrees": 97995
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "moon",
+            "kind": "sextile",
+            "orb_millidegrees": 37995,
+            "second": "sun",
+            "separation_millidegrees": 97995
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "moon",
+            "kind": "square",
+            "orb_millidegrees": 7995,
+            "second": "sun",
+            "separation_millidegrees": 97995
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "moon",
+            "kind": "trine",
+            "orb_millidegrees": 22005,
+            "second": "sun",
+            "separation_millidegrees": 97995
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "moon",
+            "kind": "opposition",
+            "orb_millidegrees": 82005,
+            "second": "sun",
+            "separation_millidegrees": 97995
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "moon",
+            "kind": "conjunction",
+            "orb_millidegrees": 68031,
+            "second": "uranus",
+            "separation_millidegrees": 68031
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "moon",
+            "kind": "sextile",
+            "orb_millidegrees": 8031,
+            "second": "uranus",
+            "separation_millidegrees": 68031
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "moon",
+            "kind": "square",
+            "orb_millidegrees": 21969,
+            "second": "uranus",
+            "separation_millidegrees": 68031
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "moon",
+            "kind": "trine",
+            "orb_millidegrees": 51969,
+            "second": "uranus",
+            "separation_millidegrees": 68031
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "moon",
+            "kind": "opposition",
+            "orb_millidegrees": 111969,
+            "second": "uranus",
+            "separation_millidegrees": 68031
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "moon",
+            "kind": "conjunction",
+            "orb_millidegrees": 62657,
+            "second": "venus",
+            "separation_millidegrees": 62657
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "moon",
+            "kind": "sextile",
+            "orb_millidegrees": 2657,
+            "second": "venus",
+            "separation_millidegrees": 62657
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "moon",
+            "kind": "square",
+            "orb_millidegrees": 27343,
+            "second": "venus",
+            "separation_millidegrees": 62657
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "moon",
+            "kind": "trine",
+            "orb_millidegrees": 57343,
+            "second": "venus",
+            "separation_millidegrees": 62657
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "moon",
+            "kind": "opposition",
+            "orb_millidegrees": 117343,
+            "second": "venus",
+            "separation_millidegrees": 62657
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "neptune",
+            "kind": "conjunction",
+            "orb_millidegrees": 58316,
+            "second": "pluto",
+            "separation_millidegrees": 58316
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "neptune",
+            "kind": "sextile",
+            "orb_millidegrees": 1684,
+            "second": "pluto",
+            "separation_millidegrees": 58316
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "neptune",
+            "kind": "square",
+            "orb_millidegrees": 31684,
+            "second": "pluto",
+            "separation_millidegrees": 58316
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "neptune",
+            "kind": "trine",
+            "orb_millidegrees": 61684,
+            "second": "pluto",
+            "separation_millidegrees": 58316
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "neptune",
+            "kind": "opposition",
+            "orb_millidegrees": 121684,
+            "second": "pluto",
+            "separation_millidegrees": 58316
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "neptune",
+            "kind": "conjunction",
+            "orb_millidegrees": 10312,
+            "second": "saturn",
+            "separation_millidegrees": 10312
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "neptune",
+            "kind": "sextile",
+            "orb_millidegrees": 49688,
+            "second": "saturn",
+            "separation_millidegrees": 10312
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "neptune",
+            "kind": "square",
+            "orb_millidegrees": 79688,
+            "second": "saturn",
+            "separation_millidegrees": 10312
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "neptune",
+            "kind": "trine",
+            "orb_millidegrees": 109688,
+            "second": "saturn",
+            "separation_millidegrees": 10312
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "neptune",
+            "kind": "opposition",
+            "orb_millidegrees": 169688,
+            "second": "saturn",
+            "separation_millidegrees": 10312
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "neptune",
+            "kind": "conjunction",
+            "orb_millidegrees": 160473,
+            "second": "sun",
+            "separation_millidegrees": 160473
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "neptune",
+            "kind": "sextile",
+            "orb_millidegrees": 100473,
+            "second": "sun",
+            "separation_millidegrees": 160473
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "neptune",
+            "kind": "square",
+            "orb_millidegrees": 70473,
+            "second": "sun",
+            "separation_millidegrees": 160473
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "neptune",
+            "kind": "trine",
+            "orb_millidegrees": 40473,
+            "second": "sun",
+            "separation_millidegrees": 160473
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "neptune",
+            "kind": "opposition",
+            "orb_millidegrees": 19527,
+            "second": "sun",
+            "separation_millidegrees": 160473
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "neptune",
+            "kind": "conjunction",
+            "orb_millidegrees": 5553,
+            "second": "uranus",
+            "separation_millidegrees": 5553
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "neptune",
+            "kind": "sextile",
+            "orb_millidegrees": 54447,
+            "second": "uranus",
+            "separation_millidegrees": 5553
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "neptune",
+            "kind": "square",
+            "orb_millidegrees": 84447,
+            "second": "uranus",
+            "separation_millidegrees": 5553
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "neptune",
+            "kind": "trine",
+            "orb_millidegrees": 114447,
+            "second": "uranus",
+            "separation_millidegrees": 5553
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "neptune",
+            "kind": "opposition",
+            "orb_millidegrees": 174447,
+            "second": "uranus",
+            "separation_millidegrees": 5553
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "neptune",
+            "kind": "conjunction",
+            "orb_millidegrees": 125135,
+            "second": "venus",
+            "separation_millidegrees": 125135
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "neptune",
+            "kind": "sextile",
+            "orb_millidegrees": 65135,
+            "second": "venus",
+            "separation_millidegrees": 125135
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "neptune",
+            "kind": "square",
+            "orb_millidegrees": 35135,
+            "second": "venus",
+            "separation_millidegrees": 125135
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "neptune",
+            "kind": "trine",
+            "orb_millidegrees": 5135,
+            "second": "venus",
+            "separation_millidegrees": 125135
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "neptune",
+            "kind": "opposition",
+            "orb_millidegrees": 54865,
+            "second": "venus",
+            "separation_millidegrees": 125135
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "pluto",
+            "kind": "conjunction",
+            "orb_millidegrees": 68628,
+            "second": "saturn",
+            "separation_millidegrees": 68628
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "pluto",
+            "kind": "sextile",
+            "orb_millidegrees": 8628,
+            "second": "saturn",
+            "separation_millidegrees": 68628
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "pluto",
+            "kind": "square",
+            "orb_millidegrees": 21372,
+            "second": "saturn",
+            "separation_millidegrees": 68628
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "pluto",
+            "kind": "trine",
+            "orb_millidegrees": 51372,
+            "second": "saturn",
+            "separation_millidegrees": 68628
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "pluto",
+            "kind": "opposition",
+            "orb_millidegrees": 111372,
+            "second": "saturn",
+            "separation_millidegrees": 68628
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "pluto",
+            "kind": "conjunction",
+            "orb_millidegrees": 141211,
+            "second": "sun",
+            "separation_millidegrees": 141211
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "pluto",
+            "kind": "sextile",
+            "orb_millidegrees": 81211,
+            "second": "sun",
+            "separation_millidegrees": 141211
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "pluto",
+            "kind": "square",
+            "orb_millidegrees": 51211,
+            "second": "sun",
+            "separation_millidegrees": 141211
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "pluto",
+            "kind": "trine",
+            "orb_millidegrees": 21211,
+            "second": "sun",
+            "separation_millidegrees": 141211
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "pluto",
+            "kind": "opposition",
+            "orb_millidegrees": 38789,
+            "second": "sun",
+            "separation_millidegrees": 141211
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "pluto",
+            "kind": "conjunction",
+            "orb_millidegrees": 52763,
+            "second": "uranus",
+            "separation_millidegrees": 52763
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "pluto",
+            "kind": "sextile",
+            "orb_millidegrees": 7237,
+            "second": "uranus",
+            "separation_millidegrees": 52763
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "pluto",
+            "kind": "square",
+            "orb_millidegrees": 37237,
+            "second": "uranus",
+            "separation_millidegrees": 52763
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "pluto",
+            "kind": "trine",
+            "orb_millidegrees": 67237,
+            "second": "uranus",
+            "separation_millidegrees": 52763
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "pluto",
+            "kind": "opposition",
+            "orb_millidegrees": 127237,
+            "second": "uranus",
+            "separation_millidegrees": 52763
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "pluto",
+            "kind": "conjunction",
+            "orb_millidegrees": 176549,
+            "second": "venus",
+            "separation_millidegrees": 176549
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "pluto",
+            "kind": "sextile",
+            "orb_millidegrees": 116549,
+            "second": "venus",
+            "separation_millidegrees": 176549
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "pluto",
+            "kind": "square",
+            "orb_millidegrees": 86549,
+            "second": "venus",
+            "separation_millidegrees": 176549
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "pluto",
+            "kind": "trine",
+            "orb_millidegrees": 56549,
+            "second": "venus",
+            "separation_millidegrees": 176549
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "pluto",
+            "kind": "opposition",
+            "orb_millidegrees": 3451,
+            "second": "venus",
+            "separation_millidegrees": 176549
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "saturn",
+            "kind": "conjunction",
+            "orb_millidegrees": 150161,
+            "second": "sun",
+            "separation_millidegrees": 150161
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "saturn",
+            "kind": "sextile",
+            "orb_millidegrees": 90161,
+            "second": "sun",
+            "separation_millidegrees": 150161
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "saturn",
+            "kind": "square",
+            "orb_millidegrees": 60161,
+            "second": "sun",
+            "separation_millidegrees": 150161
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "saturn",
+            "kind": "trine",
+            "orb_millidegrees": 30161,
+            "second": "sun",
+            "separation_millidegrees": 150161
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "saturn",
+            "kind": "opposition",
+            "orb_millidegrees": 29839,
+            "second": "sun",
+            "separation_millidegrees": 150161
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "saturn",
+            "kind": "conjunction",
+            "orb_millidegrees": 15865,
+            "second": "uranus",
+            "separation_millidegrees": 15865
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "saturn",
+            "kind": "sextile",
+            "orb_millidegrees": 44135,
+            "second": "uranus",
+            "separation_millidegrees": 15865
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "saturn",
+            "kind": "square",
+            "orb_millidegrees": 74135,
+            "second": "uranus",
+            "separation_millidegrees": 15865
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "saturn",
+            "kind": "trine",
+            "orb_millidegrees": 104135,
+            "second": "uranus",
+            "separation_millidegrees": 15865
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "saturn",
+            "kind": "opposition",
+            "orb_millidegrees": 164135,
+            "second": "uranus",
+            "separation_millidegrees": 15865
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "saturn",
+            "kind": "conjunction",
+            "orb_millidegrees": 114823,
+            "second": "venus",
+            "separation_millidegrees": 114823
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "saturn",
+            "kind": "sextile",
+            "orb_millidegrees": 54823,
+            "second": "venus",
+            "separation_millidegrees": 114823
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "saturn",
+            "kind": "square",
+            "orb_millidegrees": 24823,
+            "second": "venus",
+            "separation_millidegrees": 114823
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "saturn",
+            "kind": "trine",
+            "orb_millidegrees": 5177,
+            "second": "venus",
+            "separation_millidegrees": 114823
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "saturn",
+            "kind": "opposition",
+            "orb_millidegrees": 65177,
+            "second": "venus",
+            "separation_millidegrees": 114823
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "sun",
+            "kind": "conjunction",
+            "orb_millidegrees": 166026,
+            "second": "uranus",
+            "separation_millidegrees": 166026
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "sun",
+            "kind": "sextile",
+            "orb_millidegrees": 106026,
+            "second": "uranus",
+            "separation_millidegrees": 166026
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "sun",
+            "kind": "square",
+            "orb_millidegrees": 76026,
+            "second": "uranus",
+            "separation_millidegrees": 166026
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "sun",
+            "kind": "trine",
+            "orb_millidegrees": 46026,
+            "second": "uranus",
+            "separation_millidegrees": 166026
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "sun",
+            "kind": "opposition",
+            "orb_millidegrees": 13974,
+            "second": "uranus",
+            "separation_millidegrees": 166026
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "sun",
+            "kind": "conjunction",
+            "orb_millidegrees": 35338,
+            "second": "venus",
+            "separation_millidegrees": 35338
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "sun",
+            "kind": "sextile",
+            "orb_millidegrees": 24662,
+            "second": "venus",
+            "separation_millidegrees": 35338
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "sun",
+            "kind": "square",
+            "orb_millidegrees": 54662,
+            "second": "venus",
+            "separation_millidegrees": 35338
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "sun",
+            "kind": "trine",
+            "orb_millidegrees": 84662,
+            "second": "venus",
+            "separation_millidegrees": 35338
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "sun",
+            "kind": "opposition",
+            "orb_millidegrees": 144662,
+            "second": "venus",
+            "separation_millidegrees": 35338
+          },
+          {
+            "exact_millidegrees": 0,
+            "first": "uranus",
+            "kind": "conjunction",
+            "orb_millidegrees": 130688,
+            "second": "venus",
+            "separation_millidegrees": 130688
+          },
+          {
+            "exact_millidegrees": 60000,
+            "first": "uranus",
+            "kind": "sextile",
+            "orb_millidegrees": 70688,
+            "second": "venus",
+            "separation_millidegrees": 130688
+          },
+          {
+            "exact_millidegrees": 90000,
+            "first": "uranus",
+            "kind": "square",
+            "orb_millidegrees": 40688,
+            "second": "venus",
+            "separation_millidegrees": 130688
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "uranus",
+            "kind": "trine",
+            "orb_millidegrees": 10688,
+            "second": "venus",
+            "separation_millidegrees": 130688
+          },
+          {
+            "exact_millidegrees": 180000,
+            "first": "uranus",
+            "kind": "opposition",
+            "orb_millidegrees": 49312,
+            "second": "venus",
+            "separation_millidegrees": 130688
+          }
+        ],
+        "kind": "calculated"
+      },
+      "rules": {
+        "conjunction_millidegrees": 180000,
+        "opposition_millidegrees": 180000,
+        "sextile_millidegrees": 180000,
+        "square_millidegrees": 180000,
+        "trine_millidegrees": 180000
+      },
+      "schema": "cleromancy.natal-aspects/v1"
+    },
+    "birth": {
+      "facts": {
+        "date": {
+          "day": 15,
+          "month": 6,
+          "year": 1990
+        },
+        "place": {
+          "label": "Public synthetic coordinate fixture",
+          "latitude_microdegrees": 40712800,
+          "longitude_microdegrees": -74006000,
+          "precision": "Public synthetic"
+        },
+        "schema": "dramatis.birth-facts/v1",
+        "source": {
+          "label": "Public synthetic birth fixture",
+          "reference": null
+        },
+        "subject": {
+          "Profile": {
+            "id": "synthetic-subject"
+          }
+        },
+        "time": {
+          "Known": {
+            "hour": 9,
+            "minute": 30,
+            "second": 0
+          }
+        },
+        "timezone": "America/New_York"
+      },
+      "resource": {
+        "domain": "personal-facts",
+        "id": "mere://personal-facts/birth/763d7990a3371669e47edb6b010bfe6ae03d915c5eb6a22160c2eff0091d6c17",
+        "revision": "763d7990a3371669e47edb6b010bfe6ae03d915c5eb6a22160c2eff0091d6c17"
+      }
+    },
+    "created_at_ms": 1792149302000,
+    "fold": "refuse",
+    "id": "6a2029e2e5ff2e8711750be8910e3dc04bec03ce8d24605b7565fdfe5edb3b0c",
+    "nonce": "00000000000000000000000000000016",
+    "orb_millidegrees": 1000,
+    "outcome": {
+      "chart": {
+        "algorithm": "cleromancy.natal/turquet-0.17-30875f30/v1",
+        "engine": "Turquet 0.17.0@30875f30",
+        "ephemeris": "analytical apparent geocentric tropical; no houses, ascendant or retrograde calculation",
+        "moment": {
+          "instant_utc": "1990-06-15T13:30:00+00:00"
+        },
+        "positions": [
+          {
+            "body": "jupiter",
+            "latitude_millidegrees": 186,
+            "longitude_millidegrees": 105903
+          },
+          {
+            "body": "mars",
+            "latitude_millidegrees": -1986,
+            "longitude_millidegrees": 11086
+          },
+          {
+            "body": "mercury",
+            "latitude_millidegrees": -1652,
+            "longitude_millidegrees": 65798
+          },
+          {
+            "body": "moon",
+            "latitude_millidegrees": 3190,
+            "longitude_millidegrees": 346194
+          },
+          {
+            "body": "neptune",
+            "latitude_millidegrees": 876,
+            "longitude_millidegrees": 283716
+          },
+          {
+            "body": "pluto",
+            "latitude_millidegrees": 15853,
+            "longitude_millidegrees": 225400
+          },
+          {
+            "body": "saturn",
+            "latitude_millidegrees": 116,
+            "longitude_millidegrees": 294028
+          },
+          {
+            "body": "sun",
+            "latitude_millidegrees": 0,
+            "longitude_millidegrees": 84189
+          },
+          {
+            "body": "uranus",
+            "latitude_millidegrees": -324,
+            "longitude_millidegrees": 278163
+          },
+          {
+            "body": "venus",
+            "latitude_millidegrees": -1945,
+            "longitude_millidegrees": 48851
+          }
+        ],
+        "schema": "cleromancy.astrology-chart/v1"
+      },
+      "edition": "cleromancy.astrology/natal-reflective-v1",
+      "edition_digest": "cc97dc721838fa8aab9480774056d67fc12c320959480b54dddb6ba5489ff928",
+      "facts": {
+        "algorithm": "cleromancy.astrology/signs-and-aspects-from-positions/v1",
+        "aspects": [
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 291,
+            "second": "moon",
+            "separation_millidegrees": 119709
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "jupiter",
+            "kind": "trine",
+            "orb_millidegrees": 503,
+            "second": "pluto",
+            "separation_millidegrees": 119497
+          },
+          {
+            "exact_millidegrees": 120000,
+            "first": "moon",
+            "kind": "trine",
+            "orb_millidegrees": 794,
+            "second": "pluto",
+            "separation_millidegrees": 120794
+          }
+        ],
+        "chart_digest": "e47e9635544df28b6dc11aa478c0b671aae6058f7615f35bf99940a6eea580bf",
+        "orb_millidegrees": 1000,
+        "placements": [
+          {
+            "body": "jupiter",
+            "degree_millidegrees": 15903,
+            "latitude_millidegrees": 186,
+            "sign": "cancer"
+          },
+          {
+            "body": "mars",
+            "degree_millidegrees": 11086,
+            "latitude_millidegrees": -1986,
+            "sign": "aries"
+          },
+          {
+            "body": "mercury",
+            "degree_millidegrees": 5798,
+            "latitude_millidegrees": -1652,
+            "sign": "gemini"
+          },
+          {
+            "body": "moon",
+            "degree_millidegrees": 16194,
+            "latitude_millidegrees": 3190,
+            "sign": "pisces"
+          },
+          {
+            "body": "neptune",
+            "degree_millidegrees": 13716,
+            "latitude_millidegrees": 876,
+            "sign": "capricorn"
+          },
+          {
+            "body": "pluto",
+            "degree_millidegrees": 15400,
+            "latitude_millidegrees": 15853,
+            "sign": "scorpio"
+          },
+          {
+            "body": "saturn",
+            "degree_millidegrees": 24028,
+            "latitude_millidegrees": 116,
+            "sign": "capricorn"
+          },
+          {
+            "body": "sun",
+            "degree_millidegrees": 24189,
+            "latitude_millidegrees": 0,
+            "sign": "gemini"
+          },
+          {
+            "body": "uranus",
+            "degree_millidegrees": 8163,
+            "latitude_millidegrees": -324,
+            "sign": "capricorn"
+          },
+          {
+            "body": "venus",
+            "degree_millidegrees": 18851,
+            "latitude_millidegrees": -1945,
+            "sign": "taurus"
+          }
+        ],
+        "schema": "cleromancy.astrology-facts/v1"
+      },
+      "kind": "calculated",
+      "prompts": [
+        {
+          "key": "astrology-prompt:sun",
+          "text": "Consider purpose and self-expression through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Sun in Gemini"
+        },
+        {
+          "key": "astrology-prompt:moon",
+          "text": "Consider emotional needs and familiar habits through sensitivity and imagination. Where could compassion help, and where would a clearer boundary help?",
+          "title": "Moon in Pisces"
+        },
+        {
+          "key": "astrology-prompt:mercury",
+          "text": "Consider thinking, learning, and communication through curiosity and conversation. What changes when you ask a different question?",
+          "title": "Mercury in Gemini"
+        },
+        {
+          "key": "astrology-prompt:venus",
+          "text": "Consider affection, pleasure, and what you value through steadiness and tangible needs. What deserves patient care, and what are you holding too tightly?",
+          "title": "Venus in Taurus"
+        },
+        {
+          "key": "astrology-prompt:mars",
+          "text": "Consider initiative, desire, and the use of effort through initiative and directness. Where would taking a first step clarify things?",
+          "title": "Mars in Aries"
+        },
+        {
+          "key": "astrology-prompt:jupiter",
+          "text": "Consider growth, confidence, and possibility through care and belonging. What helps you feel supported enough to respond honestly?",
+          "title": "Jupiter in Cancer"
+        },
+        {
+          "key": "astrology-prompt:saturn",
+          "text": "Consider limits, responsibility, and patient work through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Saturn in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:uranus",
+          "text": "Consider freedom and changes to established patterns through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Uranus in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:neptune",
+          "text": "Consider imagination, ideals, and uncertainty through structure and commitment. What can you sustain, and what responsibility is actually yours?",
+          "title": "Neptune in Capricorn"
+        },
+        {
+          "key": "astrology-prompt:pluto",
+          "text": "Consider power, endings, and deep change through depth and trust. What needs an honest encounter rather than a quick explanation?",
+          "title": "Pluto in Scorpio"
+        },
+        {
+          "key": "astrology-aspect:0",
+          "text": "Consider growth, confidence, and possibility alongside emotional needs and familiar habits. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "jupiter · Trine · moon"
+        },
+        {
+          "key": "astrology-aspect:1",
+          "text": "Consider growth, confidence, and possibility alongside power, endings, and deep change. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "jupiter · Trine · pluto"
+        },
+        {
+          "key": "astrology-aspect:2",
+          "text": "Consider emotional needs and familiar habits alongside power, endings, and deep change. Look for ease between these themes. What available strength could you put to deliberate use?",
+          "title": "moon · Trine · pluto"
+        }
+      ],
+      "resolution": {
+        "fold": "refuse",
+        "offset_seconds": -14400,
+        "timezone": "America/New_York",
+        "tzdb": "2025b",
+        "utc": "1990-06-15T13:30:00+00:00"
+      }
+    },
+    "persona": "acting-persona",
+    "question": "How might I reflect on this occasion?",
+    "schema": "cleromancy.natal-reading/v1",
+    "subject_label": "Other synthetic person"
+  }
+]

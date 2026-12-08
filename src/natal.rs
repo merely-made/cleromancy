@@ -149,8 +149,18 @@ impl NatalReading {
                 return Err("Birth contact belongs to a different source persona".into());
             }
         }
-        if self.outcome != calculate(&self.birth, self.fold, self.orb_millidegrees)? {
-            return Err("natal computation differs from its receipt".into());
+        let fresh = calculate(&self.birth, self.fold, self.orb_millidegrees)?;
+        if self.outcome != fresh && !tzdb_relabel_only(&self.outcome, &fresh) {
+            return Err(match (&self.outcome, &fresh) {
+                (
+                    NatalOutcome::Calculated { resolution: a, .. },
+                    NatalOutcome::Calculated { resolution: b, .. },
+                ) if a.tzdb != b.tzdb => format!(
+                    "natal computation differs from its receipt: sealed under tzdb {}; this build resolves with tzdb {}",
+                    a.tzdb, b.tzdb
+                ),
+                _ => "natal computation differs from its receipt".into(),
+            });
         }
         if let Some(receipt) = &self.houses {
             if *receipt != crate::natal_houses::calculate(self, receipt.system)? {
@@ -169,6 +179,20 @@ impl NatalReading {
         }
         Ok(())
     }
+}
+/// A zone-database update relabels a resolution without changing it. The
+/// stored label stands; any other difference, the offset included, refuses.
+fn tzdb_relabel_only(stored: &NatalOutcome, fresh: &NatalOutcome) -> bool {
+    let (NatalOutcome::Calculated { resolution: a, .. }, NatalOutcome::Calculated { .. }) =
+        (stored, fresh)
+    else {
+        return false;
+    };
+    let mut relabelled = fresh.clone();
+    if let NatalOutcome::Calculated { resolution, .. } = &mut relabelled {
+        resolution.tzdb = a.tzdb.clone();
+    }
+    relabelled == *stored
 }
 pub fn calculate(
     birth: &BirthResource,

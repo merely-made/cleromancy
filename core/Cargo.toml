@@ -113,6 +113,10 @@ path = "../tests/inference.rs"
 name = "natal"
 path = "../tests/natal.rs"
 
+[[test]]
+name = "natal_replay"
+path = "../tests/natal_replay.rs"
+
 [lints.clippy]
 missing_errors_doc = "warn"
 missing_panics_doc = "warn"

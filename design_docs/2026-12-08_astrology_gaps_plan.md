@@ -1534,7 +1534,15 @@ work and does not touch the sky crate beyond the Turquet version pin.
 
 ## 7. Progress
 
-(empty)
+- 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
+  reading (22: 9 with house receipts, 15 with supplements, 8 with aspect
+  receipts), including 12 new shapes in
+  `tests/fixtures/natal/edition-shapes-v1.json` generated from the tree before
+  any source change. `crates/turquet/tests/apparent_bits.rs` holds the bits
+  of the ten bodies and their motion at 64 epochs and of the three original
+  house systems at 283 Swiss cases. v1 validation accepts a changed tzdb label
+  when the resolution is otherwise unchanged (Q8's recommended answer, applied
+  pending Mark's ruling). `AUDIT.md` gains motion and houses rows.
 
 ## 8. Decisions
 
