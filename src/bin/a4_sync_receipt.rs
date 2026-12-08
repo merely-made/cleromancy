@@ -91,7 +91,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let receipt = SyncReceipt {
         schema: "cleromancy.proof/a4-personal-sync-v2",
         evidence: "signed operation accepted by an independent Graphshell H7 replica",
-        transport_evidence: "in-memory operation exchange; resident LogSync transport not exercised",
+        transport_evidence: "in-memory operation exchange; resident space sync transport not exercised",
         selection,
         batch_digest: batch.digest,
         events: batch.events.len(),
