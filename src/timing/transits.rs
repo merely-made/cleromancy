@@ -8,19 +8,17 @@ use serde::{Deserialize, Serialize};
 
 use super::search::{self, Span, StoppedPoint, TRANSIT_SEARCH_METHOD, TransitEvent};
 use super::sources::MovingPoint;
-use super::{NatalReference, in_range};
+use super::sources::work_per_evaluation;
+use super::{NatalReference, TimingRecord, identity, in_range, sealed, within_work_limit};
 use crate::aspects_v2::{self, AspectHit, AspectPoint, AspectSettings, ParallelHit};
 use crate::chart::{self, ChartOutcome, ChartPlace, ChartReceipt};
 use crate::chart_settings::{BODY_POINTS, ChartSettings};
 use crate::civil_time::ResolvedInstant;
+use crate::recompute::verified_once;
 
 pub const TRANSITS_FACET: &str = "cleromancy.transits/v1";
 pub const TRANSIT_ASPECTS_METHOD: &str = "Cleromancy cross-aspects from transiting points to fixed natal points; natal points have no speed";
 const DAY_MILLISECONDS: i64 = 86_400_000;
-
-/// Identities whose facts this process has recomputed and found equal.
-static VERIFIED: std::sync::OnceLock<std::sync::Mutex<std::collections::BTreeSet<String>>> =
-    std::sync::OnceLock::new();
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -30,9 +28,13 @@ pub struct TransitSettings {
     /// Natal point ids; empty takes every point the natal chart holds.
     pub natal_points: Vec<String>,
     pub aspects: AspectSettings,
-    /// Sampling step of a search, at most a day.
+    /// Sampling step for the Moon and the osculating lunar points, at most a
+    /// day.
     pub step_seconds: u32,
-    /// Width of each reported interval, at most the step.
+    /// Sampling step for the Sun, the planets and the mean lunar points, at
+    /// most a day.
+    pub planet_step_seconds: u32,
+    /// Width of each reported interval, at most either step.
     pub tolerance_seconds: u32,
     /// The longest window a search accepts.
     pub longest_window_days: u32,
@@ -45,7 +47,8 @@ impl Default for TransitSettings {
             natal_points: Vec::new(),
             aspects: crate::chart_settings::modern_western().aspects,
             step_seconds: 21_600,
-            tolerance_seconds: 1,
+            planet_step_seconds: 86_400,
+            tolerance_seconds: 60,
             longest_window_days: 366,
         }
     }
@@ -58,10 +61,14 @@ impl TransitSettings {
     /// unknown moving point.
     pub fn validate(&self) -> Result<(), String> {
         self.aspects.validate()?;
-        if !(60..=86_400).contains(&self.step_seconds) {
+        if !(60..=86_400).contains(&self.step_seconds)
+            || !(60..=86_400).contains(&self.planet_step_seconds)
+        {
             return Err("A transit step runs from a minute to a day".into());
         }
-        if self.tolerance_seconds == 0 || self.tolerance_seconds > self.step_seconds {
+        if self.tolerance_seconds == 0
+            || self.tolerance_seconds > self.step_seconds.min(self.planet_step_seconds)
+        {
             return Err("A transit tolerance runs from a second to the step".into());
         }
         if !(1..=36_600).contains(&self.longest_window_days) {
@@ -79,6 +86,15 @@ impl TransitSettings {
             MovingPoint::new(id)?;
         }
         Ok(())
+    }
+
+    /// The sampling step for one moving point.
+    pub fn step_for(&self, id: &str) -> u32 {
+        if crate::timing::sources::FAST_POINTS.contains(&id) {
+            self.step_seconds
+        } else {
+            self.planet_step_seconds
+        }
     }
 
     fn moving_ids(&self) -> Vec<String> {
@@ -158,7 +174,8 @@ impl TransitReading {
         created_at_ms: u64,
         nonce: String,
     ) -> Result<Self, String> {
-        let facts = compute(&natal, &settings, &form)?;
+        let (facts, work) = compute(&natal, &settings, &form)?;
+        within_work_limit(work, true)?;
         let mut value = Self {
             schema: TRANSITS_FACET.into(),
             id: String::new(),
@@ -169,55 +186,64 @@ impl TransitReading {
             form,
             facts,
         };
-        value.id = value.identity();
+        value.id = identity(&value);
         value.validate()?;
         Ok(value)
     }
 
-    fn identity(&self) -> String {
-        let mut value = serde_json::to_value(self).expect("serializable transit reading");
-        value.as_object_mut().expect("a record").remove("id");
-        crate::context::canonical_digest(&value)
-    }
-
     pub fn address(&self) -> String {
-        format!("cleromancy://transits/{}", self.id)
+        TimingRecord::address(self)
     }
 
-    /// Recomputes the facts once per process for each identity: the id is
-    /// the digest of the whole record, so a record this build has already
-    /// recomputed is not searched again.
+    /// Recomputes the facts once per process for each identity.
     ///
     /// # Errors
     ///
     /// A broken identity or any fact that differs from its recomputation.
     pub fn validate(&self) -> Result<(), String> {
-        if self.schema != TRANSITS_FACET
-            || self.nonce.len() != 32
-            || !self.nonce.bytes().all(|c| c.is_ascii_hexdigit())
-            || self.id != self.identity()
-        {
+        if self.schema != TRANSITS_FACET || !sealed(&self.nonce, &self.id, self) {
             return Err("invalid transit reading identity".into());
         }
-        let verified = VERIFIED.get_or_init(Default::default);
-        if verified.lock().is_ok_and(|set| set.contains(&self.id)) {
-            return Ok(());
-        }
-        if compute(&self.natal, &self.settings, &self.form)? != self.facts {
-            return Err("Transit facts differ from their inputs".into());
-        }
-        if let Ok(mut set) = verified.lock() {
-            set.insert(self.id.clone());
-        }
-        Ok(())
+        verified_once(&self.id, || {
+            let (facts, work) = compute(&self.natal, &self.settings, &self.form)?;
+            within_work_limit(work, false)?;
+            if facts == self.facts {
+                Ok(())
+            } else {
+                Err("Transit facts differ from their inputs".into())
+            }
+        })
     }
 }
 
+impl TimingRecord for TransitReading {
+    const FACET: &'static str = TRANSITS_FACET;
+    const PATH: &'static str = "transits";
+    const TITLE: &'static str = "Transits";
+
+    fn id(&self) -> &str {
+        &self.id
+    }
+
+    fn created_at_ms(&self) -> u64 {
+        self.created_at_ms
+    }
+
+    fn natal(&self) -> Vec<&NatalReference> {
+        vec![&self.natal]
+    }
+
+    fn validate(&self) -> Result<(), String> {
+        TransitReading::validate(self)
+    }
+}
+
+/// The facts and the work they took.
 fn compute(
     natal: &NatalReference,
     settings: &TransitSettings,
     form: &TransitForm,
-) -> Result<TransitFacts, String> {
+) -> Result<(TransitFacts, u64), String> {
     natal.validate()?;
     settings.validate()?;
     let fixed = natal.aspect_points(&settings.natal_points)?;
@@ -253,12 +279,16 @@ fn compute(
                 .collect();
             let (hits, parallels) =
                 aspects_v2::cross(&settings.aspects, &moving, &fixed, natal.has_declinations())?;
-            Ok(TransitFacts::Snapshot {
-                chart: Box::new(receipt),
-                method: TRANSIT_ASPECTS_METHOD.into(),
-                hits,
-                parallels,
-            })
+            // One chart: negligible beside any search.
+            Ok((
+                TransitFacts::Snapshot {
+                    chart: Box::new(receipt),
+                    method: TRANSIT_ASPECTS_METHOD.into(),
+                    hits,
+                    parallels,
+                },
+                0,
+            ))
         },
         TransitForm::Search {
             start_unix_milliseconds: start,
@@ -273,27 +303,33 @@ fn compute(
                     settings.longest_window_days
                 ));
             }
-            let span = Span::new(
-                *start,
-                *end,
-                settings.step_seconds,
-                settings.tolerance_seconds,
-            )?;
             let mut events = Vec::new();
             let mut stopped = Vec::new();
+            let mut work = 0;
             for id in settings.moving_ids() {
+                let span = Span::new(
+                    *start,
+                    *end,
+                    settings.step_for(&id),
+                    settings.tolerance_seconds,
+                )?;
                 let moving = MovingPoint::new(&id)?;
-                match search::events_for(&moving, &fixed, &settings.aspects, &span) {
+                let found = search::events_for(&moving, &fixed, &settings.aspects, &span);
+                work += moving.evaluations() * work_per_evaluation(&id);
+                match found {
                     Ok(found) => events.extend(found),
                     Err(reason) => stopped.push(StoppedPoint { id, reason }),
                 }
             }
             search::sort(&mut events);
-            Ok(TransitFacts::Search {
-                method: TRANSIT_SEARCH_METHOD.into(),
-                events,
-                stopped,
-            })
+            Ok((
+                TransitFacts::Search {
+                    method: TRANSIT_SEARCH_METHOD.into(),
+                    events,
+                    stopped,
+                },
+                work,
+            ))
         },
     }
 }

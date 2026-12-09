@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 use super::*;
+use std::cell::Cell;
 use turquet::events::{
-    ApproachSearch, ApproachSearchError, CrossingDirection, CrossingError,
+    ApproachSearch, ApproachSearchError, CrossingDirection, CrossingError, CrossingRefinement,
     LONGITUDE_CROSSING_SEARCH, longitude_closest_approaches, longitude_crossings,
+    longitude_crossings_with,
 };
 use turquet::foundation::Angle;
+use turquet::longitude::LongitudeSource;
 use turquet::longitude::{BodyLongitude, FIXED_TROPICAL_LONGITUDE, FixedLongitude};
 
 fn degrees(value: f64) -> Angle {
@@ -344,4 +347,72 @@ fn approach_search_rejects_unsafe_derivative_spans() {
         ApproachSearch::new(window, MAX_STATION_VELOCITY_SPAN_DAYS + 0.1),
         Err(ApproachSearchError::SpanTooLarge)
     );
+}
+
+/// A source that counts how often it is evaluated.
+struct Counted<S> {
+    inner: S,
+    calls: Cell<u32>,
+}
+
+impl<S: LongitudeSource> LongitudeSource for Counted<S> {
+    type Error = S::Error;
+
+    fn model(&self) -> turquet::foundation::Model {
+        self.inner.model()
+    }
+
+    fn longitude(&self, epoch: JulianDate<TerrestrialTime>) -> Result<Longitude, S::Error> {
+        self.calls.set(self.calls.get() + 1);
+        self.inner.longitude(epoch)
+    }
+}
+
+#[test]
+fn the_secant_refinement_finds_the_same_roots_in_fewer_evaluations() {
+    let start = tt_from_utc(2024, 4, 1, 0, 0, 0.0);
+    let end = tt_from_utc(2024, 7, 1, 0, 0, 0.0);
+    let run = |refinement, tolerance: f64| {
+        let window = SearchWindow::new(start, end, 0.25, tolerance).unwrap();
+        let moon = Counted {
+            inner: body(&AnalyticalEphemeris, ApparentBody::Moon),
+            calls: Cell::new(0),
+        };
+        let found = [0.0, 90.0, 222.5]
+            .iter()
+            .flat_map(|target| {
+                longitude_crossings_with(&moon, &fixed(*target), degrees(0.0), window, refinement)
+                    .unwrap()
+            })
+            .collect::<Vec<_>>();
+        (found, moon.calls.get())
+    };
+    // A tolerance of one step refines nothing: what remains is sampling.
+    let (_, sampling) = run(CrossingRefinement::Bisection, 0.25);
+    for tolerance_seconds in [1.0, 60.0] {
+        let tolerance = tolerance_seconds / 86_400.0;
+        let (bisected, bisection_calls) = run(CrossingRefinement::Bisection, tolerance);
+        let (secant, secant_calls) = run(CrossingRefinement::BracketedSecant, tolerance);
+        assert!(bisected.len() >= 9, "{}", bisected.len());
+        assert_eq!(bisected.len(), secant.len());
+        for (a, b) in bisected.iter().zip(&secant) {
+            assert_eq!(a.direction(), b.direction());
+            let width = b.interval().end().day() - b.interval().start().day();
+            assert!(width <= tolerance, "{}", width);
+            // Both brackets hold the root, so they overlap.
+            assert!(a.interval().start().day() <= b.interval().end().day());
+            assert!(b.interval().start().day() <= a.interval().end().day());
+            let speed = b.rate_degrees_per_day();
+            assert!((11.5..15.5).contains(&speed), "{}", speed);
+            assert!((a.rate_degrees_per_day() - speed).abs() < 0.01);
+        }
+        let (secant, bisection) = (secant_calls - sampling, bisection_calls - sampling);
+        assert!(
+            secant * 2 < bisection,
+            "{} s: {} refining evaluations against {}",
+            tolerance_seconds,
+            secant,
+            bisection
+        );
+    }
 }

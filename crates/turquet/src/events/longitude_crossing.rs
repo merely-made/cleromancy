@@ -22,14 +22,23 @@ use std::fmt;
 
 use super::{
     EventInterval, LongitudeMotion, MAX_STATION_VELOCITY_SPAN_DAYS, SearchWindow,
-    crossed_conjunction, motion, reverses_motion, signed_angle, unwrap_near,
+    crossed_conjunction, motion, reverses_motion, signed_angle,
 };
 use foundation::{Angle, JulianDate, Longitude, Model, TerrestrialTime};
 use longitude::LongitudeSource;
 
+mod refine;
+use self::refine::{refine_difference, refine_rate, refine_secant};
+
 /// The sampled crossing and closest-approach search of this module.
 pub const LONGITUDE_CROSSING_SEARCH: Model = Model::new(
     "sampled longitude-difference crossing and closest approach",
+    "1",
+);
+
+/// The same search with [`CrossingRefinement::BracketedSecant`].
+pub const LONGITUDE_CROSSING_SECANT_SEARCH: Model = Model::new(
+    "sampled longitude-difference crossing by bracketed secant, and closest approach",
     "1",
 );
 
@@ -77,12 +86,27 @@ impl LongitudePair {
     }
 }
 
+/// How a crossing's bracket is narrowed to the tolerance.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CrossingRefinement {
+    /// Halve the bracket each step: the conjunction search's method, bit for
+    /// bit.
+    Bisection,
+    /// A secant step, then a probe just under a tolerance beyond it toward
+    /// the root; a pass that does not halve the bracket ends with a
+    /// bisection. A smooth difference closes in two to four evaluations
+    /// instead of one per halving. The crossing's longitudes are those at
+    /// the interval start.
+    BracketedSecant,
+}
+
 /// One sampled, sign-changing pass of the source through target plus offset.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LongitudeCrossing {
     interval: EventInterval,
     direction: CrossingDirection,
     offset: Angle,
+    rate: f64,
     longitudes: LongitudePair,
 }
 
@@ -99,9 +123,17 @@ impl LongitudeCrossing {
         self.offset
     }
 
-    /// Both longitudes at the interval midpoint, with their models.
+    /// Both longitudes with their models: at the interval midpoint after
+    /// bisection, at its start (an epoch already evaluated, which a caching
+    /// source answers without a new evaluation) after the secant.
     pub fn longitudes(&self) -> &LongitudePair {
         &self.longitudes
+    }
+
+    /// How fast `lambda_S - lambda_T` changed across the final bracket, in
+    /// degrees a day: the source's speed when the target is fixed.
+    pub fn rate_degrees_per_day(&self) -> f64 {
+        self.rate.to_degrees()
     }
 }
 
@@ -276,6 +308,31 @@ where
     S: LongitudeSource,
     T: LongitudeSource,
 {
+    longitude_crossings_with(
+        source,
+        target,
+        offset,
+        window,
+        CrossingRefinement::Bisection,
+    )
+}
+
+/// As [`longitude_crossings`], narrowing each bracket by `refinement`.
+///
+/// # Errors
+///
+/// The first source or target failure at any sampled or refined epoch.
+pub fn longitude_crossings_with<S, T>(
+    source: &S,
+    target: &T,
+    offset: Angle,
+    window: SearchWindow,
+    refinement: CrossingRefinement,
+) -> SearchResult<Vec<LongitudeCrossing>, S, T>
+where
+    S: LongitudeSource,
+    T: LongitudeSource,
+{
     let mut events: Vec<LongitudeCrossing> = Vec::new();
     let mut left_epoch = window.start;
     let mut left_raw = difference(source, target, offset, left_epoch)?;
@@ -285,7 +342,11 @@ where
         let right_raw = difference(source, target, offset, right_epoch)?;
         let right_continuous = left_continuous + signed_angle(right_raw - left_raw);
         if let Some(goal) = crossed_conjunction(left_continuous, right_continuous) {
-            let interval = refine_difference(
+            let refine = match refinement {
+                CrossingRefinement::Bisection => refine_difference,
+                CrossingRefinement::BracketedSecant => refine_secant,
+            };
+            let (interval, rate) = refine(
                 source,
                 target,
                 offset,
@@ -303,7 +364,15 @@ where
                         CrossingDirection::Increasing
                     },
                     offset,
-                    longitudes: pair(source, target, interval.midpoint())?,
+                    rate,
+                    longitudes: pair(
+                        source,
+                        target,
+                        match refinement {
+                            CrossingRefinement::Bisection => interval.midpoint(),
+                            CrossingRefinement::BracketedSecant => interval.start(),
+                        },
+                    )?,
                 });
             }
         }
@@ -386,80 +455,6 @@ fn next_sample(
 fn overlaps_last(last: Option<EventInterval>, interval: EventInterval) -> bool {
     last.map(|previous| previous.end().day() >= interval.start().day())
         .unwrap_or(false)
-}
-
-fn refine_difference<S, T>(
-    source: &S,
-    target: &T,
-    offset: Angle,
-    (mut left_epoch, mut left_value): (JulianDate<TerrestrialTime>, f64),
-    (mut right_epoch, mut right_value): (JulianDate<TerrestrialTime>, f64),
-    goal: f64,
-    tolerance_days: f64,
-) -> SearchResult<EventInterval, S, T>
-where
-    S: LongitudeSource,
-    T: LongitudeSource,
-{
-    while right_epoch.day() - left_epoch.day() > tolerance_days {
-        let midpoint = JulianDate::from_julian_day((left_epoch.day() + right_epoch.day()) / 2.0)
-            .expect("a finite bracket has a finite midpoint");
-        let raw = difference(source, target, offset, midpoint)?;
-        let middle_value = unwrap_near(raw, goal) - goal;
-        if left_value == 0.0 {
-            right_epoch = left_epoch;
-            break;
-        } else if right_value == 0.0 {
-            left_epoch = right_epoch;
-            break;
-        } else if left_value.signum() == middle_value.signum() {
-            left_epoch = midpoint;
-            left_value = middle_value;
-        } else {
-            right_epoch = midpoint;
-            right_value = middle_value;
-        }
-    }
-    Ok(EventInterval {
-        start: left_epoch,
-        end: right_epoch,
-    })
-}
-
-fn refine_rate<S, T>(
-    source: &S,
-    target: &T,
-    (mut left_epoch, mut left_rate): (JulianDate<TerrestrialTime>, f64),
-    (mut right_epoch, mut right_rate): (JulianDate<TerrestrialTime>, f64),
-    span: f64,
-    tolerance_days: f64,
-) -> SearchResult<EventInterval, S, T>
-where
-    S: LongitudeSource,
-    T: LongitudeSource,
-{
-    while right_epoch.day() - left_epoch.day() > tolerance_days {
-        let midpoint = JulianDate::from_julian_day((left_epoch.day() + right_epoch.day()) / 2.0)
-            .expect("a finite bracket has a finite midpoint");
-        let middle_rate = rate(source, target, midpoint, span)?;
-        if left_rate == 0.0 {
-            right_epoch = left_epoch;
-            break;
-        } else if right_rate == 0.0 {
-            left_epoch = right_epoch;
-            break;
-        } else if left_rate.signum() == middle_rate.signum() {
-            left_epoch = midpoint;
-            left_rate = middle_rate;
-        } else {
-            right_epoch = midpoint;
-            right_rate = middle_rate;
-        }
-    }
-    Ok(EventInterval {
-        start: left_epoch,
-        end: right_epoch,
-    })
 }
 
 /// `g` wrapped to half a turn either way, in radians.

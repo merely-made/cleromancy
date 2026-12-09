@@ -288,7 +288,7 @@ pub(in crate::ui::view::chart) fn reading_view(
             if let Some(receipt) = &reading.aspects {
                 views.push(section("natal-v2-aspects", aspects(receipt, details)));
             }
-            views.extend(super::super::transits::transits_block(
+            views.extend(super::super::progressions::timing_blocks(
                 ui,
                 crate::natal_v2::NATAL_V2_FACET,
                 &reading.id,
@@ -297,6 +297,15 @@ pub(in crate::ui::view::chart) fn reading_view(
         },
         ChartOutcome::Window(chart) => {
             views.extend(super::window_view::window_reading(reading, chart, details));
+            // An approximate birth is read from its stated time.
+            if chart.stated.is_some() {
+                views.extend(super::super::progressions::timing_blocks(
+                    ui,
+                    crate::natal_v2::NATAL_V2_FACET,
+                    &reading.id,
+                    super::super::transits::birthplace(&reading.birth.facts),
+                ));
+            }
         },
     }
     for prompt in &reading.prompts.prompts {

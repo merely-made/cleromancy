@@ -44,9 +44,12 @@ pub struct ConsultationCatalog {
     pub natal_readings: Vec<crate::natal::NatalReading>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub natal_v2_readings: Vec<crate::natal_v2::NatalReadingV2>,
-    /// Transit readings of either natal edition, newest first.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub transit_readings: Vec<crate::timing::transits::TransitReading>,
+    /// Readings that look from a natal chart to another time.
+    #[serde(
+        default,
+        skip_serializing_if = "crate::timing::TimingCatalog::is_empty"
+    )]
+    pub timing: crate::timing::TimingCatalog,
     /// Saved chart settings profiles, most recently saved first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub chart_settings: Vec<crate::chart_settings::SavedChartSettings>,

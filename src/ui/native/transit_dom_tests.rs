@@ -1,9 +1,10 @@
 // Copyright 2026 Mark AB (markik)
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-//! Transits through the retained DOM (astrology gaps plan, P10): a snapshot
-//! and a search typed into the form become actions, the executor seals and
-//! stores them against the natal reading, and the sealed list renders.
+//! Transits and progressions through the retained DOM (astrology gaps plan,
+//! P10 and P11): what is typed into each form becomes an action, the
+//! executor seals and stores it against the natal reading, and the sealed
+//! list renders.
 
 use super::natal_v2_form_tests::{App, app, birth, click, has, state, text_at, type_into};
 use crate::civil_time::CivilTimeBasis;
@@ -99,9 +100,10 @@ fn a_typed_snapshot_and_search_are_sealed_and_listed() {
     let WorkerUpdate::Catalog(catalog) = execute(&mut consultation, search).unwrap() else {
         panic!("the executor did not return the catalog");
     };
-    assert_eq!(catalog.transit_readings.len(), 2);
+    assert_eq!(catalog.timing.transits.len(), 2);
     let sealed = catalog
-        .transit_readings
+        .timing
+        .transits
         .iter()
         .find(|r| matches!(r.facts, TransitFacts::Search { .. }))
         .unwrap()
@@ -141,4 +143,93 @@ fn a_refused_window_reaches_the_form_as_an_error() {
         panic!("a window past 2098 was sealed");
     };
     assert!(message.contains("2098"), "{message}");
+}
+
+#[test]
+fn a_typed_progression_and_direction_are_sealed_and_listed() {
+    use crate::timing::progressions::{ProgressedAngles, ProgressionMethod, SolarArcKind};
+    let reading = natal();
+    let mut h = opened(&reading);
+    assert!(has(&h, "natal-progressions"));
+
+    type_into(&mut h, "cleromancy-progression-target", "2020-06-01");
+    assert!(click(&mut h, "progressions-angles-NaibodInRightAscension").is_none());
+    let Some(progressed @ ConsultationAction::CreateProgressions { .. }) =
+        click(&mut h, "progressions-create")
+    else {
+        panic!("the progression button did not record an action");
+    };
+    let ConsultationAction::CreateProgressions {
+        natal_id,
+        settings,
+        target_unix_milliseconds,
+        ..
+    } = &progressed
+    else {
+        unreachable!()
+    };
+    assert_eq!(natal_id, &reading.id);
+    assert_eq!(*target_unix_milliseconds, 1_590_969_600_000);
+    assert_eq!(settings.method, ProgressionMethod::SecondaryDayForYear);
+    assert_eq!(settings.angles, ProgressedAngles::NaibodInRightAscension);
+
+    h.update(|ui| ui.status = crate::ui::state::ConsultationStatus::Ready);
+    assert!(click(&mut h, "progressions-method-SolarArc").is_none());
+    assert!(click(&mut h, "progressions-arc-NaibodMean").is_none());
+    let Some(directed @ ConsultationAction::CreateProgressions { .. }) =
+        click(&mut h, "progressions-create")
+    else {
+        panic!("the direction button did not record an action");
+    };
+    let ConsultationAction::CreateProgressions { settings, .. } = &directed else {
+        unreachable!()
+    };
+    assert_eq!(settings.method, ProgressionMethod::SolarArc);
+    assert_eq!(settings.solar_arc, SolarArcKind::NaibodMean);
+
+    let host = crate::CleromancyHost::empty(muniment::MemoryBackend::new());
+    let mut consultation = crate::consultation::Consultation::new(host);
+    consultation
+        .host_mut_candidate()
+        .insert_natal_v2(&reading)
+        .unwrap();
+    execute(&mut consultation, progressed).unwrap();
+    let WorkerUpdate::Catalog(catalog) = execute(&mut consultation, directed).unwrap() else {
+        panic!("the executor did not return the catalog");
+    };
+    assert_eq!(catalog.timing.progressions.len(), 2);
+
+    let mut ui = state();
+    ui.catalog = catalog.clone();
+    ui.catalog.natal_v2_readings = vec![reading];
+    let h = app(ui);
+    for sealed in &catalog.timing.progressions {
+        let listed = text_at(&h, &format!("progressions-{}", sealed.id));
+        assert!(listed.contains("to 2020-06-01 00:00 UTC"), "{listed}");
+        assert!(listed.contains("Sun "), "{listed}");
+    }
+}
+
+#[test]
+fn a_progression_past_150_years_reaches_the_form_as_an_error() {
+    let reading = natal();
+    let host = crate::CleromancyHost::empty(muniment::MemoryBackend::new());
+    let mut consultation = crate::consultation::Consultation::new(host);
+    consultation
+        .host_mut_candidate()
+        .insert_natal_v2(&reading)
+        .unwrap();
+    let action = ConsultationAction::CreateProgressions {
+        natal_facet: crate::natal_v2::NATAL_V2_FACET.into(),
+        natal_id: reading.id.clone(),
+        settings: crate::timing::progressions::ProgressionSettings::secondary(
+            &crate::chart_settings::modern_western(),
+        ),
+        // 2098-01-01: 168 years after the 1930 birth.
+        target_unix_milliseconds: 4_039_372_800_000,
+    };
+    let WorkerUpdate::Error { message, .. } = execute(&mut consultation, action).unwrap() else {
+        panic!("a progression past 150 years was sealed");
+    };
+    assert!(message.contains("150 years"), "{message}");
 }

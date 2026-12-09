@@ -21,6 +21,7 @@ pub(super) struct TransitState {
     pub(super) start: TextInput,
     pub(super) days: TextInput,
     pub(super) step_hours: TextInput,
+    pub(super) planet_step_hours: TextInput,
     pub(super) tolerance_seconds: TextInput,
     pub(super) longest_days: TextInput,
     /// Moving point ids, in the order the toggles show them.
@@ -38,6 +39,10 @@ impl TransitState {
             start: TextInput::default(),
             days: TextInput::new("30"),
             step_hours: TextInput::new(format!("{}", f64::from(defaults.step_seconds) / 3600.0)),
+            planet_step_hours: TextInput::new(format!(
+                "{}",
+                f64::from(defaults.planet_step_seconds) / 3600.0
+            )),
             tolerance_seconds: TextInput::new(defaults.tolerance_seconds.to_string()),
             longest_days: TextInput::new(defaults.longest_window_days.to_string()),
             moving: BODY_POINTS.iter().map(|id| (*id).to_string()).collect(),
@@ -72,17 +77,20 @@ impl TransitState {
         if self.moving.is_empty() {
             return Err("Choose at least one moving point".into());
         }
-        let hours: f64 = self
-            .step_hours
-            .text()
-            .trim()
-            .parse()
-            .map_err(|_| "The step is a number of hours")?;
+        let seconds = |field: &TextInput| -> Result<u32, String> {
+            let hours: f64 = field
+                .text()
+                .trim()
+                .parse()
+                .map_err(|_| "A step is a number of hours")?;
+            Ok((hours * 3600.0).round() as u32)
+        };
         let settings = TransitSettings {
             transiting: self.moving.clone(),
             natal_points: Vec::new(),
             aspects: chart.aspects.clone(),
-            step_seconds: (hours * 3600.0).round() as u32,
+            step_seconds: seconds(&self.step_hours)?,
+            planet_step_seconds: seconds(&self.planet_step_hours)?,
             tolerance_seconds: number(&self.tolerance_seconds, "The interval width")?,
             longest_window_days: number(&self.longest_days, "The longest window")?,
         };
@@ -133,7 +141,7 @@ fn number(input: &TextInput, what: &str) -> Result<u32, String> {
 }
 
 /// UTC `YYYY-MM-DD`, `YYYY-MM-DD HH:MM` or `YYYY-MM-DD HH:MM:SS`; empty is now.
-fn instant(text: &str, now_ms: i64) -> Result<i64, String> {
+pub(super) fn instant(text: &str, now_ms: i64) -> Result<i64, String> {
     let text = text.trim();
     if text.is_empty() {
         return Ok(now_ms);

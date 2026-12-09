@@ -518,7 +518,7 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
             reading.outcome,
             crate::natal::NatalOutcome::Calculated { .. }
         ) {
-            views.extend(super::super::transits::transits_block(
+            views.extend(super::super::progressions::timing_blocks(
                 ui,
                 crate::natal::NATAL_FACET,
                 &reading.id,

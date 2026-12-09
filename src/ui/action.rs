@@ -61,6 +61,13 @@ pub enum ConsultationAction {
         settings: crate::timing::transits::TransitSettings,
         form: crate::timing::transits::TransitForm,
     },
+    /// Seal progressions or directions to a date.
+    CreateProgressions {
+        natal_facet: String,
+        natal_id: String,
+        settings: crate::timing::progressions::ProgressionSettings,
+        target_unix_milliseconds: i64,
+    },
 
     OpenNeighborhood {
         session_id: String,

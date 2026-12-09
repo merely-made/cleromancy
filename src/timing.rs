@@ -9,13 +9,90 @@
 use serde::{Deserialize, Serialize};
 
 use crate::aspects_v2::AspectPoint;
+use crate::chart::{ChartOutcome, ChartPlace, ExactChart};
 use crate::civil_time::{self, CivilBirth, CivilTimeBasis, OffsetSource, ResolvedInstant};
 use crate::natal::{FoldChoice, NATAL_FACET, NatalOutcome, NatalReading};
+use crate::natal_houses::HouseOutcome;
 use crate::natal_v2::{NATAL_V2_FACET, NatalReadingV2};
 
+pub mod progressions;
+pub mod record;
 pub mod search;
 pub mod sources;
 pub mod transits;
+
+pub use record::{TimingRecord, WORK_LIMIT, identity, sealed, within_work_limit};
+
+/// The facets of every timing record.
+pub const TIMING_FACETS: [&str; 2] = [transits::TRANSITS_FACET, progressions::PROGRESSIONS_FACET];
+
+/// The timing records a catalog lists, each kind newest first.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TimingCatalog {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub transits: Vec<transits::TransitReading>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub progressions: Vec<progressions::ProgressionReading>,
+}
+
+impl TimingCatalog {
+    pub fn is_empty(&self) -> bool {
+        self.transits.is_empty() && self.progressions.is_empty()
+    }
+}
+
+/// The birth instant and place a timing record reads from.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NatalBirth {
+    pub unix_milliseconds: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub latitude_microdegrees: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub longitude_microdegrees: Option<i32>,
+    /// The stated time of an approximate birth.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub approximate: bool,
+}
+
+/// The natal angles, when the reading has houses.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NatalAngles {
+    pub ascendant_microdegrees: u32,
+    pub midheaven_microdegrees: u32,
+}
+
+impl NatalAngles {
+    fn of(outcome: &HouseOutcome) -> Option<Self> {
+        match outcome {
+            HouseOutcome::Calculated {
+                ascendant_microdegrees,
+                midheaven_microdegrees,
+                ..
+            } => Some(Self {
+                ascendant_microdegrees: *ascendant_microdegrees,
+                midheaven_microdegrees: *midheaven_microdegrees,
+            }),
+            HouseOutcome::Unavailable { .. } => None,
+        }
+    }
+}
+
+fn birth_of(
+    facts: &dramatis::birth::BirthFacts,
+    unix_milliseconds: i64,
+    approximate: bool,
+) -> NatalBirth {
+    let place = ChartPlace::of_birth(facts);
+    NatalBirth {
+        unix_milliseconds,
+        latitude_microdegrees: place.map(|p| p.latitude_microdegrees),
+        longitude_microdegrees: place.map(|p| p.longitude_microdegrees),
+        approximate,
+    }
+}
 
 /// One natal point as a timing record uses it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -38,18 +115,34 @@ pub struct NatalReference {
     pub subject_label: String,
     /// Sorted by id.
     pub points: Vec<NatalPoint>,
+    /// Absent only for a reading over a window without a stated time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub birth: Option<NatalBirth>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub angles: Option<NatalAngles>,
 }
 
 impl NatalReference {
-    /// The tropical points of a second-edition reading with an exact time.
+    /// The tropical points of a second-edition reading with an exact time,
+    /// or the stated-time chart of an approximate one.
     ///
     /// # Errors
     ///
-    /// A reading read over a window or with no chart.
+    /// A reading over a window without a stated time, or with no chart.
     pub fn of_v2(reading: &NatalReadingV2) -> Result<Self, String> {
-        let chart = reading.exact().ok_or(
-            "Timing needs a natal chart at an exact time; this reading covers a window or has no chart",
-        )?;
+        let stated = match &reading.chart.outcome {
+            ChartOutcome::Window(window) => window.stated.as_deref().map(|s| &s.chart),
+            _ => None,
+        };
+        let (chart, approximate): (&ExactChart, bool) = match (reading.exact(), stated) {
+            (Some(chart), _) => (chart, false),
+            (None, Some(chart)) => (chart, true),
+            (None, None) => {
+                return Err(
+                    "Timing needs a natal chart at an exact or stated time; this reading covers a window or has no chart".into(),
+                );
+            },
+        };
         let mut points: Vec<NatalPoint> = chart
             .points
             .iter()
@@ -66,6 +159,12 @@ impl NatalReference {
             persona: reading.persona.clone(),
             subject_label: reading.subject_label.clone(),
             points,
+            birth: Some(birth_of(
+                &reading.birth.facts,
+                chart.instant.unix_milliseconds,
+                approximate,
+            )),
+            angles: NatalAngles::of(&chart.houses.outcome),
         })
     }
 
@@ -75,9 +174,15 @@ impl NatalReference {
     ///
     /// A reading with no calculated chart.
     pub fn of_v1(reading: &NatalReading) -> Result<Self, String> {
-        let NatalOutcome::Calculated { chart, .. } = &reading.outcome else {
+        let NatalOutcome::Calculated {
+            chart, resolution, ..
+        } = &reading.outcome
+        else {
             return Err("Timing needs a calculated natal chart".into());
         };
+        let at = chrono::DateTime::parse_from_rfc3339(&resolution.utc)
+            .map_err(|e| e.to_string())?
+            .timestamp_millis();
         let mut points: Vec<NatalPoint> = chart
             .positions
             .iter()
@@ -94,6 +199,11 @@ impl NatalReference {
             persona: reading.persona.clone(),
             subject_label: reading.subject_label.clone(),
             points,
+            birth: Some(birth_of(&reading.birth.facts, at, false)),
+            angles: reading
+                .houses
+                .as_ref()
+                .and_then(|houses| NatalAngles::of(&houses.outcome)),
         })
     }
 
@@ -121,6 +231,16 @@ impl NatalReference {
             return Err("A natal longitude is out of range".into());
         }
         Ok(())
+    }
+
+    /// The angles as points, under the ids `ascendant` and `midheaven`.
+    pub fn angle_points(&self) -> Vec<(&'static str, u32)> {
+        self.angles.map_or_else(Vec::new, |angles| {
+            vec![
+                ("ascendant", angles.ascendant_microdegrees),
+                ("midheaven", angles.midheaven_microdegrees),
+            ]
+        })
     }
 
     /// Whether every point carries a declination, so parallels can be found.

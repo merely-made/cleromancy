@@ -18,6 +18,23 @@ use crate::chart::points::Tracked;
 use crate::chart_settings::BODY_POINTS;
 
 /// Lunar points a timing search can move: the nodes and both Liliths.
+/// Work for one model evaluation of a point, in units of about 7e5 fuel
+/// in the sandboxed checker, measured per point by
+/// `tests/timing_guest_cost.rs`: the Moon 1.4e6, the Sun 3.4e6, Mercury
+/// 7.3e6 and the other planets 3.9e6 on average.
+pub fn work_per_evaluation(id: &str) -> u64 {
+    match id {
+        "sun" => 5,
+        "mercury" => 10,
+        "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune" | "pluto" => 6,
+        _ => 2,
+    }
+}
+
+/// Points sampled at the fast step: the Moon and the lunar points whose
+/// osculating models swing by degrees within days.
+pub const FAST_POINTS: [&str; 3] = ["moon", "true_node", "osculating_lilith"];
+
 pub const MOVING_LUNAR_POINTS: [&str; 4] =
     ["mean_node", "true_node", "mean_lilith", "osculating_lilith"];
 
@@ -32,6 +49,7 @@ pub struct MovingPoint {
     id: String,
     inner: Inner,
     cache: RefCell<HashMap<(u64, u64), Longitude>>,
+    evaluations: std::cell::Cell<u64>,
 }
 
 impl MovingPoint {
@@ -63,11 +81,17 @@ impl MovingPoint {
             id: id.into(),
             inner,
             cache: RefCell::new(HashMap::new()),
+            evaluations: std::cell::Cell::new(0),
         })
     }
 
     pub fn id(&self) -> &str {
         &self.id
+    }
+
+    /// How many times the model has been evaluated, cached or not.
+    pub fn evaluations(&self) -> u64 {
+        self.evaluations.get()
     }
 
     /// Microdegrees a day from a central difference of a quarter hour each
@@ -89,6 +113,7 @@ impl MovingPoint {
     }
 
     fn uncached(&self, epoch: JulianDate<TerrestrialTime>) -> Result<Longitude, String> {
+        self.evaluations.set(self.evaluations.get() + 1);
         match &self.inner {
             Inner::Body(body) => body.longitude(epoch).map_err(|e| format!("{e:?}")),
             Inner::Lunar(point) => point.longitude(epoch).map_err(|e| e.to_string()),

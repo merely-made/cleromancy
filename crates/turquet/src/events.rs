@@ -54,9 +54,9 @@ pub use self::twilight::{
 
 mod longitude_crossing;
 pub use self::longitude_crossing::{
-    longitude_closest_approaches, longitude_crossings, ApproachSearch, ApproachSearchError,
-    CrossingDirection, CrossingError, LongitudeApproach, LongitudeCrossing, LongitudePair,
-    LONGITUDE_CROSSING_SEARCH,
+    longitude_closest_approaches, longitude_crossings, longitude_crossings_with, ApproachSearch,
+    ApproachSearchError, CrossingDirection, CrossingError, CrossingRefinement, LongitudeApproach,
+    LongitudeCrossing, LongitudePair, LONGITUDE_CROSSING_SEARCH, LONGITUDE_CROSSING_SECANT_SEARCH,
 };
 
 const TWO_PI: f64 = 2.0 * PI;

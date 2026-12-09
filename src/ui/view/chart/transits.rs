@@ -139,10 +139,11 @@ fn reading_view(ui: &ConsultationUi, reading: &TransitReading) -> ConsultationVi
     }
     if ui.natal.details {
         views.push(p(format!(
-            "Transit reading {} · {} natal points · step {} s · interval {} s.",
+            "Transit reading {} · {} natal points · steps {} s and {} s · interval {} s.",
             short_digest(&reading.id),
             reading.natal.points.len(),
             reading.settings.step_seconds,
+            reading.settings.planet_step_seconds,
             reading.settings.tolerance_seconds
         )));
     }
@@ -179,6 +180,7 @@ fn search_field(ui: &mut ConsultationUi, input: usize) -> &mut cambium::TextInpu
         0 => &mut t.start,
         1 => &mut t.days,
         2 => &mut t.step_hours,
+        5 => &mut t.planet_step_hours,
         3 => &mut t.tolerance_seconds,
         _ => &mut t.longest_days,
     }
@@ -229,7 +231,8 @@ fn form(
             0,
         ),
         ("Days", "cleromancy-transit-days", 1),
-        ("Step in hours", "cleromancy-transit-step", 2),
+        ("Moon step in hours", "cleromancy-transit-step", 2),
+        ("Planet step in hours", "cleromancy-transit-planet-step", 5),
         ("Interval width in seconds", "cleromancy-transit-width", 3),
         ("Longest window in days", "cleromancy-transit-longest", 4),
     ] {
@@ -237,6 +240,7 @@ fn form(
             0 => &state.start,
             1 => &state.days,
             2 => &state.step_hours,
+            5 => &state.planet_step_hours,
             3 => &state.tolerance_seconds,
             _ => &state.longest_days,
         };
@@ -289,7 +293,8 @@ pub(super) fn transits_block(
     let mut views = form(ui, facet, id, birthplace);
     views.extend(
         ui.catalog
-            .transit_readings
+            .timing
+            .transits
             .iter()
             .filter(|reading| reading.natal.id == id)
             .map(|reading| reading_view(ui, reading)),

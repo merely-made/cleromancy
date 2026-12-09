@@ -111,7 +111,7 @@ fn empty_catalog() -> ConsultationCatalog {
     ConsultationCatalog {
         natal_readings: Vec::new(),
         natal_v2_readings: Vec::new(),
-        transit_readings: Vec::new(),
+        timing: Default::default(),
         chart_settings: Vec::new(),
         civil_time_bases: Vec::new(),
         natal_reflections: Vec::new(),
@@ -494,6 +494,8 @@ fn consultation_text_slot(
         "cleromancy-transit-start" => field!(transits.start),
         "cleromancy-transit-days" => field!(transits.days),
         "cleromancy-transit-step" => field!(transits.step_hours),
+        "cleromancy-transit-planet-step" => field!(transits.planet_step_hours),
+        "cleromancy-progression-target" => field!(progressions.target),
         "cleromancy-transit-width" => field!(transits.tolerance_seconds),
         "cleromancy-transit-longest" => field!(transits.longest_days),
 

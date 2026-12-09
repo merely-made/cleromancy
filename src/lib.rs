@@ -46,6 +46,7 @@ pub mod natal_v2;
 mod projection;
 pub mod reading;
 pub mod reading_scene;
+pub mod recompute;
 pub mod servitors;
 pub mod session;
 pub mod situation;

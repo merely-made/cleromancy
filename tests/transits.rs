@@ -51,6 +51,8 @@ fn reference(points: &[(&str, i64)]) -> NatalReference {
         persona: "acting-persona".into(),
         subject_label: "Synthetic subject".into(),
         points,
+        birth: None,
+        angles: None,
     }
 }
 
@@ -72,6 +74,8 @@ fn search(
         transiting: transiting.iter().map(|id| (*id).into()).collect(),
         aspects,
         longest_window_days: 800,
+        // These cases check times to the second.
+        tolerance_seconds: 1,
         ..TransitSettings::default()
     };
     let form = TransitForm::Search {
@@ -371,9 +375,11 @@ fn the_range_and_window_length_are_refused() {
     assert!(seal_window(ms(2024, 2, 1, 0, 0), ms(2024, 1, 1, 0, 0), 800).is_err());
     let long = seal_window(ms(2024, 1, 1, 0, 0), ms(2024, 3, 1, 0, 0), 30).unwrap_err();
     assert!(long.contains("30 days"), "{long}");
-    let mut moon = TransitSettings::default();
-    moon.transiting = vec!["chiron".into()];
-    assert!(moon.validate().is_err());
+    let unknown = TransitSettings {
+        transiting: vec!["vulcan".into()],
+        ..TransitSettings::default()
+    };
+    assert!(unknown.validate().is_err());
 }
 
 #[test]

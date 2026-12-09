@@ -9,8 +9,10 @@
 //! the graph and runs the same `validate_divination_graph` the native resident ran. It
 //! imports `log` only: it cannot read a key, a vault, a clock or a store.
 //!
-//! Divination registers no before/after check, so the claim says `admission: false` and the
-//! host never calls `admit`.
+//! Second-edition natal readings and timing records (transit searches, progressions) cost too
+//! much to recompute on every save (astrology gaps plan Q11), so `validate` checks the whole
+//! candidate without recomputing their facts and `admit` recomputes only those the admitted
+//! graph did not hold.
 
 wit_bindgen::generate!({
     path: "wit",
@@ -56,18 +58,21 @@ impl Guest for Divination {
             domain: "divination".into(),
             version: VERSION.into(),
             graph_format: GRAPH_FORMAT.into(),
-            admission: false,
+            admission: true,
         }
     }
 
     fn validate(candidate: Vec<u8>) -> Result<(), String> {
         let graph = restore(&candidate)?;
-        cleromancy::host::validate_divination_graph(&graph).map_err(|error| error.to_string())
+        cleromancy::recompute::without_recomputation(|| {
+            cleromancy::host::validate_divination_graph(&graph)
+        })
+        .map_err(|error| error.to_string())
     }
 
-    fn admit(_before: Vec<u8>, _after: Vec<u8>) -> Result<(), String> {
-        // Never called: the claim says there is no before/after check.
-        Ok(())
+    fn admit(before: Vec<u8>, after: Vec<u8>) -> Result<(), String> {
+        let (before, after) = (restore(&before)?, restore(&after)?);
+        cleromancy::host::admit_divination_graph(&before, &after).map_err(|error| error.to_string())
     }
 }
 

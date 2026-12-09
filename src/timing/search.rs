@@ -13,8 +13,8 @@
 
 use serde::{Deserialize, Serialize};
 use turquet::events::{
-    ApproachSearch, CrossingDirection, LongitudeMotion, SearchWindow, longitude_closest_approaches,
-    longitude_crossings,
+    ApproachSearch, CrossingDirection, CrossingRefinement, LongitudeMotion, SearchWindow,
+    longitude_closest_approaches, longitude_crossings_with,
 };
 use turquet::foundation::{Angle, JulianDate, Longitude, TerrestrialTime};
 use turquet::longitude::{FixedLongitude, LongitudeSource};
@@ -24,7 +24,7 @@ use super::sources::MovingPoint;
 use crate::aspects_v2::{AspectPoint, AspectSettings};
 use crate::natal_cap::MotionClass;
 
-pub const TRANSIT_SEARCH_METHOD: &str = "Turquet sampled longitude crossings of each natal target and of the target plus and minus the allowed orb; closest approaches from turns of the moving point's longitude; one cached sample per step and point";
+pub const TRANSIT_SEARCH_METHOD: &str = "Turquet sampled longitude crossings of each natal target and of the target plus and minus the allowed orb, narrowed by bracketed secant, with motion from the final bracket; closest approaches from turns of the moving point's longitude; one cached sample per step and point";
 const FULL_CIRCLE: i64 = 360_000_000;
 type Epoch = JulianDate<TerrestrialTime>;
 const MICRO: f64 = 1e6;
@@ -169,31 +169,37 @@ pub fn events_for(
                 targets.push(other);
             }
             for target in targets {
-                let event =
-                    |kind, (from, to): (Epoch, Epoch), remaining| -> Result<TransitEvent, String> {
-                        let middle = JulianDate::from_julian_day((from.day() + to.day()) / 2.0)
-                            .map_err(|e| format!("{e:?}"))?;
-                        let earliest = span.unix(from, false)?;
-                        let scales =
-                            timescale::scales_at(earliest, None).map_err(|e| e.to_string())?;
-                        Ok(TransitEvent {
-                            transiting: moving.id().into(),
-                            natal: natal.id.clone(),
-                            aspect: rule.id.clone(),
-                            target_microdegrees: target as u32,
-                            kind,
-                            earliest_unix_milliseconds: earliest,
-                            latest_unix_milliseconds: span.unix(to, true)?,
-                            motion: crate::chart::motion_class(moving.speed(middle)?),
-                            remaining_microdegrees: remaining,
-                            time_scale: crate::chart::model_label(scales.model()),
-                        })
-                    };
+                let speed = |(from, to): (Epoch, Epoch)| -> Result<i64, String> {
+                    let middle = JulianDate::from_julian_day((from.day() + to.day()) / 2.0)
+                        .map_err(|e| format!("{e:?}"))?;
+                    moving.speed(middle)
+                };
+                let event = |kind,
+                             (from, to): (Epoch, Epoch),
+                             remaining,
+                             speed: i64|
+                 -> Result<TransitEvent, String> {
+                    let earliest = span.unix(from, false)?;
+                    let scales = timescale::scales_at(earliest, None).map_err(|e| e.to_string())?;
+                    Ok(TransitEvent {
+                        transiting: moving.id().into(),
+                        natal: natal.id.clone(),
+                        aspect: rule.id.clone(),
+                        target_microdegrees: target as u32,
+                        kind,
+                        earliest_unix_milliseconds: earliest,
+                        latest_unix_milliseconds: span.unix(to, true)?,
+                        motion: crate::chart::motion_class(speed),
+                        remaining_microdegrees: remaining,
+                        time_scale: crate::chart::model_label(scales.model()),
+                    })
+                };
                 if signed(at_start, target as u32).abs() <= allowed {
                     events.push(event(
                         TransitEventKind::InOrbAtStart,
                         (span.start, span.start),
                         None,
+                        speed((span.start, span.start))?,
                     )?);
                 }
                 let mut offsets = vec![(0, None)];
@@ -202,11 +208,12 @@ pub fn events_for(
                     offsets.push((-allowed, Some(false)));
                 }
                 for (offset, upper) in offsets {
-                    let crossings = longitude_crossings(
+                    let crossings = longitude_crossings_with(
                         moving,
                         &fixed(target)?,
                         Angle::from_degrees(offset as f64 / MICRO).map_err(|e| format!("{e:?}"))?,
                         span.search,
+                        CrossingRefinement::BracketedSecant,
                     )
                     .map_err(|e| e.to_string())?;
                     for crossing in crossings {
@@ -218,7 +225,8 @@ pub fn events_for(
                             Some(_) => TransitEventKind::EntersOrb,
                         };
                         let interval = crossing.interval();
-                        events.push(event(kind, (interval.start(), interval.end()), None)?);
+                        let rate = (crossing.rate_degrees_per_day() * MICRO).round() as i64;
+                        events.push(event(kind, (interval.start(), interval.end()), None, rate)?);
                     }
                 }
                 for turn in &turns {
@@ -228,11 +236,12 @@ pub fn events_for(
                         LongitudeMotion::Retrograde => gap >= 0,
                     };
                     if gap.abs() <= allowed && closing {
-                        let interval = turn.interval();
+                        let interval = (turn.interval().start(), turn.interval().end());
                         events.push(event(
                             TransitEventKind::ClosestApproach,
-                            (interval.start(), interval.end()),
+                            interval,
                             Some(gap.unsigned_abs() as u32),
+                            speed(interval)?,
                         )?);
                     }
                 }

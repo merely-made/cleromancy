@@ -6,7 +6,8 @@
 //! P3's window readings, P10's transits): two applications share the
 //! admitted records, and a reading whose facts or inputs changed under a
 //! forged seal and address is refused by replay, as is a transit reading
-//! sealed over natal points its natal reading does not hold.
+//! sealed over natal points its natal reading does not hold. P11's
+//! progressions travel the same way.
 
 #[allow(dead_code)]
 #[path = "common/fixture_wallet.rs"]
@@ -29,6 +30,9 @@ use cleromancy::civil_time::{
 };
 use cleromancy::natal::FoldChoice;
 use cleromancy::natal_v2::{NATAL_V2_FACET, NatalDraft, NatalReadingV2};
+use cleromancy::timing::progressions::{
+    PROGRESSIONS_FACET, ProgressionReading, ProgressionSettings,
+};
 use cleromancy::timing::transits::{TRANSITS_FACET, TransitForm, TransitReading, TransitSettings};
 use cleromancy::timing::{NatalReference, utc_instant};
 use graphshell_host::endpoint_catalog::ResidentEndpointSession;
@@ -121,6 +125,11 @@ fn transits(record: &NatalReadingV2) -> [TransitReading; 2] {
         )
         .unwrap()
     })
+}
+
+fn by_id<T>(mut records: Vec<T>, id: impl Fn(&T) -> &String) -> Vec<T> {
+    records.sort_by(|a, b| id(a).cmp(id(b)));
+    records
 }
 
 /// A content seal recomputed over the changed record, as a forger would.
@@ -268,6 +277,16 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     for reading in &transit {
         host.insert_transits(reading).unwrap();
     }
+    let progression = ProgressionReading::seal(
+        NatalReference::of_v2(&record).unwrap(),
+        ProgressionSettings::secondary(&modern_western()),
+        1_577_836_800_000,
+        record.created_at_ms + 3,
+        TRANSIT_NONCE.into(),
+    )
+    .unwrap();
+    assert!(!progression.facts.stations.is_empty());
+    host.insert_timing(&progression).unwrap();
     assert_eq!(
         product
             .invoke(apply(&initial, captured.lock().unwrap().clone()))
@@ -278,22 +297,24 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     let current = disclosed_graph(&mut other, &shared);
     let host =
         cleromancy::CleromancyHost::candidate(current.clone().into_graph().unwrap()).unwrap();
-    let mut shared_readings = host.natal_v2_readings().unwrap();
-    shared_readings.sort_by(|a, b| a.id.cmp(&b.id));
-    let mut expected = vec![record.clone(), window.clone()];
-    expected.sort_by(|a, b| a.id.cmp(&b.id));
-    assert_eq!(shared_readings, expected);
+    assert_eq!(
+        by_id(host.natal_v2_readings().unwrap(), |r| &r.id),
+        by_id(vec![record.clone(), window.clone()], |r| &r.id)
+    );
     assert_eq!(host.chart_settings_profiles().unwrap(), vec![settings]);
     assert_eq!(host.remembered_bases().unwrap(), vec![basis]);
     assert_eq!(
         host.natal_reflections(&record.id).unwrap(),
         vec![reflection]
     );
-    let mut shared_transits = host.transit_readings().unwrap();
-    shared_transits.sort_by(|a, b| a.id.cmp(&b.id));
-    let mut expected = transit.to_vec();
-    expected.sort_by(|a, b| a.id.cmp(&b.id));
-    assert_eq!(shared_transits, expected);
+    assert_eq!(
+        by_id(host.transit_readings().unwrap(), |r| &r.id),
+        by_id(transit.to_vec(), |r| &r.id)
+    );
+    assert_eq!(
+        host.timing_readings::<ProgressionReading>().unwrap(),
+        vec![progression.clone()]
+    );
 
     assert!(!window.window_aspects.as_ref().unwrap().hits.is_empty());
     for fault in [
@@ -309,16 +330,27 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
         let edits = stored_at(bad.address(), NATAL_V2_FACET, &bad);
         refused(&mut other, &current, edits, &refusal, fault);
     }
+    forged_timing_is_refused(&mut other, &current, &transit, &progression);
+}
+
+/// Forged transit and progression facts, and a transit sealed over a natal
+/// point the stored reading does not hold, are refused by replay.
+fn forged_timing_is_refused(
+    other: &mut ResidentEndpointSession,
+    current: &impl serde::Serialize,
+    transit: &[TransitReading; 2],
+    progression: &ProgressionReading,
+) {
     for fault in ["transit-hit", "transit-event"] {
-        let bad: TransitReading = forge(faulty_transit(fault, &transit));
+        let bad: TransitReading = forge(faulty_transit(fault, transit));
         let refusal = bad.validate().unwrap_err();
         let edits = stored_at(bad.address(), TRANSITS_FACET, &bad);
-        refused(&mut other, &current, edits, &refusal, fault);
+        refused(other, current, edits, &refusal, fault);
     }
     // Sealed honestly over a natal point the stored reading does not hold.
     let mut moved = transit[0].natal.clone();
     moved.points[0].longitude_microdegrees += 1;
-    let [snapshot, _] = &transit;
+    let [snapshot, _] = transit;
     let bad = TransitReading::seal(
         moved,
         snapshot.settings.clone(),
@@ -329,10 +361,24 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     .unwrap();
     let edits = stored_at(bad.address(), TRANSITS_FACET, &bad);
     refused(
-        &mut other,
-        &current,
+        other,
+        current,
         edits,
         "natal reference differs",
         "reference",
     );
+    for fault in ["progression-arc", "progression-station"] {
+        let mut value = serde_json::to_value(progression).unwrap();
+        if fault == "progression-arc" {
+            let arc = &mut value["facts"]["arc_microdegrees"];
+            *arc = json!(arc.as_i64().unwrap() + 1);
+        } else {
+            let at = &mut value["facts"]["stations"][0]["life_unix_milliseconds"];
+            *at = json!(at.as_i64().unwrap() + 86_400_000);
+        }
+        let bad: ProgressionReading = forge(value);
+        let refusal = bad.validate().unwrap_err();
+        let edits = stored_at(bad.address(), PROGRESSIONS_FACET, &bad);
+        refused(other, current, edits, &refusal, fault);
+    }
 }

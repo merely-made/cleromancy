@@ -323,36 +323,9 @@ pub(crate) fn execute<B: muniment::Backend>(
         | ConsultationAction::CreateNatalV2 { .. } => {
             unreachable!("personal facts require the admitted resident lane")
         },
-        ConsultationAction::CreateTransits {
-            natal_facet,
-            natal_id,
-            settings,
-            form,
-        } => {
-            let mut nonce = [0u8; 16];
-            getrandom::fill(&mut nonce).expect("OS randomness available");
-            let nonce: String = nonce.iter().map(|b| format!("{b:02x}")).collect();
-            let at = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap_or_default()
-                .as_millis() as u64;
-            let host = consultation.host_mut_candidate();
-            // A refused input is the form's to fix.
-            let sealed = host
-                .natal_reference(&natal_facet, &natal_id)
-                .and_then(|natal| {
-                    crate::timing::transits::TransitReading::seal(natal, settings, form, at, nonce)
-                });
-            match sealed {
-                Ok(reading) => {
-                    host.insert_transits(&reading)?;
-                    Ok(WorkerUpdate::Catalog(consultation.catalog()?))
-                },
-                Err(message) => Ok(WorkerUpdate::Error {
-                    catalog: None,
-                    message,
-                }),
-            }
+        action @ (ConsultationAction::CreateTransits { .. }
+        | ConsultationAction::CreateProgressions { .. }) => {
+            super::timing_actions::execute(consultation, action)
         },
         ConsultationAction::SaveChartSettings { settings } => {
             let saved = crate::chart_settings::SavedChartSettings {

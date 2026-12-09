@@ -16,12 +16,13 @@ use crate::{
     ThreeCardSpread,
 };
 
-const DOMAIN_FACETS: [&str; 22] = [
+const DOMAIN_FACETS: [&str; 23] = [
     crate::natal::NATAL_FACET,
     crate::natal_v2::NATAL_V2_FACET,
     crate::chart_settings::CHART_SETTINGS_FACET,
     crate::civil_time::CIVIL_TIME_BASIS_FACET,
     crate::timing::transits::TRANSITS_FACET,
+    crate::timing::progressions::PROGRESSIONS_FACET,
     crate::situation::SITUATION_FACET,
     crate::inference::INFERENCE_FACET,
     AMBIENT_VIEW_FACET,
@@ -56,6 +57,24 @@ pub fn validate_divination_graph(graph: &Graph) -> Result<(), HostError> {
     }
     reader.graph = graph.clone();
     reader.validate_domain()
+}
+
+/// The sandboxed checker's before/after pass: the candidate is checked whole,
+/// and only natal v2 and timing records the admitted graph did not
+/// hold are recomputed ([`crate::recompute`]).
+///
+/// # Errors
+///
+/// As [`validate_divination_graph`].
+pub fn admit_divination_graph(before: &Graph, after: &Graph) -> Result<(), HostError> {
+    let mut reader = CleromancyHost::empty(muniment::MemoryBackend::new());
+    #[cfg(feature = "legacy-receipts")]
+    {
+        reader.slots = None;
+    }
+    reader.graph = before.clone();
+    let admitted = reader.recomputed_record_ids().into_iter().collect();
+    crate::recompute::with_admitted(admitted, || validate_divination_graph(after))
 }
 
 impl<B: Backend> CleromancyHost<B> {
@@ -108,7 +127,7 @@ impl<B: Backend> CleromancyHost<B> {
         self.natal_v2_readings()?;
         self.chart_settings_profiles()?;
         self.remembered_bases()?;
-        self.transit_readings()?;
+        self.validate_timing_records()?;
         self.contexts()?;
         self.fields()?;
         self.spread_templates()?;

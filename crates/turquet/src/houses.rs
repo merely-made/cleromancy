@@ -5,7 +5,7 @@
 //! Earth-orientation observations, refraction or symbolic interpretation is
 //! inferred here. Callers must disclose any UT1 approximation they supply.
 use foundation::{
-    EastLongitude, JulianDate, Latitude, Longitude, Model, TerrestrialTime, UniversalTime1,
+    Angle, EastLongitude, JulianDate, Latitude, Longitude, Model, TerrestrialTime, UniversalTime1,
 };
 use observer::EarthOrientation;
 use orientation;
@@ -244,6 +244,37 @@ fn geometry(theta: f64, epsilon: f64, phi: f64, system: HouseSystem) -> Result<H
         midheaven,
         cusps,
     })
+}
+
+/// The local sidereal angle (right ascension of the upper meridian) whose
+/// meridian meets the ecliptic at `midheaven`.
+pub fn sidereal_angle_of_midheaven(midheaven: Longitude, obliquity: Angle) -> Angle {
+    let (sl, cl) = midheaven.radians().sin_cos();
+    Angle::from_radians((sl * obliquity.radians().cos()).atan2(cl).rem_euclid(2.0 * PI))
+        .expect("a finite angle")
+}
+
+/// The midheaven at a local sidereal angle.
+pub fn midheaven_at(sidereal: Angle, obliquity: Angle) -> Longitude {
+    let (st, ct) = sidereal.radians().sin_cos();
+    Longitude::from_radians(st.atan2(ct * obliquity.radians().cos())).expect("a finite longitude")
+}
+
+/// The ascendant at a local sidereal angle and geodetic latitude, as the
+/// house systems find it.
+///
+/// # Errors
+///
+/// `UndefinedAscendant` where the ecliptic does not cross the horizon at a
+/// single rising point.
+pub fn ascendant_at(
+    sidereal: Angle,
+    obliquity: Angle,
+    latitude: Latitude,
+) -> Result<Longitude, HouseError> {
+    rising(sidereal.radians(), obliquity.radians(), latitude.radians())
+        .map(|asc| Longitude::from_radians(asc).expect("a finite longitude"))
+        .ok_or(HouseError::UndefinedAscendant)
 }
 
 /// The rising intersection of the ecliptic with the horizon of pole height

@@ -1708,6 +1708,35 @@ a debug build, and the resident validates the whole graph on every commit.
 The id is the digest of the whole record, so a recomputed identity cannot
 change under the same build. Found 2026-12-09.
 
+**F32. The sandboxed checker could not afford a transit search.** The wasm
+authority validates the complete candidate on every save with a fresh
+instance and 2e10 fuel a call, so the per-process cache of F31 does not help
+it. Measured by `tests/timing_guest_cost.rs`: a natal v2 reading 1.4e8, a
+secondary progression at 25 years 2.5e9 and at 80 years 6.7e9, and a default
+transit search over 30 days and ten bodies more than the whole budget. One
+model evaluation costs the guest about 1.4e6 fuel for the Moon, 3.4e6 for
+the Sun, 7.3e6 for Mercury and 3.9e6 for the other planets. Three changes
+cut that search from 25,800 evaluations to about 4,100 and its fuel to
+1.15e10: Turquet's crossing search gained a bracketed-secant refinement
+(`CrossingRefinement::BracketedSecant`, under half the refining evaluations
+of bisection, crossing longitudes reported at an evaluated epoch); the
+Sun, planets and mean lunar points sample at their own step, a day by
+default, while the Moon and the osculating lunar points keep six hours; and
+the default interval width is 60 s, which the listed times, to the minute,
+do not show. Each record must still fit one call, so a transit search
+counts its evaluations, weighted per point, against a work limit of 20,000
+units (about 1.4e10 fuel; a new record may use nine tenths), and a
+progression reaches at most 150 years. A natal v2 reading over an unknown
+birth time costs the guest 4.4e9 (its window search), so five of them in a
+graph would refuse every save under whole-graph replay. Pending Q11, the
+guest claims the before/after check, and `src/recompute.rs` holds the
+controls natal v2 and timing records share: native validation recomputes
+each identity once per process; the guest's whole-graph pass checks
+identities and references without recomputing facts, and its before/after
+pass recomputes only records the admitted graph did not hold
+(`tests/timing_admission.rs`). First-edition natal readings and divination
+readings are still replayed on every save. Found 2026-12-09.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
@@ -1809,6 +1838,22 @@ change under the same build. Found 2026-12-09.
   form and the list run through the retained DOM
   (`ui/native/transit_dom_tests.rs`). Open: the Horizons gate on the three
   passes (Data item 6) and the headed capture.
+- 2026-12-09, P11 landed (F32). `src/timing/progressions.rs` holds the
+  `cleromancy.progressions/v1` record: secondary progressions by tropical or
+  Julian year with progressed angles by solar arc in longitude or Naibod in
+  right ascension, and solar arc directions by the true or Naibod arc, with
+  aspects to the natal chart and among the progressed points and the
+  stations between birth and the progressed date. `src/timing/record.rs`
+  holds what every timing record shares (identity, the work limit, the
+  recomputation controls), and the host stores any timing record through
+  one generic pair. Turquet gained `houses::{sidereal_angle_of_midheaven,
+  midheaven_at, ascendant_at}`. Exact birthdays give whole ages under both
+  year lengths; a birth on 2024-03-15 sees Mercury's 2024-04-01 station at
+  the right age; both angle methods agree with the textbook formulas at
+  51.5 N; a solar arc at birth moves nothing (`tests/progressions.rs`). The
+  authority guest refuses a forged arc and a forged station. The form and
+  list sit under each exact or approximate natal reading
+  (`ui/native/transit_dom_tests.rs`). Open: Q11, and the headed capture.
 
 ## 8. Decisions
 
@@ -1825,6 +1870,25 @@ words yet.
 - **astrology_gaps D2.** Q10, where chart settings profiles live, put as
   "(a) records in your divination data". The same answer. Outcome: new.
   Links: area natal · plans P2 · summary settings profiles are divination-mere records, one node per profile
+- **astrology_gaps D3.** Q2, how Chiron is computed, put as "A. Fit
+  polynomials offline to JPL Horizons positions and ship them". "AAAA"
+  (2026-12-09), which also approved the option's download. The sub-question
+  of the four main-belt bodies went unanswered and is read as Chiron only.
+  Outcome: new.
+  Links: area bodies · plans P5 · summary Chiron ships as Chebyshev coefficients fitted to Horizons vectors; no asteroids
+- **astrology_gaps D4.** Q4, which ayanamsas ship, put as "A. Lahiri,
+  Fagan-Bradley, Raman and Krishnamurti, each cited, plus a custom entry".
+  The same answer. Outcome: new.
+  Links: area zodiac · plans P7 · summary four cited ayanamsas and a custom entry; no star-anchored ones, so P7 does not wait on P9
+- **astrology_gaps D5.** Q3, which star catalogue, put as "A. Hipparcos to
+  magnitude 5 with IAU names". The same answer, approving the download; the
+  catalogue's terms are read and recorded before it is committed. Outcome:
+  new.
+  Links: area stars · plans P9 · summary the Hipparcos New Reduction to magnitude 5 with IAU names
+- **astrology_gaps D6.** Q1, where place lookup lives, put as "A. A
+  standalone crate in this repo from GeoNames cities over 5,000 people". The
+  same answer, approving the download. Outcome: new.
+  Links: area places · plans P14 · summary `crates/place-lookup` here, from GeoNames cities5000 under CC BY 4.0, movable to a stack repository
 
 ### Round 1: blocks P0, P1, P2
 
@@ -1982,3 +2046,27 @@ second consumer is foreseeable.
   birthplaces will be missing.
 - GeoNames cities over 1,000 (about 160,000 places, about 7 MB shipped) in
   either home. Best coverage, largest binary.
+
+### Round 4: blocks merging P10 and P11
+
+**Q11. How does the sandboxed checker replay timing records?** Blocks
+merging P10 and P11. Evidence: the wasm authority validates the complete
+candidate on every save under the resident's fixed budget of 2e10 fuel a
+call (about 1 s). Measured by `tests/timing_guest_cost.rs` (2026-12-09): a
+natal v2 reading 1.4e8, one over an unknown birth time 4.4e9, a secondary
+progression at 25 years 2.5e9 and at 90 years 7.6e9; a default transit
+search (30 days, ten bodies) trapped the guest alone before F32's changes
+and now costs 9.8e9 to 1.15e10. Under whole-graph replay every stored
+record is recomputed on every save, so five window readings, two searches
+or about 140 natal readings refuse every later save. Option 1 is built
+provisionally on the branch (F32) for natal v2 and timing records.
+
+- (Recommended) The guest claims the before/after check. The whole-graph
+  pass checks structure, identities and references; the before/after pass
+  recomputes only records that are new or changed. Each timing record is
+  held to a work bound when sealed, so one record always fits a call.
+- Keep whole-graph replay; make the budget a per-domain setting in the
+  resident (Graphshell) and make searches cheaper. Growth still ends in
+  refusal, later.
+- The checker verifies timing records' identities and references only; the
+  app recomputes their facts natively.

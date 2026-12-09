@@ -53,7 +53,7 @@ impl<B: Backend> Consultation<B> {
         Ok(ConsultationCatalog {
             natal_readings,
             natal_v2_readings,
-            transit_readings: self.host.transit_readings()?,
+            timing: self.host.timing_catalog()?,
             chart_settings: self.host.chart_settings_profiles()?,
             civil_time_bases: self.host.remembered_bases()?,
             natal_reflections,

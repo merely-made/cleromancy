@@ -135,7 +135,8 @@ impl NatalReadingV2 {
         }
     }
 
-    /// Check identity and scope, then recompute every fact from the inputs.
+    /// Check identity and scope, then recompute every fact from the inputs,
+    /// once per process for each identity ([`crate::recompute`]).
     /// A zone database update that only relabels the resolution is accepted
     /// and the stored label kept; a changed offset is refused naming both.
     ///
@@ -159,6 +160,12 @@ impl NatalReadingV2 {
         {
             return Err("Birth contact belongs to a different source persona".into());
         }
+        crate::recompute::verified_once(&self.id, || self.recomputes_equal())
+    }
+
+    /// The facts recompute equal under the stored tzdb label, or the
+    /// refusal names the difference.
+    fn recomputes_equal(&self) -> Result<(), String> {
         let stored_label = self.chart.outcome.tzdb();
         let fresh = self.recompute(stored_label)?;
         if self.chart == fresh.chart
