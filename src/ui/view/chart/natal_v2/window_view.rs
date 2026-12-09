@@ -9,7 +9,6 @@ use super::super::settings::point_name;
 use super::form::utc_label;
 use super::provenance_sentence;
 use crate::chart::window::{Angles, StatedTime, WindowChart, WindowedPoint};
-use crate::chart_settings::BODY_POINTS;
 use crate::civil_time::window::{TimeWindow, WindowBasis};
 use crate::natal_v2::NatalReadingV2;
 use crate::ui::state::ConsultationUi;
@@ -143,12 +142,7 @@ fn stated(stated: &StatedTime) -> Vec<ConsultationView> {
 
 pub(super) fn window_view(chart: &WindowChart) -> Vec<ConsultationView> {
     let mut points = chart.points.iter().collect::<Vec<_>>();
-    points.sort_by_key(|point| {
-        BODY_POINTS
-            .iter()
-            .position(|id| *id == point.id)
-            .unwrap_or(usize::MAX)
-    });
+    points.sort_by_key(|point| crate::chart::points::listing_rank(&point.id));
     let mut views: Vec<ConsultationView> = vec![Box::new(el("h3", "Placements over the window"))];
     views.extend(points.into_iter().map(|point| {
         Box::new(el("p", point_line(point)).attr("data-key", format!("natal-v2-window-{}", point.id)))

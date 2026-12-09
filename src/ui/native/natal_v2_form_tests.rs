@@ -345,3 +345,54 @@ fn the_stated_time_setting_reaches_the_action_and_the_reading() {
     assert!(stated.contains("2000-06-15 18:00:00 UTC"), "{stated}");
     assert!(stated.contains("ascendant"), "{stated}");
 }
+
+#[test]
+fn point_options_reach_the_action_and_the_reading_lists_them() {
+    let mut h = app(state());
+    assert!(click(&mut h, "chart-settings-edit").is_none());
+    for key in [
+        "chart-settings-node-2",
+        "chart-settings-south-nodes",
+        "chart-settings-lilith-1",
+        "chart-settings-fortune-1",
+        "chart-settings-angles",
+    ] {
+        assert!(click(&mut h, key).is_none(), "{key}");
+    }
+    let Some(ConsultationAction::CreateNatalV2 { settings, .. }) = click(&mut h, "natal-v2-read")
+    else {
+        panic!("the create button did not record a second-edition action");
+    };
+    let points = &settings.points;
+    assert_eq!(points.node, crate::chart_settings::NodeChoice::True);
+    assert!(points.south_nodes && points.angles_as_points);
+    assert_eq!(points.lilith, crate::chart_settings::LilithChoice::Mean);
+    assert_eq!(points.fortune, crate::chart_settings::FortuneChoice::BySect);
+    assert_eq!(points.bodies.len(), 10);
+
+    let reading = crate::natal_v2::NatalReadingV2::seal(crate::natal_v2::NatalDraft {
+        persona: "acting-persona".into(),
+        subject_label: "Synthetic subject".into(),
+        birth: birth(),
+        question: "Which themes can I reflect on?".into(),
+        time_basis: CivilTimeBasis::LocalMeanTime {},
+        fold: crate::natal::FoldChoice::Refuse,
+        settings,
+        orientation: None,
+        created_at_ms: 1_792_149_302_000,
+        nonce: "0000000000000000000000000000000e".into(),
+    })
+    .unwrap();
+    let mut ui = state();
+    ui.catalog.natal_v2_readings = vec![reading];
+    let h = app(ui);
+    let placements = text_at(&h, "natal-v2-placements");
+    for name in ["True node", "True south node", "Mean Lilith", "Part of Fortune", "Imum coeli"] {
+        assert!(placements.contains(name), "{name} missing from {placements}");
+    }
+    let (pluto, node) = (
+        placements.find("Pluto").unwrap(),
+        placements.find("True node").unwrap(),
+    );
+    assert!(pluto < node, "bodies list before points");
+}

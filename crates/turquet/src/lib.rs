@@ -52,6 +52,7 @@ pub mod houses;
 mod interpol;
 pub mod longitude;
 mod lunar;
+pub mod lunar_points;
 mod misc;
 pub mod motion;
 mod nutation;

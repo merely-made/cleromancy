@@ -60,6 +60,8 @@ pub(super) struct ChartSettingsState {
     pub(super) parallels: bool,
     pub(super) parallel_orb: TextInput,
     pub(super) approximate_time: ApproximateTime,
+    /// Nodes, Lilith, the Part of Fortune and angles; its `bodies` is unused.
+    pub(super) point_options: PointSettings,
 }
 
 fn degrees_text(microdegrees: u32) -> String {
@@ -117,6 +119,7 @@ impl ChartSettingsState {
             parallels: false,
             parallel_orb: blank(),
             approximate_time: ApproximateTime::WindowOnly,
+            point_options: PointSettings::default(),
         };
         state.load(&modern_western());
         state
@@ -130,6 +133,10 @@ impl ChartSettingsState {
         self.label = TextInput::new(settings.label.clone());
         self.house_system = settings.houses.system;
         self.approximate_time = settings.approximate_time;
+        self.point_options = PointSettings {
+            bodies: Vec::new(),
+            ..settings.points.clone()
+        };
         self.fallback = match &settings.houses.polar_fallback {
             PolarFallback::Refuse {} => None,
             PolarFallback::Use { system } => Some(*system),
@@ -255,6 +262,7 @@ impl ChartSettingsState {
                     .filter(|(row, _)| row.enabled)
                     .map(|(_, id)| id.to_string())
                     .collect(),
+                ..self.point_options.clone()
             },
             aspects: AspectSettings {
                 aspects: rules,

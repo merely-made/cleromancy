@@ -21,6 +21,7 @@ use crate::natal_cap::{MotionClass, OrientationSnapshot};
 
 mod houses;
 mod observed;
+pub mod points;
 pub mod window;
 pub use houses::{HOUSE_MEMBERSHIP, HouseReceiptV2, house_of};
 
@@ -275,7 +276,22 @@ fn build(
         },
     };
     let mut houses = houses::calculate(&settings.houses, place, rotation, basis.clone())?;
-    let (mut points, omitted) = bodies(scales.tt(), &settings.points.bodies);
+    let (mut points, mut omitted) = bodies(scales.tt(), &settings.points.bodies);
+    let (lunar, lunar_omitted) = points::lunar(scales.tt(), &settings.points);
+    points.extend(lunar);
+    omitted.extend(lunar_omitted);
+    let (derived, derived_omitted) =
+        points::from_angles(
+            &houses,
+            &points,
+            &settings.points,
+            place.map(|p| p.latitude_microdegrees),
+            scales.tt(),
+        );
+    points.extend(derived);
+    omitted.extend(derived_omitted);
+    points.sort_by(|a, b| a.id.cmp(&b.id));
+    omitted.sort_by(|a, b| a.id.cmp(&b.id));
     houses::place(&mut houses, &mut points);
     Ok(ExactChart {
         instant: instant.clone(),

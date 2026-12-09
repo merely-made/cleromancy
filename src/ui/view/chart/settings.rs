@@ -8,13 +8,116 @@ use cambium::{button, el};
 
 use super::super::{ConsultationView, labelled_text, short_digest};
 use crate::aspects_v2::{BUILT_IN_ASPECTS, OrbCombine};
-use crate::chart_settings::{BODY_POINTS, ChartSettings, HouseSystemChoice, presets};
+use crate::chart_settings::{
+    BODY_POINTS, ChartSettings, FortuneChoice, HouseSystemChoice, LilithChoice,
+    MeanLilithLongitude, NodeChoice, PointSettings, presets,
+};
 use crate::ui::action::ConsultationAction;
 use crate::ui::chart_settings_state::{CUSTOM_SLOTS, SettingsText};
 use crate::ui::state::ConsultationUi;
 
+/// The point options beyond the bodies.
+fn point_options(ui: &ConsultationUi) -> Vec<ConsultationView> {
+    let options = &ui.chart_settings.point_options;
+    let mut views = vec![note(
+        "Points beyond the bodies. The true node and osculating Lilith follow the Moon's actual orbit; the mean ones smooth it. The Part of Fortune and the angles need a known time, a birthplace and a house system.",
+    )];
+    let pick = |key: &str, label: &str, pressed: bool, on: Box<dyn Fn(&mut PointSettings)>| {
+        choice(label.to_string(), key.to_string(), pressed, move |ui| {
+            on(&mut ui.chart_settings.point_options)
+        })
+    };
+    views.push(row(
+        "choice-row",
+        "Lunar nodes",
+        NodeChoice::ALL
+            .into_iter()
+            .enumerate()
+            .map(|(i, value)| {
+                pick(
+                    &format!("chart-settings-node-{i}"),
+                    value.label(),
+                    options.node == value,
+                    Box::new(move |p| p.node = value),
+                )
+            })
+            .chain([pick(
+                "chart-settings-south-nodes",
+                "South nodes too",
+                options.south_nodes,
+                Box::new(|p| p.south_nodes = !p.south_nodes),
+            )])
+            .collect(),
+    ));
+    views.push(row(
+        "choice-row",
+        "Black Moon Lilith",
+        LilithChoice::ALL
+            .into_iter()
+            .enumerate()
+            .map(|(i, value)| {
+                pick(
+                    &format!("chart-settings-lilith-{i}"),
+                    value.label(),
+                    options.lilith == value,
+                    Box::new(move |p| p.lilith = value),
+                )
+            })
+            .collect(),
+    ));
+    views.push(row(
+        "choice-row",
+        "Mean Lilith longitude",
+        MeanLilithLongitude::ALL
+            .into_iter()
+            .enumerate()
+            .map(|(i, value)| {
+                pick(
+                    &format!("chart-settings-mean-lilith-{i}"),
+                    value.label(),
+                    options.mean_lilith_longitude == value,
+                    Box::new(move |p| p.mean_lilith_longitude = value),
+                )
+            })
+            .collect(),
+    ));
+    views.push(row(
+        "choice-row",
+        "Part of Fortune and angles",
+        FortuneChoice::ALL
+            .into_iter()
+            .enumerate()
+            .map(|(i, value)| {
+                pick(
+                    &format!("chart-settings-fortune-{i}"),
+                    value.label(),
+                    options.fortune == value,
+                    Box::new(move |p| p.fortune = value),
+                )
+            })
+            .chain([pick(
+                "chart-settings-angles",
+                "Angles as points",
+                options.angles_as_points,
+                Box::new(|p| p.angles_as_points = !p.angles_as_points),
+            )])
+            .collect(),
+    ));
+    views
+}
+
 /// `true_node` as "True node".
 pub(super) fn point_name(id: &str) -> String {
+    let named = match id {
+        "mean_lilith" => Some("Mean Lilith"),
+        "osculating_lilith" => Some("Osculating Lilith"),
+        "part_of_fortune" => Some("Part of Fortune"),
+        "imum_coeli" => Some("Imum coeli"),
+        _ => None,
+    };
+    if let Some(name) = named {
+        return name.into();
+    }
     let spaced = id.replace('_', " ");
     let mut chars = spaced.chars();
     chars
@@ -220,6 +323,7 @@ fn editor(ui: &ConsultationUi) -> Vec<ConsultationView> {
             ],
         ));
     }
+    views.extend(point_options(ui));
     views.push(row(
         "settings-row",
         "Default body orb",

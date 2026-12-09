@@ -1640,6 +1640,29 @@ in `sofars`; `[profile.dev.package]` now optimises `turquet`, `sofars` and
 `hifitime`, bringing it to about 0.15 s with the same floating-point
 results. Found 2026-12-09.
 
+**F27. Sect is the Sun's altitude, not its longitude.** P4's rule, a day
+chart when `(ascendant - sun) mod 360` is below 180, fails above the polar
+circles: at Tromsø (69.65 N) at 00:30 on 2024-06-21 the Sun is up all night,
+yet that rule reads night. Sect is now `sin φ sin δ + cos φ cos δ cos H ≥ 0`
+for the Sun's centre, with the hour angle taken from the midheaven's right
+ascension (the local sidereal time), so it needs the birthplace latitude as
+well as calculated houses. Placidus agrees with it on both sides of sunrise
+and sunset in New York and Sydney (`tests/natal_points.rs`). Found
+2026-12-09.
+
+**F28. Lunar points as built in P4.** The osculating velocity is sampled in
+the mean frame of date rather than rotated through GCRS: the frame turns about
+0.003 arcseconds over the 0.02-day span, far below the gates. South nodes
+negate the node's latitude, which is zero. The osculating apogee's latitude
+is that of the apogee direction. Each point option is left out of the
+settings record when off, so P2 and P3 digests are unchanged, and presets
+keep every option off; the person turns them on. Nodes and Lilith take part
+in aspects under the default body orb from P4; angles have no speed, so
+their aspect phase is indeterminate. In a window reading the nodes and
+Lilith are tracked like bodies (stations from six-hour speed samples), and
+the Part of Fortune and the extra angles join `unavailable`. Found
+2026-12-09.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
@@ -1694,7 +1717,23 @@ results. Found 2026-12-09.
   P2), `natal_v2_form_tests.rs` previews an unknown day, renders the flagged
   Moon and carries the stated-time choice into the action and the reading.
   Aspects over a window wait for P8. `apparent_bits` holds under the new
-  dev-profile optimisation.
+  dev-profile optimisation. Before committing, the branch took main's
+  portolan-to-periplus rename; the fresh lock then failed to build because
+  graphshell's `mere-resident` and distillery `main` were mid-change, so the
+  lock pairs graphshell `532dfb65` with distillery `9baf1a5` (before its
+  redial-ceiling commit) and mere at `0939dc55`.
+- 2026-12-09, P4 landed apart from the osculating gate. Turquet gains
+  `lunar_points` (mean and osculating node and apogee, a `LongitudeSource`),
+  with the mean gates met against the IERS arguments (`AUDIT.md`).
+  `chart/points.rs` adds the nodes, south nodes, both Liliths, the Part of
+  Fortune by sect (F27) and the angles as points, each a setting in the
+  panel (F28). `tests/natal_points.rs` seals a reading with every option on,
+  turns each off and sees the digest move, omits the Part and angles with a
+  reason when there is no ascendant, and follows the nodes over a window;
+  `natal_v2_form_tests.rs` carries the options from the panel into the
+  action and the reading. Open: the osculating node and apogee against JPL
+  Horizons (Data item 3) and the Swiss reference numbers (Data item 5), both
+  waiting on Mark's approval to download.
 
 ## 8. Decisions
 

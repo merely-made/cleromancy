@@ -116,6 +116,7 @@ pub fn traditional() -> ChartSettings {
         },
         points: PointSettings {
             bodies: BODY_POINTS[..7].iter().map(|id| id.to_string()).collect(),
+            ..PointSettings::default()
         },
         aspects: AspectSettings {
             aspects: rules(&[

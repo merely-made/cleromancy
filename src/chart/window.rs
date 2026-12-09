@@ -121,8 +121,18 @@ impl Angles {
 pub(super) fn build(window: &TimeWindow, settings: &ChartSettings) -> Result<WindowChart, String> {
     let start = timescale::scales_at(window.start.unix_milliseconds, None).map_err(|e| e.to_string())?;
     let end = timescale::scales_at(window.end.unix_milliseconds, None).map_err(|e| e.to_string())?;
-    let (at_start, mut omitted) = super::bodies(start.tt(), &settings.points.bodies);
-    let (at_end, omitted_end) = super::bodies(end.tt(), &settings.points.bodies);
+    let (mut at_start, mut omitted) = super::bodies(start.tt(), &settings.points.bodies);
+    let (mut at_end, mut omitted_end) = super::bodies(end.tt(), &settings.points.bodies);
+    for (tt, positions, missed) in [
+        (start.tt(), &mut at_start, &mut omitted),
+        (end.tt(), &mut at_end, &mut omitted_end),
+    ] {
+        let (lunar, lunar_omitted) = super::points::lunar(tt, &settings.points);
+        positions.extend(lunar);
+        missed.extend(lunar_omitted);
+    }
+    at_start.sort_by(|a, b| a.id.cmp(&b.id));
+    let tracked = super::points::requested(&settings.points);
     for missing in omitted_end {
         if !omitted.iter().any(|o| o.id == missing.id) {
             omitted.push(missing);
@@ -139,11 +149,24 @@ pub(super) fn build(window: &TimeWindow, settings: &ChartSettings) -> Result<Win
             .find(|p| p.id == first.id)
             .cloned()
             .ok_or("A body is missing at the window's end")?;
-        let body = body_of(&first.id)?;
         let span = (start.tt(), end.tt());
+        let (changes, station) = match tracked.iter().find(|(id, _)| *id == first.id) {
+            Some((_, point)) => (
+                sign_changes(point, span, window)?,
+                lunar_station(*point, span)?,
+            ),
+            None => {
+                let body = body_of(&first.id)?;
+                let source = BodyLongitude::new(&ANALYTICAL_EPHEMERIS, body);
+                (
+                    sign_changes(&source, span, window)?,
+                    station_inside(body, span)?,
+                )
+            },
+        };
         points.push(WindowedPoint {
-            sign_changes: sign_changes(body, span, window)?,
-            station_inside: station_inside(body, span)?,
+            sign_changes: changes,
+            station_inside: station,
             id: first.id.clone(),
             at_start: first,
             at_end: last,
@@ -162,9 +185,39 @@ pub(super) fn build(window: &TimeWindow, settings: &ChartSettings) -> Result<Win
         search: SIGN_CHANGE_SEARCH.into(),
         points,
         omitted,
-        unavailable: WINDOW_UNAVAILABLE.iter().map(|s| s.to_string()).collect(),
+        unavailable: unavailable(settings),
         stated: None,
     })
+}
+
+/// What a window cannot have, the requested points needing an ascendant included.
+fn unavailable(settings: &ChartSettings) -> Vec<String> {
+    let mut out: Vec<String> = WINDOW_UNAVAILABLE.iter().map(|s| s.to_string()).collect();
+    if settings.points.angles_as_points {
+        out.extend(["descendant", "imum_coeli"].map(String::from));
+    }
+    if settings.points.fortune != crate::chart_settings::FortuneChoice::Off {
+        out.push(super::points::FORTUNE.into());
+    }
+    out
+}
+
+/// A lunar point stations when its sampled speed changes sign.
+fn lunar_station(
+    point: super::points::Tracked,
+    (start, end): (JulianDate<TerrestrialTime>, JulianDate<TerrestrialTime>),
+) -> Result<bool, String> {
+    let mut signs = Vec::new();
+    let mut day = start.day();
+    loop {
+        let at = JulianDate::from_julian_day(day.min(end.day())).map_err(|e| format!("{e:?}"))?;
+        signs.push(super::points::speed(point, at).map_err(|e| e.to_string())?.signum());
+        if day >= end.day() {
+            break;
+        }
+        day += STATION_STEP_DAYS;
+    }
+    Ok(signs.windows(2).any(|pair| pair[0] != pair[1]))
 }
 
 fn body_of(id: &str) -> Result<ApparentBody, String> {
@@ -177,12 +230,15 @@ fn body_of(id: &str) -> Result<ApparentBody, String> {
 
 /// Sample the body hourly, then run the crossing search on each sign
 /// boundary the samples pass.
-fn sign_changes(
-    body: ApparentBody,
+fn sign_changes<S>(
+    source: &S,
     (start, end): (JulianDate<TerrestrialTime>, JulianDate<TerrestrialTime>),
     window: &TimeWindow,
-) -> Result<Vec<SignChange>, String> {
-    let source = BodyLongitude::new(&ANALYTICAL_EPHEMERIS, body);
+) -> Result<Vec<SignChange>, String>
+where
+    S: LongitudeSource,
+    S::Error: std::fmt::Display,
+{
     let search = SearchWindow::new(start, end, STEP_DAYS, TOLERANCE_DAYS).map_err(|e| e.to_string())?;
     let degrees = |epoch| -> Result<f64, String> {
         Ok(source.longitude(epoch).map_err(|e| e.to_string())?.degrees())
@@ -217,7 +273,7 @@ fn sign_changes(
     let mut changes = Vec::new();
     for index in boundaries {
         let offset = Angle::from_degrees(f64::from(index) * SIGN_DEGREES).map_err(|e| format!("{e:?}"))?;
-        let crossings = longitude_crossings(&source, &zero, offset, search).map_err(|e| e.to_string())?;
+        let crossings = longitude_crossings(source, &zero, offset, search).map_err(|e| e.to_string())?;
         for crossing in crossings {
             let (below, above) = (sign((index + 11) % 12), sign(index));
             let (from, to) = match crossing.direction() {

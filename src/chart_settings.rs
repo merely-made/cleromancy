@@ -112,17 +112,127 @@ pub enum PolarFallback {
     Use { system: HouseSystemChoice },
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PointSettings {
     /// Bodies in chart order.
     pub bodies: Vec<String>,
+    // Each point option is left out of the record when off, so earlier
+    // records keep their bytes.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub node: NodeChoice,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub south_nodes: bool,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub lilith: LilithChoice,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub mean_lilith_longitude: MeanLilithLongitude,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub fortune: FortuneChoice,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub angles_as_points: bool,
+}
+
+fn is_default<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
+}
+
+/// Which lunar node: the mean node, the true (osculating) node, or both.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NodeChoice {
+    #[default]
+    Off,
+    Mean,
+    True,
+    Both,
+}
+
+/// Which Black Moon Lilith: the mean apogee, the osculating apogee, or both.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LilithChoice {
+    #[default]
+    Off,
+    Mean,
+    Osculating,
+    Both,
+}
+
+/// How the mean apogee's longitude is read; published tables differ.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MeanLilithLongitude {
+    #[default]
+    AlongOrbit,
+    ProjectedOnEcliptic,
+}
+
+/// Whether the Part of Fortune is drawn, and with which formula at night.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FortuneChoice {
+    #[default]
+    Off,
+    /// Day: ascendant + Moon - Sun; night: ascendant + Sun - Moon.
+    BySect,
+    DayFormulaAlways,
+}
+
+impl NodeChoice {
+    pub const ALL: [Self; 4] = [Self::Off, Self::Mean, Self::True, Self::Both];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Off => "No nodes",
+            Self::Mean => "Mean node",
+            Self::True => "True node",
+            Self::Both => "Both nodes",
+        }
+    }
+}
+
+impl LilithChoice {
+    pub const ALL: [Self; 4] = [Self::Off, Self::Mean, Self::Osculating, Self::Both];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Off => "No Lilith",
+            Self::Mean => "Mean Lilith",
+            Self::Osculating => "Osculating Lilith",
+            Self::Both => "Both Liliths",
+        }
+    }
+}
+
+impl MeanLilithLongitude {
+    pub const ALL: [Self; 2] = [Self::AlongOrbit, Self::ProjectedOnEcliptic];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::AlongOrbit => "Along the orbit",
+            Self::ProjectedOnEcliptic => "Projected on the ecliptic",
+        }
+    }
+}
+
+impl FortuneChoice {
+    pub const ALL: [Self; 3] = [Self::Off, Self::BySect, Self::DayFormulaAlways];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Off => "No Part of Fortune",
+            Self::BySect => "Part of Fortune by sect",
+            Self::DayFormulaAlways => "Part of Fortune, day formula always",
+        }
+    }
 }
 
 impl PointSettings {
     pub fn all_bodies() -> Self {
         Self {
             bodies: BODY_POINTS.iter().map(|id| id.to_string()).collect(),
+            ..Self::default()
         }
     }
 }

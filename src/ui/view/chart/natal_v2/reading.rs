@@ -11,7 +11,6 @@ use super::form::utc_label;
 use super::{provenance_sentence, reflection_block, signed_degrees};
 use crate::aspects_v2::{AspectPhase, AspectReceiptV2, ParallelKind};
 use crate::chart::{ChartOutcome, ExactChart, PointPosition};
-use crate::chart_settings::BODY_POINTS;
 use crate::natal_houses::HouseOutcome;
 use crate::natal_v2::NatalReadingV2;
 use crate::ui::state::ConsultationUi;
@@ -40,12 +39,7 @@ fn zodiac_position(longitude_microdegrees: u32) -> String {
 
 fn chart_order(points: &[PointPosition]) -> Vec<&PointPosition> {
     let mut ordered = points.iter().collect::<Vec<_>>();
-    ordered.sort_by_key(|point| {
-        BODY_POINTS
-            .iter()
-            .position(|id| *id == point.id)
-            .unwrap_or(usize::MAX)
-    });
+    ordered.sort_by_key(|point| crate::chart::points::listing_rank(&point.id));
     ordered
 }
 
@@ -57,7 +51,7 @@ fn narration(reading: &NatalReadingV2, chart: &ExactChart) -> String {
         .map(|point| format!(" {} is left out: {}.", point_name(&point.id), point.reason))
         .collect::<String>();
     format!(
-        "I resolved the saved civil birth time to {}: {}. Terrestrial time ran {:.3} s ahead of universal time ({}). {} Turquet places {} bodies in the tropical zodiac under the settings {}.{} {}",
+        "I resolved the saved civil birth time to {}: {}. Terrestrial time ran {:.3} s ahead of universal time ({}). {} Turquet places {} points in the tropical zodiac under the settings {}.{} {}",
         utc_label(&chart.instant.utc),
         provenance_sentence(&chart.instant),
         scales.tt_minus_ut_microseconds as f64 / 1e6,
