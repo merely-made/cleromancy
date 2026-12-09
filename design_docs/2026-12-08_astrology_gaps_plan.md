@@ -2095,86 +2095,135 @@ longitudes as printed. Found 2026-12-09.
   questions, and the headed capture. Timing records (transits,
   progressions, returns, synastry, composites) still present tropical signs
   for a sidereal natal reading.
+- 2026-12-09, P15 closing pass. (1) The authority guest rebuilds with
+  every new facet and `tests/chart_authority_guest.rs` admits and refuses
+  across all record kinds; the component is 7,508,465 bytes against the
+  16 MiB cap. Re-signing the pack is left to the owner, as no session
+  signs with his key. (2) The root README gains the second edition's
+  capabilities and an upgrade note: a resident with an older guest refuses
+  a synced graph holding any new record. Consent is now set in the shared
+  reservoir owner, so its consent-surface note belongs to that repository.
+  (3) `AUDIT.md` rows cover every new public Turquet symbol;
+  `PROVENANCE.md` has sections for the star catalogue, time scales and
+  minor-body tables; `THIRD_PARTY_LICENSES.md` credits Horizons, GeoNames,
+  the Yale catalogue and the IAU names; both READMEs list the new
+  capabilities. (4) `DOC_README.md` updates this plan's entry and adds a
+  working principle (store a frame change as its integer shift). The
+  Decisions section now uses the decisions tool's form (an unnumbered
+  `## Decisions` heading, `**D<n>, title.**` entries, phases in the body
+  rather than in `plans`), so `responsa regen` lists all thirteen rulings
+  as `astrology-gaps D<n>`. (5) The full Cleromancy suite with the R1
+  replay fixtures, Turquet's 44 test binaries with the bit snapshot, and
+  the line ceiling pass. Open across the plan: headed captures, which need
+  a resident, vault and store apart from Mark's live ones; the data gates
+  awaiting downloads (Horizons Moon and passes, Data items 3 and 6; Swiss
+  vectors, Data item 5; published star places, Data item 8); and rulings
+  on the two P7 questions.
 
-## 8. Decisions
+## Decisions
 
-Each ruling takes the key `astrology_gaps D<n>` in answer order and a
+Each ruling takes the key `astrology-gaps D<n>` in answer order and a
 `Links:` line, per `DOC_POLICY.md` section 11. The questions are grouped in
 rounds of at most four. The recommended option is listed first. Round 1 was
 built on its recommended answers (Progress, P0 and P1) and has no ruling in
 words yet.
 
-- **astrology_gaps D1.** Q6, where the hand-entered UTC offset is stored, put
+- **D1, keep the hand-entered offset in each reading and remember the last.** Q6, where the hand-entered UTC offset is stored, put
   as "(a) kept in each reading, plus a remembered last choice". "ah, ok,
-  proceed" (2026-12-09). Outcome: new.
-  Links: area natal · plans P2 · summary the offset lives in each v2 reading's time basis, with a Cleromancy record remembering the last basis per birth revision
-- **astrology_gaps D2.** Q10, where chart settings profiles live, put as
-  "(a) records in your divination data". The same answer. Outcome: new.
-  Links: area natal · plans P2 · summary settings profiles are divination-mere records, one node per profile
-- **astrology_gaps D3.** Q2, how Chiron is computed, put as "A. Fit
+  proceed" (2026-12-09). Outcome: new. Phases: P2.
+
+  Links: area natal · summary the offset lives in each v2 reading's time basis, with a Cleromancy record remembering the last basis per birth revision
+
+- **D2, keep chart settings profiles as divination records.** Q10, where chart settings profiles live, put as
+  "(a) records in your divination data". The same answer. Outcome: new. Phases: P2.
+
+  Links: area natal · summary settings profiles are divination-mere records, one node per profile
+
+- **D3, fit Chiron to JPL Horizons and ship the fit.** Q2, how Chiron is computed, put as "A. Fit
   polynomials offline to JPL Horizons positions and ship them". "AAAA"
   (2026-12-09), which also approved the option's download. The sub-question
   of the four main-belt bodies went unanswered and is read as Chiron only.
-  Outcome: new.
-  Links: area bodies · plans P5 · summary Chiron ships as Chebyshev coefficients fitted to Horizons vectors; no asteroids
-- **astrology_gaps D4.** Q4, which ayanamsas ship, put as "A. Lahiri,
+  Outcome: new. Phases: P5.
+
+  Links: area bodies · summary Chiron ships as Chebyshev coefficients fitted to Horizons vectors; no asteroids
+
+- **D4, ship four cited ayanamsas and a custom one.** Q4, which ayanamsas ship, put as "A. Lahiri,
   Fagan-Bradley, Raman and Krishnamurti, each cited, plus a custom entry".
-  The same answer. Outcome: new.
-  Links: area zodiac · plans P7 · summary four cited ayanamsas and a custom entry; no star-anchored ones, so P7 does not wait on P9
-- **astrology_gaps D5.** Q3, which star catalogue, put as "A. Hipparcos to
+  The same answer. Outcome: new. Phases: P7.
+
+  Links: area zodiac · summary four cited ayanamsas and a custom entry; no star-anchored ones, so P7 does not wait on P9
+
+- **D5, Hipparcos to magnitude 5 with IAU names.** Q3, which star catalogue, put as "A. Hipparcos to
   magnitude 5 with IAU names". The same answer, approving the download; the
   catalogue's terms are read and recorded before it is committed. Outcome:
-  new.
-  Links: area stars · plans P9 · summary the Hipparcos New Reduction to magnitude 5 with IAU names
-- **astrology_gaps D6.** Q1, where place lookup lives, put as "A. A
+  new. Phases: P9.
+
+  Links: area stars · summary the Hipparcos New Reduction to magnitude 5 with IAU names
+
+- **D6, place lookup as a crate here, from GeoNames.** Q1, where place lookup lives, put as "A. A
   standalone crate in this repo from GeoNames cities over 5,000 people". The
-  same answer, approving the download. Outcome: new.
-  Links: area places · plans P14 · summary `crates/place-lookup` here, from GeoNames cities5000 under CC BY 4.0, movable to a stack repository
-- **astrology_gaps D7.** Q11, how the sandboxed checker replays timing
+  same answer, approving the download. Outcome: new. Phases: P14.
+
+  Links: area places · summary `crates/place-lookup` here, from GeoNames cities5000 under CC BY 4.0, movable to a stack repository
+
+- **D7, a configurable checker budget.** Q11, how the sandboxed checker replays timing
   records, answered "Configurable budget" (2026-12-09), the second option:
   the checker's budget becomes a per-domain setting in the resident
   (Graphshell). Read as added to the first option, already built on the
   branch (F32), since the second alone ends in refusal as records grow; the
-  reading was put back to Mark the same day. Outcome: refines.
-  Links: area checker · plans P10, P11, P15 · summary new or changed records are recomputed under a per-record work cap, and the resident's per-call fuel budget is a per-domain setting
-- **astrology_gaps D8.** D3's sub-question, the four main-belt bodies,
+  reading was put back to Mark the same day. Outcome: refines. Phases: P10, P11, P15.
+
+  Links: area checker · summary new or changed records are recomputed under a per-record work cap, and the resident's per-call fuel budget is a per-domain setting
+
+- **D8, Ceres, Pallas, Juno and Vesta as points off by default.** D3's sub-question, the four main-belt bodies,
   answered "I'll take the off by default points" (2026-12-09): Ceres,
   Pallas, Juno and Vesta ship beside Chiron as points off by default, fitted
   the same way and stored at single precision so the checker stays under its
   memory ceiling, approving their Horizons downloads (about 400 KB each).
-  Outcome: refines.
-  Links: area bodies · plans P5 · summary Chiron and four main-belt bodies from Horizons fits; the four off by default
-- **astrology_gaps D9.** D4's sub-question, how Raman and Krishnamurti are
+  Outcome: refines. Phases: P5.
+
+  Links: area bodies · amends astrology-gaps D3 · summary Chiron and four main-belt bodies from Horizons fits; the four off by default
+
+- **D9, Raman and Krishnamurti by their authors' linear rules.** D4's sub-question, how Raman and Krishnamurti are
   defined, put as "A. Each keeps its author's linear rule; Lahiri and
   Fagan-Bradley are carried by IAU 2006 precession; KP marked unchecked
   against his own table", answered A (2026-12-09). Raman is
   (year - 397) x 50 1/3 arcseconds from his *Manual of Hindu Astrology*;
   Krishnamurti is zero in 291 at Newcomb's 50.2388 arcseconds a year, and
-  his receipt says the KP Reader table was not checked. Outcome: refines.
-  Links: area zodiac · plans P7 · summary Raman and KP by their authors' linear rules; Lahiri and Fagan-Bradley by IAU 2006
-- **astrology_gaps D10.** D4's second sub-question, Lahiri's value, put as
+  his receipt says the KP Reader table was not checked. Outcome: refines. Phases: P7.
+
+  Links: area zodiac · amends astrology-gaps D4 · summary Raman and KP by their authors' linear rules; Lahiri and Fagan-Bradley by IAU 2006
+
+- **D10, Lahiri from the 1955 report.** D4's second sub-question, Lahiri's value, put as
   "A. The 1955 Calendar Reform Committee report's 23 degrees 15 minutes 00
   seconds on 21 March 1956 at 0h TT, cited to the report", answered A
   (2026-12-09), over the Indian Astronomical Ephemeris's 23 15 00.658 (a
-  0.0002 degree difference). Outcome: refines.
-  Links: area zodiac · plans P7 · summary Lahiri anchored at 23 15 00 on 1956-03-21 0h TT from the 1955 report
-- **astrology_gaps D11.** F36's question, which catalogue replaces
+  0.0002 degree difference). Outcome: refines. Phases: P7.
+
+  Links: area zodiac · amends astrology-gaps D4 · summary Lahiri anchored at 23 15 00 on 1956-03-21 0h TT from the 1955 report
+
+- **D11, the Yale Bright Star Catalogue replaces Hipparcos.** F36's question, which catalogue replaces
   Hipparcos, put as "A. The Yale Bright Star Catalogue, 5th revised edition
   (VizieR V/50), about 400 KB, approving that download", answered "a is
   fine" (2026-12-09). Outcome: contradicts D5's Hipparcos source; D5's
-  magnitude cut and IAU names stand.
-  Links: area stars · plans P9 · summary fixed stars from the Yale Bright Star Catalogue (V/50) with IAU names
-- **astrology_gaps D12.** P5's defaults, put as "Chiron on in Modern
+  magnitude cut and IAU names stand. Phases: P9.
+
+  Links: area stars · amends astrology-gaps D5 · summary fixed stars from the Yale Bright Star Catalogue (V/50) with IAU names
+
+- **D12, keep P5's body defaults.** P5's defaults, put as "Chiron on in Modern
   western and off in First edition match and Traditional, the four
   asteroids off everywhere; keep that, or Chiron off by default too?",
   answered "I'll accept the recommendations for the open questions"
-  (2026-12-09): kept as built. Outcome: applies D8.
-  Links: area bodies · plans P5 · summary Chiron on in Modern western only; Ceres, Pallas, Juno, Vesta off everywhere
-- **astrology_gaps D13.** D7's Graphshell change, put as "merge
+  (2026-12-09): kept as built. Outcome: applies D8. Phases: P5.
+
+  Links: area bodies · draws on astrology-gaps D8 · summary Chiron on in Modern western only; Ceres, Pallas, Juno, Vesta off everywhere
+
+- **D13, merge the checker budget into Graphshell main.** D7's Graphshell change, put as "merge
   `checker-budget` (67fc8e08) into Graphshell main and push?", answered in
   the same message (2026-12-09). Mere's domain contract still states the
-  fixed 2e10 budget; that line is Mere's to change. Outcome: applies D7.
-  Links: area checker · plans P11 · summary per-domain fuel budget merged into Graphshell main
+  fixed 2e10 budget; that line is Mere's to change. Outcome: applies D7. Phases: P11.
+
+  Links: area checker · draws on astrology-gaps D7 · summary per-domain fuel budget merged into Graphshell main
 
 ### Round 1: blocks P0, P1, P2
 

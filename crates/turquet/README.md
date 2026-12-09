@@ -27,6 +27,12 @@ facts, extrema, sampled threshold circumstances, and separate upper/lower
 meridian transits, and crossings and closest approaches between any two
 longitude sources at a fixed offset, with declination and right ascension of
 any ecliptic direction.
+For charts it adds Porphyry, Koch, Regiomontanus, Campanus, Alcabitius,
+Morinus, Topocentric and Meridian houses beside Whole Sign, Equal and
+Placidus; mean and true lunar nodes with mean and osculating apogees; Chiron,
+Ceres, Pallas, Juno and Vesta from Chebyshev fits to JPL Horizons; apparent
+places of the bundled Yale Bright Star Catalogue to magnitude 5; and the
+IAU 2006 general precession with evaluation of caller-supplied ayanamsas.
 It also provides one provider-neutral, geocentric apparent lunar-illumination
 fact for a selected TT epoch and sampled, bounded extrema of any supported
 body's provider-supplied geocentric apparent range.

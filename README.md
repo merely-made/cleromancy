@@ -122,6 +122,38 @@ positions remain outside the current natal surface. C7 supplies labelled formula
 prompts and stored local-model outputs with retained inputs and method/model
 identity. Optional model inference requires a separately configured model.
 
+## Second-edition natal readings (2026-12-09)
+
+The [astrology gaps plan](design_docs/2026-12-08_astrology_gaps_plan.md)
+adds `cleromancy.natal-reading/v2` beside the frozen first edition, which
+still replays byte for byte. A second-edition reading:
+
+- resolves births from 1885 to 2098, before 1970 through a remembered
+  explicit UTC offset, and spans the day or the stated uncertainty when the
+  time is unknown or approximate;
+- is computed under a chart settings profile: bodies (the ten, Chiron, and
+  Ceres, Pallas, Juno and Vesta off by default), lunar nodes, Lilith, the
+  Part of Fortune and angles, eleven house systems with a polar fallback,
+  aspect rules with orbs and parallels, the tropical zodiac or a sidereal one
+  (Lahiri, Fagan-Bradley, Raman, Krishnamurti or a custom ayanamsa), and
+  fixed stars from the Yale Bright Star Catalogue;
+- takes its birthplace from an offline GeoNames search;
+- feeds transits, progressions, solar and lunar returns, synastry and
+  composites, each a record of its own.
+
+The authority guest recomputes every new record kind; it is 7.5 MB, under
+its 16 MiB cap.
+
+### Upgrade notes
+
+The resident admits a divination graph only when every `cleromancy.` record
+in it is a kind its guest knows (`src/host/domain.rs`). A device whose
+resident still holds an older guest therefore refuses a synced graph that
+contains any second-edition, settings, civil-time, timing or star record.
+Update the guest on every device before syncing readings made with this
+edition. Sync consent is now set in the shared reservoir owner, so the
+matching note on its consent surface belongs to that repository.
+
 ## Use
 
 Building requires access to the merely-made mere, genet, and netrender

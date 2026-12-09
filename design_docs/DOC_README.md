@@ -91,6 +91,10 @@ consumer tests, native authoring/reopening and preserved historical evidence.
   controls. Check the mounted computed colors under canonical and authored
   themes; preserving arbitrary authored CSS does not replace this app-owned
   semantic styling responsibility.
+- Store a change of frame, such as a sidereal zodiac, as the integer shift
+  it applied, and derive each shifted value from its stored base integer.
+  Differences such as aspects then match across frames by construction, and
+  a reader can check every value without recomputing.
 
 ## Product, graph, and reading proof ledger
 
@@ -135,7 +139,9 @@ The active engine and shared sky consolidation are indexed above. Product milest
   closes the nine natal and Turquet gaps (date range and civil time, unknown
   birth time, chart points, aspects, timing techniques, sidereal zodiac, house
   systems, place lookup, fixed stars) behind a new natal v2 record, with v1
-  replay frozen.
+  replay frozen. All sixteen phases landed 2026-12-09; open items (headed
+  captures, data gates awaiting downloads, pending rulings) are listed in its
+  Progress section.
 
 - [A13 astrology facts](archive_docs/2026-11-01/2026-08-04_a13_astrology_facts.md): positions to
   source-qualified placements and aspects.

@@ -2,3 +2,87 @@
 # Never edited by hand; citations and back-links are derived locally
 # (`responsa lookup`). DOC_POLICY, "Decisions and doctrine".
 schema = 1
+
+[decisions."astrology-gaps D1"]
+title = "keep the hand-entered offset in each reading and remember the last"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "natal"
+summary = "the offset lives in each v2 reading's time basis, with a Cleromancy record remembering the last basis per birth revision"
+
+[decisions."astrology-gaps D2"]
+title = "keep chart settings profiles as divination records"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "natal"
+summary = "settings profiles are divination-mere records, one node per profile"
+
+[decisions."astrology-gaps D3"]
+title = "fit Chiron to JPL Horizons and ship the fit"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "bodies"
+summary = "Chiron ships as Chebyshev coefficients fitted to Horizons vectors; no asteroids"
+
+[decisions."astrology-gaps D4"]
+title = "ship four cited ayanamsas and a custom one"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "zodiac"
+summary = "four cited ayanamsas and a custom entry; no star-anchored ones, so P7 does not wait on P9"
+
+[decisions."astrology-gaps D5"]
+title = "Hipparcos to magnitude 5 with IAU names"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "stars"
+summary = "the Hipparcos New Reduction to magnitude 5 with IAU names"
+
+[decisions."astrology-gaps D6"]
+title = "place lookup as a crate here, from GeoNames"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "places"
+summary = "`crates/place-lookup` here, from GeoNames cities5000 under CC BY 4.0, movable to a stack repository"
+
+[decisions."astrology-gaps D7"]
+title = "a configurable checker budget"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "checker"
+summary = "new or changed records are recomputed under a per-record work cap, and the resident's per-call fuel budget is a per-domain setting"
+
+[decisions."astrology-gaps D8"]
+title = "Ceres, Pallas, Juno and Vesta as points off by default"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "bodies"
+summary = "Chiron and four main-belt bodies from Horizons fits; the four off by default"
+amends = ["astrology-gaps D3"]
+
+[decisions."astrology-gaps D9"]
+title = "Raman and Krishnamurti by their authors' linear rules"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "zodiac"
+summary = "Raman and KP by their authors' linear rules; Lahiri and Fagan-Bradley by IAU 2006"
+amends = ["astrology-gaps D4"]
+
+[decisions."astrology-gaps D10"]
+title = "Lahiri from the 1955 report"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "zodiac"
+summary = "Lahiri anchored at 23 15 00 on 1956-03-21 0h TT from the 1955 report"
+amends = ["astrology-gaps D4"]
+
+[decisions."astrology-gaps D11"]
+title = "the Yale Bright Star Catalogue replaces Hipparcos"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "stars"
+summary = "fixed stars from the Yale Bright Star Catalogue (V/50) with IAU names"
+amends = ["astrology-gaps D5"]
+
+[decisions."astrology-gaps D12"]
+title = "keep P5's body defaults"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "bodies"
+summary = "Chiron on in Modern western only; Ceres, Pallas, Juno, Vesta off everywhere"
+draws_on = ["astrology-gaps D8"]
+
+[decisions."astrology-gaps D13"]
+title = "merge the checker budget into Graphshell main"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "checker"
+summary = "per-domain fuel budget merged into Graphshell main"
+draws_on = ["astrology-gaps D7"]
