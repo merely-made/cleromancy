@@ -122,9 +122,9 @@ fn signed_reading_sync_preserves_weather_evidence_and_refuses_tamper_before_impo
             .facets_mut()
             .set(
                 id,
-                portolan::FacetId::new(SITUATION_FACET),
+                periplus::FacetId::new(SITUATION_FACET),
                 forged,
-                &portolan::AcceptAll,
+                &periplus::AcceptAll,
             )
             .unwrap();
         let mut empty = CleromancyHost::empty(MemoryBackend::new());
