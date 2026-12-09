@@ -4,6 +4,8 @@
 //! Stored chart receipts and manual chart import. Calculation remains an
 //! optional adapter action, while this reader only projects saved values.
 
+mod compare;
+mod compare_list;
 mod natal;
 mod natal_v2;
 mod progressions;

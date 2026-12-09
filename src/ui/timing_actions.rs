@@ -5,8 +5,10 @@
 use super::action::ConsultationAction;
 use super::worker::WorkerUpdate;
 use crate::consultation::{Consultation, ConsultationError};
+use crate::timing::composite::CompositeReading;
 use crate::timing::progressions::ProgressionReading;
 use crate::timing::returns::ReturnReading;
+use crate::timing::synastry::SynastryReading;
 use crate::timing::transits::TransitReading;
 use crate::timing::{NatalReference, TimingRecord};
 
@@ -35,6 +37,29 @@ fn seal_and_store<B: muniment::Backend, R: TimingRecord>(
         .natal_reference(facet, id)
         .and_then(|natal| seal(natal, now_ms(), nonce()))
     {
+        Ok(record) => {
+            host.insert_timing(&record)?;
+            Ok(WorkerUpdate::Catalog(consultation.catalog()?))
+        },
+        Err(message) => Ok(WorkerUpdate::Error {
+            catalog: None,
+            message,
+        }),
+    }
+}
+
+/// As [`seal_and_store`], for a record that joins two natal readings.
+fn seal_pair_and_store<B: muniment::Backend, R: TimingRecord>(
+    consultation: &mut Consultation<B>,
+    (first, second): (&(String, String), &(String, String)),
+    seal: impl FnOnce(NatalReference, NatalReference, u64, String) -> Result<R, String>,
+) -> Result<WorkerUpdate, ConsultationError> {
+    let host = consultation.host_mut_candidate();
+    let sealed = host.natal_reference(&first.0, &first.1).and_then(|a| {
+        let b = host.natal_reference(&second.0, &second.1)?;
+        seal(a, b, now_ms(), nonce())
+    });
+    match sealed {
         Ok(record) => {
             host.insert_timing(&record)?;
             Ok(WorkerUpdate::Catalog(consultation.catalog()?))
@@ -85,6 +110,20 @@ pub(super) fn execute<B: muniment::Backend>(
                 ReturnReading::seal(natal, settings, around_unix_milliseconds, at, nonce)
             },
         ),
+        ConsultationAction::CreateSynastry {
+            first,
+            second,
+            settings,
+        } => seal_pair_and_store(consultation, (&first, &second), |a, b, at, nonce| {
+            SynastryReading::seal(a, b, settings, at, nonce)
+        }),
+        ConsultationAction::CreateComposite {
+            first,
+            second,
+            settings,
+        } => seal_pair_and_store(consultation, (&first, &second), |a, b, at, nonce| {
+            CompositeReading::seal(a, b, settings, at, nonce)
+        }),
         _ => unreachable!("only timing actions reach here"),
     }
 }

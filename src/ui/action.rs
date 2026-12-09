@@ -75,6 +75,18 @@ pub enum ConsultationAction {
         settings: crate::timing::returns::ReturnSettings,
         around_unix_milliseconds: i64,
     },
+    /// Seal synastry between two natal readings, each named by facet and id.
+    CreateSynastry {
+        first: (String, String),
+        second: (String, String),
+        settings: crate::timing::synastry::SynastrySettings,
+    },
+    /// Seal a midpoint composite or a Davison chart of two natal readings.
+    CreateComposite {
+        first: (String, String),
+        second: (String, String),
+        settings: crate::timing::composite::CompositeSettings,
+    },
 
     OpenNeighborhood {
         session_id: String,

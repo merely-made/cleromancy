@@ -376,10 +376,27 @@ pub fn aspect_samples(
     chart: &WindowChart,
     settings: &ChartSettings,
 ) -> Result<Vec<Vec<AspectPoint>>, String> {
-    let (start, end) = (
+    let ids: Vec<String> = chart.points.iter().map(|point| point.id.clone()).collect();
+    samples_between(
         chart.window.start.unix_milliseconds,
         chart.window.end.unix_milliseconds,
-    );
+        &settings.points,
+        &ids,
+    )
+}
+
+/// The points named by `ids` at each hourly sample from `start` and at
+/// `end`, as [`aspect_samples`] takes them.
+///
+/// # Errors
+///
+/// An instant outside the time scale's range.
+pub fn samples_between(
+    start: i64,
+    end: i64,
+    points: &crate::chart_settings::PointSettings,
+    ids: &[String],
+) -> Result<Vec<Vec<AspectPoint>>, String> {
     let step = i64::from(WINDOW_SAMPLE_SECONDS) * 1000;
     let mut instants: Vec<i64> = (0..)
         .map(|k| start + k * step)
@@ -392,11 +409,11 @@ pub fn aspect_samples(
             let tt = timescale::scales_at(instant, None)
                 .map_err(|e| e.to_string())?
                 .tt();
-            let (mut positions, _) = super::bodies(tt, &settings.points.bodies);
-            positions.extend(super::points::lunar(tt, &settings.points).0);
+            let (mut positions, _) = super::bodies(tt, &points.bodies);
+            positions.extend(super::points::lunar(tt, points).0);
             Ok(positions
                 .into_iter()
-                .filter(|position| chart.points.iter().any(|p| p.id == position.id))
+                .filter(|position| ids.contains(&position.id))
                 .map(|position| AspectPoint {
                     id: position.id,
                     longitude_microdegrees: position.longitude_microdegrees,

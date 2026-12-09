@@ -8,7 +8,9 @@
 //! forged seal and address is refused by replay, as is a transit reading
 //! sealed over natal points its natal reading does not hold. P11's
 //! progressions and P12's returns, a solar return found from an exact birth
-//! and one spanning a day from a birth without a time, travel the same way.
+//! and one spanning a day from a birth without a time, travel the same way,
+//! as do P13's synastry (one chart over its window) and composites, a
+//! midpoint and a Davison chart.
 
 #[allow(dead_code)]
 #[path = "common/fixture_wallet.rs"]
@@ -31,12 +33,16 @@ use cleromancy::civil_time::{
 };
 use cleromancy::natal::FoldChoice;
 use cleromancy::natal_v2::{NATAL_V2_FACET, NatalDraft, NatalReadingV2};
+use cleromancy::timing::composite::{
+    COMPOSITE_FACET, CompositeMethod, CompositeReading, CompositeSettings,
+};
 use cleromancy::timing::progressions::{
     PROGRESSIONS_FACET, ProgressionReading, ProgressionSettings,
 };
 use cleromancy::timing::returns::{
     RETURNS_FACET, ReturnBody, ReturnOutcome, ReturnReading, ReturnSettings,
 };
+use cleromancy::timing::synastry::{SYNASTRY_FACET, SynastryReading, SynastrySettings};
 use cleromancy::timing::transits::{TRANSITS_FACET, TransitForm, TransitReading, TransitSettings};
 use cleromancy::timing::{NatalReference, utc_instant};
 use graphshell_host::endpoint_catalog::ResidentEndpointSession;
@@ -47,6 +53,19 @@ fn reading() -> NatalReadingV2 {
     seal(
         json!({"year": 1930, "month": 5, "day": 1}),
         json!({"Known": {"hour": 12, "minute": 0, "second": 0}}),
+        CivilTimeBasis::ExplicitOffset {
+            offset_seconds: -14_400,
+            source: OffsetSource::BirthRecord,
+            note: "Eastern Daylight Time, as the certificate states".into(),
+        },
+    )
+}
+
+/// A second exact birth, for composites.
+fn second_reading() -> NatalReadingV2 {
+    seal(
+        json!({"year": 1932, "month": 8, "day": 20}),
+        json!({"Known": {"hour": 6, "minute": 30, "second": 0}}),
         CivilTimeBasis::ExplicitOffset {
             offset_seconds: -14_400,
             source: OffsetSource::BirthRecord,
@@ -274,6 +293,8 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     let mut host = cleromancy::CleromancyHost::candidate(candidate).unwrap();
     host.insert_natal_v2(&record).unwrap();
     host.insert_natal_v2(&window).unwrap();
+    let second = second_reading();
+    host.insert_natal_v2(&second).unwrap();
     host.save_chart_settings(&settings).unwrap();
     host.remember_basis(&basis).unwrap();
     host.insert_natal_reflection(&reflection).unwrap();
@@ -312,9 +333,41 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     for reading in &returns {
         host.insert_timing(reading).unwrap();
     }
+    // The product saves one reading per action. The comparisons go in a
+    // second save, as a person would make them, so one checker call does
+    // not recompute every record of this test at once (2e10 fuel by default).
+    let saved = std::mem::take(&mut *captured.lock().unwrap());
+    assert_eq!(
+        product.invoke(apply(&initial, saved)).unwrap(),
+        IntentResult::Accepted
+    );
+    let saved_once = graph(&mut product);
+    let reference = |natal: &NatalReadingV2| NatalReference::of_v2(natal).unwrap();
+    let synastry = SynastryReading::seal(
+        reference(&record),
+        reference(&window),
+        SynastrySettings::new(&modern_western()),
+        record.created_at_ms + 5,
+        TRANSIT_NONCE.into(),
+    )
+    .unwrap();
+    host.insert_timing(&synastry).unwrap();
+    let composites = [CompositeMethod::Midpoint, CompositeMethod::Davison].map(|method| {
+        CompositeReading::seal(
+            reference(&record),
+            reference(&second),
+            CompositeSettings::new(method, &modern_western()),
+            record.created_at_ms + 6,
+            TRANSIT_NONCE.into(),
+        )
+        .unwrap()
+    });
+    for reading in &composites {
+        host.insert_timing(reading).unwrap();
+    }
     assert_eq!(
         product
-            .invoke(apply(&initial, captured.lock().unwrap().clone()))
+            .invoke(apply(&saved_once, captured.lock().unwrap().clone()))
             .unwrap(),
         IntentResult::Accepted
     );
@@ -324,7 +377,8 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
         cleromancy::CleromancyHost::candidate(current.clone().into_graph().unwrap()).unwrap();
     assert_eq!(
         by_id(host.natal_v2_readings().unwrap(), |r| &r.id),
-        by_id(vec![record.clone(), window.clone()], |r| &r.id)
+        by_id(vec![record.clone(), window.clone(), second.clone()], |r| &r
+            .id)
     );
     assert_eq!(host.chart_settings_profiles().unwrap(), vec![settings]);
     assert_eq!(host.remembered_bases().unwrap(), vec![basis]);
@@ -343,6 +397,15 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     assert_eq!(
         by_id(host.timing_readings::<ReturnReading>().unwrap(), |r| &r.id),
         by_id(returns.to_vec(), |r| &r.id)
+    );
+    assert_eq!(
+        host.timing_readings::<SynastryReading>().unwrap(),
+        vec![synastry.clone()]
+    );
+    assert_eq!(
+        by_id(host.timing_readings::<CompositeReading>().unwrap(), |r| &r
+            .id),
+        by_id(composites.to_vec(), |r| &r.id)
     );
 
     assert!(!window.window_aspects.as_ref().unwrap().hits.is_empty());
@@ -372,6 +435,33 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
         let bad: ReturnReading = forge(value);
         let refusal = bad.validate().unwrap_err();
         let edits = stored_at(bad.address(), RETURNS_FACET, &bad);
+        refused(&mut other, &current, edits, &refusal, fault);
+    }
+    let mut value = serde_json::to_value(&synastry).unwrap();
+    let least = &mut value["facts"]["aspects"]["hits"][0]["least_deviation_microdegrees"];
+    *least = json!(least.as_u64().unwrap() + 1);
+    let bad: SynastryReading = forge(value);
+    let refusal = bad.validate().unwrap_err();
+    let edits = stored_at(bad.address(), SYNASTRY_FACET, &bad);
+    refused(&mut other, &current, edits, &refusal, "synastry-hit");
+    for (fault, reading, field) in [
+        (
+            "composite-point",
+            &composites[0],
+            "/facts/points/0/longitude_microdegrees",
+        ),
+        (
+            "davison-place",
+            &composites[1],
+            "/facts/latitude_microdegrees",
+        ),
+    ] {
+        let mut value = serde_json::to_value(reading).unwrap();
+        let at = value.pointer_mut(field).unwrap();
+        *at = json!(at.as_i64().unwrap() + 1);
+        let bad: CompositeReading = forge(value);
+        let refusal = bad.validate().unwrap_err();
+        let edits = stored_at(bad.address(), COMPOSITE_FACET, &bad);
         refused(&mut other, &current, edits, &refusal, fault);
     }
 }

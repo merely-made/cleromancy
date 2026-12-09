@@ -6,8 +6,10 @@
 use super::*;
 use crate::natal::NATAL_FACET;
 use crate::natal_v2::NATAL_V2_FACET;
+use crate::timing::composite::CompositeReading;
 use crate::timing::progressions::ProgressionReading;
 use crate::timing::returns::ReturnReading;
+use crate::timing::synastry::SynastryReading;
 use crate::timing::transits::TransitReading;
 use crate::timing::{NatalReference, TimingRecord};
 
@@ -128,6 +130,8 @@ impl<B: Backend> CleromancyHost<B> {
             transits: self.timing_readings()?,
             progressions: self.timing_readings()?,
             returns: self.timing_readings()?,
+            synastry: self.timing_readings()?,
+            composites: self.timing_readings()?,
         })
     }
 
@@ -136,6 +140,8 @@ impl<B: Backend> CleromancyHost<B> {
         self.timing_readings::<TransitReading>()?;
         self.timing_readings::<ProgressionReading>()?;
         self.timing_readings::<ReturnReading>()?;
+        self.timing_readings::<SynastryReading>()?;
+        self.timing_readings::<CompositeReading>()?;
         Ok(())
     }
 }

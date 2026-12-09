@@ -412,7 +412,7 @@ fn compute(
     let span = settings.span(around);
     let outcome = match (&natal.birth, &natal.window) {
         (Some(birth), _) => found(birth, &moving, settings, (span, around))?,
-        (None, Some(window)) => over_window(*window, &moving, settings, (span, around))?,
+        (None, Some(window)) => over_window(window, &moving, settings, (span, around))?,
         (None, None) => return Err("A return needs the natal birth time or its window".into()),
     };
     let work = moving.evaluations() * work_per_evaluation(settings.body.id());
@@ -497,7 +497,7 @@ fn found(
 /// degree at both ends of the birth window; the Moon's degree moves too far
 /// in a day for a lunar return to mean anything.
 fn over_window(
-    window: NatalWindow,
+    window: &NatalWindow,
     moving: &MovingPoint,
     settings: &ReturnSettings,
     (span, around): ((i64, i64), i64),

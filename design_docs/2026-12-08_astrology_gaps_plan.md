@@ -1758,6 +1758,27 @@ is the measured 3 millidegree worst residual of `turquet::apparent` over the
 body's speed: about 260 s for the Sun and 20 s for the Moon. Found
 2026-12-09.
 
+**F34. Comparisons name both readings as transits do, and a window side is
+sampled again.** Synastry and composites name their two natal readings by
+facet, id and reference, without graph edges (F31); the host checks each
+reference against the stored reading, and both must belong to the acting
+persona. A chart without a birth time takes part in synastry over its
+window: `NatalWindow` now carries the window's `PointSettings` and point ids,
+so the checker resamples it hourly (`chart::window::samples_between`, shared
+with P8), and each cross-aspect is tallied over every pair of samples
+(`aspects_v2::window::cross_samples`, sharing P8's tally) and held `Whole`
+or `Part`. A house overlay lists each house a point passes through, in
+order, so a window Moon reads "house 3, then 4". `NatalAngles` gained the
+twelve cusps for overlays. Both changes alter the natal reference that
+P10–P12 records embed; no such record has left this branch. A midpoint
+composite and a Davison chart refuse an approximate or unknown time with a
+sentence, and a Davison chart without both birthplaces, or with antipodal
+ones, is `Unavailable`. One checker call recomputes every new record of a
+save, so the guest test, which seals every record kind, crossed the 2e10
+default when it saved them all at once; it now saves the comparisons second,
+as the form does, and a batch that brings many new records together is what
+the owner's per-domain fuel (D7) is for. Found 2026-12-09.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
@@ -1893,6 +1914,25 @@ body's speed: about 260 s for the Sun and 20 s for the Moon. Found
   and list run through the retained DOM (`ui/native/return_dom_tests.rs`).
   Open: the P1 fixture gate against Horizons (Data item 6) and the headed
   capture.
+- 2026-12-09, P13 landed (F34). `src/timing/synastry.rs` holds
+  `cleromancy.synastry/v1`: cross-aspects and parallels between two natal
+  readings under the chart's aspect settings, angles as points by choice,
+  and house overlays both ways. `src/timing/composite.rs` holds
+  `cleromancy.composite/v1`: a midpoint composite (shorter arc, exact
+  oppositions taken a quarter circle on and flagged, angles as midpoints or
+  the ascendant derived at either birthplace's latitude or their mean, a
+  far-side ascendant kept and flagged, then aspects within) or a Davison
+  chart at the midpoint in time and on the great circle. Synastry reads the
+  same both ways with names swapped; overlays agree with `house_of`; a
+  window side holds its aspects for all or part of the window and its
+  Moon's overlay lists one or two houses; composites refuse an unknown time; Davison sits halfway
+  and refuses a missing or antipodal place (`tests/synastry.rs`, and unit
+  tests for midpoints at 0 and 180 degrees and great circles across the
+  date line). The authority guest admits all three across apps and refuses
+  a forged synastry hit, composite point and Davison place
+  (`tests/chart_authority_guest.rs`); the compare form, under each natal
+  reading, and its list run through the retained DOM
+  (`ui/native/compare_dom_tests.rs`). Open: the headed capture.
 
 ## 8. Decisions
 

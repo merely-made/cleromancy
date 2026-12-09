@@ -15,20 +15,24 @@ use crate::natal::{FoldChoice, NATAL_FACET, NatalOutcome, NatalReading};
 use crate::natal_houses::HouseOutcome;
 use crate::natal_v2::{NATAL_V2_FACET, NatalReadingV2};
 
+pub mod composite;
 pub mod progressions;
 pub mod record;
 pub mod returns;
 pub mod search;
 pub mod sources;
+pub mod synastry;
 pub mod transits;
 
 pub use record::{TimingRecord, WORK_LIMIT, identity, sealed, within_work_limit};
 
 /// The facets of every timing record.
-pub const TIMING_FACETS: [&str; 3] = [
+pub const TIMING_FACETS: [&str; 5] = [
     transits::TRANSITS_FACET,
     progressions::PROGRESSIONS_FACET,
     returns::RETURNS_FACET,
+    synastry::SYNASTRY_FACET,
+    composite::COMPOSITE_FACET,
 ];
 
 /// The timing records a catalog lists, each kind newest first.
@@ -41,11 +45,19 @@ pub struct TimingCatalog {
     pub progressions: Vec<progressions::ProgressionReading>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub returns: Vec<returns::ReturnReading>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub synastry: Vec<synastry::SynastryReading>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub composites: Vec<composite::CompositeReading>,
 }
 
 impl TimingCatalog {
     pub fn is_empty(&self) -> bool {
-        self.transits.is_empty() && self.progressions.is_empty() && self.returns.is_empty()
+        self.transits.is_empty()
+            && self.progressions.is_empty()
+            && self.returns.is_empty()
+            && self.synastry.is_empty()
+            && self.composites.is_empty()
     }
 }
 
@@ -63,12 +75,16 @@ pub struct NatalBirth {
     pub approximate: bool,
 }
 
-/// The birth window of a reading without a birth time.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+/// The birth window of a reading without a birth time, with what its chart
+/// computes, so its points can be sampled again.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NatalWindow {
     pub start_unix_milliseconds: i64,
     pub end_unix_milliseconds: i64,
+    pub points: crate::chart_settings::PointSettings,
+    /// The ids the window chart holds, sorted.
+    pub ids: Vec<String>,
 }
 
 /// The natal angles, when the reading has houses.
@@ -77,6 +93,9 @@ pub struct NatalWindow {
 pub struct NatalAngles {
     pub ascendant_microdegrees: u32,
     pub midheaven_microdegrees: u32,
+    /// The twelve cusps, for house overlays.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cusps_microdegrees: Option<[u32; 12]>,
 }
 
 impl NatalAngles {
@@ -85,10 +104,12 @@ impl NatalAngles {
             HouseOutcome::Calculated {
                 ascendant_microdegrees,
                 midheaven_microdegrees,
+                cusps_microdegrees,
                 ..
             } => Some(Self {
                 ascendant_microdegrees: *ascendant_microdegrees,
                 midheaven_microdegrees: *midheaven_microdegrees,
+                cusps_microdegrees: Some(*cusps_microdegrees),
             }),
             HouseOutcome::Unavailable { .. } => None,
         }
@@ -156,6 +177,8 @@ impl NatalReference {
                 Some(NatalWindow {
                     start_unix_milliseconds: window.window.start.unix_milliseconds,
                     end_unix_milliseconds: window.window.end.unix_milliseconds,
+                    points: reading.settings.points.clone(),
+                    ids: window.points.iter().map(|point| point.id.clone()).collect(),
                 }),
             ),
             _ => (None, None),

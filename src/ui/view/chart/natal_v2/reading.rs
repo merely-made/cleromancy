@@ -315,6 +315,9 @@ pub(in crate::ui::view::chart) fn reading_view(
             }
         },
     }
+    if !matches!(reading.chart.outcome, ChartOutcome::Unavailable { .. }) {
+        views.push(super::super::compare::compare_block(ui, reading));
+    }
     for prompt in &reading.prompts.prompts {
         views.push(Box::new(el("h4", prompt.title.clone())));
         views.push(p(prompt.text.clone()));

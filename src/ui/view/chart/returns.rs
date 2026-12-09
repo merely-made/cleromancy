@@ -56,8 +56,8 @@ fn search_label(search: ReturnSearch) -> &'static str {
     }
 }
 
-/// The return chart's points and angles.
-fn chart_lines(exact: &crate::chart::ExactChart) -> Vec<ConsultationView> {
+/// A chart's points and angles.
+pub(super) fn chart_lines(exact: &crate::chart::ExactChart) -> Vec<ConsultationView> {
     let mut views: Vec<ConsultationView> = Vec::new();
     for point in &exact.points {
         views.push(p(format!(

@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::{AspectPoint, AspectSettings, ParallelKind, derive};
+use super::{AspectHit, AspectPoint, AspectSettings, ParallelHit, ParallelKind, cross, derive};
 
 pub const WINDOW_ASPECTS_SCHEMA: &str = "cleromancy.window-aspects/v1";
 pub const WINDOW_ASPECTS_METHOD: &str = "cleromancy.aspects/integer-tropical-longitude-orbs/v1 at hourly samples from the window's start and at its end; held throughout or in part; no phase";
@@ -110,10 +110,50 @@ pub fn window_receipt(
     if samples.is_empty() {
         return Err("Aspects over a window need at least one sample".into());
     }
+    let (hits, parallels) = tally(samples.iter().map(|points| derive(settings, points)))?;
+    Ok(WindowAspectReceipt {
+        schema: WINDOW_ASPECTS_SCHEMA.into(),
+        method: WINDOW_ASPECTS_METHOD.into(),
+        chart_digest,
+        sample_seconds: WINDOW_SAMPLE_SECONDS,
+        samples: u32::try_from(samples.len()).map_err(|_| "Too many window samples")?,
+        hits,
+        parallels,
+    })
+}
+
+/// Every aspect and parallel from a point of `first` to a point of
+/// `second` at any pair of their samples, held at every pair or at some.
+///
+/// # Errors
+///
+/// A side without samples, or invalid settings.
+pub fn cross_samples(
+    settings: &AspectSettings,
+    first: &[Vec<AspectPoint>],
+    second: &[Vec<AspectPoint>],
+    declinations: bool,
+) -> Result<(Vec<WindowAspectHit>, Vec<WindowParallelHit>), String> {
+    if first.is_empty() || second.is_empty() {
+        return Err("Aspects over a window need at least one sample".into());
+    }
+    tally(first.iter().flat_map(|a| {
+        second
+            .iter()
+            .map(move |b| cross(settings, a, b, declinations))
+    }))
+}
+
+/// Each sample's hits and parallels, gathered with how many samples held them.
+fn tally(
+    found: impl Iterator<Item = Result<(Vec<AspectHit>, Vec<ParallelHit>), String>>,
+) -> Result<(Vec<WindowAspectHit>, Vec<WindowParallelHit>), String> {
     let mut hits: BTreeMap<(String, String, u32, String), Tally> = BTreeMap::new();
     let mut parallels: BTreeMap<(String, String, u8), Tally> = BTreeMap::new();
-    for points in samples {
-        let (found, parallel) = derive(settings, points)?;
+    let mut count = 0;
+    for sample in found {
+        let (found, parallel) = sample?;
+        count += 1;
         for hit in found {
             let key = (hit.first, hit.second, hit.exact_microdegrees, hit.aspect);
             if let Some(new) = Tally::add(
@@ -131,15 +171,8 @@ pub fn window_receipt(
             }
         }
     }
-    let count = samples.len();
-    Ok(WindowAspectReceipt {
-        schema: WINDOW_ASPECTS_SCHEMA.into(),
-        method: WINDOW_ASPECTS_METHOD.into(),
-        chart_digest,
-        sample_seconds: WINDOW_SAMPLE_SECONDS,
-        samples: u32::try_from(count).map_err(|_| "Too many window samples")?,
-        hits: hits
-            .into_iter()
+    Ok((
+        hits.into_iter()
             .map(|((first, second, exact, aspect), tally)| WindowAspectHit {
                 first,
                 second,
@@ -151,7 +184,7 @@ pub fn window_receipt(
                 greatest_deviation_microdegrees: tally.greatest,
             })
             .collect(),
-        parallels: parallels
+        parallels
             .into_iter()
             .map(|((first, second, kind), tally)| WindowParallelHit {
                 first,
@@ -166,5 +199,5 @@ pub fn window_receipt(
                 greatest_deviation_microdegrees: tally.greatest,
             })
             .collect(),
-    })
+    ))
 }

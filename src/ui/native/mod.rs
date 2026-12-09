@@ -536,6 +536,8 @@ fn consultation_text_slot(
 #[cfg(test)]
 mod focused_text_tests;
 #[cfg(test)]
+mod compare_dom_tests;
+#[cfg(test)]
 mod natal_v2_form_tests;
 #[cfg(test)]
 mod return_dom_tests;

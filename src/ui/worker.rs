@@ -325,7 +325,9 @@ pub(crate) fn execute<B: muniment::Backend>(
         },
         action @ (ConsultationAction::CreateTransits { .. }
         | ConsultationAction::CreateProgressions { .. }
-        | ConsultationAction::CreateReturn { .. }) => {
+        | ConsultationAction::CreateReturn { .. }
+        | ConsultationAction::CreateSynastry { .. }
+        | ConsultationAction::CreateComposite { .. }) => {
             super::timing_actions::execute(consultation, action)
         },
         ConsultationAction::SaveChartSettings { settings } => {

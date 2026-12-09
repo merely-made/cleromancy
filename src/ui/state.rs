@@ -108,6 +108,7 @@ pub struct ConsultationUi {
     pub(super) transits: super::transit_state::TransitState,
     pub(super) progressions: super::progression_state::ProgressionState,
     pub(super) returns: super::return_state::ReturnState,
+    pub(super) compare: super::compare_state::CompareState,
     pub(super) chart: ChartState,
     pub(super) journal: JournalState,
     pub(super) sky: SkyState,
@@ -185,6 +186,7 @@ impl ConsultationUi {
             transits: super::transit_state::TransitState::new(),
             progressions: super::progression_state::ProgressionState::new(),
             returns: super::return_state::ReturnState::new(),
+            compare: super::compare_state::CompareState::new(),
             chart: ChartState::new(),
             journal: JournalState::new(),
             sky: SkyState::new(),
@@ -227,6 +229,8 @@ impl ConsultationUi {
                     | ConsultationAction::CreateTransits { .. }
                     | ConsultationAction::CreateProgressions { .. }
                     | ConsultationAction::CreateReturn { .. }
+                    | ConsultationAction::CreateSynastry { .. }
+                    | ConsultationAction::CreateComposite { .. }
                     | ConsultationAction::ReflectNatal { .. }
             )
         ) {
