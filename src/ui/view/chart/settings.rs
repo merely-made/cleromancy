@@ -16,6 +16,8 @@ use crate::ui::action::ConsultationAction;
 use crate::ui::chart_settings_state::{CUSTOM_SLOTS, SettingsText};
 use crate::ui::state::ConsultationUi;
 
+mod stars;
+
 /// The point options beyond the bodies.
 fn point_options(ui: &ConsultationUi) -> Vec<ConsultationView> {
     let options = &ui.chart_settings.point_options;
@@ -447,6 +449,7 @@ fn editor(ui: &ConsultationUi) -> Vec<ConsultationView> {
         ));
     }
     views.extend(point_options(ui));
+    views.extend(stars::star_rows(ui));
     views.push(row(
         "settings-row",
         "Default body orb",

@@ -7,6 +7,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::aspects_v2::AspectSettings;
+use crate::chart::stars::StarSettings;
 
 mod presets;
 pub use presets::{first_edition_match, modern_western, presets, traditional};
@@ -38,6 +39,9 @@ pub struct ChartSettings {
     /// Left out of the record at its default, so earlier records keep their bytes.
     #[serde(default, skip_serializing_if = "ApproximateTime::is_window_only")]
     pub approximate_time: ApproximateTime,
+    /// Fixed stars from Turquet's bundled catalogue; left out while off.
+    #[serde(default, skip_serializing_if = "StarSettings::is_default")]
+    pub stars: StarSettings,
 }
 
 /// How an approximate birth time is read.
@@ -288,7 +292,8 @@ impl ChartSettings {
     /// # Errors
     ///
     /// An unknown schema, an empty or overlong name, unknown or unordered
-    /// bodies, or invalid aspect settings.
+    /// bodies or stars, a star orb over its ceiling, or invalid aspect
+    /// settings.
     pub fn validate(&self) -> Result<(), String> {
         if self.schema != CHART_SETTINGS_SCHEMA {
             return Err("Unknown chart settings schema".into());
@@ -307,6 +312,7 @@ impl ChartSettings {
             }
             last = Some(index);
         }
+        self.stars.validate(turquet::stars::bundled())?;
         self.aspects.validate()
     }
 }

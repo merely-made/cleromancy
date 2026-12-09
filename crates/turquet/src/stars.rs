@@ -21,6 +21,7 @@ use foundation::{
 use longitude::LongitudeSource;
 use orientation;
 use std::convert::Infallible;
+use std::sync::OnceLock;
 
 pub mod catalogue;
 
@@ -31,6 +32,21 @@ pub const STAR_ASTROMETRY: Model = Model::new(
     "SOFA atci13 star astrometry, equation of the origins, IAU 2006 true ecliptic",
     "SOFA 2023-10-11 via sofars 0.6.1",
 );
+
+/// The bundled catalogue, `bsc5`: the Yale Bright Star Catalogue, 5th
+/// revised edition (VizieR V/50), to visual magnitude 5.00, with names from
+/// the IAU Catalog of Star Names. `scripts/build_bsc5.py` writes it.
+///
+/// # Panics
+///
+/// Never: the file is checked in and read by the tests.
+pub fn bundled() -> &'static Catalogue {
+    static BUNDLED: OnceLock<Catalogue> = OnceLock::new();
+    BUNDLED.get_or_init(|| {
+        Catalogue::parse(include_str!("../data/stars/bsc5.tsv"))
+            .expect("the bundled star catalogue parses")
+    })
+}
 
 /// A star's apparent geocentric direction on two frames of date.
 #[derive(Clone, Copy, Debug, PartialEq)]

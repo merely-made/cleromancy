@@ -7,6 +7,7 @@ use super::*;
 use crate::aspects_v2::{
     AspectRule, BodyOrb, BodyOrbValue, OrbCombine, ParallelSettings, built_in_rule,
 };
+use crate::chart::stars::StarSettings;
 
 const DEG: u32 = 1_000_000;
 
@@ -63,6 +64,7 @@ pub fn first_edition_match() -> ChartSettings {
             },
         },
         approximate_time: ApproximateTime::WindowOnly,
+        stars: StarSettings::default(),
     }
 }
 
@@ -102,6 +104,7 @@ pub fn modern_western() -> ChartSettings {
             },
         },
         approximate_time: ApproximateTime::WindowOnly,
+        stars: StarSettings::default(),
     }
 }
 
@@ -145,6 +148,7 @@ pub fn traditional() -> ChartSettings {
             },
         },
         approximate_time: ApproximateTime::WindowOnly,
+        stars: StarSettings::default(),
     }
 }
 

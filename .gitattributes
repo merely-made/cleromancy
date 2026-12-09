@@ -4,3 +4,4 @@ tests/fixtures/pre-c5-selections.json text eol=lf
 crates/cleromancy-sky/scenarios/fixtures/*.json -text
 crates/turquet/tests/vectors/** -text
 
+crates/turquet/data/** -text

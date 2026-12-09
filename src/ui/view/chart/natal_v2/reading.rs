@@ -289,6 +289,12 @@ pub(in crate::ui::view::chart) fn reading_view(
             if let Some(receipt) = &reading.aspects {
                 views.push(section("natal-v2-aspects", aspects(receipt, details)));
             }
+            if let Some(receipt) = &reading.stars {
+                views.push(section(
+                    "natal-v2-stars",
+                    super::stars_view::stars(receipt, details),
+                ));
+            }
             views.extend(super::super::progressions::timing_blocks(
                 ui,
                 crate::natal_v2::NATAL_V2_FACET,

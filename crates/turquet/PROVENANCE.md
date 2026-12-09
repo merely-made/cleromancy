@@ -46,6 +46,28 @@ The applicable SOFA terms are published at
 distributions should retain the `sofars` notices and use the acknowledgement
 requested there when applicable.
 
+## Star catalogue
+
+`data/stars/bsc5.tsv` is written by `scripts/build_bsc5.py` from two
+files fetched 2026-12-09 and kept out of the repository:
+
+- the Yale Bright Star Catalogue, 5th revised edition, preliminary version
+  (Hoffleit, D. and Warren, W. H. Jr., 1991, Astronomical Data Center,
+  NSSDC/ADC), as VizieR V/50 `catalog.gz` from the CDS mirror at
+  <https://vizier.cfa.harvard.edu/ftp/cats/V/50/>;
+- the IAU Catalog of Star Names (IAU Division C Working Group on Star
+  Names, table of 2022-04-04), <https://www.iau.org/public/themes/naming_stars/>.
+
+The file keeps stars to visual magnitude 5.00, each with its HR number,
+J2000 place, proper motions, radial velocity and magnitude; a dynamical
+parallax is left empty and a trigonometric one kept. A name is the IAU
+name for the star's HR number.
+
+The catalogue is a NASA Astronomical Data Center product, listed by
+data.gov as a U.S. Government work; Debian files its packaging as non-free
+on an archive's informal grant to redistribute with credit, given here.
+IAU products are released under CC BY; credit: IAU WGSN.
+
 ## Time scales
 
 Typed UTC-to-TT conversion delegates to `hifitime` 4.3. Its source is licensed

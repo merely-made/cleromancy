@@ -10,7 +10,8 @@
 //! progressions and P12's returns, a solar return found from an exact birth
 //! and one spanning a day from a birth without a time, travel the same way,
 //! as do P13's synastry (one chart over its window) and composites, a
-//! midpoint and a Davison chart.
+//! midpoint and a Davison chart. P9's fixed stars ride on the second
+//! reading, and a forged star contact is refused.
 
 #[allow(dead_code)]
 #[path = "common/fixture_wallet.rs"]
@@ -27,7 +28,8 @@ mod divination_route;
 use divination_route::*;
 
 use cleromancy::chart::ChartOutcome;
-use cleromancy::chart_settings::{SavedChartSettings, modern_western};
+use cleromancy::chart::stars::StarSettings;
+use cleromancy::chart_settings::{ChartSettings, SavedChartSettings, modern_western};
 use cleromancy::civil_time::{
     CIVIL_TIME_BASIS_FACET, CivilTimeBasis, OffsetSource, RememberedBasis,
 };
@@ -61,9 +63,16 @@ fn reading() -> NatalReadingV2 {
     )
 }
 
-/// A second exact birth, for composites.
+/// A second exact birth, for composites, with the traditional stars on at
+/// a 3 degree orb: the Sun stands about two degrees short of Regulus.
 fn second_reading() -> NatalReadingV2 {
-    seal(
+    let mut settings = modern_western();
+    settings.stars = StarSettings {
+        orb_microdegrees: 3_000_000,
+        ..StarSettings::traditional(turquet::stars::bundled())
+    };
+    seal_with(
+        settings,
         json!({"year": 1932, "month": 8, "day": 20}),
         json!({"Known": {"hour": 6, "minute": 30, "second": 0}}),
         CivilTimeBasis::ExplicitOffset {
@@ -90,6 +99,15 @@ fn seal(
     time: serde_json::Value,
     time_basis: CivilTimeBasis,
 ) -> NatalReadingV2 {
+    seal_with(modern_western(), date, time, time_basis)
+}
+
+fn seal_with(
+    settings: ChartSettings,
+    date: serde_json::Value,
+    time: serde_json::Value,
+    time_basis: CivilTimeBasis,
+) -> NatalReadingV2 {
     let facts: dramatis::birth::BirthFacts = serde_json::from_value(json!({
         "schema": "dramatis.birth-facts/v1",
         "subject": {"Profile": {"id": "public-natal-subject"}},
@@ -112,7 +130,7 @@ fn seal(
         question: "A synthetic natal question".into(),
         time_basis,
         fold: FoldChoice::Refuse,
-        settings: modern_western(),
+        settings,
         orientation: None,
         created_at_ms: 1_792_149_302_000,
         nonce: "0000000000000000000000000000000a".into(),
@@ -428,6 +446,16 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
         let edits = stored_at(bad.address(), NATAL_V2_FACET, &bad);
         refused(&mut other, &current, edits, &refusal, fault);
     }
+    let stars = second.stars.as_ref().expect("the second reading has stars");
+    assert!(stars.contacts.iter().any(|c| c.point == "sun"));
+    let mut value = serde_json::to_value(&second).unwrap();
+    let deviation = &mut value["stars"]["contacts"][0]["deviation_microdegrees"];
+    *deviation = json!(deviation.as_i64().unwrap() + 1);
+    let bad: NatalReadingV2 = forge(value);
+    let refusal = bad.validate().unwrap_err();
+    assert!(refusal.contains("star"), "{refusal}");
+    let edits = stored_at(bad.address(), NATAL_V2_FACET, &bad);
+    refused(&mut other, &current, edits, &refusal, "star-contact");
     forged_timing_is_refused(&mut other, &current, &transit, &progression);
     for (fault, reading) in [("return-time", &returns[0]), ("return-span", &returns[1])] {
         let mut value = serde_json::to_value(reading).unwrap();

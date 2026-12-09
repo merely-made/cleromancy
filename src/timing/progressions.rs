@@ -122,6 +122,7 @@ impl ProgressionSettings {
             },
             aspects: self.aspects.clone(),
             approximate_time: Default::default(),
+            stars: Default::default(),
         }
     }
 }

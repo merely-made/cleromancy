@@ -7,6 +7,7 @@
 
 mod form;
 mod reading;
+mod stars_view;
 mod window_view;
 
 use cambium::{TextInput, button, el};

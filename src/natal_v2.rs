@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::aspects_v2::window::{AspectHold, WindowAspectReceipt, window_receipt};
 use crate::aspects_v2::{self, AspectReceiptV2, major_kind};
+use crate::chart::stars::StarReceipt;
 use crate::chart::{self, ChartOutcome, ChartPlace, ChartReceipt};
 use crate::chart_settings::ChartSettings;
 use crate::civil_time::window::{self, WindowResolution};
@@ -44,6 +45,9 @@ pub struct NatalReadingV2 {
     /// Aspects over the window an unknown or approximate time allows.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub window_aspects: Option<WindowAspectReceipt>,
+    /// Fixed stars and their contacts, for an exact chart with stars on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stars: Option<StarReceipt>,
     pub prompts: PromptReceipt,
 }
 
@@ -74,6 +78,7 @@ struct Facts {
     chart: ChartReceipt,
     aspects: Option<AspectReceiptV2>,
     window_aspects: Option<WindowAspectReceipt>,
+    stars: Option<StarReceipt>,
     prompts: PromptReceipt,
 }
 
@@ -109,6 +114,7 @@ impl NatalReadingV2 {
             chart: facts.chart,
             aspects: facts.aspects,
             window_aspects: facts.window_aspects,
+            stars: facts.stars,
             prompts: facts.prompts,
         };
         value.id = value.identity();
@@ -171,6 +177,7 @@ impl NatalReadingV2 {
         if self.chart == fresh.chart
             && self.aspects == fresh.aspects
             && self.window_aspects == fresh.window_aspects
+            && self.stars == fresh.stars
             && self.prompts == fresh.prompts
         {
             return Ok(());
@@ -184,6 +191,9 @@ impl NatalReadingV2 {
             _ if self.chart != fresh.chart => "Natal chart differs from its receipt".into(),
             _ if self.aspects != fresh.aspects || self.window_aspects != fresh.window_aspects => {
                 "Natal aspects differ from their retained settings and chart".into()
+            },
+            _ if self.stars != fresh.stars => {
+                "Natal star places or contacts differ from their retained settings and chart".into()
             },
             _ => "Natal prompts differ from their retained edition".into(),
         })
@@ -259,11 +269,25 @@ fn compute(
         )?),
         ChartOutcome::Exact(_) | ChartOutcome::Unavailable { .. } => None,
     };
+    let stars = match &chart.outcome {
+        ChartOutcome::Exact(exact) => chart::stars::receipt(
+            &settings.stars,
+            turquet::stars::bundled(),
+            chart.digest(),
+            turquet::timescale::scales_at(exact.instant.unix_milliseconds, None)
+                .map_err(|e| e.to_string())?
+                .tt(),
+            None,
+            &exact.points,
+        )?,
+        ChartOutcome::Window(_) | ChartOutcome::Unavailable { .. } => None,
+    };
     let prompts = prompts(&chart, aspects.as_ref(), window_aspects.as_ref());
     Ok(Facts {
         chart,
         aspects,
         window_aspects,
+        stars,
         prompts,
     })
 }

@@ -1814,6 +1814,17 @@ uncommitted. The IAU Catalog of Star Names is published under CC BY.
 Sources: <https://www.cosmos.esa.int/web/hipparcos/catalogues>,
 <https://cosmos.esa.int/web/esdc/terms-and-conditions>. Found 2026-12-09.
 
+**F37. The Yale Bright Star Catalogue as fetched.** VizieR V/50's
+`catalog.gz` is 573,921 bytes (D11 guessed 400 KB) and came from the CfA
+mirror, since the CDS host still answered 404. Its J2000 places are FK5,
+given to 0.1 s of right ascension and 1 arcsecond of declination; its
+proper motion in right ascension is already multiplied by cos(dec) (the
+ReadMe's note on pmRA); parallaxes are trigonometric unless flagged D for
+dynamical. Against the IAU star-name table's own J2000 positions the 307
+named stars to magnitude 5 agree at a median of 0.46 arcseconds; four
+differ by more than 2 (Alpha Centauri A and B by 6 and 10, Achird 3.3,
+Dalim 3.8), all fast movers or close pairs. Found 2026-12-09.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
@@ -2021,6 +2032,26 @@ Sources: <https://www.cosmos.esa.int/web/hipparcos/catalogues>,
   not link the crate (`cargo tree` finds no `place-lookup` there). The dev
   binary grew by 4,830,208 bytes (199,510,528 against 194,680,320 with the
   search stubbed out). Open: the headed capture.
+- 2026-12-09, P9 part three landed (D11, F37). Turquet bundles `bsc5`
+  (`data/stars/bsc5.tsv`, 75 KB: 1,630 stars to magnitude 5.00, 307 with
+  IAU names; `scripts/build_bsc5.py`) as `stars::bundled()`; Regulus passes
+  into Virgo between 2010 and 2014 and three stars move 50 years of
+  precession within 0.02 degrees (`crates/turquet/tests/stars_bundled.rs`).
+  `ChartSettings.stars` carries the star settings, left out of the record
+  while off, and validates them against the catalogue; no preset turns
+  them on. An exact second-edition reading with stars on carries a
+  `StarReceipt` that validation recomputes; a window reading carries none.
+  With the traditional stars on, a 2000-08-22 chart lists the Sun on
+  Regulus and replays; a forged contact is refused naming the stars; an
+  unknown, unordered or over-wide setting is refused
+  (`tests/natal_stars.rs`). The authority guest admits a reading with
+  stars and refuses a forged contact (`tests/chart_authority_guest.rs`);
+  with the catalogue in it the guest is 7,456,524 bytes, under its 16 MiB
+  cap. The settings panel turns stars on, loads the traditional set, adds a
+  star by IAU name or HR number and sets the orb; the reading lists
+  contacts and each star's place. Open: the published apparent-places gate
+  (its reference values are not approved for download) and the headed
+  capture.
 
 ## 8. Decisions
 

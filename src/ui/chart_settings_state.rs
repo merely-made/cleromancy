@@ -9,6 +9,7 @@ use crate::aspects_v2::{
     AspectRule, AspectSettings, BUILT_IN_ASPECTS, BodyOrb, BodyOrbValue, OrbCombine,
     ParallelSettings,
 };
+use crate::chart::stars::StarSettings;
 use crate::chart_settings::{
     ApproximateTime, BODY_POINTS, CHART_SETTINGS_SCHEMA, ChartSettings, HouseSettings,
     HouseSystemChoice, PointSettings, PolarFallback, SavedChartSettings, Zodiac, modern_western,
@@ -62,6 +63,11 @@ pub(super) struct ChartSettingsState {
     pub(super) approximate_time: ApproximateTime,
     /// Nodes, Lilith, the Part of Fortune and angles; its `bodies` is unused.
     pub(super) point_options: PointSettings,
+    /// Whether stars are on and which; its orb is the text field's.
+    pub(super) stars: StarSettings,
+    pub(super) star_orb: TextInput,
+    /// A star to add, by IAU name or HR number.
+    pub(super) star_add: TextInput,
 }
 
 fn degrees_text(microdegrees: u32) -> String {
@@ -120,6 +126,9 @@ impl ChartSettingsState {
             parallel_orb: blank(),
             approximate_time: ApproximateTime::WindowOnly,
             point_options: PointSettings::default(),
+            stars: StarSettings::default(),
+            star_orb: blank(),
+            star_add: blank(),
         };
         state.load(&modern_western());
         state
@@ -187,6 +196,9 @@ impl ChartSettingsState {
         self.nearest_only = aspects.nearest_only;
         self.parallels = aspects.parallels.enabled;
         self.parallel_orb = TextInput::new(degrees_text(aspects.parallels.orb_microdegrees));
+        self.stars = settings.stars.clone();
+        self.star_orb = TextInput::new(degrees_text(settings.stars.orb_microdegrees));
+        self.star_add = TextInput::default();
     }
 
     /// The settings the panel describes, validated.
@@ -276,9 +288,41 @@ impl ChartSettingsState {
                 },
             },
             approximate_time: self.approximate_time,
+            stars: StarSettings {
+                orb_microdegrees: microdegrees("Star orb", self.star_orb.text())?,
+                ..self.stars.clone()
+            },
         };
         settings.validate()?;
         Ok(settings)
+    }
+
+    /// Add the star the add field names, by IAU name or HR number, in
+    /// catalogue order; the field clears.
+    pub(super) fn add_star(&mut self) -> Result<(), String> {
+        let catalogue = turquet::stars::bundled();
+        let wanted = self.star_add.text().trim();
+        let star = match wanted.parse::<u32>() {
+            Ok(number) => catalogue.star(number),
+            Err(_) => catalogue.named(wanted),
+        }
+        .ok_or_else(|| {
+            format!(
+                "No star named or numbered \"{wanted}\" in the bundled catalogue (to magnitude 5)."
+            )
+        })?;
+        let id = catalogue.point_id(star);
+        if !self.stars.stars.contains(&id) {
+            self.stars.stars.push(id);
+            self.stars.stars.sort_by_key(|id| {
+                catalogue
+                    .by_point_id(id)
+                    .map_or(u32::MAX, |star| star.number())
+            });
+        }
+        self.stars.enabled = true;
+        self.star_add = TextInput::default();
+        Ok(())
     }
 
     /// The person picked a preset or a saved profile.
@@ -308,6 +352,8 @@ pub(super) enum SettingsText {
     DefaultOrb,
     DefaultWidening,
     ParallelOrb,
+    StarOrb,
+    StarAdd,
     BodyOrb(usize),
     BodyWidening(usize),
     AspectOrb(usize),
@@ -326,6 +372,8 @@ impl SettingsText {
             Self::DefaultOrb => ("default-orb", None),
             Self::DefaultWidening => ("default-widening", None),
             Self::ParallelOrb => ("parallel-orb", None),
+            Self::StarOrb => ("star-orb", None),
+            Self::StarAdd => ("star-add", None),
             Self::BodyOrb(i) => ("body-orb", Some(i)),
             Self::BodyWidening(i) => ("body-widening", Some(i)),
             Self::AspectOrb(i) => ("aspect-orb", Some(i)),
@@ -350,6 +398,8 @@ impl SettingsText {
             Self::DefaultOrb,
             Self::DefaultWidening,
             Self::ParallelOrb,
+            Self::StarOrb,
+            Self::StarAdd,
         ];
         if let Some(slot) = fixed.into_iter().find(|slot| slot.name().0 == rest) {
             return Some(slot);
@@ -375,6 +425,8 @@ impl SettingsText {
             Self::DefaultOrb => &state.default_orb,
             Self::DefaultWidening => &state.default_widening,
             Self::ParallelOrb => &state.parallel_orb,
+            Self::StarOrb => &state.star_orb,
+            Self::StarAdd => &state.star_add,
             Self::BodyOrb(i) => &state.bodies[i].orb,
             Self::BodyWidening(i) => &state.bodies[i].widening,
             Self::AspectOrb(i) => &state.aspects[i].orb,
@@ -391,6 +443,8 @@ impl SettingsText {
             Self::DefaultOrb => &mut state.default_orb,
             Self::DefaultWidening => &mut state.default_widening,
             Self::ParallelOrb => &mut state.parallel_orb,
+            Self::StarOrb => &mut state.star_orb,
+            Self::StarAdd => &mut state.star_add,
             Self::BodyOrb(i) => &mut state.bodies[i].orb,
             Self::BodyWidening(i) => &mut state.bodies[i].widening,
             Self::AspectOrb(i) => &mut state.aspects[i].orb,
@@ -509,5 +563,23 @@ mod tests {
         assert_eq!(sun.value.orb_microdegrees, 12_500_000);
         state.custom[0].angle = TextInput::new("-3");
         assert!(state.to_settings().is_err());
+    }
+
+    #[test]
+    fn stars_are_added_by_name_or_number_in_catalogue_order() {
+        let mut state = ChartSettingsState::new();
+        for wanted in ["Spica", "3982", "regulus"] {
+            state.star_add = TextInput::new(wanted);
+            state.add_star().unwrap();
+        }
+        assert_eq!(state.stars.stars, ["star:bsc5:3982", "star:bsc5:5056"]);
+        assert!(state.stars.enabled && state.star_add.text().is_empty());
+        state.star_add = TextInput::new("Nowhere");
+        assert!(state.add_star().unwrap_err().contains("Nowhere"));
+        state.star_orb = TextInput::new("2.5");
+        let settings = state.to_settings().unwrap();
+        assert_eq!(settings.stars.orb_microdegrees, 2_500_000);
+        state.load(&settings);
+        assert_eq!(state.to_settings(), Ok(settings));
     }
 }

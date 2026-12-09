@@ -20,6 +20,18 @@ NASA/JPL Horizons state vectors fetched 2026-12-09 (solutions JPL#171, #48,
 asks for credit: positions of these bodies come from NASA/JPL Horizons.
 Turquet's PROVENANCE.md records the fetch and the fit.
 
+## Fixed stars
+
+Turquet bundles `data/stars/bsc5.tsv`, the 1,630 stars to visual magnitude
+5.00 of the Yale Bright Star Catalogue, 5th revised edition (Hoffleit and
+Warren 1991, NASA Astronomical Data Center; VizieR V/50), named from the IAU
+Catalog of Star Names. data.gov lists the catalogue as a U.S. Government
+work; credit: D. Hoffleit and W. H. Warren Jr., Yale University Observatory
+and NASA ADC. The names are IAU products under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); credit: IAU
+Working Group on Star Names. Turquet's PROVENANCE.md records the fetch and
+what the file keeps.
+
 ## GeoNames
 
 The place search in `crates/place-lookup` embeds an index built from the
