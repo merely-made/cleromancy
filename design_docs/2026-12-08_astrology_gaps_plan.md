@@ -1532,6 +1532,48 @@ would break v1 replay. This plan does not touch that file.
 `crates/cleromancy-sky` uses jiff. This plan stays on chrono-tz for natal
 work and does not touch the sky crate beyond the Turquet version pin.
 
+**F17. The inherited delta-T has sign errors before 1920.**
+`compat::time::delta_t` (`crates/turquet/src/time.rs:428`) flips the sign of
+the highest-order terms of its 1800 to 1860, 1860 to 1900 and 1900 to 1920
+segments against the published polynomials (NASA, page dated 2007-10-03).
+Against them it is off by 84 s at 1885.0, 867 s at 1899.9, 62 s at 1919.9
+and 10,854 s at 1859.9, and agrees from 1920 on. Nothing outside tests calls
+it (`tests/transit.rs` uses 1988). P1 leaves it as compat and records the
+defect in `AUDIT.md`; `timescale::espenak_meeus_delta_t` carries the published
+form for 1860 to 1986 only. Found 2026-12-08 during P1.
+
+**F18. The supported range belongs on the label, not on TT.** P1's invariant
+as first written refused instants whose TT falls outside 1885-01-01 to
+2099-12-31. Delta-T is negative before about 1902 (-5.6 s at 1885.0), so the
+first seconds of 1885 have TT in 1884 and that rule would refuse them.
+`scales_at` checks the civil label instead, so every civil instant of 1885
+through 2099 is accepted. Pluto's series ends at Julian year 2099.0
+(2099-01-01T06:00 TT, `crates/turquet/src/apparent.rs:55`), which is why P2
+keeps 2098-12-31 as the chart edge. Refines P1; found 2026-12-08.
+
+**F19. The Moon crossing gate of 2 s is the lunar theory's limit, not the
+search's.** Measured 2026-12-08 against the committed Horizons fixtures
+(P1 did not need Data item 6: the lunar-phase and Mercury fixtures already hold
+hourly Sun, Moon and Mercury longitudes). On the fixture provider the search
+returns the fixture's own root, 1.5 s from NASA's full-Moon minute. The
+analytical provider's Moon roots fall 4.9 s and 4.2 s from Horizons, the size
+of the existing full-Moon search's 5.3 s and well inside the apparent
+cohort's worst 3 millidegrees (about 20 s of lunar motion); `verify_events`
+already allows 15 s for roots. The test ceiling is 10 s. Meeting 2 s would
+take a fuller lunar theory than the partial ELP-2000/82, an engine project
+outside this plan. The Sun (4.6 s against a 30 s gate) and Mercury's turn
+short of 15 degrees (0.7 s from Horizons' station) meet theirs, and the Sun
+reaches the four 2024 equinox and solstice points within 31 s of the
+published whole minutes.
+
+**F20. Two v1 identities name Turquet 0.17.0 and stay.**
+`crates/cleromancy-sky/src/sky_receipt.rs:47-49` names Turquet 0.17.0 and a
+source revision, and `sky_engine_v1_turquet.rs` accepts saved Sky receipts
+only with that pair or the historical 0.13.0 pair. `src/ephemeris/analytic.rs`
+names 0.17.0 in the v3 chart engine string. Q5's rule for frozen supplier
+text covers both: the pins moved to `>=0.18.0`, the strings stay, and
+`apparent_bits` with `tests/natal_replay.rs` hold the bits they describe.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
@@ -1543,6 +1585,20 @@ work and does not touch the sky crate beyond the Turquet version pin.
   house systems at 283 Swiss cases. v1 validation accepts a changed tzdb label
   when the resolution is otherwise unchanged (Q8's recommended answer, applied
   pending Mark's ruling). `AUDIT.md` gains motion and houses rows.
+- 2026-12-08, P1 landed on Q5's and Q9's recommended answers, pending Mark's
+  rulings. Turquet 0.18.0 adds `timescale` (TT and UT1 for civil labels
+  1885 through 2099; bit for bit the old path from 1972 at 3,599 labels;
+  -0.068 s seam), `longitude` (any longitude source), `equatorial`
+  (declination and right ascension, 1.1e-15 rad from SOFA's route) and
+  `events::longitude_crossings` / `longitude_closest_approaches`, with
+  `verify_events` gaining the crossing family (its kernel run waits on Mark's
+  DE440s file, which is not on this machine). `events.rs` is 4,224 lines.
+  The app, core and the sky crate take `turquet` at `>=0.18.0`;
+  `apparent_bits`, `tests/natal_replay.rs` and the Turquet suite pass. Open:
+  the delta-T comparison with the observed table waits on Data item 4.
+  `core/Cargo.toml` alone does not resolve today because eidetic renamed
+  `portolan` to `periplus`, on `main` before this branch; P1's gates ran
+  through the root package.
 
 ## 8. Decisions
 

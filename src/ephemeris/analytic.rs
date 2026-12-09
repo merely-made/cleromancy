@@ -10,7 +10,7 @@
 //! integer millidegree rounding, retrograde flags, and the source-qualified
 //! engine strings. It reaches neither the filesystem nor the network.
 
-use turquet_017::compat::apparent::{self, APPARENT_BODIES, ApparentError};
+use turquet::compat::apparent::{self, APPARENT_BODIES, ApparentError};
 
 use crate::astrology::{
     AstrologyAdapter, AstrologyChart, AstrologyError, AstrologyMoment, AstrologyPosition,
@@ -18,7 +18,9 @@ use crate::astrology::{
 
 pub const ANALYTIC_EPHEMERIS_ALGORITHM: &str =
     "cleromancy.ephemeris/analytic-vsop87d-elp2000-apparent-iau1980/v1";
-/// Turquet 0.17 at crates/turquet, through its `compat::apparent` surface.
+/// Turquet at crates/turquet, through its `compat::apparent` surface. The
+/// identity stays 0.17.0: 0.18.0 keeps every bit of that path (Turquet's
+/// `apparent_bits` test and `tests/natal_replay.rs`).
 /// Charts saved under v2 named the published 0.1.0 and keep that identity;
 /// the two agree to the millidegree on 3,405 of 3,440 body positions sampled
 /// from 1972 to 2100, and differ by one millidegree on the rest.

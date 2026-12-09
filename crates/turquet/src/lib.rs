@@ -44,11 +44,13 @@ mod atmos;
 mod binary_star;
 mod consts;
 mod ecliptic;
+pub mod equatorial;
 pub mod events;
 pub mod eop;
 pub mod foundation;
 pub mod houses;
 mod interpol;
+pub mod longitude;
 mod lunar;
 mod misc;
 pub mod motion;
@@ -64,6 +66,7 @@ pub mod provider;
 mod star;
 mod sun;
 mod time;
+pub mod timescale;
 mod transit;
 
 /// The inherited astro-rust catalogue. Its anonymous scalar contracts are

@@ -426,3 +426,6 @@ mod eclipses;
 
 #[path = "events/searches.rs"]
 mod searches;
+
+#[path = "events/longitude_crossings.rs"]
+mod longitude_crossings;

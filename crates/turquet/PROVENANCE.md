@@ -27,7 +27,7 @@ independent comparison.
 
 ## IAU orientation model
 
-Turquet 0.17.0 uses `sofars` 0.6.1 for the numerical IAU 2006 precession and
+Turquet 0.18.0 uses `sofars` 0.6.1 for the numerical IAU 2006 precession and
 IAU 2000A nutation series. `sofars` is a pure-Rust implementation derived from
 the IAU Standards of Fundamental Astronomy collection. Its crate metadata is
 MIT, and its distribution reproduces the additional SOFA terms governing the
@@ -48,6 +48,15 @@ requested there when applicable.
 
 Typed UTC-to-TT conversion delegates to `hifitime` 4.3. Its source is licensed
 MPL-2.0 and remains a separate dependency; Turquet's wrapper source is MIT.
+
+Before 1972 `timescale` adds delta-T from the Espenak and Meeus polynomials as
+published by NASA in "Polynomial Expressions for Delta T"
+(<https://eclipse.gsfc.nasa.gov/SEcat5/deltatpoly.html>, page dated
+2007-10-03, read 2026-12-08), for the segments from 1860 to 1986. The page
+evaluates them at a month midpoint; Turquet evaluates them at a continuous
+Gregorian decimal year. The inherited `compat::time::delta_t` has sign errors
+in its 1800 to 1920 segments and is not used by this path. The model has not
+yet been compared with observed delta-T.
 
 ## Observer verification
 

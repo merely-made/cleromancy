@@ -7,16 +7,16 @@
 //! public event fields into Cleromancy's serializable fact types.
 
 use thiserror::Error;
-use turquet_017::events::{
+use turquet::events::{
     AltitudeCrossingSearch, LunarPhase, SearchWindow, SolarTwilightKind,
     airless_solar_twilight_events, ecliptic_longitude_lunar_phases,
 };
-use turquet_017::foundation::{
+use turquet::foundation::{
     Angle, EastLongitude, JulianDate, Latitude, Length, Observer, ScaleAwareEpoch, TerrestrialTime,
     TimeOffset,
 };
-use turquet_017::observer::EarthOrientation;
-use turquet_017::provider::{ANALYTICAL_EPHEMERIS, ConstantOffsetEarthOrientation};
+use turquet::observer::EarthOrientation;
+use turquet::provider::{ANALYTICAL_EPHEMERIS, ConstantOffsetEarthOrientation};
 
 use super::{
     SkyDayFacts, SkyEarthOrientationApproximation, SkyError, SkyFact, SkyFactKind,
@@ -34,12 +34,12 @@ pub enum TurquetSkyError {
 /// Calculate a named-zone daily sky with the shared Turnstone-derived engine.
 /// The caller supplies the observer, body policies, search controls and EOP.
 /// Existing UTC-day twilight readings retain their separate explicit policy.
-pub fn analytical_local_sky_day<E: turquet_017::provider::EarthOrientationProvider>(
+pub fn analytical_local_sky_day<E: turquet::provider::EarthOrientationProvider>(
     request: &super::daily::sky_timeline::SkyDayRequest,
     earth_orientation: &E,
 ) -> Result<
     super::daily::sky_timeline::SkyTimeline,
-    super::daily::sky_timeline::SkyTimelineError<turquet_017::apparent::ApparentError, E::Error>,
+    super::daily::sky_timeline::SkyTimelineError<turquet::apparent::ApparentError, E::Error>,
 > {
     super::daily::sky_timeline::build_sky_timeline(
         &ANALYTICAL_EPHEMERIS,
@@ -151,7 +151,7 @@ fn earth_orientation(
     } = policy.earth_orientation.approximation;
     let offset = TimeOffset::from_seconds(ut1_minus_utc_milliseconds as f64 / 1_000.0)
         .map_err(value_error)?;
-    let ut1 = turquet_017::foundation::JulianDate::from_utc_epoch(utc, offset);
+    let ut1 = turquet::foundation::JulianDate::from_utc_epoch(utc, offset);
     let value = EarthOrientation::zero_polar_motion(
         ut1,
         &policy.earth_orientation.authority,
@@ -170,11 +170,11 @@ fn turquet_observer(value: Wgs84Observer) -> Result<Observer, TurquetSkyError> {
     ))
 }
 
-fn interval(value: turquet_017::events::EventInterval) -> Result<SkyTtInterval, SkyError> {
+fn interval(value: turquet::events::EventInterval) -> Result<SkyTtInterval, SkyError> {
     SkyTtInterval::new(value.start().day(), value.end().day())
 }
 
-fn model(value: turquet_017::foundation::Model) -> String {
+fn model(value: turquet::foundation::Model) -> String {
     format!("{}@{}", value.name(), value.revision())
 }
 

@@ -11,7 +11,7 @@ repository = "https://github.com/merely-made/cleromancy"
 resolver = "2"
 
 [dependencies]
-turquet = { version = "=0.17.0", path = "../turquet" }
+turquet = { version = ">=0.18.0", path = "../turquet" }
 jiff = "1.0"
 serde = { version = "1", features = ["derive"] }
 # Receipt floats must retain their exact bits through JSON decoding, including

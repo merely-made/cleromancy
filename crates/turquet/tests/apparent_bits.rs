@@ -4,6 +4,9 @@
 //! apparent positions, longitude motion and the three original house systems.
 //! A refactor must leave every bit unchanged. Regenerate only for a ruled
 //! numerical change: `TURQUET_WRITE_BITS=1 cargo test --test apparent_bits`.
+// The shared house vectors also carry observed cases this test does not use.
+#![allow(dead_code)]
+
 extern crate turquet;
 
 use std::fmt::Write;

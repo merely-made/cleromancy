@@ -90,10 +90,12 @@ tabard = { git = "https://github.com/merely-made/graphshell.git", branch = "main
 tabard-workshop = { git = "https://github.com/merely-made/graphshell.git", branch = "main", features = ["native-host"] }
 tinct = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 uuid = { version = "1", features = ["serde"], optional = true }
-# One Turquet 0.17 source serves the timeline (30875f30), houses (e2f65c02) and
-# cap (8e3755bb) editions; 8e3755bb reproduces the first two bit for bit. The
-# chart calculator (analytic-ephemeris) takes its compat::apparent surface too.
-turquet-017 = { package = "turquet", path = "crates/turquet", version = "=0.17.0" }
+# One Turquet source serves the v1 timeline (30875f30), houses (e2f65c02) and
+# cap (8e3755bb) editions, whose receipts keep their 0.17.0 supplier text;
+# tests/natal_replay.rs and Turquet's apparent_bits snapshot hold them bit for
+# bit. The chart calculator (analytic-ephemeris) takes its compat::apparent
+# surface too.
+turquet = { path = "crates/turquet", version = ">=0.18.0" }
 cleromancy-sky = { path = "crates/cleromancy-sky", optional = true }
 cleromancy-draw = { path = "crates/cleromancy-draw" }
 

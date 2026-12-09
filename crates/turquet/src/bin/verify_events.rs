@@ -11,11 +11,13 @@ use std::process;
 use turquet::apparent::ApparentBody;
 use turquet::events::{
     eclipse_candidates, ecliptic_longitude_conjunctions, ecliptic_longitude_lunar_phases,
-    ecliptic_longitude_stations, lunar_eclipse_circumstances, EclipseCandidateKind, EventInterval,
+    ecliptic_longitude_stations, longitude_closest_approaches, longitude_crossings,
+    lunar_eclipse_circumstances, ApproachSearch, EclipseCandidateKind, EventInterval,
     LongitudeMotion, LunarEclipseContactKind, LunarEclipseKind, LunarEclipseSearch, LunarPhase,
     SearchWindow, StationSearch,
 };
-use turquet::foundation::{JulianDate, ScaleAwareEpoch, TerrestrialTime};
+use turquet::foundation::{Angle, JulianDate, Longitude, ScaleAwareEpoch, TerrestrialTime};
+use turquet::longitude::{BodyLongitude, FixedLongitude};
 use turquet::provider::{AnalyticalEphemeris, GeocentricPositionProvider};
 use turquet::verify::JplVerifier;
 
@@ -76,7 +78,8 @@ fn run() {
         .and_then(|_| verify_station(&verifier, &mut metrics))
         .and_then(|_| verify_phases(&verifier, &mut metrics))
         .and_then(|_| verify_candidates(&verifier, &mut metrics))
-        .and_then(|_| verify_lunar_circumstances(&verifier, &mut metrics));
+        .and_then(|_| verify_lunar_circumstances(&verifier, &mut metrics))
+        .and_then(|_| verify_crossings(&verifier, &mut metrics));
     if let Err(detail) = result {
         eprintln!("verification failed: {}", detail);
         process::exit(1);
@@ -375,6 +378,89 @@ fn verify_lunar_case(
     println!(
         "lunar {:?} {:?}: greatest {:.3}s; worst contact {:.3}s",
         expected_kind, parts, greatest_delta, worst_contact
+    );
+    Ok(())
+}
+
+fn verify_crossings(verifier: &JplVerifier, metrics: &mut Metrics) -> Result<(), String> {
+    let opposite = Angle::from_degrees(180.0).map_err(|error| format!("{:?}", error))?;
+    let window = centered_window(tt_from_utc(2024, 4, 23, 23, 49, 0.0), 60.0, 10.0)?;
+    let analytical = single(
+        longitude_crossings(
+            &BodyLongitude::new(&AnalyticalEphemeris, ApparentBody::Moon),
+            &BodyLongitude::new(&AnalyticalEphemeris, ApparentBody::Sun),
+            opposite,
+            window,
+        )
+        .map_err(|error| format!("analytical crossing: {}", error))?,
+        "analytical crossing",
+    )?;
+    let live = single(
+        longitude_crossings(
+            &BodyLongitude::new(verifier, ApparentBody::Moon),
+            &BodyLongitude::new(verifier, ApparentBody::Sun),
+            opposite,
+            window,
+        )
+        .map_err(|error| format!("live crossing: {}", error))?,
+        "live crossing",
+    )?;
+    require_interval(analytical.interval(), "analytical crossing")?;
+    require_interval(live.interval(), "live crossing")?;
+    require_live_snapshot(live.longitudes().source_snapshot(), verifier, "crossing")?;
+    let delta = seconds_apart(analytical.interval().midpoint(), live.interval().midpoint());
+    require_limit(delta, ROOT_LIMIT_SECONDS, "crossing provider difference")?;
+    metrics.comparisons += 1;
+    metrics.worst_root_seconds = metrics.worst_root_seconds.max(delta);
+    println!(
+        "Moon 180 degrees from the Sun 2024-04-23: provider difference {:.3}s",
+        delta
+    );
+
+    // Mercury turns direct short of 15 degrees: an approach, not a crossing.
+    let window = SearchWindow::new(
+        tt_from_utc(2024, 4, 25, 0, 0, 0.0),
+        tt_from_utc(2024, 4, 26, 0, 0, 0.0),
+        3.0 / 24.0,
+        1.0 / 86_400.0,
+    )
+    .map_err(|error| error.to_string())?;
+    let search = ApproachSearch::new(window, 6.0 / 24.0).map_err(|error| error.to_string())?;
+    let target =
+        FixedLongitude::new(Longitude::from_degrees(15.0).map_err(|error| format!("{:?}", error))?);
+    let exact = Angle::from_degrees(0.0).map_err(|error| format!("{:?}", error))?;
+    let analytical = single(
+        longitude_closest_approaches(
+            &BodyLongitude::new(&AnalyticalEphemeris, ApparentBody::Mercury),
+            &target,
+            exact,
+            search,
+        )
+        .map_err(|error| format!("analytical approach: {}", error))?,
+        "analytical approach",
+    )?;
+    let live = single(
+        longitude_closest_approaches(
+            &BodyLongitude::new(verifier, ApparentBody::Mercury),
+            &target,
+            exact,
+            search,
+        )
+        .map_err(|error| format!("live approach: {}", error))?,
+        "live approach",
+    )?;
+    require_interval(analytical.interval(), "analytical approach")?;
+    require_interval(live.interval(), "live approach")?;
+    require_live_snapshot(live.longitudes().source_snapshot(), verifier, "approach")?;
+    let delta = seconds_apart(analytical.interval().midpoint(), live.interval().midpoint());
+    require_limit(delta, STATION_LIMIT_SECONDS, "approach provider difference")?;
+    metrics.comparisons += 1;
+    metrics.worst_station_seconds = metrics.worst_station_seconds.max(delta);
+    println!(
+        "Mercury short of 15 degrees 2024-04-25: provider difference {:.3}s, remaining {:.4}/{:.4} deg",
+        delta,
+        analytical.remaining().degrees(),
+        live.remaining().degrees()
     );
     Ok(())
 }
