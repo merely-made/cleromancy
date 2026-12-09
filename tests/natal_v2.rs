@@ -185,7 +185,7 @@ fn a_1930_birth_seals_under_each_basis_and_refuses_a_changed_offset_or_note() {
         let reading = seal(new_york(), basis, FoldChoice::Refuse, modern_western()).unwrap();
         let exact = reading.exact().unwrap();
         assert_eq!(exact.instant.offset_seconds, offset);
-        assert_eq!(exact.points.len(), 10);
+        assert_eq!(exact.points.len(), 11, "the ten bodies and Chiron");
         assert!(exact.scales.ut1_basis.contains("no leap-second UTC"));
         assert!(matches!(
             exact.houses.outcome,
@@ -241,7 +241,7 @@ fn the_range_edges_and_the_scale_seam_seal_and_validate() {
         match &reading.chart.outcome {
             ChartOutcome::Exact(chart) => {
                 assert!(exact, "{date:?} should be outside the range");
-                assert_eq!(chart.points.len(), 10, "{date:?}");
+                assert_eq!(chart.points.len(), 11, "{date:?}");
                 assert!(chart.omitted.is_empty(), "{date:?}");
             },
             ChartOutcome::Window(_) => panic!("{date:?} has a known time"),

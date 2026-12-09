@@ -5,7 +5,7 @@
 use cambium::TextInput;
 use chrono::{NaiveDate, NaiveDateTime};
 
-use crate::chart_settings::{BODY_POINTS, ChartSettings};
+use crate::chart_settings::{APPARENT_POINTS, BODY_POINTS, ChartSettings};
 use crate::timing::sources::MOVING_LUNAR_POINTS;
 use crate::timing::transits::{TransitForm, TransitPlace, TransitSettings};
 use crate::timing::utc_instant;
@@ -45,7 +45,7 @@ impl TransitState {
             )),
             tolerance_seconds: TextInput::new(defaults.tolerance_seconds.to_string()),
             longest_days: TextInput::new(defaults.longest_window_days.to_string()),
-            moving: BODY_POINTS.iter().map(|id| (*id).to_string()).collect(),
+            moving: APPARENT_POINTS.iter().map(|id| (*id).to_string()).collect(),
             birthplace_houses: false,
             shown: std::collections::BTreeMap::new(),
         }

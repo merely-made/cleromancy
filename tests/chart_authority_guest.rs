@@ -270,7 +270,7 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     let window = window_reading();
     assert!(matches!(window.chart.outcome, ChartOutcome::Window(_)));
     let exact = record.exact().expect("an exact chart");
-    assert_eq!(exact.points.len(), 10);
+    assert_eq!(exact.points.len(), 11, "the ten bodies and Chiron");
     assert!(!record.aspects.as_ref().unwrap().hits.is_empty());
     let settings = SavedChartSettings {
         settings: modern_western(),
@@ -302,6 +302,15 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     for reading in &transit {
         host.insert_transits(reading).unwrap();
     }
+    // The product saves one reading per action. These records go in three
+    // saves, as a person would make them, so one checker call does not
+    // recompute every record of this test at once (2e10 fuel by default).
+    let saved = std::mem::take(&mut *captured.lock().unwrap());
+    assert_eq!(
+        product.invoke(apply(&initial, saved)).unwrap(),
+        IntentResult::Accepted
+    );
+    let saved_once = graph(&mut product);
     let progression = ProgressionReading::seal(
         NatalReference::of_v2(&record).unwrap(),
         ProgressionSettings::secondary(&modern_western()),
@@ -333,15 +342,12 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     for reading in &returns {
         host.insert_timing(reading).unwrap();
     }
-    // The product saves one reading per action. The comparisons go in a
-    // second save, as a person would make them, so one checker call does
-    // not recompute every record of this test at once (2e10 fuel by default).
     let saved = std::mem::take(&mut *captured.lock().unwrap());
     assert_eq!(
-        product.invoke(apply(&initial, saved)).unwrap(),
+        product.invoke(apply(&saved_once, saved)).unwrap(),
         IntentResult::Accepted
     );
-    let saved_once = graph(&mut product);
+    let saved_twice = graph(&mut product);
     let reference = |natal: &NatalReadingV2| NatalReference::of_v2(natal).unwrap();
     let synastry = SynastryReading::seal(
         reference(&record),
@@ -367,7 +373,7 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     }
     assert_eq!(
         product
-            .invoke(apply(&saved_once, captured.lock().unwrap().clone()))
+            .invoke(apply(&saved_twice, captured.lock().unwrap().clone()))
             .unwrap(),
         IntentResult::Accepted
     );

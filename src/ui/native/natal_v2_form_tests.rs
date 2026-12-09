@@ -369,7 +369,7 @@ fn point_options_reach_the_action_and_the_reading_lists_them() {
     assert!(points.south_nodes && points.angles_as_points);
     assert_eq!(points.lilith, crate::chart_settings::LilithChoice::Mean);
     assert_eq!(points.fortune, crate::chart_settings::FortuneChoice::BySect);
-    assert_eq!(points.bodies.len(), 10);
+    assert_eq!(points.bodies.len(), 11, "the ten bodies and Chiron");
 
     let reading = crate::natal_v2::NatalReadingV2::seal(crate::natal_v2::NatalDraft {
         persona: "acting-persona".into(),

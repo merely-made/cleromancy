@@ -6,19 +6,19 @@
 
 use serde::{Deserialize, Serialize};
 use turquet::{
-    apparent::{APPARENT_BODIES, ApparentSky},
+    apparent::ApparentSky,
     equatorial,
     foundation::{JulianDate, Model, TerrestrialTime},
-    motion,
     timescale::{self, Scales, Ut1Basis},
 };
 
 use crate::ZodiacSign;
 use crate::aspects_v2::AspectPoint;
-use crate::chart_settings::{BODY_POINTS, ChartSettings, Zodiac};
+use crate::chart_settings::{ChartSettings, Zodiac};
 use crate::civil_time::ResolvedInstant;
 use crate::natal_cap::{MotionClass, OrientationSnapshot};
 
+pub mod bodies;
 mod houses;
 mod observed;
 pub mod points;
@@ -409,23 +409,14 @@ pub(crate) fn bodies(
     let mut points = Vec::new();
     let mut omitted = Vec::new();
     for id in ids {
-        let Some(index) = BODY_POINTS.iter().position(|body| body == id) else {
+        let Some(body) = bodies::ChartBody::of(id) else {
             omitted.push(OmittedPoint {
                 id: id.clone(),
-                reason: "Not a body of the apparent pipeline".into(),
+                reason: "Not a chart body".into(),
             });
             continue;
         };
-        let body = APPARENT_BODIES[index];
-        let found = sky
-            .position(body)
-            .map_err(|e| e.to_string())
-            .and_then(|position| {
-                motion::analytical_longitude_motion(body, tt)
-                    .map(|rate| (position, rate))
-                    .map_err(|e| e.to_string())
-            });
-        let (position, rate) = match found {
+        let (position, rate) = match body.position(sky) {
             Ok(found) => found,
             Err(reason) => {
                 omitted.push(OmittedPoint {
@@ -439,7 +430,7 @@ pub(crate) fn bodies(
         let direction = position.into_value().direction();
         let equatorial = equatorial::declination_and_right_ascension(direction, tt).into_value();
         let longitude = microdegrees(direction.longitude().degrees());
-        let speed = (rate.rate().degrees_per_day() * 1e6).round() as i64;
+        let speed = (rate * 1e6).round() as i64;
         points.push(PointPosition {
             id: id.clone(),
             longitude_microdegrees: longitude,

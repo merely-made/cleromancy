@@ -1,10 +1,13 @@
 # Astrology gaps: implementation plan
 
-**Status (2026-12-08): in progress** on branch `astrology-gaps`. Ten
-questions in the Decisions section are open; each phase names the questions
-that block it. Work proceeds on each question's recommended option until Mark
-rules; a different ruling is applied where it lands. Downloads wait for his
-approval.
+**Status (2026-12-09): in progress** on branch `astrology-gaps`. P0 to P6,
+P8 and P10 to P13 have landed (Progress); P7, P9, P14 and P15 remain. D1 to
+D8 are ruled. P7 waits on how Raman's and Krishnamurti's ayanamsas are
+carried and which value of Lahiri's is used, put to Mark 2026-12-09. Work
+proceeds on each question's recommended option until Mark rules; a different
+ruling is applied where it lands. Downloads not yet approved (the reference
+values from the Swiss Ephemeris and pyswisseph, and the Horizons Moon gate)
+wait for his approval.
 
 This plan closes nine gaps found in a review of Cleromancy's natal charts and
 of Turquet, the astronomy engine in `crates/turquet`. It covers the whole
@@ -1779,6 +1782,25 @@ default when it saved them all at once; it now saves the comparisons second,
 as the form does, and a batch that brings many new records together is what
 the owner's per-domain fuel (D7) is for. Found 2026-12-09.
 
+**F35. The minor bodies join the chart's bodies, and their stations need no
+new search.** `chart::bodies::ChartBody` names each of the fifteen chart
+bodies (`BODY_POINTS`: the ten, then chiron, ceres, pallas, juno, vesta) as
+an apparent body or a Turquet minor body, and gives its position and speed,
+a longitude source and its stations. Positions in a reading, the window
+chart's sign changes and stations, progressed stations and the timing
+searches' moving points all go through it. Turquet's station search takes an
+`ApparentBody` and a position provider, so a minor body's stations are its
+turns against a fixed 0 degrees, found by P1's closest-approach search over
+the same span; Chiron's two stations of 2024 turn its speed as they should.
+`APPARENT_POINTS` keeps the ten where they must not change: the First
+edition match preset, and a transit record's default moving points, which a
+saved record with an empty list still means. The Modern western preset gains
+Chiron; the four asteroids are off everywhere (D8) and the settings list
+all fifteen. Timed natively, a minor body costs about what the Sun does per
+evaluation; the checker's work count takes it as a planet's 6 units. With
+Chiron in every Modern western reading the guest test's first save crossed
+2e10, so it now saves in three steps, as the form does. Found 2026-12-09.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
@@ -1933,6 +1955,18 @@ the owner's per-domain fuel (D7) is for. Found 2026-12-09.
   (`tests/chart_authority_guest.rs`); the compare form, under each natal
   reading, and its list run through the retained DOM
   (`ui/native/compare_dom_tests.rs`). Open: the headed capture.
+- 2026-12-09, P5 landed (F35). `crates/turquet/src/minor_body/` holds
+  Chiron, Ceres, Pallas, Juno and Vesta as single-precision Chebyshev fits
+  to JPL Horizons heliocentric vectors, 1885 to 2099, through the stages
+  the ten bodies use (`apparent::apparent_from`; the ten bodies' bit
+  snapshot is unchanged). Against 2,640 Horizons apparent positions at the
+  cohort's 149-day step the worst is 0.00015 degrees (Vesta), under the
+  0.005 gate, and every fourth fetched vector, held out of the fit, agrees
+  within 2e-6 AU (`crates/turquet/tests/minor_body.rs`). A reading carries
+  all five with speed, declination and house (`tests/natal_points.rs`), and
+  Chiron's stations turn its speed (`chart::bodies` unit tests). The fetch
+  and fit scripts are `crates/turquet/scripts/`; the raw downloads stay
+  under `Code/testing/cleromancy/p5-horizons/`. Open: the headed capture.
 
 ## 8. Decisions
 

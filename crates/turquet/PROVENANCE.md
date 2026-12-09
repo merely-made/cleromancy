@@ -306,3 +306,22 @@ The kernel index is
 through ANISE revision `71e973a245e6701e14a5d4c88a3c4e7dedbf7702` by
 `verify_events`; it is caller-owned verification data and is not distributed,
 downloaded, or required by Turquet's default graph or CI.
+
+## Minor-body tables
+
+`src/minor_body/{chiron,ceres,pallas,juno,vesta}.rs` are Chebyshev series
+fitted by `scripts/fit_minor_bodies.py` to heliocentric ICRF state vectors
+from the NASA/JPL Horizons API (<https://ssd.jpl.nasa.gov/api/horizons.api>),
+fetched 2026-12-09 by `scripts/fetch_horizons_minor_bodies.ps1` at 32-day
+steps from 1884 to 2101, with DE441 for the Sun and SB441-N16 small-body
+perturbers. The solutions Horizons named: Chiron (2060) JPL#171 of
+2026-06-05, Ceres (1) JPL#48 of 2021-04-13, Pallas (2) JPL#74 of 2026-06-05,
+Juno (3) JPL#144 of 2026-06-05 and Vesta (4) JPL#36 of 2021-04-13. Each fit
+takes positions and velocities at every second vector (64-day nodes); the
+vectors between are held-out checks
+(`tests/vectors/minor_bodies_held_out.tsv`, worst 1.7e-6 AU on Juno), and
+`tests/vectors/minor_bodies_horizons.tsv` holds Horizons apparent geocentric
+ecliptic positions (quantities 20 and 31) at 149-day steps across 1885 to
+2099, matched within 0.00015 degrees. Horizons results are US Government
+work without copyright restriction; JPL asks for credit, given here. The
+downloads themselves are not distributed.

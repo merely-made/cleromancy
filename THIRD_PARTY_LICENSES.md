@@ -14,6 +14,12 @@ ANISE and the download machinery, moved to Turquet's opt-in `verify` feature,
 where it generates golden vectors as maintainer tooling. Turquet records that
 lane's licenses and the kernel's NASA/NAIF provenance.
 
+Turquet's Chiron, Ceres, Pallas, Juno and Vesta tables are Chebyshev fits to
+NASA/JPL Horizons state vectors fetched 2026-12-09 (solutions JPL#171, #48,
+#74, #144 and #36). Horizons results carry no copyright restriction and JPL
+asks for credit: positions of these bodies come from NASA/JPL Horizons.
+Turquet's PROVENANCE.md records the fetch and the fit.
+
 ## turquet 0.17.0 (`sky-timeline`, `analytic-ephemeris`)
 
 - License: MIT

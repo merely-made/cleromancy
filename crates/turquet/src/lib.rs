@@ -54,6 +54,7 @@ mod interpol;
 pub mod longitude;
 mod lunar;
 pub mod lunar_points;
+pub mod minor_body;
 mod misc;
 pub mod motion;
 mod nutation;

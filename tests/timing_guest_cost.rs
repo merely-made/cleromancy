@@ -98,13 +98,16 @@ fn window_rows(natal: &NatalReadingV2) -> Vec<Row> {
     ]
 }
 
-fn search_row(natal: &NatalReadingV2, days: i64) -> Row {
+fn search_row(natal: &NatalReadingV2, days: i64, moving: &[&str]) -> Row {
     let reference = NatalReference::of_v2(natal).unwrap();
     let start = 1_735_689_600_000; // 2025-01-01
     let points = reference.points.len();
     let reading = TransitReading::seal(
         reference,
-        TransitSettings::default(),
+        TransitSettings {
+            transiting: moving.iter().map(|id| id.to_string()).collect(),
+            ..TransitSettings::default()
+        },
         TransitForm::Search {
             start_unix_milliseconds: start,
             end_unix_milliseconds: start + days * DAY,
@@ -120,7 +123,14 @@ fn search_row(natal: &NatalReadingV2, days: i64) -> Row {
     let mut host = host_with(&[natal]);
     host.insert_timing(&reading).unwrap();
     (
-        format!("+ transit search {days} days, ten bodies, {events} events, {points} natal points"),
+        format!(
+            "+ transit search {days} days, {}, {events} events, {points} natal points",
+            if moving.is_empty() {
+                "ten bodies".to_string()
+            } else {
+                moving.join(", ")
+            }
+        ),
         fuel(host_with(&[natal]).graph(), host.graph()),
     )
 }
@@ -162,7 +172,11 @@ fn timing_records_against_the_guest_budget() {
         fuel(&Graph::new(), host_with(&[&natal]).graph()),
     )];
     rows.extend(window_rows(&natal));
-    rows.push(search_row(&natal, 30));
+    rows.push(search_row(&natal, 30, &[]));
+    // One moving point each, for its work per evaluation beside a planet's.
+    for id in ["jupiter", "chiron", "vesta"] {
+        rows.push(search_row(&natal, 365, &[id]));
+    }
     rows.extend([25, 90].map(|years| progression_row(&natal, years)));
     for (label, (fuel, ok)) in &rows {
         eprintln!(

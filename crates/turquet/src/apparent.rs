@@ -106,6 +106,11 @@ impl ApparentSky {
         self.epoch
     }
 
+    /// IAU 2000A nutation in longitude at this epoch.
+    pub fn nutation_longitude(self) -> Angle {
+        self.nutation_longitude
+    }
+
     pub fn position(
         self,
         body: ApparentBody,
@@ -340,6 +345,25 @@ fn calculate(
         return Ok(moon_apparent(epoch, nutation_longitude));
     }
 
+    let deflect = !matches!(*body, ApparentBody::Sun);
+    Ok(apparent_from(
+        |jde| body.heliocent_rect(jde),
+        deflect,
+        jde_tt,
+        nutation_longitude,
+    ))
+}
+
+/// The apparent stages for a body given by its heliocentric position on the
+/// mean ecliptic and equinox of date: light-time, solar deflection when
+/// `deflect`, annual aberration and nutation in longitude. Shared by the ten
+/// chart bodies and the minor bodies, in one operation order.
+pub(crate) fn apparent_from<F: Fn(f64) -> [f64; 3]>(
+    heliocentric: F,
+    deflect: bool,
+    jde_tt: f64,
+    nutation_longitude: Angle,
+) -> (f64, f64, Distance) {
     let earth = planet_rect(&planet::Planet::Earth, jde_tt);
 
     // Light-time: the body is seen where it was when the light left it.
@@ -347,7 +371,7 @@ fn calculate(
     let mut offset = [0.0_f64; 3];
     let mut light_time_days = 0.0;
     for _ in 0..3 {
-        target = body.heliocent_rect(jde_tt - light_time_days);
+        target = heliocentric(jde_tt - light_time_days);
         offset = [
             target[0] - earth[0],
             target[1] - earth[1],
@@ -361,10 +385,10 @@ fn calculate(
     // rather than a memorised orbit constant.
     let velocity = earth_velocity(jde_tt);
     let direction = normalize(&offset);
-    let deflected = if let ApparentBody::Sun = *body {
-        direction
-    } else {
+    let deflected = if deflect {
         solar_deflection(direction, target, earth)
+    } else {
+        direction
     };
     let aberrated = normalize(&[
         deflected[0] + velocity[0] / LIGHT_SPEED_AU_PER_DAY,
@@ -378,7 +402,7 @@ fn calculate(
     let latitude = aberrated[2].asin();
     let distance = Distance::from_astronomical_units(norm(&offset))
         .expect("analytical distance is finite and nonnegative");
-    Ok((longitude, latitude, distance))
+    (longitude, latitude, distance)
 }
 
 /// The Moon from the inherited partial ELP-2000/82: already geocentric on the

@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 use super::*;
-use crate::chart_settings::{HouseSystemChoice, PolarFallback, first_edition_match};
+use crate::chart_settings::{
+    APPARENT_POINTS, BODY_POINTS, HouseSystemChoice, PolarFallback, first_edition_match,
+};
 use crate::civil_time::{CivilBirth, CivilTimeBasis, OffsetSource, resolve};
 use crate::natal::FoldChoice;
+use turquet::apparent::APPARENT_BODIES;
+use turquet::minor_body::MINOR_BODIES;
 
 fn instant(text: &str) -> ResolvedInstant {
     let birth = CivilBirth {
@@ -26,9 +30,12 @@ const NEW_YORK: ChartPlace = ChartPlace {
 };
 
 #[test]
-fn chart_bodies_are_the_apparent_pipeline_in_order() {
+fn chart_bodies_are_the_apparent_pipeline_then_the_minor_bodies_in_order() {
     let names: Vec<_> = APPARENT_BODIES.iter().map(|body| body.name()).collect();
-    assert_eq!(names, BODY_POINTS);
+    assert_eq!(names, APPARENT_POINTS);
+    let minor: Vec<_> = MINOR_BODIES.iter().map(|body| body.id).collect();
+    assert_eq!(BODY_POINTS[..10], APPARENT_POINTS);
+    assert_eq!(BODY_POINTS[10..], minor[..]);
 }
 
 #[test]
@@ -51,7 +58,7 @@ fn integer_house_membership_includes_the_leading_cusp_and_wraps() {
 fn pluto_is_omitted_past_its_series_while_nine_bodies_stand() {
     // Julian year 2099.0 is JD 2487704.75 TT; a day later Pluto's series refuses.
     let tt = JulianDate::<TerrestrialTime>::from_parts(2_487_705.75, 0.0).unwrap();
-    let ids: Vec<String> = BODY_POINTS.iter().map(|id| id.to_string()).collect();
+    let ids: Vec<String> = APPARENT_POINTS.iter().map(|id| id.to_string()).collect();
     let (points, omitted) = bodies(tt, &ids);
     assert_eq!(points.len(), 9);
     assert_eq!(omitted.len(), 1);

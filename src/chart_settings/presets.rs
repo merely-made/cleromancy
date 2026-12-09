@@ -44,7 +44,7 @@ pub fn first_edition_match() -> ChartSettings {
             system: None,
             polar_fallback: PolarFallback::Refuse {},
         },
-        points: PointSettings::all_bodies(),
+        points: PointSettings::with_bodies(&APPARENT_POINTS),
         aspects: AspectSettings {
             aspects: rules(&[
                 ("conjunction", 8 * DEG),
@@ -66,7 +66,8 @@ pub fn first_edition_match() -> ChartSettings {
     }
 }
 
-/// Placidus, majors and six minors, the luminaries' orbs a quarter wider.
+/// Placidus, the ten bodies and Chiron, majors and six minors, the
+/// luminaries' orbs a quarter wider.
 pub fn modern_western() -> ChartSettings {
     ChartSettings {
         schema: CHART_SETTINGS_SCHEMA.into(),
@@ -76,7 +77,7 @@ pub fn modern_western() -> ChartSettings {
             system: Some(HouseSystemChoice::Placidus),
             polar_fallback: PolarFallback::Refuse {},
         },
-        points: PointSettings::all_bodies(),
+        points: PointSettings::with_bodies(&BODY_POINTS[..11]),
         aspects: AspectSettings {
             aspects: rules(&[
                 ("conjunction", 8 * DEG),

@@ -1,6 +1,6 @@
 // Copyright 2026 Mark AB (markik)
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Moving points as longitude sources: the ten bodies and the lunar points,
+//! Moving points as longitude sources: the chart bodies and the lunar points,
 //! each remembering the longitudes it has given, so every search over one
 //! window samples a point once per step however many targets it is tried
 //! against.
@@ -8,25 +8,25 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use turquet::apparent::APPARENT_BODIES;
 use turquet::foundation::{JulianDate, Longitude, Model, TerrestrialTime};
-use turquet::longitude::{BodyLongitude, LongitudeSource};
+use turquet::longitude::LongitudeSource;
 use turquet::lunar_points::{ApogeeLongitude, ApogeeModel, LunarPoint, NodeModel};
-use turquet::provider::ANALYTICAL_EPHEMERIS;
 
+use crate::chart::bodies::{BodySource, ChartBody};
 use crate::chart::points::Tracked;
-use crate::chart_settings::BODY_POINTS;
 
 /// Lunar points a timing search can move: the nodes and both Liliths.
 /// Work for one model evaluation of a point, in units of about 7e5 fuel
 /// in the sandboxed checker, measured per point by
 /// `tests/timing_guest_cost.rs`: the Moon 1.4e6, the Sun 3.4e6, Mercury
-/// 7.3e6 and the other planets 3.9e6 on average.
+/// 7.3e6 and the other planets 3.9e6 on average. Chiron and the asteroids,
+/// timed natively, cost about what the Sun does; they count as a planet.
 pub fn work_per_evaluation(id: &str) -> u64 {
     match id {
         "sun" => 5,
         "mercury" => 10,
         "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune" | "pluto" => 6,
+        "chiron" | "ceres" | "pallas" | "juno" | "vesta" => 6,
         _ => 2,
     }
 }
@@ -38,9 +38,8 @@ pub const FAST_POINTS: [&str; 3] = ["moon", "true_node", "osculating_lilith"];
 pub const MOVING_LUNAR_POINTS: [&str; 4] =
     ["mean_node", "true_node", "mean_lilith", "osculating_lilith"];
 
-#[derive(Clone, Copy)]
 enum Inner {
-    Body(BodyLongitude<'static, turquet::provider::AnalyticalEphemeris>),
+    Body(BodySource),
     Lunar(Tracked),
 }
 
@@ -57,11 +56,8 @@ impl MovingPoint {
     ///
     /// An id that is neither a body nor a moving lunar point.
     pub fn new(id: &str) -> Result<Self, String> {
-        let inner = if let Some(index) = BODY_POINTS.iter().position(|body| *body == id) {
-            Inner::Body(BodyLongitude::new(
-                &ANALYTICAL_EPHEMERIS,
-                APPARENT_BODIES[index],
-            ))
+        let inner = if let Some(body) = ChartBody::of(id) {
+            Inner::Body(body.source())
         } else {
             let point = match id {
                 "mean_node" => LunarPoint::AscendingNode(NodeModel::Mean),
@@ -115,7 +111,7 @@ impl MovingPoint {
     fn uncached(&self, epoch: JulianDate<TerrestrialTime>) -> Result<Longitude, String> {
         self.evaluations.set(self.evaluations.get() + 1);
         match &self.inner {
-            Inner::Body(body) => body.longitude(epoch).map_err(|e| format!("{e:?}")),
+            Inner::Body(body) => body.longitude(epoch),
             Inner::Lunar(point) => point.longitude(epoch).map_err(|e| e.to_string()),
         }
     }

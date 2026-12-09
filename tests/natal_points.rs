@@ -7,7 +7,8 @@
 use cleromancy::chart::ChartOutcome;
 use cleromancy::chart::points::fortune;
 use cleromancy::chart_settings::{
-    ChartSettings, FortuneChoice, LilithChoice, MeanLilithLongitude, NodeChoice, modern_western,
+    BODY_POINTS, ChartSettings, FortuneChoice, LilithChoice, MeanLilithLongitude, NodeChoice,
+    modern_western,
 };
 use cleromancy::natal::FoldChoice;
 use cleromancy::natal_houses::HouseOutcome;
@@ -180,10 +181,11 @@ fn every_point_option_seals_and_each_one_off_changes_the_digest() {
         "midheaven",
         "descendant",
         "imum_coeli",
+        "chiron",
     ] {
         assert!(ids.contains(&id), "missing {id}");
     }
-    assert_eq!(chart.points.len(), 21);
+    assert_eq!(chart.points.len(), 22);
     assert!(chart.omitted.is_empty());
     let mut sorted = ids.clone();
     sorted.sort_unstable();
@@ -231,7 +233,7 @@ fn every_point_option_seals_and_each_one_off_changes_the_digest() {
         let mut settings = everything();
         change(&mut settings);
         let fewer = seal(facts.clone(), ZONE_FROM_1970, FoldChoice::Refuse, settings).unwrap();
-        assert!(fewer.exact().unwrap().points.len() < 21);
+        assert!(fewer.exact().unwrap().points.len() < 22);
         assert_ne!(fewer.id, all.id);
         assert_ne!(fewer.chart.digest(), all.chart.digest());
     }
@@ -316,4 +318,44 @@ fn a_window_reading_follows_the_nodes_and_lilith_but_not_the_angles() {
         assert!(chart.unavailable.iter().any(|u| u == id), "{id}");
     }
     reopen(&reading);
+}
+
+#[test]
+fn chiron_and_the_four_asteroids_take_speed_declination_and_house() {
+    let mut settings = modern_western();
+    settings.label = "Every body".into();
+    settings.points.bodies = BODY_POINTS.iter().map(|id| id.to_string()).collect();
+    let facts = birth(
+        (2000, 6, 15),
+        BirthTime::Known {
+            hour: 14,
+            minute: 0,
+            second: 0,
+        },
+        "America/New_York",
+        Some(NEW_YORK),
+    );
+    let reading = seal(facts, ZONE_FROM_1970, FoldChoice::Refuse, settings).unwrap();
+    reading.validate().unwrap();
+    let chart = reading.exact().unwrap();
+    assert!(chart.omitted.is_empty(), "{:?}", chart.omitted);
+    for id in ["chiron", "ceres", "pallas", "juno", "vesta"] {
+        let point = chart.points.iter().find(|p| p.id == id).expect(id);
+        let speed = point.speed_microdegrees_per_day.expect("a speed");
+        assert!(speed != 0 && speed.abs() < DEG as i64, "{id} {speed}");
+        assert!(point.motion.is_some(), "{id}");
+        assert!(
+            point.house.is_some_and(|house| (1..=12).contains(&house)),
+            "{id}"
+        );
+        assert!(
+            point.declination_microdegrees.unsigned_abs() < 90 * DEG,
+            "{id}"
+        );
+        assert!(
+            point.model.starts_with("Turquet minor bodies"),
+            "{}",
+            point.model
+        );
+    }
 }

@@ -219,7 +219,7 @@ fn a_midpoint_composite_takes_each_pair_on_the_shorter_arc() {
     else {
         panic!("{:?}", reading.facts)
     };
-    assert_eq!(points.len(), 10);
+    assert_eq!(points.len(), 11, "the ten bodies and Chiron");
     for point in points {
         let longitude = |r: &NatalReference| {
             r.points

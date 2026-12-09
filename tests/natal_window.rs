@@ -73,7 +73,7 @@ fn an_unknown_time_spans_its_civil_day_and_brackets_each_sign_change() {
         let chart = window(&reading);
         assert_eq!(chart.window.basis, WindowBasis::CivilDay {});
         assert_eq!(chart.window.duration_milliseconds(), 24 * HOUR);
-        assert_eq!(chart.points.len(), 10);
+        assert_eq!(chart.points.len(), 11, "the ten bodies and Chiron");
         assert!(chart.unavailable.iter().any(|item| item == "houses"));
         assert!(reading.aspects.is_none());
         for point in &chart.points {
@@ -220,7 +220,7 @@ fn an_approximate_time_reads_its_window_and_the_stated_time_only_when_asked() {
     let chart = window(&with_stated);
     let stated = chart.stated.as_ref().expect("the stated time is read");
     assert_eq!(stated.chart.instant.utc, "2000-06-15T18:00:00+00:00");
-    assert_eq!(stated.chart.points.len(), 10);
+    assert_eq!(stated.chart.points.len(), 11);
     let (start, end) = (
         stated.angles_at_start.expect("angles at the start"),
         stated.angles_at_end.expect("angles at the end"),

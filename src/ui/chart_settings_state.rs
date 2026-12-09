@@ -50,7 +50,7 @@ pub(super) struct ChartSettingsState {
     pub(super) label: TextInput,
     pub(super) house_system: Option<HouseSystemChoice>,
     pub(super) fallback: Option<HouseSystemChoice>,
-    pub(super) bodies: [BodyRow; 10],
+    pub(super) bodies: [BodyRow; BODY_POINTS.len()],
     pub(super) aspects: [AspectRow; 18],
     pub(super) custom: [CustomRow; CUSTOM_SLOTS],
     pub(super) combine: OrbCombine,
@@ -469,7 +469,7 @@ mod tests {
             assert_eq!(slot.get(&state).text(), n.to_string());
         }
         for id in [
-            "cleromancy-settings-body-orb-10",
+            "cleromancy-settings-body-orb-15",
             "cleromancy-settings-aspect-orb-18",
             "cleromancy-settings-custom-name-3",
             "cleromancy-settings-orb-1",

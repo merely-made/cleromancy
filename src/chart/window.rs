@@ -7,14 +7,9 @@
 
 use serde::{Deserialize, Serialize};
 use turquet::{
-    apparent::{APPARENT_BODIES, ApparentBody},
-    events::{
-        CrossingDirection, SearchWindow, StationSearch, ecliptic_longitude_stations,
-        longitude_crossings,
-    },
+    events::{CrossingDirection, SearchWindow, longitude_crossings},
     foundation::{Angle, JulianDate, Longitude, TerrestrialTime},
-    longitude::{BodyLongitude, FixedLongitude, LongitudeSource},
-    provider::ANALYTICAL_EPHEMERIS,
+    longitude::{FixedLongitude, LongitudeSource},
     timescale,
 };
 
@@ -24,7 +19,7 @@ use super::{
 use crate::ZodiacSign;
 use crate::aspects_v2::AspectPoint;
 use crate::aspects_v2::window::WINDOW_SAMPLE_SECONDS;
-use crate::chart_settings::{BODY_POINTS, ChartSettings};
+use crate::chart_settings::ChartSettings;
 use crate::civil_time::ResolvedInstant;
 use crate::civil_time::window::TimeWindow;
 use crate::natal_houses::HouseOutcome;
@@ -160,10 +155,10 @@ pub(super) fn build(window: &TimeWindow, settings: &ChartSettings) -> Result<Win
                 lunar_station(*point, span)?,
             ),
             None => {
-                let body = body_of(&first.id)?;
-                let source = BodyLongitude::new(&ANALYTICAL_EPHEMERIS, body);
+                let body = super::bodies::ChartBody::of(&first.id)
+                    .ok_or_else(|| format!("{} is not a chart body", first.id))?;
                 (
-                    sign_changes(&source, span, window)?,
+                    sign_changes(&body.source(), span, window)?,
                     station_inside(body, span)?,
                 )
             },
@@ -226,14 +221,6 @@ fn lunar_station(
         day += STATION_STEP_DAYS;
     }
     Ok(signs.windows(2).any(|pair| pair[0] != pair[1]))
-}
-
-fn body_of(id: &str) -> Result<ApparentBody, String> {
-    BODY_POINTS
-        .iter()
-        .position(|body| *body == id)
-        .map(|index| APPARENT_BODIES[index])
-        .ok_or_else(|| format!("{id} is not a body of the apparent pipeline"))
 }
 
 /// Sample the body hourly, then run the crossing search on each sign
@@ -312,10 +299,10 @@ where
 }
 
 fn station_inside(
-    body: ApparentBody,
+    body: super::bodies::ChartBody,
     (start, end): (JulianDate<TerrestrialTime>, JulianDate<TerrestrialTime>),
 ) -> Result<bool, String> {
-    if matches!(body, ApparentBody::Sun | ApparentBody::Moon) {
+    if !body.stations_ever() {
         return Ok(false);
     }
     let window = SearchWindow::new(
@@ -325,10 +312,7 @@ fn station_inside(
         TOLERANCE_DAYS,
     )
     .map_err(|e| e.to_string())?;
-    let search = StationSearch::new(window, STATION_SPAN_DAYS).map_err(|e| e.to_string())?;
-    ecliptic_longitude_stations(&ANALYTICAL_EPHEMERIS, body, search)
-        .map(|stations| !stations.is_empty())
-        .map_err(|e| e.to_string())
+    Ok(!body.stations(window, STATION_SPAN_DAYS)?.is_empty())
 }
 
 fn sign(index: u8) -> ZodiacSign {

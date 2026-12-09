@@ -6,8 +6,8 @@
 //! target date.
 
 use serde::{Deserialize, Serialize};
-use turquet::apparent::{APPARENT_BODIES, ApparentBody};
-use turquet::events::{LongitudeMotion, SearchWindow, StationSearch, ecliptic_longitude_stations};
+use turquet::apparent::ApparentBody;
+use turquet::events::{LongitudeMotion, SearchWindow};
 use turquet::foundation::{Angle, JulianDate, Latitude, Longitude, TerrestrialTime};
 use turquet::houses::{ascendant_at, midheaven_at, sidereal_angle_of_midheaven};
 use turquet::longitude::{BodyLongitude, LongitudeSource};
@@ -18,8 +18,7 @@ use super::{NatalReference, TimingRecord, identity, sealed, utc_instant};
 use crate::aspects_v2::{self, AspectHit, AspectPoint, AspectSettings, ParallelHit};
 use crate::chart::{self, ChartOutcome, ChartReceipt};
 use crate::chart_settings::{
-    BODY_POINTS, CHART_SETTINGS_SCHEMA, ChartSettings, HouseSettings, PointSettings, PolarFallback,
-    Zodiac,
+    CHART_SETTINGS_SCHEMA, ChartSettings, HouseSettings, PointSettings, PolarFallback, Zodiac,
 };
 use crate::recompute::verified_once;
 
@@ -501,20 +500,14 @@ fn stations(
     }
     let window = SearchWindow::new(birth_tt, progressed_tt, span.min(1.0), 1.0 / 86_400.0)
         .map_err(|e| format!("{e:?}"))?;
-    let search = StationSearch::new(window, STATION_SPAN_DAYS).map_err(|e| format!("{e:?}"))?;
     let mut out = Vec::new();
     for id in &settings.points.bodies {
-        let Some(index) = BODY_POINTS.iter().position(|body| body == id) else {
+        let Some(body) = chart::bodies::ChartBody::of(id).filter(|body| body.stations_ever())
+        else {
             continue;
         };
-        let body = APPARENT_BODIES[index];
-        if matches!(body, ApparentBody::Sun | ApparentBody::Moon) {
-            continue;
-        }
-        for station in ecliptic_longitude_stations(&ANALYTICAL_EPHEMERIS, body, search)
-            .map_err(|e| e.to_string())?
-        {
-            let middle = station.interval().midpoint();
+        for (interval, turns) in body.stations(window, STATION_SPAN_DAYS)? {
+            let middle = interval.midpoint();
             let life =
                 epoch(birth_tt.day() + (middle.day() - birth_tt.day()) * settings.year.days())?;
             out.push(ProgressedStation {
@@ -531,7 +524,7 @@ fn stations(
                     birth.unix_milliseconds,
                     false,
                 )?,
-                turns: match station.motion_after() {
+                turns: match turns {
                     LongitudeMotion::Retrograde => "retrograde",
                     LongitudeMotion::Direct => "direct",
                 }

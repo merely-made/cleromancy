@@ -15,8 +15,14 @@ pub const CHART_SETTINGS_SCHEMA: &str = "cleromancy.chart-settings/v1";
 /// A saved profile: [`SavedChartSettings`] at `cleromancy://chart-settings/<digest>`.
 pub const CHART_SETTINGS_FACET: &str = "cleromancy.chart-settings/v1";
 /// The ten bodies of Turquet's apparent pipeline, in chart order.
-pub const BODY_POINTS: [&str; 10] = [
+pub const APPARENT_POINTS: [&str; 10] = [
     "sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto",
+];
+/// Every chart body in chart order: the ten, then Chiron and the four
+/// largest main-belt asteroids from Turquet's fitted tables.
+pub const BODY_POINTS: [&str; 15] = [
+    "sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto",
+    "chiron", "ceres", "pallas", "juno", "vesta",
 ];
 const MAX_LABEL_CHARS: usize = 120;
 
@@ -266,9 +272,9 @@ impl FortuneChoice {
 }
 
 impl PointSettings {
-    pub fn all_bodies() -> Self {
+    pub fn with_bodies(ids: &[&str]) -> Self {
         Self {
-            bodies: BODY_POINTS.iter().map(|id| id.to_string()).collect(),
+            bodies: ids.iter().map(|id| id.to_string()).collect(),
             ..Self::default()
         }
     }

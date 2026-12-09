@@ -12,7 +12,7 @@ use super::sources::work_per_evaluation;
 use super::{NatalReference, TimingRecord, identity, in_range, sealed, within_work_limit};
 use crate::aspects_v2::{self, AspectHit, AspectPoint, AspectSettings, ParallelHit};
 use crate::chart::{self, ChartOutcome, ChartPlace, ChartReceipt};
-use crate::chart_settings::{BODY_POINTS, ChartSettings};
+use crate::chart_settings::{APPARENT_POINTS, ChartSettings};
 use crate::civil_time::ResolvedInstant;
 use crate::recompute::verified_once;
 
@@ -99,7 +99,7 @@ impl TransitSettings {
 
     fn moving_ids(&self) -> Vec<String> {
         if self.transiting.is_empty() {
-            BODY_POINTS.iter().map(|id| (*id).to_string()).collect()
+            APPARENT_POINTS.iter().map(|id| (*id).to_string()).collect()
         } else {
             self.transiting.clone()
         }
