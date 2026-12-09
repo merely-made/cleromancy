@@ -8,6 +8,7 @@
 use serde::{Deserialize, Serialize};
 
 mod orbs;
+pub mod window;
 pub use orbs::{BUILT_IN_ASPECTS, built_in_rule, major_kind};
 
 pub const ASPECTS_V2_SCHEMA: &str = "cleromancy.aspects/v2";

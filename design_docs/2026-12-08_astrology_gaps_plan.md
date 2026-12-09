@@ -1677,6 +1677,20 @@ Topocentric and Koch can refuse with `UnorderedCusps` (about a third of the
 polar rows tested). The polar fallback now offers every system, not only
 Whole Sign and Equal. Found 2026-12-09.
 
+**F30. Most of P8 landed in P2; the window part is a new record field.** P2
+built the full aspect table, the three combine modes, phase, parallels, the
+panel rows and the exhaustive unit tests. P8 adds aspects over a window as
+`window_aspects` (`aspects_v2/window.rs`, schema
+`cleromancy.window-aspects/v1`) beside `aspects`, rather than widening
+`aspects` into an enum, so exact readings serialize as before. Samples are
+hourly from the window's start plus its end (25 for a 24-hour day); the
+smallest deviation is therefore an upper bound, and the reading says so.
+`nearest_only` applies at each sample. A window reading sealed under P3
+alone would now be refused, because validation recomputes the new field;
+no such record exists outside the tests. A major aspect that holds the
+whole window joins the window's prompts, like a sign that holds throughout.
+Found 2026-12-09.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1

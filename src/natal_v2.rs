@@ -10,6 +10,7 @@ use dramatis::birth::BirthTime;
 use personal_facts::BirthResource;
 use serde::{Deserialize, Serialize};
 
+use crate::aspects_v2::window::{AspectHold, WindowAspectReceipt, window_receipt};
 use crate::aspects_v2::{self, AspectReceiptV2, major_kind};
 use crate::chart::{self, ChartOutcome, ChartPlace, ChartReceipt};
 use crate::chart_settings::ChartSettings;
@@ -40,6 +41,9 @@ pub struct NatalReadingV2 {
     pub chart: ChartReceipt,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aspects: Option<AspectReceiptV2>,
+    /// Aspects over the window an unknown or approximate time allows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_aspects: Option<WindowAspectReceipt>,
     pub prompts: PromptReceipt,
 }
 
@@ -69,6 +73,7 @@ pub struct NatalDraft {
 struct Facts {
     chart: ChartReceipt,
     aspects: Option<AspectReceiptV2>,
+    window_aspects: Option<WindowAspectReceipt>,
     prompts: PromptReceipt,
 }
 
@@ -103,6 +108,7 @@ impl NatalReadingV2 {
             orientation: draft.orientation,
             chart: facts.chart,
             aspects: facts.aspects,
+            window_aspects: facts.window_aspects,
             prompts: facts.prompts,
         };
         value.id = value.identity();
@@ -157,6 +163,7 @@ impl NatalReadingV2 {
         let fresh = self.recompute(stored_label)?;
         if self.chart == fresh.chart
             && self.aspects == fresh.aspects
+            && self.window_aspects == fresh.window_aspects
             && self.prompts == fresh.prompts
         {
             return Ok(());
@@ -168,7 +175,7 @@ impl NatalReadingV2 {
                 "Natal chart differs from its receipt: sealed under tzdb {stored}; this build resolves with tzdb {running} and disagrees"
             ),
             _ if self.chart != fresh.chart => "Natal chart differs from its receipt".into(),
-            _ if self.aspects != fresh.aspects => {
+            _ if self.aspects != fresh.aspects || self.window_aspects != fresh.window_aspects => {
                 "Natal aspects differ from their retained settings and chart".into()
             },
             _ => "Natal prompts differ from their retained edition".into(),
@@ -237,20 +244,33 @@ fn compute(
         )?),
         ChartOutcome::Window(_) | ChartOutcome::Unavailable { .. } => None,
     };
-    let prompts = prompts(&chart, aspects.as_ref());
+    let window_aspects = match &chart.outcome {
+        ChartOutcome::Window(window) => Some(window_receipt(
+            &settings.aspects,
+            chart.digest(),
+            &chart::window::aspect_samples(window, settings)?,
+        )?),
+        ChartOutcome::Exact(_) | ChartOutcome::Unavailable { .. } => None,
+    };
+    let prompts = prompts(&chart, aspects.as_ref(), window_aspects.as_ref());
     Ok(Facts {
         chart,
         aspects,
+        window_aspects,
         prompts,
     })
 }
 
 /// The natal pack's prompts for the chart's bodies and its five major aspects.
-fn prompts(chart: &ChartReceipt, aspects: Option<&AspectReceiptV2>) -> PromptReceipt {
+fn prompts(
+    chart: &ChartReceipt,
+    aspects: Option<&AspectReceiptV2>,
+    window_aspects: Option<&WindowAspectReceipt>,
+) -> PromptReceipt {
     let pack = crate::content::natal_pack();
     let prompts = match &chart.outcome {
         ChartOutcome::Unavailable { .. } => Vec::new(),
-        // Only a sign that holds across the whole window gets a prompt.
+        // Only a sign or aspect that holds across the whole window gets a prompt.
         ChartOutcome::Window(window) => {
             let placements: Vec<AstrologyPlacement> = window
                 .points
@@ -271,7 +291,22 @@ fn prompts(chart: &ChartReceipt, aspects: Option<&AspectReceiptV2>) -> PromptRec
                     })
                 })
                 .collect();
-            pack.prompts_for(&placements, &[])
+            let majors: Vec<AstrologyAspect> = window_aspects
+                .iter()
+                .flat_map(|receipt| &receipt.hits)
+                .filter(|hit| hit.holds == AspectHold::Whole)
+                .filter_map(|hit| {
+                    major_kind(&hit.aspect).map(|kind| AstrologyAspect {
+                        first: hit.first.clone(),
+                        second: hit.second.clone(),
+                        kind,
+                        exact_millidegrees: hit.exact_microdegrees / 1000,
+                        separation_millidegrees: hit.exact_microdegrees / 1000,
+                        orb_millidegrees: hit.greatest_deviation_microdegrees / 1000,
+                    })
+                })
+                .collect();
+            pack.prompts_for(&placements, &majors)
                 .into_iter()
                 .map(|prompt| NatalPrompt {
                     key: prompt.key,

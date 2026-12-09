@@ -305,3 +305,57 @@ fn settings_refuse_unsorted_or_oversized_rows() {
     rules.aspects[0].orb_microdegrees = MAX_ORB_MICRODEGREES + 1;
     assert!(rules.validate().is_err());
 }
+
+#[test]
+fn window_aspects_hold_whole_or_in_part_with_their_range() {
+    use super::window::{AspectHold, window_receipt};
+    let trine = vec![built_in_rule("trine", 4 * DEG).unwrap()];
+    let mut settings = settings(trine);
+    settings.parallels.enabled = true;
+    settings.parallels.orb_microdegrees = DEG;
+    // The Moon runs past an exact trine with Mars and leaves its orb; the
+    // Sun keeps a wide trine with Mars throughout.
+    let sample = |moon: u32| {
+        vec![
+            point("mars", 0, None),
+            point("moon", moon, None),
+            point("sun", 241 * DEG, None),
+        ]
+    };
+    let samples = [117 * DEG, 120 * DEG, 123 * DEG, 125 * DEG].map(sample);
+    let receipt = window_receipt(&settings, "chart".into(), &samples).unwrap();
+    assert_eq!(receipt.samples, 4);
+    let moon = receipt.hits.iter().find(|h| h.second == "moon").unwrap();
+    assert_eq!(moon.holds, AspectHold::Part);
+    assert_eq!(moon.least_deviation_microdegrees, 0);
+    assert_eq!(moon.greatest_deviation_microdegrees, 3 * DEG);
+    let sun = receipt.hits.iter().find(|h| h.second == "sun").unwrap();
+    assert_eq!(sun.holds, AspectHold::Whole);
+    assert_eq!(sun.least_deviation_microdegrees, DEG);
+    assert_eq!(sun.greatest_deviation_microdegrees, DEG);
+    // Pairs in lexical order, every point at zero declination: all parallel.
+    assert_eq!(receipt.parallels.len(), 6);
+    assert!(receipt.parallels.iter().all(|p| p.holds == AspectHold::Whole));
+    assert!(window_receipt(&settings, "chart".into(), &[]).is_err());
+}
+
+#[test]
+fn window_aspects_follow_nearest_only_at_each_sample() {
+    use super::window::{AspectHold, window_receipt};
+    let mut settings = settings(vec![
+        built_in_rule("sextile", 10 * DEG).unwrap(),
+        built_in_rule("quintile", 10 * DEG).unwrap(),
+    ]);
+    settings.nearest_only = true;
+    let samples = [62 * DEG, 70 * DEG].map(|b| vec![point("a", 0, None), point("b", b, None)]);
+    let receipt = window_receipt(&settings, "chart".into(), &samples).unwrap();
+    let ids: Vec<_> = receipt
+        .hits
+        .iter()
+        .map(|h| (h.aspect.as_str(), h.holds))
+        .collect();
+    assert_eq!(
+        ids,
+        [("sextile", AspectHold::Part), ("quintile", AspectHold::Part)]
+    );
+}

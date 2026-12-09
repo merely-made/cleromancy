@@ -118,9 +118,38 @@ fn daylight_saving_days_run_twenty_three_and_twenty_five_hours() {
     for (date, hours) in [((2024, 3, 10), 23), ((2024, 11, 3), 25), ((2024, 6, 1), 24)] {
         let reading = unknown_in(date, "America/New_York");
         let chart = window(&reading);
-        assert_eq!(chart.window.duration_milliseconds(), hours * HOUR, "{date:?}");
+        assert_eq!(
+            chart.window.duration_milliseconds(),
+            hours * HOUR,
+            "{date:?}"
+        );
+        // Hourly from the start, plus the end.
+        let aspects = reading.window_aspects.as_ref().unwrap();
+        assert_eq!(i64::from(aspects.samples), hours + 1, "{date:?}");
         reopen(&reading);
     }
+}
+
+/// Over a day the Moon moves about 13 degrees, so its aspects can hold for
+/// part of the window; the slow outer pairs hold throughout or not at all.
+#[test]
+fn window_aspects_hold_throughout_or_in_part() {
+    use cleromancy::aspects_v2::window::AspectHold;
+    let reading = unknown_in((2024, 6, 1), "America/New_York");
+    let aspects = reading.window_aspects.as_ref().unwrap();
+    assert!(aspects.hits.iter().any(|h| h.holds == AspectHold::Whole));
+    for hit in &aspects.hits {
+        assert!(hit.least_deviation_microdegrees <= hit.greatest_deviation_microdegrees);
+        assert!(hit.greatest_deviation_microdegrees <= hit.allowed_microdegrees);
+        let outer = ["jupiter", "saturn", "uranus", "neptune", "pluto"];
+        if outer.contains(&hit.first.as_str()) && outer.contains(&hit.second.as_str()) {
+            assert_eq!(hit.holds, AspectHold::Whole, "{hit:?}");
+        }
+    }
+    let mut forged = serde_json::to_value(&reading).unwrap();
+    forged["window_aspects"]["hits"][0]["greatest_deviation_microdegrees"] = serde_json::json!(0);
+    let forged: NatalReadingV2 = serde_json::from_value(forged).unwrap();
+    assert!(forged.validate().is_err());
 }
 
 #[test]
@@ -161,7 +190,12 @@ fn an_approximate_time_reads_its_window_and_the_stated_time_only_when_asked() {
         second: 0,
         uncertainty_seconds: 7_200,
     };
-    let facts = birth((2000, 6, 15), approximate, "America/New_York", Some(NEW_YORK));
+    let facts = birth(
+        (2000, 6, 15),
+        approximate,
+        "America/New_York",
+        Some(NEW_YORK),
+    );
     let window_only = seal(
         facts.clone(),
         ZONE_FROM_1970,

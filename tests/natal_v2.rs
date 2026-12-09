@@ -82,6 +82,76 @@ fn every_first_edition_chart_matches_within_rounding() {
     assert_eq!(charts, 19);
 }
 
+/// With the first-edition preset, v2 aspects are v1's: the same pairs and
+/// kinds, deviations within the rounding of the two editions' longitudes
+/// (v1 separations come from millidegree longitudes, so 1 millidegree), and
+/// any pair found by one edition only lies within that of its orb edge.
+#[test]
+fn first_edition_aspects_match_within_rounding() {
+    use cleromancy::aspects_v2::major_kind;
+    use cleromancy::natal_aspects::{AspectRules, derive};
+    let (mut compared, mut at_edge) = (0, 0);
+    for v1 in stored() {
+        let NatalOutcome::Calculated { chart, .. } = &v1.outcome else {
+            continue;
+        };
+        let v2 = seal_as(
+            &v1.persona,
+            v1.birth.clone(),
+            ZONE_FROM_1970,
+            v1.fold,
+            first_edition_match(),
+        )
+        .unwrap();
+        let key = |a: &str, b: &str, kind| {
+            let (a, b) = if a < b { (a, b) } else { (b, a) };
+            (a.to_string(), b.to_string(), kind)
+        };
+        let old: Vec<_> = derive(chart, AspectRules::default())
+            .unwrap()
+            .into_iter()
+            .map(|hit| (key(&hit.first, &hit.second, hit.kind), hit))
+            .collect();
+        let new: Vec<_> = v2
+            .aspects
+            .as_ref()
+            .unwrap()
+            .hits
+            .iter()
+            .map(|hit| {
+                let kind = major_kind(&hit.aspect).expect("a major aspect");
+                (key(&hit.first, &hit.second, kind), hit)
+            })
+            .collect();
+        for (k, hit) in &new {
+            match old.iter().find(|(o, _)| o == k) {
+                Some((_, before)) => {
+                    let gap = i64::from(hit.deviation_microdegrees)
+                        - 1000 * i64::from(before.orb_millidegrees);
+                    assert!(gap.abs() <= 1000, "{k:?}: {gap} µdeg");
+                    compared += 1;
+                },
+                None => {
+                    assert!(
+                        hit.allowed_microdegrees - hit.deviation_microdegrees <= 1000,
+                        "{k:?}"
+                    );
+                    at_edge += 1;
+                },
+            }
+        }
+        for (k, before) in &old {
+            if !new.iter().any(|(n, _)| n == k) {
+                let allowed = AspectRules::default().orb_millidegrees(k.2);
+                assert!(allowed - before.orb_millidegrees <= 1, "{k:?}");
+                at_edge += 1;
+            }
+        }
+    }
+    assert!(compared > 50, "{compared}");
+    println!("{compared} aspects agree; {at_edge} at an orb edge");
+}
+
 #[test]
 fn a_1930_birth_seals_under_each_basis_and_refuses_a_changed_offset_or_note() {
     let new_york = || {

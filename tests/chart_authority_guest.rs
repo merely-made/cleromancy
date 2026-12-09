@@ -21,11 +21,11 @@ mod common {
 mod divination_route;
 use divination_route::*;
 
+use cleromancy::chart::ChartOutcome;
 use cleromancy::chart_settings::{SavedChartSettings, modern_western};
 use cleromancy::civil_time::{
     CIVIL_TIME_BASIS_FACET, CivilTimeBasis, OffsetSource, RememberedBasis,
 };
-use cleromancy::chart::ChartOutcome;
 use cleromancy::natal::FoldChoice;
 use cleromancy::natal_v2::{NATAL_V2_FACET, NatalDraft, NatalReadingV2};
 use kernel::graph::{CapturedDelta, Graph};
@@ -96,6 +96,60 @@ fn forge(mut value: serde_json::Value) -> NatalReadingV2 {
     serde_json::from_value(value).unwrap()
 }
 
+/// The edits that store a record at its own node.
+fn stored_at_its_address(record: &NatalReadingV2) -> Vec<CapturedDelta> {
+    let url = record.address();
+    let node_id = Graph::node_namespace_id(&url).to_string();
+    vec![
+        CapturedDelta::ReplayAddNodeWithIdIfMissing {
+            id: node_id.clone(),
+            url,
+            position: [0.0, 0.0],
+        },
+        CapturedDelta::ReplaySetNodeFacetById {
+            node_id,
+            facet: NATAL_V2_FACET.into(),
+            value_json: serde_json::to_string(record).unwrap(),
+        },
+    ]
+}
+
+/// The record carrying one forged fact.
+fn faulty(fault: &str, record: &NatalReadingV2, window: &NatalReadingV2) -> serde_json::Value {
+    let mut value = serde_json::to_value(if fault.starts_with("window") {
+        window
+    } else {
+        record
+    })
+    .unwrap();
+    match fault {
+        "offset" => value["time_basis"]["offset_seconds"] = json!(-18_000),
+        "longitude" => {
+            let longitude = &mut value["chart"]["outcome"]["points"][0]["longitude_microdegrees"];
+            *longitude = json!(longitude.as_u64().unwrap() + 1);
+        },
+        "aspect" => value["aspects"]["hits"][0]["deviation_microdegrees"] = json!(0),
+        "phase" => {
+            let phase = &mut value["aspects"]["hits"][0]["phase"];
+            *phase = json!(if phase == "applying" {
+                "separating"
+            } else {
+                "applying"
+            });
+        },
+        "window-aspect" => {
+            let holds = &mut value["window_aspects"]["hits"][0]["holds"];
+            *holds = json!(if holds == "whole" { "part" } else { "whole" });
+        },
+        _ => {
+            let longitude =
+                &mut value["chart"]["outcome"]["points"][0]["at_end"]["longitude_microdegrees"];
+            *longitude = json!(longitude.as_u64().unwrap() + 1);
+        },
+    }
+    value
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     let fixture = fixture().await;
@@ -162,48 +216,20 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
         vec![reflection]
     );
 
-    for fault in ["offset", "longitude", "aspect", "window"] {
-        let mut value = serde_json::to_value(if fault == "window" {
-            &window
-        } else {
-            &record
-        })
-        .unwrap();
-        match fault {
-            "offset" => value["time_basis"]["offset_seconds"] = json!(-18_000),
-            "longitude" => {
-                let longitude =
-                    &mut value["chart"]["outcome"]["points"][0]["longitude_microdegrees"];
-                *longitude = json!(longitude.as_u64().unwrap() + 1);
-            },
-            "aspect" => value["aspects"]["hits"][0]["deviation_microdegrees"] = json!(0),
-            _ => {
-                let longitude =
-                    &mut value["chart"]["outcome"]["points"][0]["at_end"]["longitude_microdegrees"];
-                *longitude = json!(longitude.as_u64().unwrap() + 1);
-            },
-        }
-        let bad = forge(value);
+    assert!(!window.window_aspects.as_ref().unwrap().hits.is_empty());
+    for fault in [
+        "offset",
+        "longitude",
+        "aspect",
+        "phase",
+        "window",
+        "window-aspect",
+    ] {
+        let bad = forge(faulty(fault, &record, &window));
         let refusal = bad.validate().unwrap_err();
-        let url = bad.address();
-        let node_id = Graph::node_namespace_id(&url).to_string();
         let before = graph(&mut other);
         let result = other
-            .invoke(apply(
-                &before,
-                vec![
-                    CapturedDelta::ReplayAddNodeWithIdIfMissing {
-                        id: node_id.clone(),
-                        url,
-                        position: [0.0, 0.0],
-                    },
-                    CapturedDelta::ReplaySetNodeFacetById {
-                        node_id,
-                        facet: NATAL_V2_FACET.into(),
-                        value_json: serde_json::to_string(&bad).unwrap(),
-                    },
-                ],
-            ))
+            .invoke(apply(&before, stored_at_its_address(&bad)))
             .unwrap();
         assert!(
             matches!(&result, IntentResult::Rejected { reason } if reason.contains(&refusal)),

@@ -22,6 +22,8 @@ use super::{
     ExactChart, HouseReceiptV2, OmittedPoint, PointPosition, TimeScaleReceipt, ZodiacReceipt,
 };
 use crate::ZodiacSign;
+use crate::aspects_v2::AspectPoint;
+use crate::aspects_v2::window::WINDOW_SAMPLE_SECONDS;
 use crate::chart_settings::{BODY_POINTS, ChartSettings};
 use crate::civil_time::ResolvedInstant;
 use crate::civil_time::window::TimeWindow;
@@ -119,8 +121,10 @@ impl Angles {
 
 /// The bodies over a window that lies in the charted range.
 pub(super) fn build(window: &TimeWindow, settings: &ChartSettings) -> Result<WindowChart, String> {
-    let start = timescale::scales_at(window.start.unix_milliseconds, None).map_err(|e| e.to_string())?;
-    let end = timescale::scales_at(window.end.unix_milliseconds, None).map_err(|e| e.to_string())?;
+    let start =
+        timescale::scales_at(window.start.unix_milliseconds, None).map_err(|e| e.to_string())?;
+    let end =
+        timescale::scales_at(window.end.unix_milliseconds, None).map_err(|e| e.to_string())?;
     let (mut at_start, mut omitted) = super::bodies(start.tt(), &settings.points.bodies);
     let (mut at_end, mut omitted_end) = super::bodies(end.tt(), &settings.points.bodies);
     for (tt, positions, missed) in [
@@ -211,7 +215,11 @@ fn lunar_station(
     let mut day = start.day();
     loop {
         let at = JulianDate::from_julian_day(day.min(end.day())).map_err(|e| format!("{e:?}"))?;
-        signs.push(super::points::speed(point, at).map_err(|e| e.to_string())?.signum());
+        signs.push(
+            super::points::speed(point, at)
+                .map_err(|e| e.to_string())?
+                .signum(),
+        );
         if day >= end.day() {
             break;
         }
@@ -239,9 +247,13 @@ where
     S: LongitudeSource,
     S::Error: std::fmt::Display,
 {
-    let search = SearchWindow::new(start, end, STEP_DAYS, TOLERANCE_DAYS).map_err(|e| e.to_string())?;
+    let search =
+        SearchWindow::new(start, end, STEP_DAYS, TOLERANCE_DAYS).map_err(|e| e.to_string())?;
     let degrees = |epoch| -> Result<f64, String> {
-        Ok(source.longitude(epoch).map_err(|e| e.to_string())?.degrees())
+        Ok(source
+            .longitude(epoch)
+            .map_err(|e| e.to_string())?
+            .degrees())
     };
     let mut boundaries = Vec::new();
     let mut left = start;
@@ -272,8 +284,10 @@ where
     let zero = FixedLongitude::new(Longitude::from_degrees(0.0).map_err(|e| format!("{e:?}"))?);
     let mut changes = Vec::new();
     for index in boundaries {
-        let offset = Angle::from_degrees(f64::from(index) * SIGN_DEGREES).map_err(|e| format!("{e:?}"))?;
-        let crossings = longitude_crossings(source, &zero, offset, search).map_err(|e| e.to_string())?;
+        let offset =
+            Angle::from_degrees(f64::from(index) * SIGN_DEGREES).map_err(|e| format!("{e:?}"))?;
+        let crossings =
+            longitude_crossings(source, &zero, offset, search).map_err(|e| e.to_string())?;
         for crossing in crossings {
             let (below, above) = (sign((index + 11) % 12), sign(index));
             let (from, to) = match crossing.direction() {
@@ -283,7 +297,12 @@ where
             changes.push(SignChange {
                 from,
                 to,
-                earliest_unix_milliseconds: unix_at(crossing.interval().start(), start, window, false)?,
+                earliest_unix_milliseconds: unix_at(
+                    crossing.interval().start(),
+                    start,
+                    window,
+                    false,
+                )?,
                 latest_unix_milliseconds: unix_at(crossing.interval().end(), start, window, true)?,
             });
         }
@@ -299,8 +318,13 @@ fn station_inside(
     if matches!(body, ApparentBody::Sun | ApparentBody::Moon) {
         return Ok(false);
     }
-    let window = SearchWindow::new(start, end, STATION_STEP_DAYS.min(end.day() - start.day()), TOLERANCE_DAYS)
-        .map_err(|e| e.to_string())?;
+    let window = SearchWindow::new(
+        start,
+        end,
+        STATION_STEP_DAYS.min(end.day() - start.day()),
+        TOLERANCE_DAYS,
+    )
+    .map_err(|e| e.to_string())?;
     let search = StationSearch::new(window, STATION_SPAN_DAYS).map_err(|e| e.to_string())?;
     ecliptic_longitude_stations(&ANALYTICAL_EPHEMERIS, body, search)
         .map(|stations| !stations.is_empty())
@@ -332,7 +356,8 @@ pub(super) fn angles_at(
     place: Option<super::ChartPlace>,
     settings: &ChartSettings,
 ) -> Result<Option<Angles>, String> {
-    let scales = timescale::scales_at(instant.unix_milliseconds, None).map_err(|e| e.to_string())?;
+    let scales =
+        timescale::scales_at(instant.unix_milliseconds, None).map_err(|e| e.to_string())?;
     let houses = super::houses::calculate(
         &settings.houses,
         place,
@@ -343,4 +368,47 @@ pub(super) fn angles_at(
         super::ut1_basis(&scales, None),
     )?;
     Ok(Angles::of(&houses))
+}
+
+/// The chart's points at each hourly sample from the window's start and at
+/// its end, for aspects over the window. Speeds are left out: no phase is
+/// given over a window.
+///
+/// # Errors
+///
+/// An instant outside the time scale's range.
+pub fn aspect_samples(
+    chart: &WindowChart,
+    settings: &ChartSettings,
+) -> Result<Vec<Vec<AspectPoint>>, String> {
+    let (start, end) = (
+        chart.window.start.unix_milliseconds,
+        chart.window.end.unix_milliseconds,
+    );
+    let step = i64::from(WINDOW_SAMPLE_SECONDS) * 1000;
+    let mut instants: Vec<i64> = (0..)
+        .map(|k| start + k * step)
+        .take_while(|instant| *instant < end)
+        .collect();
+    instants.push(end);
+    instants
+        .into_iter()
+        .map(|instant| {
+            let tt = timescale::scales_at(instant, None)
+                .map_err(|e| e.to_string())?
+                .tt();
+            let (mut positions, _) = super::bodies(tt, &settings.points.bodies);
+            positions.extend(super::points::lunar(tt, &settings.points).0);
+            Ok(positions
+                .into_iter()
+                .filter(|position| chart.points.iter().any(|p| p.id == position.id))
+                .map(|position| AspectPoint {
+                    id: position.id,
+                    longitude_microdegrees: position.longitude_microdegrees,
+                    declination_microdegrees: position.declination_microdegrees,
+                    speed_microdegrees_per_day: None,
+                })
+                .collect())
+        })
+        .collect()
 }
