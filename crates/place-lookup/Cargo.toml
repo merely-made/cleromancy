@@ -1,0 +1,20 @@
+[package]
+name = "place-lookup"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+license = "MIT OR Apache-2.0"
+description = "Offline search over populated places: name, region, country, coordinates and time zone"
+repository = "https://github.com/merely-made/cleromancy"
+# The embedded index is GeoNames data under CC BY 4.0; see data/NOTICE.md.
+publish = false
+
+[workspace]
+resolver = "2"
+
+[dependencies]
+icu_normalizer = "2"
+icu_properties = "2"
+miniz_oxide = "0.8"
+postcard = { version = "1", default-features = false, features = ["alloc"] }
+serde = { version = "1", features = ["derive"] }

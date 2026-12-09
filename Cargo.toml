@@ -98,6 +98,9 @@ uuid = { version = "1", features = ["serde"], optional = true }
 turquet = { path = "crates/turquet", version = ">=0.18.0" }
 cleromancy-sky = { path = "crates/cleromancy-sky", optional = true }
 cleromancy-draw = { path = "crates/cleromancy-draw" }
+# Offline birthplace search (GeoNames, CC BY 4.0); the UI's only, so the
+# portable core and the authority guest never link it.
+place-lookup = { path = "crates/place-lookup" }
 
 [[bin]]
 name = "a4_sync_receipt"

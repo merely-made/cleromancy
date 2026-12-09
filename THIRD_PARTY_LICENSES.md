@@ -20,6 +20,17 @@ NASA/JPL Horizons state vectors fetched 2026-12-09 (solutions JPL#171, #48,
 asks for credit: positions of these bodies come from NASA/JPL Horizons.
 Turquet's PROVENANCE.md records the fetch and the fit.
 
+## GeoNames
+
+The place search in `crates/place-lookup` embeds an index built from the
+GeoNames `cities5000`, `admin1CodesASCII` and `countryInfo` dump files,
+fetched 2026-12-09 from <https://download.geonames.org/export/dump/>.
+GeoNames data is licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); attribution:
+GeoNames, <https://www.geonames.org/>. The index keeps a subset of columns
+and folds the search keys; `crates/place-lookup/data/NOTICE.md` records the
+changes and how to rebuild it.
+
 ## turquet 0.17.0 (`sky-timeline`, `analytic-ephemeris`)
 
 - License: MIT

@@ -6,7 +6,7 @@
 
 mod compare;
 mod compare_list;
-mod natal;
+pub(in crate::ui) mod natal;
 mod natal_v2;
 mod progressions;
 mod returns;

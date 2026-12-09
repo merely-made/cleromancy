@@ -238,13 +238,14 @@ pub(in crate::ui::view::chart) fn reading_view(
         )),
         p(reading.question.clone()),
         p(format!(
-            "Birth date {}-{:02}-{:02}; civil time {}; timezone {}; source {}. Second edition.",
+            "Birth date {}-{:02}-{:02}; civil time {}; timezone {}; source {}.{} Second edition.",
             f.date.year,
             f.date.month,
             f.date.day,
             time_label(&f.time),
             f.timezone.as_deref().unwrap_or("unspecified"),
-            f.source.label
+            f.source.label,
+            super::super::natal::place_search::place_sentence(f)
         )),
     ];
     match &reading.chart.outcome {

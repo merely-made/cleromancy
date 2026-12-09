@@ -1990,6 +1990,37 @@ Sources: <https://www.cosmos.esa.int/web/hipparcos/catalogues>,
   (`crates/turquet/tests/stars.rs`). Open: the catalogue (F36), the
   Cleromancy side, and the published-places gate, whose reference values
   are not yet approved for download.
+- 2026-12-09, P9 part two landed: `src/chart/stars.rs` holds
+  `cleromancy.stars/v1`. `StarSettings` is off by default with a 1 degree
+  orb (at most 10); its traditional set is the fifteen Behenian stars and
+  Fomalhaut by IAU name. A receipt carries each chosen star's apparent
+  ecliptic place (sidereal when a chart's ayanamsa is given, with the
+  tropical longitude kept), latitude and declination, and every contact
+  with a chart point within the orb as a signed deviation wrapped to
+  (-180, 180] degrees (`src/chart/stars_tests.rs`). Not yet in
+  `ChartSettings` or the reading; that waits on the catalogue (D11).
+- 2026-12-09, P14 landed. `crates/place-lookup` is a standalone workspace
+  with no Cleromancy, Mere or Dramatis dependency. It embeds the 70,204
+  GeoNames places of 5,000 people or more (dump of 2026-12-09, CC BY 4.0;
+  `data/NOTICE.md`, `THIRD_PARTY_LICENSES.md`) as Postcard behind a
+  version header, deflated, with 552,994 front-coded keys: each folded
+  name, ASCII name, alternate name and word inside a name. 4,629,506 bytes
+  committed (the plan guessed 3 MB). Ranking is exact before prefix, whole
+  name before a word inside one, then population, then source order. In a
+  release build the index loads in 76 ms and a keystroke's search takes
+  0.2 ms. London, Tokyo, Nairobi, Sao Paulo, Chicago and Sydney come first
+  with the source's coordinates; Suva, Anadyr and Apia across the date
+  line; 東京, Москва and munchen through alternate names; "Portland, Maine"
+  and "London, CA" narrow by region and country (`tests/search.rs`). The
+  birth form's search fills label, coordinates and zone, each editable; the
+  saved precision reads "City centre from GeoNames <id>, dump of <date>"
+  while the filled coordinates stand, and the second-edition facts line
+  credits GeoNames; every zone the index gives parses under the embedded
+  tzdb, and an unknown one would be shown and left for the person
+  (`src/ui/native/place_search_dom_tests.rs`). The authority guest does
+  not link the crate (`cargo tree` finds no `place-lookup` there). The dev
+  binary grew by 4,830,208 bytes (199,510,528 against 194,680,320 with the
+  search stubbed out). Open: the headed capture.
 
 ## 8. Decisions
 
@@ -2039,6 +2070,37 @@ words yet.
   memory ceiling, approving their Horizons downloads (about 400 KB each).
   Outcome: refines.
   Links: area bodies · plans P5 · summary Chiron and four main-belt bodies from Horizons fits; the four off by default
+- **astrology_gaps D9.** D4's sub-question, how Raman and Krishnamurti are
+  defined, put as "A. Each keeps its author's linear rule; Lahiri and
+  Fagan-Bradley are carried by IAU 2006 precession; KP marked unchecked
+  against his own table", answered A (2026-12-09). Raman is
+  (year - 397) x 50 1/3 arcseconds from his *Manual of Hindu Astrology*;
+  Krishnamurti is zero in 291 at Newcomb's 50.2388 arcseconds a year, and
+  his receipt says the KP Reader table was not checked. Outcome: refines.
+  Links: area zodiac · plans P7 · summary Raman and KP by their authors' linear rules; Lahiri and Fagan-Bradley by IAU 2006
+- **astrology_gaps D10.** D4's second sub-question, Lahiri's value, put as
+  "A. The 1955 Calendar Reform Committee report's 23 degrees 15 minutes 00
+  seconds on 21 March 1956 at 0h TT, cited to the report", answered A
+  (2026-12-09), over the Indian Astronomical Ephemeris's 23 15 00.658 (a
+  0.0002 degree difference). Outcome: refines.
+  Links: area zodiac · plans P7 · summary Lahiri anchored at 23 15 00 on 1956-03-21 0h TT from the 1955 report
+- **astrology_gaps D11.** F36's question, which catalogue replaces
+  Hipparcos, put as "A. The Yale Bright Star Catalogue, 5th revised edition
+  (VizieR V/50), about 400 KB, approving that download", answered "a is
+  fine" (2026-12-09). Outcome: contradicts D5's Hipparcos source; D5's
+  magnitude cut and IAU names stand.
+  Links: area stars · plans P9 · summary fixed stars from the Yale Bright Star Catalogue (V/50) with IAU names
+- **astrology_gaps D12.** P5's defaults, put as "Chiron on in Modern
+  western and off in First edition match and Traditional, the four
+  asteroids off everywhere; keep that, or Chiron off by default too?",
+  answered "I'll accept the recommendations for the open questions"
+  (2026-12-09): kept as built. Outcome: applies D8.
+  Links: area bodies · plans P5 · summary Chiron on in Modern western only; Ceres, Pallas, Juno, Vesta off everywhere
+- **astrology_gaps D13.** D7's Graphshell change, put as "merge
+  `checker-budget` (67fc8e08) into Graphshell main and push?", answered in
+  the same message (2026-12-09). Mere's domain contract still states the
+  fixed 2e10 budget; that line is Mere's to change. Outcome: applies D7.
+  Links: area checker · plans P11 · summary per-domain fuel budget merged into Graphshell main
 
 ### Round 1: blocks P0, P1, P2
 

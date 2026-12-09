@@ -477,6 +477,7 @@ fn consultation_text_slot(
         "cleromancy-natal-time" => field!(natal.time),
         "cleromancy-natal-zone" => field!(natal.zone),
         "cleromancy-natal-place" => field!(natal.place),
+        "cleromancy-natal-place-search" => field!(natal.place_search),
         "cleromancy-natal-latitude" => field!(natal.latitude),
         "cleromancy-natal-longitude" => field!(natal.longitude),
         "cleromancy-natal-source" => field!(natal.source),
@@ -539,6 +540,8 @@ mod focused_text_tests;
 mod compare_dom_tests;
 #[cfg(test)]
 mod natal_v2_form_tests;
+#[cfg(test)]
+mod place_search_dom_tests;
 #[cfg(test)]
 mod return_dom_tests;
 #[cfg(test)]

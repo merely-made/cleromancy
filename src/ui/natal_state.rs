@@ -18,6 +18,15 @@ pub(super) enum BasisChoice {
     LocalMeanTime,
 }
 
+/// A place chosen from the place search, kept so the saved precision can
+/// name it while its coordinates stand as filled.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct PickedPlace {
+    pub(super) source_id: u32,
+    pub(super) latitude: String,
+    pub(super) longitude: String,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct NatalState {
     pub(super) birth_notice: String,
@@ -32,6 +41,8 @@ pub(super) struct NatalState {
     pub(super) time: TextInput,
     pub(super) zone: TextInput,
     pub(super) place: TextInput,
+    pub(super) place_search: TextInput,
+    pub(super) picked_place: Option<PickedPlace>,
     pub(super) latitude: TextInput,
     pub(super) longitude: TextInput,
     pub(super) source: TextInput,
@@ -63,6 +74,8 @@ impl NatalState {
             time: TextInput::default(),
             zone: TextInput::default(),
             place: TextInput::default(),
+            place_search: TextInput::default(),
+            picked_place: None,
             latitude: TextInput::default(),
             longitude: TextInput::default(),
             source: TextInput::default(),

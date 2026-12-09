@@ -70,6 +70,7 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
             time,
             "time"
         );
+        views.extend(super::place_search::views(ui));
         input!(
             "IANA timezone (for example America/New_York)",
             zone,

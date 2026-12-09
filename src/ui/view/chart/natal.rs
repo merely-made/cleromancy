@@ -86,7 +86,7 @@ fn draft(ui: &ConsultationUi) -> Result<dramatis::birth::BirthFacts, String> {
             label: ui.natal.place.text().to_string(),
             latitude_microdegrees: lat,
             longitude_microdegrees: lon,
-            precision: "User supplied; coordinate rounding to microdegrees".into(),
+            precision: place_search::precision(ui),
         })
     };
     let facts = dramatis::birth::BirthFacts {
@@ -215,6 +215,7 @@ fn aspect_rules(ui: &ConsultationUi) -> Result<crate::natal_aspects::AspectRules
 #[cfg(test)]
 mod aspect_input_tests;
 
+pub(in crate::ui) mod place_search;
 mod region;
 
 pub(super) use region::region;
