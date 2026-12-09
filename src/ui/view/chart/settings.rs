@@ -334,6 +334,22 @@ fn editor(ui: &ConsultationUi) -> Vec<ConsultationView> {
             text(ui, "Parallel orb (degrees)", SettingsText::ParallelOrb),
         ],
     ));
+    views.push(row(
+        "settings-row",
+        "Approximate birth time",
+        crate::chart_settings::ApproximateTime::ALL
+            .into_iter()
+            .enumerate()
+            .map(|(index, choice_value)| {
+                choice(
+                    choice_value.label().into(),
+                    format!("chart-settings-approximate-{index}"),
+                    state.approximate_time == choice_value,
+                    move |ui| ui.chart_settings.approximate_time = choice_value,
+                )
+            })
+            .collect(),
+    ));
     views.push(Box::new(
         button("Save as a profile", |ui: &mut ConsultationUi, _| {
             match ui.chart_settings.to_settings() {

@@ -21,6 +21,7 @@ use crate::natal_cap::{MotionClass, OrientationSnapshot};
 
 mod houses;
 mod observed;
+pub mod window;
 pub use houses::{HOUSE_MEMBERSHIP, HouseReceiptV2, house_of};
 
 pub const CHART_SCHEMA: &str = "cleromancy.chart/v1";
@@ -47,6 +48,9 @@ pub struct ChartReceipt {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ChartOutcome {
     Exact(ExactChart),
+    /// An unknown or approximate birth time: the span it allows, never an
+    /// instant chosen inside it.
+    Window(window::WindowChart),
     Unavailable { reason: String },
 }
 
@@ -155,6 +159,26 @@ impl ChartReceipt {
     pub fn digest(&self) -> String {
         crate::context::canonical_digest(self)
     }
+
+    pub fn unavailable(reason: String) -> Self {
+        Self {
+            schema: CHART_SCHEMA.into(),
+            method: CHART_METHOD.into(),
+            supplier: SUPPLIER.into(),
+            outcome: ChartOutcome::Unavailable { reason },
+        }
+    }
+}
+
+impl ChartOutcome {
+    /// The zone database label the chart's instants were resolved under.
+    pub fn tzdb(&self) -> Option<&str> {
+        match self {
+            Self::Exact(exact) => exact.instant.tzdb(),
+            Self::Window(window) => window.window.start.tzdb(),
+            Self::Unavailable { .. } => None,
+        }
+    }
 }
 
 /// A longitude in `0..360_000_000` microdegrees.
@@ -262,15 +286,68 @@ fn build(
             ut1_basis: basis,
             polar_motion: observed.as_ref().map(|o| o.polar_motion),
         },
-        zodiac: ZodiacReceipt {
-            zodiac: settings.zodiac.clone(),
-            ayanamsa_microdegrees: None,
-            nutation_in_longitude_microdegrees: None,
-            model: TROPICAL_MODEL.into(),
-        },
+        zodiac: tropical(settings),
         points,
         omitted,
         houses,
+    })
+}
+
+fn tropical(settings: &ChartSettings) -> ZodiacReceipt {
+    ZodiacReceipt {
+        zodiac: settings.zodiac.clone(),
+        ayanamsa_microdegrees: None,
+        nutation_in_longitude_microdegrees: None,
+        model: TROPICAL_MODEL.into(),
+    }
+}
+
+/// A chart over the window an inexact birth time allows. A window not wholly
+/// inside 1885 to 2098 is an `Unavailable` outcome. With the stated-time
+/// setting, an approximate birth also gets a chart at its stated time and
+/// the angles at both ends.
+///
+/// # Errors
+///
+/// Invalid settings, or an engine refusal inside the range.
+pub fn windowed(
+    window: &crate::civil_time::window::TimeWindow,
+    stated: Option<&ResolvedInstant>,
+    place: Option<ChartPlace>,
+    settings: &ChartSettings,
+) -> Result<ChartReceipt, String> {
+    settings.validate()?;
+    let outcome = if window.in_chart_range() {
+        let mut chart = window::build(window, settings)?;
+        if let (
+            Some(instant),
+            crate::civil_time::window::WindowBasis::Approximate {
+                uncertainty_seconds,
+            },
+            crate::chart_settings::ApproximateTime::StatedTimeWithWindow,
+        ) = (stated, &window.basis, settings.approximate_time)
+        {
+            chart.stated = Some(Box::new(window::StatedTime {
+                uncertainty_seconds: *uncertainty_seconds,
+                chart: build(instant, place, settings, None)?,
+                angles_at_start: window::angles_at(&window.start, place, settings)?,
+                angles_at_end: window::angles_at(&window.end, place, settings)?,
+            }));
+        }
+        ChartOutcome::Window(chart)
+    } else {
+        ChartOutcome::Unavailable {
+            reason: format!(
+                "The window {} to {} is not wholly inside the charted range, 1885-01-01 to 2098-12-31 UTC. No chart was invented.",
+                window.start.utc, window.end.utc
+            ),
+        }
+    };
+    Ok(ChartReceipt {
+        schema: CHART_SCHEMA.into(),
+        method: CHART_METHOD.into(),
+        supplier: SUPPLIER.into(),
+        outcome,
     })
 }
 

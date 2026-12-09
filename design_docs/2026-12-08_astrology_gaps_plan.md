@@ -1607,7 +1607,7 @@ for a body a later settings choice adds. `TimeScaleReceipt` records TT − UT
 and UT1 − UTC in microseconds. `HouseReceiptV2.model` and the record's
 `aspects` are options: a chart with no house system or no birthplace has no
 house model, and a chart whose outcome is not exact has no aspect receipt. An unknown or
-approximate birth time is refused in v2 until P3.
+approximate birth time was refused in v2 until P3 (F26).
 
 **F25. The form keeps both editions.** The Chart surface shows the chart
 settings panel, then the civil time group and "Create natal reading" (v2),
@@ -1616,6 +1616,29 @@ its button, so a v1 reading can still be made and compared. History lists
 both editions in one list, newest first, and the reflection block is shared,
 keeping v1's data keys. A refused seal reports as an error and leaves the
 shared birth facts open. Found 2026-12-08.
+
+**F26. Windows as built in P3.** A local midnight in a gap moves to the
+first valid minute, scanning up to two days, so a date a zone skipped whole
+(Pacific/Apia 2011-12-30) starts where the next date does and is
+`Unavailable`, while 2011-12-29 ends at 2011-12-31 00:00 local and still
+runs 24 hours. The no-zone window's ends carry a fourth provenance,
+`AnyZone`, at UTC+14 and UTC-12; the same widening applies when the basis is
+local mean time and no longitude is recorded. Sign changes are found by
+hourly samples of each body, then `longitude_crossings` on each boundary the
+samples pass, one second tolerance; the TT interval converts to Unix
+milliseconds by one correction through `timescale`, rounded outward. Stations
+use six-hour samples and a one-hour speed span, skipping Sun and Moon.
+Observed Earth orientation needs a known time and is refused otherwise.
+Prompts name a body only when one sign holds across the window, and mark it
+retrograde only when its motion is the same at both ends with no station
+inside. `approximate_time` is left out of the settings record at its default,
+so the P2 settings digests are unchanged; `Zodiac::Tropical {}` and
+`PolarFallback::Refuse {}` became empty struct variants, which serialize to
+the same bytes and refuse a stray field. Unoptimised, a window reading took
+about 10 s in a debug build, nearly all of it the IAU 2000A nutation series
+in `sofars`; `[profile.dev.package]` now optimises `turquet`, `sofars` and
+`hifitime`, bringing it to about 0.15 s with the same floating-point
+results. Found 2026-12-09.
 
 ## 7. Progress
 
@@ -1658,6 +1681,20 @@ shared birth facts open. Found 2026-12-08.
   (F21), the 1930 bases and the range edges (F24). `scenarios/natal-v2-create.scn`
   is written and parses; its headed run waits on a store that is not Mark's
   live resident, since the app attaches to the running Djinn by default.
+- 2026-12-09, P3 landed. `civil_time/window.rs` resolves an unknown or
+  approximate time to its window and `chart/window.rs` reads the bodies over
+  it (`ChartOutcome::Window`, F26); `ApproximateTime` is a setting with a
+  choice in the panel. `tests/natal_window.rs` covers four consecutive days
+  with each Moon change checked against the ephemeris at both interval ends,
+  23-, 24- and 25-hour New York days, the 50-hour no-zone day and its 1885
+  edge, both approximate-time settings, Samoa's skipped date and a refused
+  tamper; `tests/natal.rs` still refuses these inputs in v1.
+  `tests/chart_authority_guest.rs` admits a window reading through the guest
+  and refuses a forged one. In place of the headed capture (same block as
+  P2), `natal_v2_form_tests.rs` previews an unknown day, renders the flagged
+  Moon and carries the stated-time choice into the action and the reading.
+  Aspects over a window wait for P8. `apparent_bits` holds under the new
+  dev-profile optimisation.
 
 ## 8. Decisions
 

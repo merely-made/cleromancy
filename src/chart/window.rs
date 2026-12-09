@@ -1,0 +1,290 @@
+// Copyright 2026 Mark AB (markik)
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! A chart over the span an inexact birth time allows: each body at both
+//! ends, every sign change inside with the interval that holds it, and
+//! whether a station falls inside. Houses and angles need an instant, so a
+//! window has none.
+
+use serde::{Deserialize, Serialize};
+use turquet::{
+    apparent::{APPARENT_BODIES, ApparentBody},
+    events::{
+        CrossingDirection, SearchWindow, StationSearch, ecliptic_longitude_stations,
+        longitude_crossings,
+    },
+    foundation::{Angle, JulianDate, Longitude, TerrestrialTime},
+    longitude::{BodyLongitude, FixedLongitude, LongitudeSource},
+    provider::ANALYTICAL_EPHEMERIS,
+    timescale,
+};
+
+use super::{
+    ExactChart, HouseReceiptV2, OmittedPoint, PointPosition, TimeScaleReceipt, ZodiacReceipt,
+};
+use crate::ZodiacSign;
+use crate::chart_settings::{BODY_POINTS, ChartSettings};
+use crate::civil_time::ResolvedInstant;
+use crate::civil_time::window::TimeWindow;
+use crate::natal_houses::HouseOutcome;
+
+/// What a window never has.
+pub const WINDOW_UNAVAILABLE: [&str; 3] = ["houses", "ascendant", "midheaven"];
+pub const SIGN_CHANGE_SEARCH: &str = "Turquet sampled longitude crossings of each sign boundary: one-hour samples, intervals of at most one second; stations from sampled speed, six-hour samples";
+const STEP_DAYS: f64 = 1.0 / 24.0;
+const TOLERANCE_DAYS: f64 = 1.0 / 86_400.0;
+const STATION_STEP_DAYS: f64 = 0.25;
+const STATION_SPAN_DAYS: f64 = 1.0 / 24.0;
+const SIGN_DEGREES: f64 = 30.0;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WindowChart {
+    pub window: TimeWindow,
+    pub scales_at_start: TimeScaleReceipt,
+    pub zodiac: ZodiacReceipt,
+    pub search: String,
+    /// Sorted by id.
+    pub points: Vec<WindowedPoint>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub omitted: Vec<OmittedPoint>,
+    pub unavailable: Vec<String>,
+    /// The stated time of an approximate birth, when the settings ask for it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stated: Option<Box<StatedTime>>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WindowedPoint {
+    pub id: String,
+    pub at_start: PointPosition,
+    pub at_end: PointPosition,
+    /// In time order; empty when the sign is certain.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sign_changes: Vec<SignChange>,
+    pub station_inside: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SignChange {
+    pub from: ZodiacSign,
+    pub to: ZodiacSign,
+    pub earliest_unix_milliseconds: i64,
+    pub latest_unix_milliseconds: i64,
+}
+
+/// An approximate time read as stated, beside its window, never instead of it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StatedTime {
+    pub uncertainty_seconds: u32,
+    pub chart: ExactChart,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub angles_at_start: Option<Angles>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub angles_at_end: Option<Angles>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Angles {
+    pub ascendant_microdegrees: u32,
+    pub midheaven_microdegrees: u32,
+}
+
+impl WindowedPoint {
+    /// The one sign the point holds throughout, when it does.
+    pub fn certain_sign(&self) -> Option<ZodiacSign> {
+        (self.sign_changes.is_empty() && self.at_start.sign == self.at_end.sign)
+            .then_some(self.at_start.sign)
+    }
+}
+
+impl Angles {
+    pub(super) fn of(houses: &HouseReceiptV2) -> Option<Self> {
+        match &houses.outcome {
+            HouseOutcome::Calculated {
+                ascendant_microdegrees,
+                midheaven_microdegrees,
+                ..
+            } => Some(Self {
+                ascendant_microdegrees: *ascendant_microdegrees,
+                midheaven_microdegrees: *midheaven_microdegrees,
+            }),
+            HouseOutcome::Unavailable { .. } => None,
+        }
+    }
+}
+
+/// The bodies over a window that lies in the charted range.
+pub(super) fn build(window: &TimeWindow, settings: &ChartSettings) -> Result<WindowChart, String> {
+    let start = timescale::scales_at(window.start.unix_milliseconds, None).map_err(|e| e.to_string())?;
+    let end = timescale::scales_at(window.end.unix_milliseconds, None).map_err(|e| e.to_string())?;
+    let (at_start, mut omitted) = super::bodies(start.tt(), &settings.points.bodies);
+    let (at_end, omitted_end) = super::bodies(end.tt(), &settings.points.bodies);
+    for missing in omitted_end {
+        if !omitted.iter().any(|o| o.id == missing.id) {
+            omitted.push(missing);
+        }
+    }
+    omitted.sort_by(|a, b| a.id.cmp(&b.id));
+    let mut points = Vec::new();
+    for first in at_start {
+        if omitted.iter().any(|o| o.id == first.id) {
+            continue;
+        }
+        let last = at_end
+            .iter()
+            .find(|p| p.id == first.id)
+            .cloned()
+            .ok_or("A body is missing at the window's end")?;
+        let body = body_of(&first.id)?;
+        let span = (start.tt(), end.tt());
+        points.push(WindowedPoint {
+            sign_changes: sign_changes(body, span, window)?,
+            station_inside: station_inside(body, span)?,
+            id: first.id.clone(),
+            at_start: first,
+            at_end: last,
+        });
+    }
+    Ok(WindowChart {
+        window: window.clone(),
+        scales_at_start: super::TimeScaleReceipt {
+            model: super::model_label(start.model()),
+            tt_minus_ut_microseconds: (start.tt_minus_ut().seconds() * 1e6).round() as i64,
+            ut1_minus_utc_microseconds: 0,
+            ut1_basis: super::ut1_basis(&start, None),
+            polar_motion: None,
+        },
+        zodiac: super::tropical(settings),
+        search: SIGN_CHANGE_SEARCH.into(),
+        points,
+        omitted,
+        unavailable: WINDOW_UNAVAILABLE.iter().map(|s| s.to_string()).collect(),
+        stated: None,
+    })
+}
+
+fn body_of(id: &str) -> Result<ApparentBody, String> {
+    BODY_POINTS
+        .iter()
+        .position(|body| *body == id)
+        .map(|index| APPARENT_BODIES[index])
+        .ok_or_else(|| format!("{id} is not a body of the apparent pipeline"))
+}
+
+/// Sample the body hourly, then run the crossing search on each sign
+/// boundary the samples pass.
+fn sign_changes(
+    body: ApparentBody,
+    (start, end): (JulianDate<TerrestrialTime>, JulianDate<TerrestrialTime>),
+    window: &TimeWindow,
+) -> Result<Vec<SignChange>, String> {
+    let source = BodyLongitude::new(&ANALYTICAL_EPHEMERIS, body);
+    let search = SearchWindow::new(start, end, STEP_DAYS, TOLERANCE_DAYS).map_err(|e| e.to_string())?;
+    let degrees = |epoch| -> Result<f64, String> {
+        Ok(source.longitude(epoch).map_err(|e| e.to_string())?.degrees())
+    };
+    let mut boundaries = Vec::new();
+    let mut left = start;
+    let mut left_degrees = degrees(left)?;
+    let mut continuous = left_degrees;
+    while left.day() < end.day() {
+        let right = JulianDate::from_julian_day((left.day() + STEP_DAYS).min(end.day()))
+            .map_err(|e| format!("{e:?}"))?;
+        let right_degrees = degrees(right)?;
+        let mut step = right_degrees - left_degrees;
+        if step > 180.0 {
+            step -= 360.0;
+        } else if step < -180.0 {
+            step += 360.0;
+        }
+        let next = continuous + step;
+        let (low, high) = (continuous.min(next), continuous.max(next));
+        let mut boundary = (low / SIGN_DEGREES).floor() + 1.0;
+        while boundary * SIGN_DEGREES <= high {
+            let index = (boundary as i64).rem_euclid(12) as u8;
+            if !boundaries.contains(&index) {
+                boundaries.push(index);
+            }
+            boundary += 1.0;
+        }
+        (left, left_degrees, continuous) = (right, right_degrees, next);
+    }
+    let zero = FixedLongitude::new(Longitude::from_degrees(0.0).map_err(|e| format!("{e:?}"))?);
+    let mut changes = Vec::new();
+    for index in boundaries {
+        let offset = Angle::from_degrees(f64::from(index) * SIGN_DEGREES).map_err(|e| format!("{e:?}"))?;
+        let crossings = longitude_crossings(&source, &zero, offset, search).map_err(|e| e.to_string())?;
+        for crossing in crossings {
+            let (below, above) = (sign((index + 11) % 12), sign(index));
+            let (from, to) = match crossing.direction() {
+                CrossingDirection::Increasing => (below, above),
+                CrossingDirection::Decreasing => (above, below),
+            };
+            changes.push(SignChange {
+                from,
+                to,
+                earliest_unix_milliseconds: unix_at(crossing.interval().start(), start, window, false)?,
+                latest_unix_milliseconds: unix_at(crossing.interval().end(), start, window, true)?,
+            });
+        }
+    }
+    changes.sort_by_key(|c| (c.earliest_unix_milliseconds, c.latest_unix_milliseconds));
+    Ok(changes)
+}
+
+fn station_inside(
+    body: ApparentBody,
+    (start, end): (JulianDate<TerrestrialTime>, JulianDate<TerrestrialTime>),
+) -> Result<bool, String> {
+    if matches!(body, ApparentBody::Sun | ApparentBody::Moon) {
+        return Ok(false);
+    }
+    let window = SearchWindow::new(start, end, STATION_STEP_DAYS.min(end.day() - start.day()), TOLERANCE_DAYS)
+        .map_err(|e| e.to_string())?;
+    let search = StationSearch::new(window, STATION_SPAN_DAYS).map_err(|e| e.to_string())?;
+    ecliptic_longitude_stations(&ANALYTICAL_EPHEMERIS, body, search)
+        .map(|stations| !stations.is_empty())
+        .map_err(|e| e.to_string())
+}
+
+fn sign(index: u8) -> ZodiacSign {
+    super::sign_of(u32::from(index) * 30_000_000)
+}
+
+/// The Unix millisecond of a TT epoch inside the window, from the window
+/// start and one correction through the time scale; rounded outward.
+fn unix_at(
+    epoch: JulianDate<TerrestrialTime>,
+    start_tt: JulianDate<TerrestrialTime>,
+    window: &TimeWindow,
+    up: bool,
+) -> Result<i64, String> {
+    let to_ms = |days: f64| days * 86_400_000.0;
+    let mut guess = window.start.unix_milliseconds as f64 + to_ms(epoch.day() - start_tt.day());
+    let at = timescale::scales_at(guess.round() as i64, None).map_err(|e| e.to_string())?;
+    guess += to_ms(epoch.day() - at.tt().day());
+    Ok(if up { guess.ceil() } else { guess.floor() } as i64)
+}
+
+/// The angles at an instant, when houses are chosen and a place recorded.
+pub(super) fn angles_at(
+    instant: &ResolvedInstant,
+    place: Option<super::ChartPlace>,
+    settings: &ChartSettings,
+) -> Result<Option<Angles>, String> {
+    let scales = timescale::scales_at(instant.unix_milliseconds, None).map_err(|e| e.to_string())?;
+    let houses = super::houses::calculate(
+        &settings.houses,
+        place,
+        super::houses::Rotation::Modelled {
+            tt: scales.tt(),
+            ut1: scales.ut1(),
+        },
+        super::ut1_basis(&scales, None),
+    )?;
+    Ok(Angles::of(&houses))
+}

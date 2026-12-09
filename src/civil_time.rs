@@ -96,6 +96,9 @@ pub enum OffsetProvenance {
     LocalMeanTime {
         longitude_microdegrees: i32,
     },
+    /// An unknown time with no zone or offset: a window end at the furthest
+    /// offset in civil use.
+    AnyZone {},
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -338,6 +341,8 @@ fn zone_offset(
         },
     ))
 }
+
+pub mod window;
 
 #[cfg(test)]
 #[path = "civil_time/tests.rs"]

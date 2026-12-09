@@ -3,7 +3,8 @@
 //! The second natal edition: a birth from 1885 to 2098 on a recorded civil
 //! time basis, sealed with a full copy of the chart settings it used.
 //! Inputs, numerical facts and interpretation are separate fields, and
-//! validation recomputes every fact from the inputs.
+//! validation recomputes every fact from the inputs. An unknown or
+//! approximate birth time is read over the window it allows.
 
 use dramatis::birth::BirthTime;
 use personal_facts::BirthResource;
@@ -12,7 +13,8 @@ use serde::{Deserialize, Serialize};
 use crate::aspects_v2::{self, AspectReceiptV2, major_kind};
 use crate::chart::{self, ChartOutcome, ChartPlace, ChartReceipt};
 use crate::chart_settings::ChartSettings;
-use crate::civil_time::{self, CivilBirth, CivilTimeBasis};
+use crate::civil_time::window::{self, WindowResolution};
+use crate::civil_time::{self, CivilBirth, CivilTimeBasis, ResolvedInstant};
 use crate::natal::{FoldChoice, NatalPrompt};
 use crate::natal_cap::{MotionClass, OrientationSnapshot};
 use crate::{AstrologyAspect, AstrologyPlacement};
@@ -123,7 +125,7 @@ impl NatalReadingV2 {
     pub fn exact(&self) -> Option<&chart::ExactChart> {
         match &self.chart.outcome {
             ChartOutcome::Exact(exact) => Some(exact),
-            ChartOutcome::Unavailable { .. } => None,
+            ChartOutcome::Window(_) | ChartOutcome::Unavailable { .. } => None,
         }
     }
 
@@ -151,7 +153,7 @@ impl NatalReadingV2 {
         {
             return Err("Birth contact belongs to a different source persona".into());
         }
-        let stored_label = self.exact().and_then(|exact| exact.instant.tzdb());
+        let stored_label = self.chart.outcome.tzdb();
         let fresh = self.recompute(stored_label)?;
         if self.chart == fresh.chart
             && self.aspects == fresh.aspects
@@ -160,10 +162,7 @@ impl NatalReadingV2 {
             return Ok(());
         }
         let running = self.recompute(None)?;
-        let running_label = match &running.chart.outcome {
-            ChartOutcome::Exact(exact) => exact.instant.tzdb(),
-            ChartOutcome::Unavailable { .. } => None,
-        };
+        let running_label = running.chart.outcome.tzdb();
         Err(match (stored_label, running_label) {
             (Some(stored), Some(running)) if stored != running => format!(
                 "Natal chart differs from its receipt: sealed under tzdb {stored}; this build resolves with tzdb {running} and disagrees"
@@ -200,30 +199,43 @@ fn compute(
         return Err("birth snapshot does not match the shared resource revision".into());
     }
     let facts = &birth.facts;
-    let BirthTime::Known {
+    let place = ChartPlace::of_birth(facts);
+    let relabel = |instant: ResolvedInstant| match tzdb_label {
+        Some(label) => instant.relabelled(label),
+        None => instant,
+    };
+    let chart = if let BirthTime::Known {
         hour,
         minute,
         second,
     } = facts.time
-    else {
-        return Err(
-            "This edition needs a known birth time; no exact chart is invented for an unknown or approximate time."
-                .into(),
-        );
+    {
+        let civil = CivilBirth::from_facts(facts, hour, minute, second)?;
+        let instant = relabel(civil_time::resolve(&civil, basis, fold)?);
+        chart::exact(&instant, place, settings, orientation)?
+    } else {
+        if orientation.is_some() {
+            return Err("Observed Earth orientation needs a known birth time".into());
+        }
+        match window::resolve_window(facts, basis, fold)? {
+            WindowResolution::Missing { reason } => ChartReceipt::unavailable(reason),
+            WindowResolution::Window { window, stated } => {
+                let window = match tzdb_label {
+                    Some(label) => window.relabelled(label),
+                    None => *window,
+                };
+                let stated = stated.map(relabel);
+                chart::windowed(&window, stated.as_ref(), place, settings)?
+            },
+        }
     };
-    let civil = CivilBirth::from_facts(facts, hour, minute, second)?;
-    let mut instant = civil_time::resolve(&civil, basis, fold)?;
-    if let Some(label) = tzdb_label {
-        instant = instant.relabelled(label);
-    }
-    let chart = chart::exact(&instant, ChartPlace::of_birth(facts), settings, orientation)?;
     let aspects = match &chart.outcome {
         ChartOutcome::Exact(exact) => Some(aspects_v2::receipt(
             &settings.aspects,
             chart.digest(),
             &exact.aspect_points(),
         )?),
-        ChartOutcome::Unavailable { .. } => None,
+        ChartOutcome::Window(_) | ChartOutcome::Unavailable { .. } => None,
     };
     let prompts = prompts(&chart, aspects.as_ref());
     Ok(Facts {
@@ -238,6 +250,36 @@ fn prompts(chart: &ChartReceipt, aspects: Option<&AspectReceiptV2>) -> PromptRec
     let pack = crate::content::natal_pack();
     let prompts = match &chart.outcome {
         ChartOutcome::Unavailable { .. } => Vec::new(),
+        // Only a sign that holds across the whole window gets a prompt.
+        ChartOutcome::Window(window) => {
+            let placements: Vec<AstrologyPlacement> = window
+                .points
+                .iter()
+                .filter_map(|point| {
+                    let sign = point.certain_sign()?;
+                    let motion = (!point.station_inside
+                        && point.at_start.motion == point.at_end.motion)
+                        .then_some(point.at_start.motion)
+                        .flatten();
+                    Some(AstrologyPlacement {
+                        body: point.id.clone(),
+                        sign,
+                        degree_millidegrees: (point.at_start.longitude_microdegrees % 30_000_000)
+                            / 1000,
+                        latitude_millidegrees: point.at_start.latitude_microdegrees / 1000,
+                        retrograde: motion.map(|motion| motion == MotionClass::Retrograde),
+                    })
+                })
+                .collect();
+            pack.prompts_for(&placements, &[])
+                .into_iter()
+                .map(|prompt| NatalPrompt {
+                    key: prompt.key,
+                    title: prompt.title,
+                    text: prompt.text,
+                })
+                .collect()
+        },
         ChartOutcome::Exact(exact) => {
             let placements: Vec<AstrologyPlacement> = exact
                 .points

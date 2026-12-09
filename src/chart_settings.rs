@@ -29,12 +29,43 @@ pub struct ChartSettings {
     pub houses: HouseSettings,
     pub points: PointSettings,
     pub aspects: AspectSettings,
+    /// Left out of the record at its default, so earlier records keep their bytes.
+    #[serde(default, skip_serializing_if = "ApproximateTime::is_window_only")]
+    pub approximate_time: ApproximateTime,
+}
+
+/// How an approximate birth time is read.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ApproximateTime {
+    /// The window alone.
+    #[default]
+    WindowOnly,
+    /// The window, plus a chart at the stated time marked approximate and
+    /// the angles at both ends of the window.
+    StatedTimeWithWindow,
+}
+
+impl ApproximateTime {
+    pub const ALL: [Self; 2] = [Self::WindowOnly, Self::StatedTimeWithWindow];
+
+    pub fn is_window_only(&self) -> bool {
+        *self == Self::WindowOnly
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::WindowOnly => "Window only",
+            Self::StatedTimeWithWindow => "Stated time with window",
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Zodiac {
-    Tropical,
+    /// Struct variants throughout: strict decoding then refuses a stray field.
+    Tropical {},
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -77,7 +108,7 @@ pub struct HouseSettings {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum PolarFallback {
-    Refuse,
+    Refuse {},
     Use { system: HouseSystemChoice },
 }
 

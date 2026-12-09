@@ -10,7 +10,7 @@ use crate::aspects_v2::{
     ParallelSettings,
 };
 use crate::chart_settings::{
-    BODY_POINTS, CHART_SETTINGS_SCHEMA, ChartSettings, HouseSettings, HouseSystemChoice,
+    ApproximateTime, BODY_POINTS, CHART_SETTINGS_SCHEMA, ChartSettings, HouseSettings, HouseSystemChoice,
     PointSettings, PolarFallback, SavedChartSettings, Zodiac, modern_western,
 };
 
@@ -59,6 +59,7 @@ pub(super) struct ChartSettingsState {
     pub(super) nearest_only: bool,
     pub(super) parallels: bool,
     pub(super) parallel_orb: TextInput,
+    pub(super) approximate_time: ApproximateTime,
 }
 
 fn degrees_text(microdegrees: u32) -> String {
@@ -115,6 +116,7 @@ impl ChartSettingsState {
             nearest_only: false,
             parallels: false,
             parallel_orb: blank(),
+            approximate_time: ApproximateTime::WindowOnly,
         };
         state.load(&modern_western());
         state
@@ -127,8 +129,9 @@ impl ChartSettingsState {
         self.loaded = settings.clone();
         self.label = TextInput::new(settings.label.clone());
         self.house_system = settings.houses.system;
+        self.approximate_time = settings.approximate_time;
         self.fallback = match &settings.houses.polar_fallback {
-            PolarFallback::Refuse => None,
+            PolarFallback::Refuse {} => None,
             PolarFallback::Use { system } => Some(*system),
         };
         for (row, id) in self.bodies.iter_mut().zip(BODY_POINTS) {
@@ -237,10 +240,10 @@ impl ChartSettingsState {
         let settings = ChartSettings {
             schema: CHART_SETTINGS_SCHEMA.into(),
             label: self.label.text().trim().to_string(),
-            zodiac: Zodiac::Tropical,
+            zodiac: Zodiac::Tropical {},
             houses: HouseSettings {
                 system: self.house_system,
-                polar_fallback: self.fallback.map_or(PolarFallback::Refuse, |system| {
+                polar_fallback: self.fallback.map_or(PolarFallback::Refuse {}, |system| {
                     PolarFallback::Use { system }
                 }),
             },
@@ -264,6 +267,7 @@ impl ChartSettingsState {
                     orb_microdegrees: microdegrees("Parallel orb", self.parallel_orb.text())?,
                 },
             },
+            approximate_time: self.approximate_time,
         };
         settings.validate()?;
         Ok(settings)

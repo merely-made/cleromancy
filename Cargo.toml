@@ -270,6 +270,15 @@ opt-level = 1
 opt-level = 1
 [profile.dev.package.serde_json]
 opt-level = 2
+# A window reading evaluates the ephemeris and the IAU 2000A nutation series
+# (sofars) some thousands of times, seconds a reading unoptimised. Rust never
+# relaxes float semantics, so results are unchanged.
+[profile.dev.package.turquet]
+opt-level = 3
+[profile.dev.package.sofars]
+opt-level = 3
+[profile.dev.package.hifitime]
+opt-level = 3
 # The resident compiles the divination authority guest (a 5 MiB component) in every owner
 # process it starts; Cranelift unoptimised makes that tens of seconds in a debug build.
 [profile.dev.package.cranelift-codegen]

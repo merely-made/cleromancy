@@ -39,10 +39,10 @@ pub fn first_edition_match() -> ChartSettings {
     ChartSettings {
         schema: CHART_SETTINGS_SCHEMA.into(),
         label: "First edition match".into(),
-        zodiac: Zodiac::Tropical,
+        zodiac: Zodiac::Tropical {},
         houses: HouseSettings {
             system: None,
-            polar_fallback: PolarFallback::Refuse,
+            polar_fallback: PolarFallback::Refuse {},
         },
         points: PointSettings::all_bodies(),
         aspects: AspectSettings {
@@ -62,6 +62,7 @@ pub fn first_edition_match() -> ChartSettings {
                 orb_microdegrees: DEG,
             },
         },
+        approximate_time: ApproximateTime::WindowOnly,
     }
 }
 
@@ -70,10 +71,10 @@ pub fn modern_western() -> ChartSettings {
     ChartSettings {
         schema: CHART_SETTINGS_SCHEMA.into(),
         label: "Modern western".into(),
-        zodiac: Zodiac::Tropical,
+        zodiac: Zodiac::Tropical {},
         houses: HouseSettings {
             system: Some(HouseSystemChoice::Placidus),
-            polar_fallback: PolarFallback::Refuse,
+            polar_fallback: PolarFallback::Refuse {},
         },
         points: PointSettings::all_bodies(),
         aspects: AspectSettings {
@@ -99,6 +100,7 @@ pub fn modern_western() -> ChartSettings {
                 orb_microdegrees: DEG,
             },
         },
+        approximate_time: ApproximateTime::WindowOnly,
     }
 }
 
@@ -107,10 +109,10 @@ pub fn traditional() -> ChartSettings {
     ChartSettings {
         schema: CHART_SETTINGS_SCHEMA.into(),
         label: "Traditional".into(),
-        zodiac: Zodiac::Tropical,
+        zodiac: Zodiac::Tropical {},
         houses: HouseSettings {
             system: Some(HouseSystemChoice::WholeSign),
-            polar_fallback: PolarFallback::Refuse,
+            polar_fallback: PolarFallback::Refuse {},
         },
         points: PointSettings {
             bodies: BODY_POINTS[..7].iter().map(|id| id.to_string()).collect(),
@@ -140,6 +142,7 @@ pub fn traditional() -> ChartSettings {
                 orb_microdegrees: DEG,
             },
         },
+        approximate_time: ApproximateTime::WindowOnly,
     }
 }
 

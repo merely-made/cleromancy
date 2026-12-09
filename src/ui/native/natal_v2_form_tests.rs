@@ -3,7 +3,9 @@
 
 //! The second-edition natal form and reading through the retained DOM: a
 //! 1930 birth is refused under the zone database, typed into an explicit
-//! offset through the production text slot, and sealed into the action.
+//! offset through the production text slot, and sealed into the action. An
+//! unknown time previews its civil day and reads as a window with the
+//! Moon's sign change flagged.
 
 use super::*;
 use cambium_genet_winit_host::{Harness, KeyPress, Modifiers, NamedKey, inert_hooks};
@@ -25,15 +27,22 @@ fn subject() -> dramatis::subject::SubjectRef {
 }
 
 fn birth() -> ::personal_facts::BirthResource {
-    let facts = BirthFacts {
-        schema: BIRTH_FACTS_SCHEMA.into(),
-        subject: subject(),
-        date: CivilDate::new(1930, 5, 1).unwrap(),
-        time: BirthTime::Known {
+    birth_at(
+        (1930, 5, 1),
+        BirthTime::Known {
             hour: 12,
             minute: 0,
             second: 0,
         },
+    )
+}
+
+fn birth_at(date: (i32, u8, u8), time: BirthTime) -> ::personal_facts::BirthResource {
+    let facts = BirthFacts {
+        schema: BIRTH_FACTS_SCHEMA.into(),
+        subject: subject(),
+        date: CivilDate::new(date.0, date.1, date.2).unwrap(),
+        time,
         place: Some(BirthPlace {
             label: "Public New York coordinate fixture".into(),
             latitude_microdegrees: Some(40_712_800),
@@ -69,6 +78,10 @@ fn app(state: ConsultationUi) -> App {
 }
 
 fn state() -> ConsultationUi {
+    state_with(birth())
+}
+
+fn state_with(birth: ::personal_facts::BirthResource) -> ConsultationUi {
     let mut ui = ConsultationUi::new(empty_catalog());
     crate::ui::screen::select_surface(
         &mut ui.surface_tabs,
@@ -80,7 +93,7 @@ fn state() -> ConsultationUi {
             subject: subject(),
             label: "Synthetic subject".into(),
         }],
-        births: vec![birth()],
+        births: vec![birth],
         associations: Vec::new(),
     });
     ui
@@ -237,4 +250,98 @@ fn a_sealed_second_edition_reading_renders_its_sections() {
     assert!(narration.contains("local mean time"), "{narration}");
     assert!(click(&mut h, "natal-v2-details").is_none());
     assert!(has(&h, "natal-v2-receipt"));
+}
+
+fn seal_window(
+    birth: ::personal_facts::BirthResource,
+    settings: crate::chart_settings::ChartSettings,
+) -> crate::natal_v2::NatalReadingV2 {
+    crate::natal_v2::NatalReadingV2::seal(crate::natal_v2::NatalDraft {
+        persona: "acting-persona".into(),
+        subject_label: "Synthetic subject".into(),
+        birth,
+        question: "Which themes can I reflect on?".into(),
+        time_basis: CivilTimeBasis::ZoneDatabase {
+            accept_pre_1970_history: false,
+        },
+        fold: crate::natal::FoldChoice::Refuse,
+        settings,
+        orientation: None,
+        created_at_ms: 1_792_149_302_000,
+        nonce: "0000000000000000000000000000000d".into(),
+    })
+    .unwrap()
+}
+
+#[test]
+fn an_unknown_time_previews_its_day_and_reads_with_the_moon_flagged() {
+    let mut h = app(state_with(birth_at((2000, 1, 2), BirthTime::Unknown)));
+    let preview = text_at(&h, "natal-civil-time-preview");
+    assert!(
+        preview.contains("spans the whole civil day, 2000-01-02 05:00:00 UTC to 2000-01-03 05:00:00 UTC (24 hours)"),
+        "{preview}"
+    );
+    let Some(ConsultationAction::CreateNatalV2 { .. }) = click(&mut h, "natal-v2-read") else {
+        panic!("an unknown time should still record a second-edition action");
+    };
+
+    // The Moon spends about two and a half days in a sign, so one of four
+    // consecutive days holds a change.
+    let reading = (1..=4)
+        .map(|day| {
+            seal_window(
+                birth_at((2000, 1, day), BirthTime::Unknown),
+                crate::chart_settings::modern_western(),
+            )
+        })
+        .find(|reading| match &reading.chart.outcome {
+            crate::chart::ChartOutcome::Window(chart) => chart
+                .points
+                .iter()
+                .any(|p| p.id == "moon" && !p.sign_changes.is_empty()),
+            _ => false,
+        })
+        .expect("a day with a Moon sign change");
+    let mut ui = state();
+    ui.catalog.natal_v2_readings = vec![reading];
+    let mut h = app(ui);
+    let narration = text_at(&h, "natal-v2-narration");
+    assert!(narration.contains("whole civil day"), "{narration}");
+    let moon = text_at(&h, "natal-v2-window-moon");
+    assert!(moon.contains("changes sign inside the window"), "{moon}");
+    let sun = text_at(&h, "natal-v2-window-sun");
+    assert!(sun.contains("in Capricorn throughout"), "{sun}");
+    assert!(text_at(&h, "natal-v2-window").contains("No houses"));
+    assert!(!has(&h, "natal-v2-houses"));
+    assert!(click(&mut h, "natal-v2-details").is_none());
+    assert!(text_at(&h, "natal-v2-receipt").contains("longitude crossings"));
+}
+
+#[test]
+fn the_stated_time_setting_reaches_the_action_and_the_reading() {
+    let approximate = BirthTime::Approximate {
+        hour: 14,
+        minute: 0,
+        second: 0,
+        uncertainty_seconds: 7_200,
+    };
+    let mut h = app(state_with(birth_at((2000, 6, 15), approximate)));
+    let preview = text_at(&h, "natal-civil-time-preview");
+    assert!(preview.contains("give or take 120 minutes"), "{preview}");
+    assert!(click(&mut h, "chart-settings-edit").is_none());
+    assert!(click(&mut h, "chart-settings-approximate-1").is_none());
+    let Some(ConsultationAction::CreateNatalV2 { settings, .. }) = click(&mut h, "natal-v2-read")
+    else {
+        panic!("the create button did not record a second-edition action");
+    };
+    assert_eq!(
+        settings.approximate_time,
+        crate::chart_settings::ApproximateTime::StatedTimeWithWindow
+    );
+    let mut ui = state();
+    ui.catalog.natal_v2_readings = vec![seal_window(birth_at((2000, 6, 15), approximate), settings)];
+    let h = app(ui);
+    let stated = text_at(&h, "natal-v2-stated");
+    assert!(stated.contains("2000-06-15 18:00:00 UTC"), "{stated}");
+    assert!(stated.contains("ascendant"), "{stated}");
 }

@@ -53,7 +53,7 @@ fn preview(ui: &ConsultationUi) -> String {
         second,
     } = birth.facts.time
     else {
-        return "This edition needs a known birth time.".into();
+        return window_preview(ui, birth);
     };
     let resolved = ui.natal.civil_time_basis().and_then(|basis| {
         let fold = fold_choice(ui.natal.fold.text())?;
@@ -70,6 +70,26 @@ fn preview(ui: &ConsultationUi) -> String {
             utc_label(&instant.utc),
             provenance_sentence(&instant)
         ),
+        Err(reason) => format!("Not yet: {reason}"),
+    }
+}
+
+/// An unknown or approximate time previews the window it would be read over.
+fn window_preview(ui: &ConsultationUi, birth: &personal_facts::BirthResource) -> String {
+    let resolved = ui.natal.civil_time_basis().and_then(|basis| {
+        let fold = fold_choice(ui.natal.fold.text())?;
+        civil_time::window::resolve_window(&birth.facts, &basis, fold)
+    });
+    match resolved {
+        Ok(civil_time::window::WindowResolution::Missing { reason }) => reason,
+        Ok(civil_time::window::WindowResolution::Window { window, .. }) => {
+            let sentence = super::window_view::window_sentence(&window);
+            if window.in_chart_range() {
+                sentence
+            } else {
+                format!("{sentence} It is not wholly inside the 1885 to 2098 range charts cover.")
+            }
+        },
         Err(reason) => format!("Not yet: {reason}"),
     }
 }

@@ -9,20 +9,16 @@ use cleromancy::chart_settings::{first_edition_match, modern_western};
 use cleromancy::civil_time::{CivilTimeBasis, OffsetSource};
 use cleromancy::natal::{FoldChoice, NatalOutcome, NatalReading};
 use cleromancy::natal_houses::HouseOutcome;
-use cleromancy::natal_v2::{NatalDraft, NatalReadingV2};
-use dramatis::{birth::*, subject::SubjectRef};
+use dramatis::birth::*;
+
+#[path = "common/natal_v2_fixture.rs"]
+mod fixture;
+use fixture::*;
 
 const SHAPES: &str = include_str!("fixtures/natal/edition-shapes-v1.json");
 const HARDENED: &str = include_str!("fixtures/natal/c8_natal_hardened-exact-readings-05.json");
 const HOUSES: &str = include_str!("fixtures/natal/natal_houses-exact-readings.json");
 const NATIVE: &str = include_str!("fixtures/natal/developer_id_native-reopen-01-receipt.json");
-
-const ZONE_FROM_1970: CivilTimeBasis = CivilTimeBasis::ZoneDatabase {
-    accept_pre_1970_history: false,
-};
-const ZONE_ACCEPTED: CivilTimeBasis = CivilTimeBasis::ZoneDatabase {
-    accept_pre_1970_history: true,
-};
 
 fn stored() -> Vec<NatalReading> {
     let mut all = Vec::new();
@@ -32,92 +28,6 @@ fn stored() -> Vec<NatalReading> {
     let native: serde_json::Value = serde_json::from_str(NATIVE).unwrap();
     all.extend(serde_json::from_value::<Vec<NatalReading>>(native["readings"].clone()).unwrap());
     all
-}
-
-fn birth(
-    date: (i32, u8, u8),
-    time: BirthTime,
-    zone: &str,
-    place: Option<(i32, i32)>,
-) -> personal_facts::BirthResource {
-    let facts = BirthFacts {
-        schema: BIRTH_FACTS_SCHEMA.into(),
-        subject: SubjectRef::Profile {
-            id: personae::ProfileId("synthetic-subject".into()),
-        },
-        date: CivilDate::new(date.0, date.1, date.2).unwrap(),
-        time,
-        place: place.map(|(lat, lon)| BirthPlace {
-            label: "Public synthetic coordinate fixture".into(),
-            latitude_microdegrees: Some(lat),
-            longitude_microdegrees: Some(lon),
-            precision: "Public synthetic".into(),
-        }),
-        timezone: Some(zone.into()),
-        source: FactSource {
-            label: "Public synthetic birth fixture".into(),
-            reference: None,
-        },
-    };
-    personal_facts::birth_resource(&facts).unwrap()
-}
-
-fn known(hour: u8, minute: u8, second: u8) -> BirthTime {
-    BirthTime::Known {
-        hour,
-        minute,
-        second,
-    }
-}
-
-const NEW_YORK: (i32, i32) = (40_712_800, -74_006_000);
-
-fn seal(
-    birth: personal_facts::BirthResource,
-    basis: CivilTimeBasis,
-    fold: FoldChoice,
-    settings: cleromancy::chart_settings::ChartSettings,
-) -> Result<NatalReadingV2, String> {
-    seal_as("acting-persona", birth, basis, fold, settings)
-}
-
-fn seal_as(
-    persona: &str,
-    birth: personal_facts::BirthResource,
-    basis: CivilTimeBasis,
-    fold: FoldChoice,
-    settings: cleromancy::chart_settings::ChartSettings,
-) -> Result<NatalReadingV2, String> {
-    NatalReadingV2::seal(NatalDraft {
-        persona: persona.into(),
-        subject_label: "Synthetic subject".into(),
-        birth,
-        question: "How might I reflect on this occasion?".into(),
-        time_basis: basis,
-        fold,
-        settings,
-        orientation: None,
-        created_at_ms: 1_792_149_302_000,
-        nonce: "00000000000000000000000000000009".into(),
-    })
-}
-
-/// The id a tamperer would compute, so validation must catch the change by
-/// recomputing the facts rather than by the digest.
-fn reidentified(mut reading: NatalReadingV2) -> NatalReadingV2 {
-    let mut value = serde_json::to_value(&reading).unwrap();
-    value.as_object_mut().unwrap().remove("id");
-    reading.id = cleromancy_draw::canonical_digest(&value);
-    reading
-}
-
-fn reopen(reading: &NatalReadingV2) -> NatalReadingV2 {
-    let bytes = serde_json::to_vec(reading).unwrap();
-    let reopened: NatalReadingV2 = serde_json::from_slice(&bytes).unwrap();
-    assert_eq!(&reopened, reading);
-    assert_eq!(serde_json::to_vec(&reopened).unwrap(), bytes);
-    reopened.validate().unwrap();
-    reopened
 }
 
 /// Both editions round the same apparent longitude: v1 to millidegrees, v2
@@ -264,6 +174,7 @@ fn the_range_edges_and_the_scale_seam_seal_and_validate() {
                 assert_eq!(chart.points.len(), 10, "{date:?}");
                 assert!(chart.omitted.is_empty(), "{date:?}");
             },
+            ChartOutcome::Window(_) => panic!("{date:?} has a known time"),
             ChartOutcome::Unavailable { reason } => {
                 assert!(!exact, "{date:?}: {reason}");
                 assert!(reason.contains("1885"), "{reason}");
@@ -313,12 +224,13 @@ fn folds_gaps_and_unknown_times_follow_the_form() {
         assert!(seal(gap.clone(), ZONE_FROM_1970, choice, modern_western()).is_err());
     }
     let unknown = birth((2000, 1, 1), BirthTime::Unknown, "UTC", None);
-    let error = seal(
+    let window = seal(
         unknown,
         ZONE_FROM_1970,
         FoldChoice::Refuse,
         modern_western(),
     )
-    .unwrap_err();
-    assert!(error.contains("known birth time"), "{error}");
+    .unwrap();
+    assert!(matches!(window.chart.outcome, ChartOutcome::Window(_)));
+    reopen(&window);
 }

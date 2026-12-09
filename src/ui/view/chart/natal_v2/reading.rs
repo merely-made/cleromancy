@@ -295,6 +295,9 @@ pub(in crate::ui::view::chart) fn reading_view(
                 views.push(section("natal-v2-aspects", aspects(receipt, details)));
             }
         },
+        ChartOutcome::Window(chart) => {
+            views.extend(super::window_view::window_reading(reading, chart, details));
+        },
     }
     for prompt in &reading.prompts.prompts {
         views.push(Box::new(el("h4", prompt.title.clone())));

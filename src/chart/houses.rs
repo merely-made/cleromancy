@@ -92,7 +92,7 @@ pub(super) fn calculate(
     let found = match run(requested) {
         Ok(geometry) => Ok((requested, geometry)),
         Err(first) => match &settings.polar_fallback {
-            PolarFallback::Refuse => Err(format!(
+            PolarFallback::Refuse {} => Err(format!(
                 "{} unavailable: {first}. No alternate house system was substituted.",
                 requested.label()
             )),

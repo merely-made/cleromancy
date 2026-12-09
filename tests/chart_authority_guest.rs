@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! Second-edition natal readings, saved chart settings and remembered civil
-//! time bases through the wasm authority guest (astrology gaps plan, P2): two
-//! applications share the admitted records, and a reading whose facts or
-//! inputs changed under a forged seal and address is refused by replay.
+//! time bases through the wasm authority guest (astrology gaps plan, P2, and
+//! P3's window readings): two applications share the admitted records, and a
+//! reading whose facts or inputs changed under a forged seal and address is
+//! refused by replay.
 
 #[allow(dead_code)]
 #[path = "common/fixture_wallet.rs"]
@@ -24,17 +25,45 @@ use cleromancy::chart_settings::{SavedChartSettings, modern_western};
 use cleromancy::civil_time::{
     CIVIL_TIME_BASIS_FACET, CivilTimeBasis, OffsetSource, RememberedBasis,
 };
+use cleromancy::chart::ChartOutcome;
 use cleromancy::natal::FoldChoice;
 use cleromancy::natal_v2::{NATAL_V2_FACET, NatalDraft, NatalReadingV2};
 use kernel::graph::{CapturedDelta, Graph};
 use serde_json::json;
 
 fn reading() -> NatalReadingV2 {
+    seal(
+        json!({"year": 1930, "month": 5, "day": 1}),
+        json!({"Known": {"hour": 12, "minute": 0, "second": 0}}),
+        CivilTimeBasis::ExplicitOffset {
+            offset_seconds: -14_400,
+            source: OffsetSource::BirthRecord,
+            note: "Eastern Daylight Time, as the certificate states".into(),
+        },
+    )
+}
+
+/// An unknown time: the reading spans the civil day.
+fn window_reading() -> NatalReadingV2 {
+    seal(
+        json!({"year": 2000, "month": 1, "day": 2}),
+        json!("Unknown"),
+        CivilTimeBasis::ZoneDatabase {
+            accept_pre_1970_history: false,
+        },
+    )
+}
+
+fn seal(
+    date: serde_json::Value,
+    time: serde_json::Value,
+    time_basis: CivilTimeBasis,
+) -> NatalReadingV2 {
     let facts: dramatis::birth::BirthFacts = serde_json::from_value(json!({
         "schema": "dramatis.birth-facts/v1",
         "subject": {"Profile": {"id": "public-natal-subject"}},
-        "date": {"year": 1930, "month": 5, "day": 1},
-        "time": {"Known": {"hour": 12, "minute": 0, "second": 0}},
+        "date": date,
+        "time": time,
         "place": {
             "label": "Public coordinate fixture",
             "latitude_microdegrees": 40712800,
@@ -50,11 +79,7 @@ fn reading() -> NatalReadingV2 {
         subject_label: "Public natal subject".into(),
         birth: personal_facts::birth_resource(&facts).unwrap(),
         question: "A synthetic natal question".into(),
-        time_basis: CivilTimeBasis::ExplicitOffset {
-            offset_seconds: -14_400,
-            source: OffsetSource::BirthRecord,
-            note: "Eastern Daylight Time, as the certificate states".into(),
-        },
+        time_basis,
         fold: FoldChoice::Refuse,
         settings: modern_western(),
         orientation: None,
@@ -86,6 +111,8 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
         held.lock().unwrap().push(delta.clone())
     })));
     let record = reading();
+    let window = window_reading();
+    assert!(matches!(window.chart.outcome, ChartOutcome::Window(_)));
     let exact = record.exact().expect("an exact chart");
     assert_eq!(exact.points.len(), 10);
     assert!(!record.aspects.as_ref().unwrap().hits.is_empty());
@@ -109,6 +136,7 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     .unwrap();
     let mut host = cleromancy::CleromancyHost::candidate(candidate).unwrap();
     host.insert_natal_v2(&record).unwrap();
+    host.insert_natal_v2(&window).unwrap();
     host.save_chart_settings(&settings).unwrap();
     host.remember_basis(&basis).unwrap();
     host.insert_natal_reflection(&reflection).unwrap();
@@ -122,7 +150,11 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     let current = disclosed_graph(&mut other, &shared);
     let host =
         cleromancy::CleromancyHost::candidate(current.clone().into_graph().unwrap()).unwrap();
-    assert_eq!(host.natal_v2_readings().unwrap(), vec![record.clone()]);
+    let mut shared_readings = host.natal_v2_readings().unwrap();
+    shared_readings.sort_by(|a, b| a.id.cmp(&b.id));
+    let mut expected = vec![record.clone(), window.clone()];
+    expected.sort_by(|a, b| a.id.cmp(&b.id));
+    assert_eq!(shared_readings, expected);
     assert_eq!(host.chart_settings_profiles().unwrap(), vec![settings]);
     assert_eq!(host.remembered_bases().unwrap(), vec![basis]);
     assert_eq!(
@@ -130,9 +162,13 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
         vec![reflection]
     );
 
-    let original = serde_json::to_value(&record).unwrap();
-    for fault in ["offset", "longitude", "aspect"] {
-        let mut value = original.clone();
+    for fault in ["offset", "longitude", "aspect", "window"] {
+        let mut value = serde_json::to_value(if fault == "window" {
+            &window
+        } else {
+            &record
+        })
+        .unwrap();
         match fault {
             "offset" => value["time_basis"]["offset_seconds"] = json!(-18_000),
             "longitude" => {
@@ -140,7 +176,12 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
                     &mut value["chart"]["outcome"]["points"][0]["longitude_microdegrees"];
                 *longitude = json!(longitude.as_u64().unwrap() + 1);
             },
-            _ => value["aspects"]["hits"][0]["deviation_microdegrees"] = json!(0),
+            "aspect" => value["aspects"]["hits"][0]["deviation_microdegrees"] = json!(0),
+            _ => {
+                let longitude =
+                    &mut value["chart"]["outcome"]["points"][0]["at_end"]["longitude_microdegrees"];
+                *longitude = json!(longitude.as_u64().unwrap() + 1);
+            },
         }
         let bad = forge(value);
         let refusal = bad.validate().unwrap_err();

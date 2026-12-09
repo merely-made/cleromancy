@@ -7,6 +7,7 @@
 
 mod form;
 mod reading;
+mod window_view;
 
 use cambium::{TextInput, button, el};
 
@@ -164,5 +165,8 @@ pub(super) fn provenance_sentence(instant: &ResolvedInstant) -> String {
             "UTC offset {offset}, local mean time at longitude {}°",
             signed_degrees(*longitude_microdegrees)
         ),
+        OffsetProvenance::AnyZone {} => {
+            format!("UTC offset {offset}, the furthest in civil use on that side")
+        },
     }
 }
