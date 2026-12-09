@@ -22,6 +22,7 @@ pub mod bodies;
 mod houses;
 mod observed;
 pub mod points;
+pub mod stars;
 pub mod window;
 pub use houses::{HOUSE_MEMBERSHIP, HouseReceiptV2, house_of};
 
