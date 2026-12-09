@@ -55,6 +55,7 @@ fn synthetic(birth: i64, latitude: i32) -> NatalReference {
             ascendant_microdegrees: 90_000_000,
             midheaven_microdegrees: 0,
         }),
+        window: None,
     }
 }
 

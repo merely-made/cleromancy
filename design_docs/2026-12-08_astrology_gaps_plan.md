@@ -1737,6 +1737,27 @@ pass recomputes only records the admitted graph did not hold
 (`tests/timing_admission.rs`). First-edition natal readings and divination
 readings are still replayed on every save. Found 2026-12-09.
 
+**F33. A natal reference can name a birth window, and precession is
+Turquet's.** P12's unknown-time solar return needs the natal reference of a
+window reading, which P10 refused. `NatalReference` now holds either a birth
+with its points or a `NatalWindow` alone, never both; transits and
+progressions refuse the window form with a sentence, so their forms are not
+offered under a window reading and the returns form is. The window's solar
+return runs from the return to the Sun's degree at the window's start to the
+return to its degree at the window's end, about a day and no chart; a
+precession-corrected one is offered too, about ten hours later at 30 years.
+The plan's `TropicalDegree | StarFixed` are named `Tropical |
+PrecessionCorrected`, the second for what it computes. The correction is the
+IAU 2006 general precession in longitude `p_A` (sofars `p06e`) in the new
+`turquet::ayanamsa`, which P7 extends; on the ecliptic it agrees with
+Meeus's rigorous reduction within 0.35 arcseconds a century. The return
+keeps the midpoint of its final interval, so a check of the body's
+longitude at the stated instant holds to half that interval at the body's
+speed, not to the microdegree rounding alone. The uncertainty's model time
+is the measured 3 millidegree worst residual of `turquet::apparent` over the
+body's speed: about 260 s for the Sun and 20 s for the Moon. Found
+2026-12-09.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
@@ -1854,6 +1875,24 @@ readings are still replayed on every save. Found 2026-12-09.
   authority guest refuses a forged arc and a forged station. The form and
   list sit under each exact or approximate natal reading
   (`ui/native/transit_dom_tests.rs`). Open: Q11, and the headed capture.
+- 2026-12-09, P12 landed (F33). `src/timing/returns.rs` holds the
+  `cleromancy.return/v1` record: a solar or lunar return next after, last
+  before or nearest a date, to the tropical or precession-corrected natal
+  degree, cast for the birthplace or another place, with the chart at the
+  return and its uncertainty. The Sun and Moon land on their recomputed
+  natal degrees; the three search directions agree on one return; a natal
+  Sun five minutes short of 0 Aries and a 29 February birth return; a
+  precession-corrected return lags by 0.42 degrees at the Sun's speed; a
+  return on either side of 1972 names its time scale; past 2098 is
+  unavailable; a return cast at 78 N has its chart; without a birth time a
+  solar return spans about a day and a lunar one is unavailable, and a
+  transit search refuses (`tests/returns.rs`). Turquet 0.18.0 gained
+  `ayanamsa::{general_precession, precession_between}` with its audit row.
+  The authority guest admits both kinds across apps and refuses a forged
+  return time and a forged span (`tests/chart_authority_guest.rs`); the form
+  and list run through the retained DOM (`ui/native/return_dom_tests.rs`).
+  Open: the P1 fixture gate against Horizons (Data item 6) and the headed
+  capture.
 
 ## 8. Decisions
 
@@ -1889,6 +1928,20 @@ words yet.
   standalone crate in this repo from GeoNames cities over 5,000 people". The
   same answer, approving the download. Outcome: new.
   Links: area places · plans P14 · summary `crates/place-lookup` here, from GeoNames cities5000 under CC BY 4.0, movable to a stack repository
+- **astrology_gaps D7.** Q11, how the sandboxed checker replays timing
+  records, answered "Configurable budget" (2026-12-09), the second option:
+  the checker's budget becomes a per-domain setting in the resident
+  (Graphshell). Read as added to the first option, already built on the
+  branch (F32), since the second alone ends in refusal as records grow; the
+  reading was put back to Mark the same day. Outcome: refines.
+  Links: area checker · plans P10, P11, P15 · summary new or changed records are recomputed under a per-record work cap, and the resident's per-call fuel budget is a per-domain setting
+- **astrology_gaps D8.** D3's sub-question, the four main-belt bodies,
+  answered "I'll take the off by default points" (2026-12-09): Ceres,
+  Pallas, Juno and Vesta ship beside Chiron as points off by default, fitted
+  the same way and stored at single precision so the checker stays under its
+  memory ceiling, approving their Horizons downloads (about 400 KB each).
+  Outcome: refines.
+  Links: area bodies · plans P5 · summary Chiron and four main-belt bodies from Horizons fits; the four off by default
 
 ### Round 1: blocks P0, P1, P2
 

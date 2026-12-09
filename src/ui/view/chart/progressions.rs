@@ -250,7 +250,7 @@ fn form(ui: &ConsultationUi, facet: &'static str, id: &str) -> Vec<ConsultationV
     views
 }
 
-/// Transits, progressions and directions under one natal reading.
+/// Transits, progressions, directions and returns under one natal reading.
 pub(super) fn timing_blocks(
     ui: &ConsultationUi,
     facet: &'static str,
@@ -272,5 +272,6 @@ pub(super) fn timing_blocks(
             .attr("class", "natal-progressions")
             .attr("data-key", "natal-progressions"),
     ));
+    views.push(super::returns::returns_block(ui, facet, id));
     views
 }

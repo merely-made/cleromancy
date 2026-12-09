@@ -17,6 +17,7 @@ use crate::natal_v2::{NATAL_V2_FACET, NatalReadingV2};
 
 pub mod progressions;
 pub mod record;
+pub mod returns;
 pub mod search;
 pub mod sources;
 pub mod transits;
@@ -24,7 +25,11 @@ pub mod transits;
 pub use record::{TimingRecord, WORK_LIMIT, identity, sealed, within_work_limit};
 
 /// The facets of every timing record.
-pub const TIMING_FACETS: [&str; 2] = [transits::TRANSITS_FACET, progressions::PROGRESSIONS_FACET];
+pub const TIMING_FACETS: [&str; 3] = [
+    transits::TRANSITS_FACET,
+    progressions::PROGRESSIONS_FACET,
+    returns::RETURNS_FACET,
+];
 
 /// The timing records a catalog lists, each kind newest first.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -34,11 +39,13 @@ pub struct TimingCatalog {
     pub transits: Vec<transits::TransitReading>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub progressions: Vec<progressions::ProgressionReading>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub returns: Vec<returns::ReturnReading>,
 }
 
 impl TimingCatalog {
     pub fn is_empty(&self) -> bool {
-        self.transits.is_empty() && self.progressions.is_empty()
+        self.transits.is_empty() && self.progressions.is_empty() && self.returns.is_empty()
     }
 }
 
@@ -54,6 +61,14 @@ pub struct NatalBirth {
     /// The stated time of an approximate birth.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub approximate: bool,
+}
+
+/// The birth window of a reading without a birth time.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NatalWindow {
+    pub start_unix_milliseconds: i64,
+    pub end_unix_milliseconds: i64,
 }
 
 /// The natal angles, when the reading has houses.
@@ -120,28 +135,47 @@ pub struct NatalReference {
     pub birth: Option<NatalBirth>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub angles: Option<NatalAngles>,
+    /// The birth window of a reading without a birth time, whose points
+    /// are then empty: only returns read from it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window: Option<NatalWindow>,
 }
 
 impl NatalReference {
     /// The tropical points of a second-edition reading with an exact time,
-    /// or the stated-time chart of an approximate one.
+    /// or the stated-time chart of an approximate one; for a reading over a
+    /// window without a stated time, the window alone.
     ///
     /// # Errors
     ///
-    /// A reading over a window without a stated time, or with no chart.
+    /// A reading with no chart.
     pub fn of_v2(reading: &NatalReadingV2) -> Result<Self, String> {
-        let stated = match &reading.chart.outcome {
-            ChartOutcome::Window(window) => window.stated.as_deref().map(|s| &s.chart),
-            _ => None,
+        let (stated, window) = match &reading.chart.outcome {
+            ChartOutcome::Window(window) => (
+                window.stated.as_deref().map(|s| &s.chart),
+                Some(NatalWindow {
+                    start_unix_milliseconds: window.window.start.unix_milliseconds,
+                    end_unix_milliseconds: window.window.end.unix_milliseconds,
+                }),
+            ),
+            _ => (None, None),
         };
-        let (chart, approximate): (&ExactChart, bool) = match (reading.exact(), stated) {
-            (Some(chart), _) => (chart, false),
-            (None, Some(chart)) => (chart, true),
-            (None, None) => {
-                return Err(
-                    "Timing needs a natal chart at an exact or stated time; this reading covers a window or has no chart".into(),
-                );
+        let (chart, approximate): (&ExactChart, bool) = match (reading.exact(), stated, window) {
+            (Some(chart), ..) => (chart, false),
+            (None, Some(chart), _) => (chart, true),
+            (None, None, Some(window)) => {
+                return Ok(Self {
+                    facet: NATAL_V2_FACET.into(),
+                    id: reading.id.clone(),
+                    persona: reading.persona.clone(),
+                    subject_label: reading.subject_label.clone(),
+                    points: Vec::new(),
+                    birth: None,
+                    angles: None,
+                    window: Some(window),
+                });
             },
+            (None, None, None) => return Err("Timing needs a natal chart".into()),
         };
         let mut points: Vec<NatalPoint> = chart
             .points
@@ -165,6 +199,7 @@ impl NatalReference {
                 approximate,
             )),
             angles: NatalAngles::of(&chart.houses.outcome),
+            window: None,
         })
     }
 
@@ -204,6 +239,7 @@ impl NatalReference {
                 .houses
                 .as_ref()
                 .and_then(|houses| NatalAngles::of(&houses.outcome)),
+            window: None,
         })
     }
 
@@ -217,8 +253,19 @@ impl NatalReference {
         if self.id.len() != 64 || !self.id.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err("A natal reference names its reading by its digest".into());
         }
-        if self.points.is_empty() {
-            return Err("A natal reference needs its points".into());
+        match (&self.birth, &self.window) {
+            (Some(_), None) if !self.points.is_empty() => {},
+            (None, Some(window)) if self.points.is_empty() && self.angles.is_none() => {
+                if window.start_unix_milliseconds >= window.end_unix_milliseconds {
+                    return Err("A natal window must run forward".into());
+                }
+            },
+            _ => {
+                return Err(
+                    "A natal reference holds a birth time and its points, or a birth window alone"
+                        .into(),
+                );
+            },
         }
         if self.points.windows(2).any(|pair| pair[0].id >= pair[1].id) {
             return Err("Natal points must be sorted and distinct".into());

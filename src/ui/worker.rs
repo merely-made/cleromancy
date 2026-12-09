@@ -324,7 +324,8 @@ pub(crate) fn execute<B: muniment::Backend>(
             unreachable!("personal facts require the admitted resident lane")
         },
         action @ (ConsultationAction::CreateTransits { .. }
-        | ConsultationAction::CreateProgressions { .. }) => {
+        | ConsultationAction::CreateProgressions { .. }
+        | ConsultationAction::CreateReturn { .. }) => {
             super::timing_actions::execute(consultation, action)
         },
         ConsultationAction::SaveChartSettings { settings } => {

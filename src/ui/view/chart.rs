@@ -7,6 +7,7 @@
 mod natal;
 mod natal_v2;
 mod progressions;
+mod returns;
 mod settings;
 mod transits;
 

@@ -305,6 +305,13 @@ pub(in crate::ui::view::chart) fn reading_view(
                     &reading.id,
                     super::super::transits::birthplace(&reading.birth.facts),
                 ));
+            } else {
+                // Without a time only a solar return, as a span, means anything.
+                views.push(super::super::returns::returns_block(
+                    ui,
+                    crate::natal_v2::NATAL_V2_FACET,
+                    &reading.id,
+                ));
             }
         },
     }

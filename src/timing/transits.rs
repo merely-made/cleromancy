@@ -246,6 +246,9 @@ fn compute(
 ) -> Result<(TransitFacts, u64), String> {
     natal.validate()?;
     settings.validate()?;
+    if natal.birth.is_none() {
+        return Err("Transits need a natal chart at an exact or stated time".into());
+    }
     let fixed = natal.aspect_points(&settings.natal_points)?;
     match form {
         TransitForm::Snapshot {

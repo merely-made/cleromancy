@@ -13,7 +13,7 @@ use cleromancy::natal::{FoldChoice, NatalReading};
 use cleromancy::natal_cap::MotionClass;
 use cleromancy::timing::search::{TransitEvent, TransitEventKind};
 use cleromancy::timing::transits::{TransitFacts, TransitForm, TransitReading, TransitSettings};
-use cleromancy::timing::{NatalPoint, NatalReference, utc_instant};
+use cleromancy::timing::{NatalBirth, NatalPoint, NatalReference, utc_instant};
 use turquet::apparent::ApparentBody;
 use turquet::events::{SearchWindow, StationSearch, ecliptic_longitude_stations};
 use turquet::longitude::{BodyLongitude, LongitudeSource};
@@ -51,8 +51,15 @@ fn reference(points: &[(&str, i64)]) -> NatalReference {
         persona: "acting-persona".into(),
         subject_label: "Synthetic subject".into(),
         points,
-        birth: None,
+        // A synthetic birth: these searches read only the points.
+        birth: Some(NatalBirth {
+            unix_milliseconds: 0,
+            latitude_microdegrees: None,
+            longitude_microdegrees: None,
+            approximate: false,
+        }),
         angles: None,
+        window: None,
     }
 }
 

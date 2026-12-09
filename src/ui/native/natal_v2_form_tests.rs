@@ -37,7 +37,7 @@ pub(super) fn birth() -> ::personal_facts::BirthResource {
     )
 }
 
-fn birth_at(date: (i32, u8, u8), time: BirthTime) -> ::personal_facts::BirthResource {
+pub(super) fn birth_at(date: (i32, u8, u8), time: BirthTime) -> ::personal_facts::BirthResource {
     let facts = BirthFacts {
         schema: BIRTH_FACTS_SCHEMA.into(),
         subject: subject(),

@@ -16,13 +16,14 @@ use crate::{
     ThreeCardSpread,
 };
 
-const DOMAIN_FACETS: [&str; 23] = [
+const DOMAIN_FACETS: [&str; 24] = [
     crate::natal::NATAL_FACET,
     crate::natal_v2::NATAL_V2_FACET,
     crate::chart_settings::CHART_SETTINGS_FACET,
     crate::civil_time::CIVIL_TIME_BASIS_FACET,
     crate::timing::transits::TRANSITS_FACET,
     crate::timing::progressions::PROGRESSIONS_FACET,
+    crate::timing::returns::RETURNS_FACET,
     crate::situation::SITUATION_FACET,
     crate::inference::INFERENCE_FACET,
     AMBIENT_VIEW_FACET,

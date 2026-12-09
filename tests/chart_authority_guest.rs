@@ -7,7 +7,8 @@
 //! admitted records, and a reading whose facts or inputs changed under a
 //! forged seal and address is refused by replay, as is a transit reading
 //! sealed over natal points its natal reading does not hold. P11's
-//! progressions travel the same way.
+//! progressions and P12's returns, a solar return found from an exact birth
+//! and one spanning a day from a birth without a time, travel the same way.
 
 #[allow(dead_code)]
 #[path = "common/fixture_wallet.rs"]
@@ -32,6 +33,9 @@ use cleromancy::natal::FoldChoice;
 use cleromancy::natal_v2::{NATAL_V2_FACET, NatalDraft, NatalReadingV2};
 use cleromancy::timing::progressions::{
     PROGRESSIONS_FACET, ProgressionReading, ProgressionSettings,
+};
+use cleromancy::timing::returns::{
+    RETURNS_FACET, ReturnBody, ReturnOutcome, ReturnReading, ReturnSettings,
 };
 use cleromancy::timing::transits::{TRANSITS_FACET, TransitForm, TransitReading, TransitSettings};
 use cleromancy::timing::{NatalReference, utc_instant};
@@ -287,6 +291,27 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     .unwrap();
     assert!(!progression.facts.stations.is_empty());
     host.insert_timing(&progression).unwrap();
+    let returns = [&record, &window].map(|natal| {
+        ReturnReading::seal(
+            NatalReference::of_v2(natal).unwrap(),
+            ReturnSettings::new(ReturnBody::Sun, &modern_western()),
+            1_577_836_800_000,
+            record.created_at_ms + 4,
+            TRANSIT_NONCE.into(),
+        )
+        .unwrap()
+    });
+    assert!(matches!(
+        returns[0].facts.outcome,
+        ReturnOutcome::Found { .. }
+    ));
+    assert!(matches!(
+        returns[1].facts.outcome,
+        ReturnOutcome::Interval { .. }
+    ));
+    for reading in &returns {
+        host.insert_timing(reading).unwrap();
+    }
     assert_eq!(
         product
             .invoke(apply(&initial, captured.lock().unwrap().clone()))
@@ -315,6 +340,10 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
         host.timing_readings::<ProgressionReading>().unwrap(),
         vec![progression.clone()]
     );
+    assert_eq!(
+        by_id(host.timing_readings::<ReturnReading>().unwrap(), |r| &r.id),
+        by_id(returns.to_vec(), |r| &r.id)
+    );
 
     assert!(!window.window_aspects.as_ref().unwrap().hits.is_empty());
     for fault in [
@@ -331,6 +360,20 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
         refused(&mut other, &current, edits, &refusal, fault);
     }
     forged_timing_is_refused(&mut other, &current, &transit, &progression);
+    for (fault, reading) in [("return-time", &returns[0]), ("return-span", &returns[1])] {
+        let mut value = serde_json::to_value(reading).unwrap();
+        let field = if fault == "return-time" {
+            "return_unix_milliseconds"
+        } else {
+            "earliest_unix_milliseconds"
+        };
+        let at = &mut value["facts"]["outcome"][field];
+        *at = json!(at.as_i64().unwrap() + 60_000);
+        let bad: ReturnReading = forge(value);
+        let refusal = bad.validate().unwrap_err();
+        let edits = stored_at(bad.address(), RETURNS_FACET, &bad);
+        refused(&mut other, &current, edits, &refusal, fault);
+    }
 }
 
 /// Forged transit and progression facts, and a transit sealed over a natal

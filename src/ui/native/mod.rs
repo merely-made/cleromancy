@@ -496,6 +496,11 @@ fn consultation_text_slot(
         "cleromancy-transit-step" => field!(transits.step_hours),
         "cleromancy-transit-planet-step" => field!(transits.planet_step_hours),
         "cleromancy-progression-target" => field!(progressions.target),
+        "cleromancy-return-around" => field!(returns.around),
+        "cleromancy-return-place" => field!(returns.place_label),
+        "cleromancy-return-latitude" => field!(returns.latitude),
+        "cleromancy-return-longitude" => field!(returns.longitude),
+        "cleromancy-return-width" => field!(returns.tolerance_seconds),
         "cleromancy-transit-width" => field!(transits.tolerance_seconds),
         "cleromancy-transit-longest" => field!(transits.longest_days),
 
@@ -532,6 +537,8 @@ fn consultation_text_slot(
 mod focused_text_tests;
 #[cfg(test)]
 mod natal_v2_form_tests;
+#[cfg(test)]
+mod return_dom_tests;
 #[cfg(test)]
 mod transit_dom_tests;
 

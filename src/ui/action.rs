@@ -68,6 +68,13 @@ pub enum ConsultationAction {
         settings: crate::timing::progressions::ProgressionSettings,
         target_unix_milliseconds: i64,
     },
+    /// Seal a solar or lunar return around a date.
+    CreateReturn {
+        natal_facet: String,
+        natal_id: String,
+        settings: crate::timing::returns::ReturnSettings,
+        around_unix_milliseconds: i64,
+    },
 
     OpenNeighborhood {
         session_id: String,

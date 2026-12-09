@@ -39,6 +39,7 @@ mod coords;
 mod aberr;
 mod angle;
 pub mod apparent;
+pub mod ayanamsa;
 mod asteroid;
 mod atmos;
 mod binary_star;

@@ -6,6 +6,7 @@ use super::action::ConsultationAction;
 use super::worker::WorkerUpdate;
 use crate::consultation::{Consultation, ConsultationError};
 use crate::timing::progressions::ProgressionReading;
+use crate::timing::returns::ReturnReading;
 use crate::timing::transits::TransitReading;
 use crate::timing::{NatalReference, TimingRecord};
 
@@ -70,6 +71,18 @@ pub(super) fn execute<B: muniment::Backend>(
             (&natal_facet, &natal_id),
             |natal, at, nonce| {
                 ProgressionReading::seal(natal, settings, target_unix_milliseconds, at, nonce)
+            },
+        ),
+        ConsultationAction::CreateReturn {
+            natal_facet,
+            natal_id,
+            settings,
+            around_unix_milliseconds,
+        } => seal_and_store(
+            consultation,
+            (&natal_facet, &natal_id),
+            |natal, at, nonce| {
+                ReturnReading::seal(natal, settings, around_unix_milliseconds, at, nonce)
             },
         ),
         _ => unreachable!("only timing actions reach here"),

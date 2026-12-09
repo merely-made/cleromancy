@@ -107,6 +107,7 @@ pub struct ConsultationUi {
     pub(super) chart_settings: super::chart_settings_state::ChartSettingsState,
     pub(super) transits: super::transit_state::TransitState,
     pub(super) progressions: super::progression_state::ProgressionState,
+    pub(super) returns: super::return_state::ReturnState,
     pub(super) chart: ChartState,
     pub(super) journal: JournalState,
     pub(super) sky: SkyState,
@@ -183,6 +184,7 @@ impl ConsultationUi {
             chart_settings: super::chart_settings_state::ChartSettingsState::new(),
             transits: super::transit_state::TransitState::new(),
             progressions: super::progression_state::ProgressionState::new(),
+            returns: super::return_state::ReturnState::new(),
             chart: ChartState::new(),
             journal: JournalState::new(),
             sky: SkyState::new(),
@@ -224,6 +226,7 @@ impl ConsultationUi {
                     | ConsultationAction::SaveChartSettings { .. }
                     | ConsultationAction::CreateTransits { .. }
                     | ConsultationAction::CreateProgressions { .. }
+                    | ConsultationAction::CreateReturn { .. }
                     | ConsultationAction::ReflectNatal { .. }
             )
         ) {
