@@ -29,7 +29,7 @@ personal-facts = { package = "mere-facts", git = "https://github.com/merely-made
 dramatis = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }
 
 blake3 = "1"
-portolan = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
+periplus = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 chirograph = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 graphshell-client = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 kernel = { package = "incipit-graph", git = "https://github.com/merely-made/graphshell.git", branch = "main" }
@@ -86,7 +86,7 @@ path = "../tests/resident_candidate.rs"
 chartulary = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 fieldbook = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 hodograph = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-portolan = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
+periplus = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 quadstore = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 servitor = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 muniment = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }

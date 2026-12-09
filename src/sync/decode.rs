@@ -6,7 +6,7 @@
 use crate::SyncProjection;
 use crate::inference::{GeneratedInference, INFERENCE_FACET};
 use crate::situation::{ReadingSituation, SITUATION_FACET};
-use portolan::FacetId;
+use periplus::FacetId;
 
 use super::shared::{invalid, validate_identity};
 use super::{CleromancySyncError, CleromancySyncSelection};

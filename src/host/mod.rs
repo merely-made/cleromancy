@@ -25,7 +25,7 @@ use mere::profile::core::{self as core_pack, ids as core_ids};
 #[cfg(feature = "legacy-receipts")]
 use muniment::JsonSlots;
 use muniment::{Backend, StoreError};
-use portolan::{FacetError, FacetId};
+use periplus::{FacetError, FacetId};
 use sceno::InstanceId;
 use scenotime::{Revision, SceneEpoch};
 use serde::de::DeserializeOwned;
