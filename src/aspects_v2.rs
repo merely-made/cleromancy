@@ -293,65 +293,107 @@ pub fn derive(
             if derived_partners(&first.id, &second.id) {
                 continue;
             }
-            let difference =
-                signed_difference(first.longitude_microdegrees, second.longitude_microdegrees);
-            let separation = difference.unsigned_abs() as u32;
-            let mut pair: Vec<AspectHit> = settings
-                .aspects
-                .iter()
-                .filter(|rule| rule.enabled)
-                .filter_map(|rule| {
-                    let deviation = separation.abs_diff(rule.angle_microdegrees);
-                    let allowed = settings.allowed_microdegrees(rule, &first.id, &second.id);
-                    (deviation <= allowed).then(|| AspectHit {
-                        first: first.id.clone(),
-                        second: second.id.clone(),
-                        aspect: rule.id.clone(),
-                        exact_microdegrees: rule.angle_microdegrees,
-                        separation_microdegrees: separation,
-                        deviation_microdegrees: deviation,
-                        allowed_microdegrees: allowed,
-                        phase: phase(
-                            difference,
-                            rule.angle_microdegrees,
-                            first.speed_microdegrees_per_day,
-                            second.speed_microdegrees_per_day,
-                        ),
-                    })
-                })
-                .collect();
-            if settings.nearest_only
-                && let Some(best) = pair
-                    .iter()
-                    .min_by_key(|hit| (hit.deviation_microdegrees, hit.exact_microdegrees))
-                    .cloned()
-            {
-                pair = vec![best];
-            }
-            hits.extend(pair);
-            if settings.parallels.enabled {
-                let (d1, d2) = (
-                    i64::from(first.declination_microdegrees),
-                    i64::from(second.declination_microdegrees),
-                );
-                let orb = i64::from(settings.parallels.orb_microdegrees);
-                for (kind, deviation) in [
-                    (ParallelKind::Parallel, (d1 - d2).abs()),
-                    (ParallelKind::Contraparallel, (d1 + d2).abs()),
-                ] {
-                    if deviation <= orb {
-                        parallels.push(ParallelHit {
-                            first: first.id.clone(),
-                            second: second.id.clone(),
-                            kind,
-                            deviation_microdegrees: deviation as u32,
-                        });
-                    }
-                }
-            }
+            pair(settings, first, second, true, &mut hits, &mut parallels);
         }
     }
     Ok((hits, parallels))
+}
+
+/// Every hit and parallel from each point of `moving` to each of `fixed`, in
+/// that order of points. `first` is always the moving point. Parallels are
+/// looked for only when `declinations` is set, as a first-edition chart
+/// keeps none.
+///
+/// # Errors
+///
+/// Invalid settings.
+pub fn cross(
+    settings: &AspectSettings,
+    moving: &[AspectPoint],
+    fixed: &[AspectPoint],
+    declinations: bool,
+) -> Result<(Vec<AspectHit>, Vec<ParallelHit>), String> {
+    settings.validate()?;
+    let mut hits = Vec::new();
+    let mut parallels = Vec::new();
+    for first in moving {
+        for second in fixed {
+            pair(
+                settings,
+                first,
+                second,
+                declinations,
+                &mut hits,
+                &mut parallels,
+            );
+        }
+    }
+    Ok((hits, parallels))
+}
+
+fn pair(
+    settings: &AspectSettings,
+    first: &AspectPoint,
+    second: &AspectPoint,
+    declinations: bool,
+    hits: &mut Vec<AspectHit>,
+    parallels: &mut Vec<ParallelHit>,
+) {
+    let difference = signed_difference(first.longitude_microdegrees, second.longitude_microdegrees);
+    let separation = difference.unsigned_abs() as u32;
+    let mut found: Vec<AspectHit> = settings
+        .aspects
+        .iter()
+        .filter(|rule| rule.enabled)
+        .filter_map(|rule| {
+            let deviation = separation.abs_diff(rule.angle_microdegrees);
+            let allowed = settings.allowed_microdegrees(rule, &first.id, &second.id);
+            (deviation <= allowed).then(|| AspectHit {
+                first: first.id.clone(),
+                second: second.id.clone(),
+                aspect: rule.id.clone(),
+                exact_microdegrees: rule.angle_microdegrees,
+                separation_microdegrees: separation,
+                deviation_microdegrees: deviation,
+                allowed_microdegrees: allowed,
+                phase: phase(
+                    difference,
+                    rule.angle_microdegrees,
+                    first.speed_microdegrees_per_day,
+                    second.speed_microdegrees_per_day,
+                ),
+            })
+        })
+        .collect();
+    if settings.nearest_only
+        && let Some(best) = found
+            .iter()
+            .min_by_key(|hit| (hit.deviation_microdegrees, hit.exact_microdegrees))
+            .cloned()
+    {
+        found = vec![best];
+    }
+    hits.extend(found);
+    if settings.parallels.enabled && declinations {
+        let (d1, d2) = (
+            i64::from(first.declination_microdegrees),
+            i64::from(second.declination_microdegrees),
+        );
+        let orb = i64::from(settings.parallels.orb_microdegrees);
+        for (kind, deviation) in [
+            (ParallelKind::Parallel, (d1 - d2).abs()),
+            (ParallelKind::Contraparallel, (d1 + d2).abs()),
+        ] {
+            if deviation <= orb {
+                parallels.push(ParallelHit {
+                    first: first.id.clone(),
+                    second: second.id.clone(),
+                    kind,
+                    deviation_microdegrees: deviation as u32,
+                });
+            }
+        }
+    }
 }
 
 /// The receipt for one chart's points.

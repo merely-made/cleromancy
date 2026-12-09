@@ -111,6 +111,7 @@ fn empty_catalog() -> ConsultationCatalog {
     ConsultationCatalog {
         natal_readings: Vec::new(),
         natal_v2_readings: Vec::new(),
+        transit_readings: Vec::new(),
         chart_settings: Vec::new(),
         civil_time_bases: Vec::new(),
         natal_reflections: Vec::new(),
@@ -489,6 +490,12 @@ fn consultation_text_slot(
         "natal-orb-trine" => field!(natal.aspect_orbs[2]),
         "natal-orb-square" => field!(natal.aspect_orbs[3]),
         "natal-orb-sextile" => field!(natal.aspect_orbs[4]),
+        "cleromancy-transit-at" => field!(transits.at),
+        "cleromancy-transit-start" => field!(transits.start),
+        "cleromancy-transit-days" => field!(transits.days),
+        "cleromancy-transit-step" => field!(transits.step_hours),
+        "cleromancy-transit-width" => field!(transits.tolerance_seconds),
+        "cleromancy-transit-longest" => field!(transits.longest_days),
 
         "cleromancy-context-label" => field!(context_label),
         "cleromancy-question" => field!(question),
@@ -523,6 +530,8 @@ fn consultation_text_slot(
 mod focused_text_tests;
 #[cfg(test)]
 mod natal_v2_form_tests;
+#[cfg(test)]
+mod transit_dom_tests;
 
 pub(super) struct NativeState {
     worker: Option<ConsultationWorker>,

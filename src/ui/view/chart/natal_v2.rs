@@ -12,7 +12,7 @@ mod window_view;
 use cambium::{TextInput, button, el};
 
 pub(super) use form::{civil_time_group, create_button, select_birth_revision};
-pub(super) use reading::reading_view;
+pub(super) use reading::{phase_label, reading_view};
 
 use crate::civil_time::{OffsetProvenance, ResolvedInstant, ZoneEra};
 use crate::natal::NatalReading;

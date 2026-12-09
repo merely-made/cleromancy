@@ -335,7 +335,12 @@ fn window_aspects_hold_whole_or_in_part_with_their_range() {
     assert_eq!(sun.greatest_deviation_microdegrees, DEG);
     // Pairs in lexical order, every point at zero declination: all parallel.
     assert_eq!(receipt.parallels.len(), 6);
-    assert!(receipt.parallels.iter().all(|p| p.holds == AspectHold::Whole));
+    assert!(
+        receipt
+            .parallels
+            .iter()
+            .all(|p| p.holds == AspectHold::Whole)
+    );
     assert!(window_receipt(&settings, "chart".into(), &[]).is_err());
 }
 
@@ -356,6 +361,9 @@ fn window_aspects_follow_nearest_only_at_each_sample() {
         .collect();
     assert_eq!(
         ids,
-        [("sextile", AspectHold::Part), ("quintile", AspectHold::Part)]
+        [
+            ("sextile", AspectHold::Part),
+            ("quintile", AspectHold::Part)
+        ]
     );
 }

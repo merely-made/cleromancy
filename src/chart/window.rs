@@ -335,19 +335,14 @@ fn sign(index: u8) -> ZodiacSign {
     super::sign_of(u32::from(index) * 30_000_000)
 }
 
-/// The Unix millisecond of a TT epoch inside the window, from the window
-/// start and one correction through the time scale; rounded outward.
+/// The Unix millisecond of a TT epoch inside the window; rounded outward.
 fn unix_at(
     epoch: JulianDate<TerrestrialTime>,
     start_tt: JulianDate<TerrestrialTime>,
     window: &TimeWindow,
     up: bool,
 ) -> Result<i64, String> {
-    let to_ms = |days: f64| days * 86_400_000.0;
-    let mut guess = window.start.unix_milliseconds as f64 + to_ms(epoch.day() - start_tt.day());
-    let at = timescale::scales_at(guess.round() as i64, None).map_err(|e| e.to_string())?;
-    guess += to_ms(epoch.day() - at.tt().day());
-    Ok(if up { guess.ceil() } else { guess.floor() } as i64)
+    super::unix_from_tt(epoch, start_tt, window.start.unix_milliseconds, up)
 }
 
 /// The angles at an instant, when houses are chosen and a place recorded.

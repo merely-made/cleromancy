@@ -16,11 +16,12 @@ use crate::{
     ThreeCardSpread,
 };
 
-const DOMAIN_FACETS: [&str; 21] = [
+const DOMAIN_FACETS: [&str; 22] = [
     crate::natal::NATAL_FACET,
     crate::natal_v2::NATAL_V2_FACET,
     crate::chart_settings::CHART_SETTINGS_FACET,
     crate::civil_time::CIVIL_TIME_BASIS_FACET,
+    crate::timing::transits::TRANSITS_FACET,
     crate::situation::SITUATION_FACET,
     crate::inference::INFERENCE_FACET,
     AMBIENT_VIEW_FACET,
@@ -107,6 +108,7 @@ impl<B: Backend> CleromancyHost<B> {
         self.natal_v2_readings()?;
         self.chart_settings_profiles()?;
         self.remembered_bases()?;
+        self.transit_readings()?;
         self.contexts()?;
         self.fields()?;
         self.spread_templates()?;

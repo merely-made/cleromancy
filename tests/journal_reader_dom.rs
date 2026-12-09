@@ -25,6 +25,7 @@ fn journal_rows_filter_compose_clear_and_page_without_product_actions() {
     let catalog = ConsultationCatalog {
         natal_readings: Vec::new(),
         natal_v2_readings: Vec::new(),
+        transit_readings: Vec::new(),
         chart_settings: Vec::new(),
         civil_time_bases: Vec::new(),
         natal_reflections: Vec::new(),

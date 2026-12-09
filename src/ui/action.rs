@@ -54,6 +54,13 @@ pub enum ConsultationAction {
     SaveChartSettings {
         settings: crate::chart_settings::ChartSettings,
     },
+    /// Seal transits from a stored natal reading of either edition.
+    CreateTransits {
+        natal_facet: String,
+        natal_id: String,
+        settings: crate::timing::transits::TransitSettings,
+        form: crate::timing::transits::TransitForm,
+    },
 
     OpenNeighborhood {
         session_id: String,

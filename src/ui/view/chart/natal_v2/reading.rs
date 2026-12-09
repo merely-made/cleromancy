@@ -178,7 +178,7 @@ fn houses(chart: &ExactChart, details: bool) -> Vec<ConsultationView> {
     views
 }
 
-fn phase_label(phase: AspectPhase) -> &'static str {
+pub(in crate::ui::view::chart) fn phase_label(phase: AspectPhase) -> &'static str {
     match phase {
         AspectPhase::Applying => "applying",
         AspectPhase::Separating => "separating",
@@ -288,6 +288,12 @@ pub(in crate::ui::view::chart) fn reading_view(
             if let Some(receipt) = &reading.aspects {
                 views.push(section("natal-v2-aspects", aspects(receipt, details)));
             }
+            views.extend(super::super::transits::transits_block(
+                ui,
+                crate::natal_v2::NATAL_V2_FACET,
+                &reading.id,
+                super::super::transits::birthplace(&reading.birth.facts),
+            ));
         },
         ChartOutcome::Window(chart) => {
             views.extend(super::window_view::window_reading(reading, chart, details));

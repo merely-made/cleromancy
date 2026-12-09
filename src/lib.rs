@@ -66,6 +66,7 @@ pub mod sync;
 ))]
 pub mod sync_settings;
 pub mod tarot;
+pub mod timing;
 #[cfg(not(feature = "portable-core"))]
 pub mod ui;
 

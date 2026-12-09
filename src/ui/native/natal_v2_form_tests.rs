@@ -18,7 +18,7 @@ use taproot::Selector;
 use crate::civil_time::{CivilTimeBasis, OffsetSource};
 use crate::ui::ConsultationAction;
 
-type App = Harness<ConsultationUi, Logic, ConsultationView>;
+pub(super) type App = Harness<ConsultationUi, Logic, ConsultationView>;
 
 fn subject() -> dramatis::subject::SubjectRef {
     dramatis::subject::SubjectRef::Profile {
@@ -26,7 +26,7 @@ fn subject() -> dramatis::subject::SubjectRef {
     }
 }
 
-fn birth() -> ::personal_facts::BirthResource {
+pub(super) fn birth() -> ::personal_facts::BirthResource {
     birth_at(
         (1930, 5, 1),
         BirthTime::Known {
@@ -58,7 +58,7 @@ fn birth_at(date: (i32, u8, u8), time: BirthTime) -> ::personal_facts::BirthReso
     ::personal_facts::birth_resource(&facts).unwrap()
 }
 
-fn app(state: ConsultationUi) -> App {
+pub(super) fn app(state: ConsultationUi) -> App {
     let hooks: HostHooks<ConsultationUi, Logic, ConsultationView> = HostHooks {
         focused_text: Box::new(consultation_focused_text),
         ..inert_hooks()
@@ -77,7 +77,7 @@ fn app(state: ConsultationUi) -> App {
     harness
 }
 
-fn state() -> ConsultationUi {
+pub(super) fn state() -> ConsultationUi {
     state_with(birth())
 }
 
@@ -122,7 +122,7 @@ fn text(dom: &ScriptedDom, node: NodeId) -> String {
     out
 }
 
-fn text_at(h: &App, key: &str) -> String {
+pub(super) fn text_at(h: &App, key: &str) -> String {
     h.with_dom(|dom| {
         let node = find(dom, dom.document(), "data-key", key)
             .unwrap_or_else(|| panic!("missing data-key {key}"));
@@ -130,11 +130,11 @@ fn text_at(h: &App, key: &str) -> String {
     })
 }
 
-fn has(h: &App, key: &str) -> bool {
+pub(super) fn has(h: &App, key: &str) -> bool {
     h.with_dom(|dom| find(dom, dom.document(), "data-key", key).is_some())
 }
 
-fn click(h: &mut App, key: &str) -> Option<ConsultationAction> {
+pub(super) fn click(h: &mut App, key: &str) -> Option<ConsultationAction> {
     assert!(
         h.click_on(&Selector::role("button").with_attr("data-key", key)),
         "missing button {key}"
@@ -145,7 +145,7 @@ fn click(h: &mut App, key: &str) -> Option<ConsultationAction> {
 }
 
 /// Type through the same text slot and keyboard path a person uses.
-fn type_into(h: &mut App, id: &str, value: &str) {
+pub(super) fn type_into(h: &mut App, id: &str, value: &str) {
     let node = h.with_dom(|dom| {
         let group = find(dom, dom.document(), "id", id).unwrap_or_else(|| panic!("missing {id}"));
         find(dom, group, "role", "textbox")

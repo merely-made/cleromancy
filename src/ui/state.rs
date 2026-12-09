@@ -105,6 +105,7 @@ pub struct ConsultationUi {
     pub(super) comparison_select: SelectState,
     pub(super) natal: super::natal_state::NatalState,
     pub(super) chart_settings: super::chart_settings_state::ChartSettingsState,
+    pub(super) transits: super::transit_state::TransitState,
     pub(super) chart: ChartState,
     pub(super) journal: JournalState,
     pub(super) sky: SkyState,
@@ -179,6 +180,7 @@ impl ConsultationUi {
             comparison_select: SelectState::new(0).with_label("Compare with"),
             natal: super::natal_state::NatalState::new(),
             chart_settings: super::chart_settings_state::ChartSettingsState::new(),
+            transits: super::transit_state::TransitState::new(),
             chart: ChartState::new(),
             journal: JournalState::new(),
             sky: SkyState::new(),
@@ -218,6 +220,7 @@ impl ConsultationUi {
                     | ConsultationAction::CreateNatal { .. }
                     | ConsultationAction::CreateNatalV2 { .. }
                     | ConsultationAction::SaveChartSettings { .. }
+                    | ConsultationAction::CreateTransits { .. }
                     | ConsultationAction::ReflectNatal { .. }
             )
         ) {

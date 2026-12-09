@@ -246,45 +246,49 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
             }
         }
         views.push(Box::new(
-            button("Create first-edition reading", |ui: &mut ConsultationUi, _| {
-                let choice = match crate::ui::natal_state::fold_choice(ui.natal.fold.text()) {
-                    Ok(choice) => choice,
-                    Err(error) => {
-                        ui.error = Some(error);
-                        return;
-                    },
-                };
-                if let Some(birth) = ui
-                    .natal.birth_catalog
-                    .as_ref()
-                    .and_then(|c| c.births.get(ui.natal.birth_revision))
-                {
-                    let aspects = if ui.natal.aspects_enabled {
-                        match aspect_rules(ui) {
-                            Ok(rules) => Some(rules),
-                            Err(error) => {
-                                ui.error = Some(error);
-                                return;
-                            },
-                        }
-                    } else {
-                        None
+            button(
+                "Create first-edition reading",
+                |ui: &mut ConsultationUi, _| {
+                    let choice = match crate::ui::natal_state::fold_choice(ui.natal.fold.text()) {
+                        Ok(choice) => choice,
+                        Err(error) => {
+                            ui.error = Some(error);
+                            return;
+                        },
                     };
-                    let action = ConsultationAction::CreateNatal {
-                        resource: birth.resource.clone(),
-                        question: ui.natal.question.text().to_string(),
-                        fold: choice,
-                        houses: ui.natal.house_system,
-                        aspects,
-                        orientation: (!ui.natal.eop.text().trim().is_empty()).then(|| {
-                            crate::natal_cap::OrientationSnapshot {
-                                finals2000a: ui.natal.eop.text().to_string(),
+                    if let Some(birth) = ui
+                        .natal
+                        .birth_catalog
+                        .as_ref()
+                        .and_then(|c| c.births.get(ui.natal.birth_revision))
+                    {
+                        let aspects = if ui.natal.aspects_enabled {
+                            match aspect_rules(ui) {
+                                Ok(rules) => Some(rules),
+                                Err(error) => {
+                                    ui.error = Some(error);
+                                    return;
+                                },
                             }
-                        }),
-                    };
-                    ui.record_action(Some(action));
-                }
-            })
+                        } else {
+                            None
+                        };
+                        let action = ConsultationAction::CreateNatal {
+                            resource: birth.resource.clone(),
+                            question: ui.natal.question.text().to_string(),
+                            fold: choice,
+                            houses: ui.natal.house_system,
+                            aspects,
+                            orientation: (!ui.natal.eop.text().trim().is_empty()).then(|| {
+                                crate::natal_cap::OrientationSnapshot {
+                                    finals2000a: ui.natal.eop.text().to_string(),
+                                }
+                            }),
+                        };
+                        ui.record_action(Some(action));
+                    }
+                },
+            )
             .attr("data-key", "natal-read"),
         ));
     }
@@ -510,6 +514,17 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                 .attr("data-key", "natal-houses")
                 .attr("class", "natal-houses"),
         ));
+        if matches!(
+            reading.outcome,
+            crate::natal::NatalOutcome::Calculated { .. }
+        ) {
+            views.extend(super::super::transits::transits_block(
+                ui,
+                crate::natal::NATAL_FACET,
+                &reading.id,
+                super::super::transits::birthplace(&reading.birth.facts),
+            ));
+        }
         views.extend(super::super::natal_v2::reflection_block(
             ui,
             &reading.id,

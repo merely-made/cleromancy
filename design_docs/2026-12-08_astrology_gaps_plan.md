@@ -1691,6 +1691,23 @@ no such record exists outside the tests. A major aspect that holds the
 whole window joins the window's prompts, like a sign that holds throughout.
 Found 2026-12-09.
 
+**F31. Transits name their natal reading without a graph edge.** The host
+keeps no edges for any record; a reflection names its reading by id. A
+transit record does the same: `NatalReference` carries the natal facet, id,
+persona and the points used, and the store checks it against the stored
+reading on insert and on every read, so a record sealed over points its
+reading does not hold is refused by replay. Natal points are the tropical
+longitudes (`tropical_longitude_microdegrees` for v2, millidegrees times
+1,000 for v1); the `precession_corrected` option waits on P7. An orb
+already open at the window's start is its own event kind, `in_orb_at_start`,
+rather than a flag, and every event names the time scale model it was
+converted under, so a window across 1972 shows both. Validation recomputes
+a record's facts once per process for each identity: a default one-month
+search over ten bodies and ten natal points takes about 2.9 s to compute in
+a debug build, and the resident validates the whole graph on every commit.
+The id is the digest of the whole record, so a recomputed identity cannot
+change under the same build. Found 2026-12-09.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
@@ -1771,6 +1788,27 @@ Found 2026-12-09.
   `Refuse` and draws Porphyry with `fallback_applied` when chosen
   (`chart/tests.rs`, `natal_v2_form_tests.rs`). Open: the Swiss reference
   cusps (Data item 5).
+- 2026-12-09, P8 landed (F30). Aspects over a window hold throughout or in
+  part with their range (`tests/natal_window.rs`, unit tests in
+  `aspects_v2/tests.rs`). With the first-edition preset all 231 aspects of
+  the 19 v1 charts agree with `natal_aspects::derive` within a millidegree,
+  none at an orb edge (`tests/natal_v2.rs`). The authority guest refuses a
+  forged phase and a forged window hold (`tests/chart_authority_guest.rs`).
+  Open: the headed capture, for the same reason as P2.
+- 2026-12-09, P10 landed (F31). `src/timing.rs` and `src/timing/` hold the
+  natal reference, the cached moving-point sources, the crossing search and
+  the `cleromancy.transits/v1` record with a snapshot and a search form.
+  Mercury's three 2024 passes over 20 degrees Aries are found, direct,
+  retrograde, direct; the Sun reaches 0 degrees Aries within a minute of the
+  published 2024-03-20 03:06 UTC; a station half a degree short of its
+  target is a closest approach with 0.5 degrees remaining; a Saturn return
+  lands on the natal longitude; a window across 1972 names both time scales;
+  the range and length limits refuse (`tests/transits.rs`). Records store
+  only against their natal reading, and the authority guest refuses a
+  forged hit, a forged event time and a mismatched natal reference. The
+  form and the list run through the retained DOM
+  (`ui/native/transit_dom_tests.rs`). Open: the Horizons gate on the three
+  passes (Data item 6) and the headed capture.
 
 ## 8. Decisions
 

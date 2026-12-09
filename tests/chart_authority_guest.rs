@@ -3,9 +3,10 @@
 
 //! Second-edition natal readings, saved chart settings and remembered civil
 //! time bases through the wasm authority guest (astrology gaps plan, P2, and
-//! P3's window readings): two applications share the admitted records, and a
-//! reading whose facts or inputs changed under a forged seal and address is
-//! refused by replay.
+//! P3's window readings, P10's transits): two applications share the
+//! admitted records, and a reading whose facts or inputs changed under a
+//! forged seal and address is refused by replay, as is a transit reading
+//! sealed over natal points its natal reading does not hold.
 
 #[allow(dead_code)]
 #[path = "common/fixture_wallet.rs"]
@@ -28,6 +29,9 @@ use cleromancy::civil_time::{
 };
 use cleromancy::natal::FoldChoice;
 use cleromancy::natal_v2::{NATAL_V2_FACET, NatalDraft, NatalReadingV2};
+use cleromancy::timing::transits::{TRANSITS_FACET, TransitForm, TransitReading, TransitSettings};
+use cleromancy::timing::{NatalReference, utc_instant};
+use graphshell_host::endpoint_catalog::ResidentEndpointSession;
 use kernel::graph::{CapturedDelta, Graph};
 use serde_json::json;
 
@@ -89,16 +93,45 @@ fn seal(
     .unwrap()
 }
 
+const TRANSIT_NONCE: &str = "0000000000000000000000000000000c";
+
+/// A snapshot at the 2024 eclipse and a ten-day search of the Sun.
+fn transits(record: &NatalReadingV2) -> [TransitReading; 2] {
+    let natal = NatalReference::of_v2(record).unwrap();
+    let snapshot = TransitForm::Snapshot {
+        instant: utc_instant(1_712_599_200_000).unwrap(),
+        place: None,
+        chart: Box::new(modern_western()),
+    };
+    let search = TransitForm::Search {
+        start_unix_milliseconds: 1_710_892_800_000,
+        end_unix_milliseconds: 1_711_756_800_000,
+    };
+    let sun = TransitSettings {
+        transiting: vec!["sun".into()],
+        ..TransitSettings::default()
+    };
+    [(snapshot, TransitSettings::default()), (search, sun)].map(|(form, settings)| {
+        TransitReading::seal(
+            natal.clone(),
+            settings,
+            form,
+            record.created_at_ms + 2,
+            TRANSIT_NONCE.into(),
+        )
+        .unwrap()
+    })
+}
+
 /// A content seal recomputed over the changed record, as a forger would.
-fn forge(mut value: serde_json::Value) -> NatalReadingV2 {
+fn forge<T: serde::de::DeserializeOwned>(mut value: serde_json::Value) -> T {
     value.as_object_mut().unwrap().remove("id");
     value["id"] = json!(cleromancy_draw::canonical_digest(&value));
     serde_json::from_value(value).unwrap()
 }
 
 /// The edits that store a record at its own node.
-fn stored_at_its_address(record: &NatalReadingV2) -> Vec<CapturedDelta> {
-    let url = record.address();
+fn stored_at(url: String, facet: &str, record: &impl serde::Serialize) -> Vec<CapturedDelta> {
     let node_id = Graph::node_namespace_id(&url).to_string();
     vec![
         CapturedDelta::ReplayAddNodeWithIdIfMissing {
@@ -108,10 +141,47 @@ fn stored_at_its_address(record: &NatalReadingV2) -> Vec<CapturedDelta> {
         },
         CapturedDelta::ReplaySetNodeFacetById {
             node_id,
-            facet: NATAL_V2_FACET.into(),
+            facet: facet.into(),
             value_json: serde_json::to_string(record).unwrap(),
         },
     ]
+}
+
+/// Replay refuses the edits with `refusal` and the shared graph is unchanged.
+fn refused(
+    other: &mut ResidentEndpointSession,
+    current: &impl serde::Serialize,
+    edits: Vec<CapturedDelta>,
+    refusal: &str,
+    label: &str,
+) {
+    let before = graph(other);
+    let result = other.invoke(apply(&before, edits)).unwrap();
+    assert!(
+        matches!(&result, IntentResult::Rejected { reason } if reason.contains(refusal)),
+        "{label}: {result:?}"
+    );
+    let after = graph(other);
+    assert_eq!(after.scene.revision, before.scene.revision, "{label}");
+    assert_eq!(
+        serde_json::to_value(disclosed_graph(other, &after)).unwrap(),
+        serde_json::to_value(current).unwrap(),
+        "{label}"
+    );
+}
+
+/// A transit reading carrying one forged fact.
+fn faulty_transit(fault: &str, [snapshot, search]: &[TransitReading; 2]) -> serde_json::Value {
+    if fault == "transit-hit" {
+        let mut value = serde_json::to_value(snapshot).unwrap();
+        value["facts"]["hits"][0]["deviation_microdegrees"] = json!(0);
+        value
+    } else {
+        let mut value = serde_json::to_value(search).unwrap();
+        let at = &mut value["facts"]["events"][0]["earliest_unix_milliseconds"];
+        *at = json!(at.as_i64().unwrap() - 60_000);
+        value
+    }
 }
 
 /// The record carrying one forged fact.
@@ -194,6 +264,10 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     host.save_chart_settings(&settings).unwrap();
     host.remember_basis(&basis).unwrap();
     host.insert_natal_reflection(&reflection).unwrap();
+    let transit = transits(&record);
+    for reading in &transit {
+        host.insert_transits(reading).unwrap();
+    }
     assert_eq!(
         product
             .invoke(apply(&initial, captured.lock().unwrap().clone()))
@@ -215,6 +289,11 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
         host.natal_reflections(&record.id).unwrap(),
         vec![reflection]
     );
+    let mut shared_transits = host.transit_readings().unwrap();
+    shared_transits.sort_by(|a, b| a.id.cmp(&b.id));
+    let mut expected = transit.to_vec();
+    expected.sort_by(|a, b| a.id.cmp(&b.id));
+    assert_eq!(shared_transits, expected);
 
     assert!(!window.window_aspects.as_ref().unwrap().hits.is_empty());
     for fault in [
@@ -225,22 +304,35 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
         "window",
         "window-aspect",
     ] {
-        let bad = forge(faulty(fault, &record, &window));
+        let bad: NatalReadingV2 = forge(faulty(fault, &record, &window));
         let refusal = bad.validate().unwrap_err();
-        let before = graph(&mut other);
-        let result = other
-            .invoke(apply(&before, stored_at_its_address(&bad)))
-            .unwrap();
-        assert!(
-            matches!(&result, IntentResult::Rejected { reason } if reason.contains(&refusal)),
-            "{fault}: {result:?}"
-        );
-        let after = graph(&mut other);
-        assert_eq!(after.scene.revision, before.scene.revision, "{fault}");
-        assert_eq!(
-            serde_json::to_value(disclosed_graph(&mut other, &after)).unwrap(),
-            serde_json::to_value(&current).unwrap(),
-            "{fault}"
-        );
+        let edits = stored_at(bad.address(), NATAL_V2_FACET, &bad);
+        refused(&mut other, &current, edits, &refusal, fault);
     }
+    for fault in ["transit-hit", "transit-event"] {
+        let bad: TransitReading = forge(faulty_transit(fault, &transit));
+        let refusal = bad.validate().unwrap_err();
+        let edits = stored_at(bad.address(), TRANSITS_FACET, &bad);
+        refused(&mut other, &current, edits, &refusal, fault);
+    }
+    // Sealed honestly over a natal point the stored reading does not hold.
+    let mut moved = transit[0].natal.clone();
+    moved.points[0].longitude_microdegrees += 1;
+    let [snapshot, _] = &transit;
+    let bad = TransitReading::seal(
+        moved,
+        snapshot.settings.clone(),
+        snapshot.form.clone(),
+        snapshot.created_at_ms,
+        TRANSIT_NONCE.into(),
+    )
+    .unwrap();
+    let edits = stored_at(bad.address(), TRANSITS_FACET, &bad);
+    refused(
+        &mut other,
+        &current,
+        edits,
+        "natal reference differs",
+        "reference",
+    );
 }

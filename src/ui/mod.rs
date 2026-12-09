@@ -20,6 +20,7 @@ pub(crate) mod scenario;
 mod screen;
 mod sky_state;
 mod state;
+mod transit_state;
 mod view;
 mod weather;
 pub(crate) mod worker;

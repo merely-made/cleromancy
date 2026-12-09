@@ -52,7 +52,9 @@ pub enum ChartOutcome {
     /// An unknown or approximate birth time: the span it allows, never an
     /// instant chosen inside it.
     Window(window::WindowChart),
-    Unavailable { reason: String },
+    Unavailable {
+        reason: String,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -199,6 +201,26 @@ pub(crate) fn model_label(model: Model) -> String {
     format!("{}, revision {}", model.name(), model.revision())
 }
 
+/// The Unix millisecond of a TT epoch near a known instant: the TT offset
+/// from that instant, then one correction through the time scale; rounded
+/// outward (`up` rounds toward later).
+///
+/// # Errors
+///
+/// An instant outside the time scale's range.
+pub fn unix_from_tt(
+    epoch: JulianDate<TerrestrialTime>,
+    anchor_tt: JulianDate<TerrestrialTime>,
+    anchor_unix_milliseconds: i64,
+    up: bool,
+) -> Result<i64, String> {
+    let to_ms = |days: f64| days * 86_400_000.0;
+    let mut guess = anchor_unix_milliseconds as f64 + to_ms(epoch.day() - anchor_tt.day());
+    let at = timescale::scales_at(guess.round() as i64, None).map_err(|e| e.to_string())?;
+    guess += to_ms(epoch.day() - at.tt().day());
+    Ok(if up { guess.ceil() } else { guess.floor() } as i64)
+}
+
 pub fn motion_class(rate_microdegrees_per_day: i64) -> MotionClass {
     if rate_microdegrees_per_day.abs() <= NEAR_STATION_MICRODEGREES_PER_DAY {
         MotionClass::NearStation
@@ -280,14 +302,13 @@ fn build(
     let (lunar, lunar_omitted) = points::lunar(scales.tt(), &settings.points);
     points.extend(lunar);
     omitted.extend(lunar_omitted);
-    let (derived, derived_omitted) =
-        points::from_angles(
-            &houses,
-            &points,
-            &settings.points,
-            place.map(|p| p.latitude_microdegrees),
-            scales.tt(),
-        );
+    let (derived, derived_omitted) = points::from_angles(
+        &houses,
+        &points,
+        &settings.points,
+        place.map(|p| p.latitude_microdegrees),
+        scales.tt(),
+    );
     points.extend(derived);
     omitted.extend(derived_omitted);
     points.sort_by(|a, b| a.id.cmp(&b.id));

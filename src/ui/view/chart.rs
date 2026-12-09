@@ -7,6 +7,7 @@
 mod natal;
 mod natal_v2;
 mod settings;
+mod transits;
 
 use cambium::{
     AngleStripMark, GridColumn, GridSpec, GridView, RangeScrubber, RangeScrubberEvent,
