@@ -1801,6 +1801,19 @@ evaluation; the checker's work count takes it as a planet's 6 units. With
 Chiron in every Modern western reading the guest test's first save crossed
 2e10, so it now saves in three steps, as the form does. Found 2026-12-09.
 
+**F36. Hipparcos is licensed for non-commercial use only.** ESA distributes
+the Hipparcos and Tycho catalogues under CC BY-NC 3.0 IGO with the credit
+line "Credit: ESA", and the ESA Space Science Archive terms require a
+written licence from ESA (data.licences@esa.int) before any commercial use.
+Data item 7 had read the terms as a citation requirement only. Turquet is
+MIT and Cleromancy MIT or Apache-2.0, so D5 goes back to Mark as a new
+question on the catalogue. The approved subset was fetched (1,471 stars under
+Hpmag 5, 100 KB, from VizieR's Harvard mirror because the CDS host answered
+"page unavailable") and stays under `Code/testing/cleromancy/p9-stars/`,
+uncommitted. The IAU Catalog of Star Names is published under CC BY.
+Sources: <https://www.cosmos.esa.int/web/hipparcos/catalogues>,
+<https://cosmos.esa.int/web/esdc/terms-and-conditions>. Found 2026-12-09.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
@@ -1967,6 +1980,16 @@ Chiron in every Modern western reading the guest test's first save crossed
   Chiron's stations turn its speed (`chart::bodies` unit tests). The fetch
   and fit scripts are `crates/turquet/scripts/`; the raw downloads stay
   under `Code/testing/cleromancy/p5-horizons/`. Open: the headed capture.
+- 2026-12-09, P9 part one landed: the catalogue-agnostic half. Turquet's
+  `stars` reads a tab-separated catalogue (header `catalogue`, `epoch`,
+  `frame`; stars carried to J2000.0 once by `pmsafe`) and gives apparent
+  places by `atci13`, the equation of the origins and the true obliquity,
+  with `StarLongitude` for searches. The SOFA `atci13` vector holds within
+  1e-12 rad and an independent SOFA route (CIO matrix back to GCRS, then
+  `pnm06a`, `eqec06` and `nut06a`) agrees within 1e-11 rad
+  (`crates/turquet/tests/stars.rs`). Open: the catalogue (F36), the
+  Cleromancy side, and the published-places gate, whose reference values
+  are not yet approved for download.
 
 ## 8. Decisions
 

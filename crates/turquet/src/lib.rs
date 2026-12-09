@@ -67,6 +67,7 @@ mod pluto;
 mod precess;
 pub mod provider;
 mod star;
+pub mod stars;
 mod sun;
 mod time;
 pub mod timescale;

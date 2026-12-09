@@ -37,7 +37,9 @@ Turquet does not copy or rename the SOFA routines. `src/orientation.rs` wraps
 the dependency in Turquet-owned scale- and frame-typed contracts and reports
 the backend revision. Turquet is not SOFA software and is not endorsed by the
 IAU SOFA Board. Validation fixtures in `tests/orientation.rs` come from the
-SOFA issue 2023-10-11 validation suite.
+SOFA issue 2023-10-11 validation suite. Star places (`src/stars.rs`) call
+`atci13` and `pmsafe` the same way and are checked against the same suite's
+`atci13` vector in `tests/stars.rs`.
 
 The applicable SOFA terms are published at
 <https://www.iausofa.org/terms-and-conditions>. Downstream source and product
