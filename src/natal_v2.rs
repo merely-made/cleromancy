@@ -277,7 +277,7 @@ fn compute(
             turquet::timescale::scales_at(exact.instant.unix_milliseconds, None)
                 .map_err(|e| e.to_string())?
                 .tt(),
-            None,
+            chart::zodiac::shift(&exact.zodiac),
             &exact.points,
         )?,
         ChartOutcome::Window(_) | ChartOutcome::Unavailable { .. } => None,

@@ -145,7 +145,10 @@ fn stated(stated: &StatedTime) -> Vec<ConsultationView> {
 pub(super) fn window_view(chart: &WindowChart) -> Vec<ConsultationView> {
     let mut points = chart.points.iter().collect::<Vec<_>>();
     points.sort_by_key(|point| crate::chart::points::listing_rank(&point.id));
-    let mut views: Vec<ConsultationView> = vec![Box::new(el("h3", "Placements over the window"))];
+    let mut views: Vec<ConsultationView> = vec![
+        Box::new(el("h3", "Placements over the window")),
+        p(crate::chart::zodiac::describe(&chart.zodiac)),
+    ];
     views.extend(points.into_iter().map(|point| {
         Box::new(
             el("p", point_line(point)).attr("data-key", format!("natal-v2-window-{}", point.id)),

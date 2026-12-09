@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::aspects_v2::AspectSettings;
 use crate::chart::stars::StarSettings;
+use crate::chart::zodiac::AyanamsaChoice;
 
 mod presets;
 pub use presets::{first_edition_match, modern_western, presets, traditional};
@@ -76,6 +77,17 @@ impl ApproximateTime {
 pub enum Zodiac {
     /// Struct variants throughout: strict decoding then refuses a stray field.
     Tropical {},
+    /// A sidereal zodiac: every longitude less the ayanamsa (P7).
+    Sidereal { ayanamsa: AyanamsaChoice },
+}
+
+impl Zodiac {
+    pub fn label(&self) -> String {
+        match self {
+            Self::Tropical {} => "Tropical".into(),
+            Self::Sidereal { ayanamsa } => format!("Sidereal, {}", ayanamsa.label),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -311,6 +323,9 @@ impl ChartSettings {
                 return Err("Chart bodies must be listed once each, in chart order".into());
             }
             last = Some(index);
+        }
+        if let Zodiac::Sidereal { ayanamsa } = &self.zodiac {
+            ayanamsa.validate()?;
         }
         self.stars.validate(turquet::stars::bundled())?;
         self.aspects.validate()

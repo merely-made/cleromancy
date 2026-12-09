@@ -10,8 +10,8 @@
 //! progressions and P12's returns, a solar return found from an exact birth
 //! and one spanning a day from a birth without a time, travel the same way,
 //! as do P13's synastry (one chart over its window) and composites, a
-//! midpoint and a Davison chart. P9's fixed stars ride on the second
-//! reading, and a forged star contact is refused.
+//! midpoint and a Davison chart. P9's fixed stars and P7's Lahiri zodiac
+//! ride on the second reading; a forged star contact or ayanamsa is refused.
 
 #[allow(dead_code)]
 #[path = "common/fixture_wallet.rs"]
@@ -29,7 +29,7 @@ use divination_route::*;
 
 use cleromancy::chart::ChartOutcome;
 use cleromancy::chart::stars::StarSettings;
-use cleromancy::chart_settings::{ChartSettings, SavedChartSettings, modern_western};
+use cleromancy::chart_settings::{ChartSettings, SavedChartSettings, Zodiac, modern_western};
 use cleromancy::civil_time::{
     CIVIL_TIME_BASIS_FACET, CivilTimeBasis, OffsetSource, RememberedBasis,
 };
@@ -67,6 +67,9 @@ fn reading() -> NatalReadingV2 {
 /// a 3 degree orb: the Sun stands about two degrees short of Regulus.
 fn second_reading() -> NatalReadingV2 {
     let mut settings = modern_western();
+    settings.zodiac = Zodiac::Sidereal {
+        ayanamsa: cleromancy::chart::zodiac::named()[0].clone(),
+    };
     settings.stars = StarSettings {
         orb_microdegrees: 3_000_000,
         ..StarSettings::traditional(turquet::stars::bundled())
@@ -456,6 +459,13 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     assert!(refusal.contains("star"), "{refusal}");
     let edits = stored_at(bad.address(), NATAL_V2_FACET, &bad);
     refused(&mut other, &current, edits, &refusal, "star-contact");
+    let mut value = serde_json::to_value(&second).unwrap();
+    let ayanamsa = &mut value["chart"]["outcome"]["zodiac"]["ayanamsa_microdegrees"];
+    *ayanamsa = json!(ayanamsa.as_u64().expect("the second reading is sidereal") + 1);
+    let bad: NatalReadingV2 = forge(value);
+    let refusal = bad.validate().unwrap_err();
+    let edits = stored_at(bad.address(), NATAL_V2_FACET, &bad);
+    refused(&mut other, &current, edits, &refusal, "ayanamsa");
     forged_timing_is_refused(&mut other, &current, &transit, &progression);
     for (fault, reading) in [("return-time", &returns[0]), ("return-span", &returns[1])] {
         let mut value = serde_json::to_value(reading).unwrap();

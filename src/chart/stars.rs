@@ -154,7 +154,7 @@ pub fn receipt(
     catalogue: &Catalogue,
     chart_digest: String,
     tt: JulianDate<TerrestrialTime>,
-    ayanamsa_microdegrees: Option<u32>,
+    zodiac_shift_microdegrees: Option<u32>,
     points: &[PointPosition],
 ) -> Result<Option<StarReceipt>, String> {
     settings.validate(catalogue)?;
@@ -175,7 +175,7 @@ pub fn receipt(
             id: id.clone(),
             name: star.name().map(str::to_string),
             magnitude_millis: (star.magnitude() * 1000.0).round() as i32,
-            longitude_microdegrees: in_zodiac(tropical, ayanamsa_microdegrees),
+            longitude_microdegrees: in_zodiac(tropical, zodiac_shift_microdegrees),
             tropical_longitude_microdegrees: tropical,
             latitude_microdegrees: signed(place.ecliptic.latitude().degrees()),
             declination_microdegrees: signed(place.equator.latitude().degrees()),
@@ -229,8 +229,8 @@ fn label(catalogue: &Catalogue) -> String {
     )
 }
 
-fn in_zodiac(tropical: u32, ayanamsa: Option<u32>) -> u32 {
-    match ayanamsa {
+fn in_zodiac(tropical: u32, shift: Option<u32>) -> u32 {
+    match shift {
         Some(offset) => (i64::from(tropical) - i64::from(offset)).rem_euclid(FULL_CIRCLE) as u32,
         None => tropical,
     }

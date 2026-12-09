@@ -10,6 +10,7 @@ use crate::aspects_v2::{
     ParallelSettings,
 };
 use crate::chart::stars::StarSettings;
+use crate::chart::zodiac::{AyanamsaChoice, AyanamsaRule, CUSTOM, EquinoxChoice};
 use crate::chart_settings::{
     ApproximateTime, BODY_POINTS, CHART_SETTINGS_SCHEMA, ChartSettings, HouseSettings,
     HouseSystemChoice, PointSettings, PolarFallback, SavedChartSettings, Zodiac, modern_western,
@@ -68,6 +69,11 @@ pub(super) struct ChartSettingsState {
     pub(super) star_orb: TextInput,
     /// A star to add, by IAU name or HR number.
     pub(super) star_add: TextInput,
+    /// A custom ayanamsa reads its epoch, value and equinox from the fields.
+    pub(super) zodiac: Zodiac,
+    pub(super) ayanamsa_epoch: TextInput,
+    pub(super) ayanamsa_value: TextInput,
+    pub(super) ayanamsa_equinox: EquinoxChoice,
 }
 
 fn degrees_text(microdegrees: u32) -> String {
@@ -129,6 +135,10 @@ impl ChartSettingsState {
             stars: StarSettings::default(),
             star_orb: blank(),
             star_add: blank(),
+            zodiac: Zodiac::Tropical {},
+            ayanamsa_epoch: blank(),
+            ayanamsa_value: blank(),
+            ayanamsa_equinox: EquinoxChoice::Mean,
         };
         state.load(&modern_western());
         state
@@ -199,6 +209,67 @@ impl ChartSettingsState {
         self.stars = settings.stars.clone();
         self.star_orb = TextInput::new(degrees_text(settings.stars.orb_microdegrees));
         self.star_add = TextInput::default();
+        self.zodiac = settings.zodiac.clone();
+        (
+            self.ayanamsa_epoch,
+            self.ayanamsa_value,
+            self.ayanamsa_equinox,
+        ) = match &settings.zodiac {
+            Zodiac::Sidereal {
+                ayanamsa:
+                    AyanamsaChoice {
+                        rule:
+                            AyanamsaRule::Precessed {
+                                reference_epoch_tt_jd,
+                                value_microarcseconds,
+                                equinox,
+                            },
+                        ..
+                    },
+            } => (
+                TextInput::new(reference_epoch_tt_jd.clone()),
+                TextInput::new((*value_microarcseconds as f64 / 3.6e9).to_string()),
+                *equinox,
+            ),
+            _ => (
+                TextInput::default(),
+                TextInput::default(),
+                EquinoxChoice::Mean,
+            ),
+        };
+    }
+
+    /// Pick a custom ayanamsa, starting from J2000.0 when no epoch is entered.
+    pub(super) fn choose_custom_ayanamsa(&mut self) {
+        if self.ayanamsa_epoch.text().trim().is_empty() {
+            self.ayanamsa_epoch = TextInput::new("2451545.0");
+        }
+        self.zodiac = Zodiac::Sidereal {
+            ayanamsa: AyanamsaChoice::custom(String::new(), 0, self.ayanamsa_equinox),
+        };
+    }
+
+    fn zodiac_setting(&self) -> Result<Zodiac, String> {
+        match &self.zodiac {
+            Zodiac::Sidereal { ayanamsa } if ayanamsa.id == CUSTOM => {
+                let degrees = self
+                    .ayanamsa_value
+                    .text()
+                    .trim()
+                    .parse::<f64>()
+                    .ok()
+                    .filter(|value| value.is_finite())
+                    .ok_or("Custom ayanamsa: enter its value in degrees, such as 23.85.")?;
+                Ok(Zodiac::Sidereal {
+                    ayanamsa: AyanamsaChoice::custom(
+                        self.ayanamsa_epoch.text().trim().into(),
+                        (degrees * 3.6e9).round() as i64,
+                        self.ayanamsa_equinox,
+                    ),
+                })
+            },
+            other => Ok(other.clone()),
+        }
     }
 
     /// The settings the panel describes, validated.
@@ -259,7 +330,7 @@ impl ChartSettingsState {
         let settings = ChartSettings {
             schema: CHART_SETTINGS_SCHEMA.into(),
             label: self.label.text().trim().to_string(),
-            zodiac: Zodiac::Tropical {},
+            zodiac: self.zodiac_setting()?,
             houses: HouseSettings {
                 system: self.house_system,
                 polar_fallback: self.fallback.map_or(PolarFallback::Refuse {}, |system| {
@@ -354,6 +425,8 @@ pub(super) enum SettingsText {
     ParallelOrb,
     StarOrb,
     StarAdd,
+    AyanamsaEpoch,
+    AyanamsaValue,
     BodyOrb(usize),
     BodyWidening(usize),
     AspectOrb(usize),
@@ -374,6 +447,8 @@ impl SettingsText {
             Self::ParallelOrb => ("parallel-orb", None),
             Self::StarOrb => ("star-orb", None),
             Self::StarAdd => ("star-add", None),
+            Self::AyanamsaEpoch => ("ayanamsa-epoch", None),
+            Self::AyanamsaValue => ("ayanamsa-value", None),
             Self::BodyOrb(i) => ("body-orb", Some(i)),
             Self::BodyWidening(i) => ("body-widening", Some(i)),
             Self::AspectOrb(i) => ("aspect-orb", Some(i)),
@@ -400,6 +475,8 @@ impl SettingsText {
             Self::ParallelOrb,
             Self::StarOrb,
             Self::StarAdd,
+            Self::AyanamsaEpoch,
+            Self::AyanamsaValue,
         ];
         if let Some(slot) = fixed.into_iter().find(|slot| slot.name().0 == rest) {
             return Some(slot);
@@ -427,6 +504,8 @@ impl SettingsText {
             Self::ParallelOrb => &state.parallel_orb,
             Self::StarOrb => &state.star_orb,
             Self::StarAdd => &state.star_add,
+            Self::AyanamsaEpoch => &state.ayanamsa_epoch,
+            Self::AyanamsaValue => &state.ayanamsa_value,
             Self::BodyOrb(i) => &state.bodies[i].orb,
             Self::BodyWidening(i) => &state.bodies[i].widening,
             Self::AspectOrb(i) => &state.aspects[i].orb,
@@ -445,6 +524,8 @@ impl SettingsText {
             Self::ParallelOrb => &mut state.parallel_orb,
             Self::StarOrb => &mut state.star_orb,
             Self::StarAdd => &mut state.star_add,
+            Self::AyanamsaEpoch => &mut state.ayanamsa_epoch,
+            Self::AyanamsaValue => &mut state.ayanamsa_value,
             Self::BodyOrb(i) => &mut state.bodies[i].orb,
             Self::BodyWidening(i) => &mut state.bodies[i].widening,
             Self::AspectOrb(i) => &mut state.aspects[i].orb,
@@ -457,129 +538,5 @@ impl SettingsText {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::chart_settings::presets;
-
-    #[test]
-    fn every_preset_survives_the_panel_unchanged() {
-        let mut state = ChartSettingsState::new();
-        for preset in presets() {
-            state.load(&preset);
-            assert_eq!(state.to_settings(), Ok(preset));
-        }
-    }
-
-    #[test]
-    fn a_newer_profile_is_offered_only_to_an_untouched_panel() {
-        let mut state = ChartSettingsState::new();
-        let mut saved = crate::chart_settings::traditional();
-        saved.label = "Mine".into();
-        let profiles = [SavedChartSettings {
-            settings: saved.clone(),
-            saved_at_ms: 1,
-        }];
-        state.label = TextInput::new("Being edited");
-        state.offer(&profiles);
-        assert_eq!(state.label.text(), "Being edited");
-        state.load(&modern_western());
-        state.offer(&profiles);
-        assert_eq!(state.to_settings(), Ok(saved));
-        let first = crate::chart_settings::first_edition_match();
-        state.choose(&first);
-        state.offer(&profiles);
-        assert_eq!(state.to_settings(), Ok(first));
-    }
-
-    #[test]
-    fn every_text_slot_round_trips_through_its_element_id() {
-        let mut state = ChartSettingsState::new();
-        let mut slots = vec![
-            SettingsText::Label,
-            SettingsText::DefaultOrb,
-            SettingsText::DefaultWidening,
-            SettingsText::ParallelOrb,
-        ];
-        for i in 0..BODY_POINTS.len() {
-            slots.extend([SettingsText::BodyOrb(i), SettingsText::BodyWidening(i)]);
-        }
-        for i in 0..BUILT_IN_ASPECTS.len() {
-            slots.extend([SettingsText::AspectOrb(i), SettingsText::AspectScale(i)]);
-        }
-        for i in 0..CUSTOM_SLOTS {
-            slots.extend([
-                SettingsText::CustomName(i),
-                SettingsText::CustomAngle(i),
-                SettingsText::CustomOrb(i),
-            ]);
-        }
-        let mut ids = std::collections::BTreeSet::new();
-        for (n, slot) in slots.iter().enumerate() {
-            assert_eq!(SettingsText::parse(&slot.id()), Some(*slot));
-            assert!(ids.insert(slot.id()));
-            *slot.get_mut(&mut state) = TextInput::new(n.to_string());
-        }
-        for (n, slot) in slots.iter().enumerate() {
-            assert_eq!(slot.get(&state).text(), n.to_string());
-        }
-        for id in [
-            "cleromancy-settings-body-orb-15",
-            "cleromancy-settings-aspect-orb-18",
-            "cleromancy-settings-custom-name-3",
-            "cleromancy-settings-orb-1",
-            "cleromancy-natal-name",
-        ] {
-            assert_eq!(SettingsText::parse(id), None);
-        }
-    }
-
-    #[test]
-    fn custom_rows_and_body_orbs_parse_from_degrees() {
-        let mut state = ChartSettingsState::new();
-        state.custom[0] = CustomRow {
-            enabled: true,
-            id: TextInput::new("undecile"),
-            angle: TextInput::new("32.727273"),
-            orb: TextInput::new("1"),
-        };
-        state.bodies[0].orb = TextInput::new("12.5");
-        let settings = state.to_settings().unwrap();
-        let rule = settings
-            .aspects
-            .aspects
-            .iter()
-            .find(|r| r.id == "undecile")
-            .unwrap();
-        assert_eq!(
-            (rule.angle_microdegrees, rule.orb_microdegrees),
-            (32_727_273, 1_000_000)
-        );
-        let sun = settings
-            .aspects
-            .bodies
-            .iter()
-            .find(|b| b.point == "sun")
-            .unwrap();
-        assert_eq!(sun.value.orb_microdegrees, 12_500_000);
-        state.custom[0].angle = TextInput::new("-3");
-        assert!(state.to_settings().is_err());
-    }
-
-    #[test]
-    fn stars_are_added_by_name_or_number_in_catalogue_order() {
-        let mut state = ChartSettingsState::new();
-        for wanted in ["Spica", "3982", "regulus"] {
-            state.star_add = TextInput::new(wanted);
-            state.add_star().unwrap();
-        }
-        assert_eq!(state.stars.stars, ["star:bsc5:3982", "star:bsc5:5056"]);
-        assert!(state.stars.enabled && state.star_add.text().is_empty());
-        state.star_add = TextInput::new("Nowhere");
-        assert!(state.add_star().unwrap_err().contains("Nowhere"));
-        state.star_orb = TextInput::new("2.5");
-        let settings = state.to_settings().unwrap();
-        assert_eq!(settings.stars.orb_microdegrees, 2_500_000);
-        state.load(&settings);
-        assert_eq!(state.to_settings(), Ok(settings));
-    }
-}
+#[path = "chart_settings_state_tests.rs"]
+mod tests;

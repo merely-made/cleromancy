@@ -1825,6 +1825,19 @@ named stars to magnitude 5 agree at a median of 0.46 arcseconds; four
 differ by more than 2 (Alpha Centauri A and B by 6 and 10, Achird 3.3,
 Dalim 3.8), all fast movers or close pairs. Found 2026-12-09.
 
+**F38. What the ayanamsa sources say about the equinox.** The 1955 Calendar
+Reform Committee report gives Lahiri's value as 23 degrees 15 minutes 0
+seconds on 21 March 1956, with no hour, and never says mean, true or
+nutation; its solar months begin when the Sun's tropical longitude as the
+almanacs print it (apparent, from the true equinox) reaches 23 degrees 15
+minutes plus multiples of 30, which reads as a true value. The nutation
+that separates the readings is 16.78 arcseconds (4,661 microdegrees,
+IAU 2000A) on that date. Fagan and Bradley's synetic vernal point is
+restated throughout the sidereal literature as a mean longitude, Pisces 5
+degrees 57 minutes 28.64 seconds at 1950.0; the original article was not
+found. Raman's and Krishnamurti's rules are subtracted from ephemeris
+longitudes as printed. Found 2026-12-09.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
@@ -2052,6 +2065,36 @@ Dalim 3.8), all fast movers or close pairs. Found 2026-12-09.
   contacts and each star's place. Open: the published apparent-places gate
   (its reference values are not approved for download) and the headed
   capture.
+- 2026-12-09, P7 landed on the recommended answers to two questions put
+  to Mark the same day (F38): Lahiri's value is taken as true, and the
+  linear rules are subtracted from apparent longitude without nutation.
+  Turquet's `ayanamsa` evaluates `PrecessedAyanamsa` (a value at an epoch,
+  reduced to the mean by that epoch's nutation when published from the true
+  equinox, carried by `p_A`) and `LinearAyanamsa` (an author's rule over
+  Julian years of TT). `src/chart/zodiac.rs` holds the four named
+  definitions (Lahiri 23 15 00 true at 1956-03-21 0h TT; Fagan-Bradley 24
+  02 31.36 mean at B1950.0; Raman (year - 397) x 50 1/3 arcseconds; KP
+  (year - 291) x 50.2388 arcseconds, marked unchecked) and the custom
+  entry; a named id must carry its cited definition. The receipt stores the
+  choice, the ayanamsa and nutation of date and the reference nutation; each
+  longitude is its tropical integer less that shift, so aspects, now read
+  from tropical longitudes, are identical in either zodiac. At J2000.0
+  Lahiri is 23.856871 degrees (shift 23.853001), Fagan-Bradley 24.740415,
+  Raman 22.412315 and KP 23.849475. Quadrant and Equal cusps shift; Whole
+  Sign cusps restart at the sidereal sign of the shifted ascendant. A
+  window searches sign changes on the shifted longitude and records the
+  zodiac at both ends; stars take the same shift; timing reads natal angles
+  back in tropical longitude. Speeds stay rates against the true equinox
+  (stated in the model). Tests: `chart::zodiac::tests`,
+  `tests/sidereal_zodiac.rs` (every longitude shifted, aspects unchanged,
+  Whole Sign on sidereal boundaries, a forged ayanamsa and an altered named
+  definition refused, the Sun entering sidereal Leo inside 2000-08-16), the
+  settings state and DOM tests, and the authority guest, whose second
+  reading is now Lahiri and refuses a forged ayanamsa. Open: the Swiss
+  ayanamsa vectors (Data item 5, not approved), the rulings on the two
+  questions, and the headed capture. Timing records (transits,
+  progressions, returns, synastry, composites) still present tropical signs
+  for a sidereal natal reading.
 
 ## 8. Decisions
 

@@ -24,6 +24,7 @@ mod observed;
 pub mod points;
 pub mod stars;
 pub mod window;
+pub mod zodiac;
 pub use houses::{HOUSE_MEMBERSHIP, HouseReceiptV2, house_of};
 
 pub const CHART_SCHEMA: &str = "cleromancy.chart/v1";
@@ -97,6 +98,10 @@ pub struct ZodiacReceipt {
     pub ayanamsa_microdegrees: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nutation_in_longitude_microdegrees: Option<i32>,
+    /// The reference epoch's nutation, taken off a value published from
+    /// the true equinox.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reference_nutation_microdegrees: Option<i32>,
     pub model: String,
 }
 
@@ -145,13 +150,14 @@ impl ChartPlace {
 }
 
 impl ExactChart {
-    /// The values aspects read, in the chart's zodiac.
+    /// The values aspects read: tropical longitudes, since an aspect is a
+    /// difference and the same in either zodiac.
     pub fn aspect_points(&self) -> Vec<AspectPoint> {
         self.points
             .iter()
             .map(|point| AspectPoint {
                 id: point.id.clone(),
-                longitude_microdegrees: point.longitude_microdegrees,
+                longitude_microdegrees: point.tropical_longitude_microdegrees,
                 declination_microdegrees: point.declination_microdegrees,
                 speed_microdegrees_per_day: point.speed_microdegrees_per_day,
             })
@@ -314,6 +320,9 @@ fn build(
     omitted.extend(derived_omitted);
     points.sort_by(|a, b| a.id.cmp(&b.id));
     omitted.sort_by(|a, b| a.id.cmp(&b.id));
+    let zodiac = zodiac::receipt(&settings.zodiac, scales.tt())?;
+    zodiac::place_points(&zodiac, &mut points);
+    zodiac::place_houses(&zodiac, houses.used, &mut houses.outcome);
     houses::place(&mut houses, &mut points);
     Ok(ExactChart {
         instant: instant.clone(),
@@ -324,20 +333,11 @@ fn build(
             ut1_basis: basis,
             polar_motion: observed.as_ref().map(|o| o.polar_motion),
         },
-        zodiac: tropical(settings),
+        zodiac,
         points,
         omitted,
         houses,
     })
-}
-
-fn tropical(settings: &ChartSettings) -> ZodiacReceipt {
-    ZodiacReceipt {
-        zodiac: settings.zodiac.clone(),
-        ayanamsa_microdegrees: None,
-        nutation_in_longitude_microdegrees: None,
-        model: TROPICAL_MODEL.into(),
-    }
 }
 
 /// A chart over the window an inexact birth time allows. A window not wholly

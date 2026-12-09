@@ -114,6 +114,17 @@ impl NatalAngles {
             HouseOutcome::Unavailable { .. } => None,
         }
     }
+
+    /// Back in tropical longitude, as timing reads every natal point.
+    fn tropical(mut self, zodiac: &crate::chart::ZodiacReceipt) -> Self {
+        if let Some(shift) = crate::chart::zodiac::shift(zodiac) {
+            let back = |value: u32| crate::chart::zodiac::more(value, shift);
+            self.ascendant_microdegrees = back(self.ascendant_microdegrees);
+            self.midheaven_microdegrees = back(self.midheaven_microdegrees);
+            self.cusps_microdegrees = self.cusps_microdegrees.map(|cusps| cusps.map(back));
+        }
+        self
+    }
 }
 
 fn birth_of(
@@ -221,7 +232,8 @@ impl NatalReference {
                 chart.instant.unix_milliseconds,
                 approximate,
             )),
-            angles: NatalAngles::of(&chart.houses.outcome),
+            angles: NatalAngles::of(&chart.houses.outcome)
+                .map(|angles| angles.tropical(&chart.zodiac)),
             window: None,
         })
     }

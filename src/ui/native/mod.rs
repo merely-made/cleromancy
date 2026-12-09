@@ -546,6 +546,8 @@ mod place_search_dom_tests;
 mod return_dom_tests;
 #[cfg(test)]
 mod transit_dom_tests;
+#[cfg(test)]
+mod zodiac_dom_tests;
 
 pub(super) struct NativeState {
     worker: Option<ConsultationWorker>,

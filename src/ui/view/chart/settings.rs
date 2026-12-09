@@ -17,6 +17,7 @@ use crate::ui::chart_settings_state::{CUSTOM_SLOTS, SettingsText};
 use crate::ui::state::ConsultationUi;
 
 mod stars;
+mod zodiac;
 
 /// The point options beyond the bodies.
 fn point_options(ui: &ConsultationUi) -> Vec<ConsultationView> {
@@ -417,6 +418,7 @@ fn editor(ui: &ConsultationUi) -> Vec<ConsultationView> {
     let state = &ui.chart_settings;
     let mut views = vec![text(ui, "Profile name", SettingsText::Label)];
 
+    views.extend(zodiac::zodiac_rows(ui));
     views.extend(house_rows(ui));
 
     views.push(note("Bodies, each with its own orb and widening for the orb rules that use them. A blank value uses the default."));

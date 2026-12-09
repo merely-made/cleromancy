@@ -13,6 +13,7 @@ use turquet::{
     timescale,
 };
 
+use super::zodiac::InZodiac;
 use super::{
     ExactChart, HouseReceiptV2, OmittedPoint, PointPosition, TimeScaleReceipt, ZodiacReceipt,
 };
@@ -39,6 +40,9 @@ pub struct WindowChart {
     pub window: TimeWindow,
     pub scales_at_start: TimeScaleReceipt,
     pub zodiac: ZodiacReceipt,
+    /// The zodiac at the window's end, which a sidereal shift needs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zodiac_at_end: Option<ZodiacReceipt>,
     pub search: String,
     /// Sorted by id.
     pub points: Vec<WindowedPoint>,
@@ -131,6 +135,10 @@ pub(super) fn build(window: &TimeWindow, settings: &ChartSettings) -> Result<Win
         missed.extend(lunar_omitted);
     }
     at_start.sort_by(|a, b| a.id.cmp(&b.id));
+    let zodiac = super::zodiac::receipt(&settings.zodiac, start.tt())?;
+    let zodiac_at_end = super::zodiac::receipt(&settings.zodiac, end.tt())?;
+    super::zodiac::place_points(&zodiac, &mut at_start);
+    super::zodiac::place_points(&zodiac_at_end, &mut at_end);
     let tracked = super::points::requested(&settings.points);
     for missing in omitted_end {
         if !omitted.iter().any(|o| o.id == missing.id) {
@@ -151,14 +159,18 @@ pub(super) fn build(window: &TimeWindow, settings: &ChartSettings) -> Result<Win
         let span = (start.tt(), end.tt());
         let (changes, station) = match tracked.iter().find(|(id, _)| *id == first.id) {
             Some((_, point)) => (
-                sign_changes(point, span, window)?,
+                sign_changes(&InZodiac::new(point, &settings.zodiac)?, span, window)?,
                 lunar_station(*point, span)?,
             ),
             None => {
                 let body = super::bodies::ChartBody::of(&first.id)
                     .ok_or_else(|| format!("{} is not a chart body", first.id))?;
                 (
-                    sign_changes(&body.source(), span, window)?,
+                    sign_changes(
+                        &InZodiac::new(&body.source(), &settings.zodiac)?,
+                        span,
+                        window,
+                    )?,
                     station_inside(body, span)?,
                 )
             },
@@ -180,7 +192,8 @@ pub(super) fn build(window: &TimeWindow, settings: &ChartSettings) -> Result<Win
             ut1_basis: super::ut1_basis(&start, None),
             polar_motion: None,
         },
-        zodiac: super::tropical(settings),
+        zodiac_at_end: (zodiac_at_end != zodiac).then_some(zodiac_at_end),
+        zodiac,
         search: SIGN_CHANGE_SEARCH.into(),
         points,
         omitted,
@@ -337,7 +350,7 @@ pub(super) fn angles_at(
 ) -> Result<Option<Angles>, String> {
     let scales =
         timescale::scales_at(instant.unix_milliseconds, None).map_err(|e| e.to_string())?;
-    let houses = super::houses::calculate(
+    let mut houses = super::houses::calculate(
         &settings.houses,
         place,
         super::houses::Rotation::Modelled {
@@ -346,6 +359,8 @@ pub(super) fn angles_at(
         },
         super::ut1_basis(&scales, None),
     )?;
+    let zodiac = super::zodiac::receipt(&settings.zodiac, scales.tt())?;
+    super::zodiac::place_houses(&zodiac, houses.used, &mut houses.outcome);
     Ok(Angles::of(&houses))
 }
 
