@@ -40,13 +40,24 @@ fn the_part_of_fortune_takes_the_formula_of_its_sect() {
     assert_eq!(longitude, 230 * DEG);
     assert!(model.contains("night chart") && model.contains("ascendant + Sun - Moon"));
     // The same night chart under the day formula.
-    let (longitude, model) =
-        fortune(FortuneChoice::DayFormulaAlways, false, 100 * DEG, 150 * DEG, 20 * DEG);
+    let (longitude, model) = fortune(
+        FortuneChoice::DayFormulaAlways,
+        false,
+        100 * DEG,
+        150 * DEG,
+        20 * DEG,
+    );
     assert_eq!(longitude, 330 * DEG);
     assert!(model.contains("night chart") && model.contains("day formula always"));
     // Wrapping past 0 degrees, both ways.
-    assert_eq!(fortune(by_sect, false, 350 * DEG, 10 * DEG, 355 * DEG).0, 5 * DEG);
-    assert_eq!(fortune(by_sect, true, 10 * DEG, 355 * DEG, 340 * DEG).0, 355 * DEG);
+    assert_eq!(
+        fortune(by_sect, false, 350 * DEG, 10 * DEG, 355 * DEG).0,
+        5 * DEG
+    );
+    assert_eq!(
+        fortune(by_sect, true, 10 * DEG, 355 * DEG, 340 * DEG).0,
+        355 * DEG
+    );
 }
 
 /// Placidus puts a Sun above the horizon in houses 7 to 12; sect must agree,
@@ -55,9 +66,19 @@ fn the_part_of_fortune_takes_the_formula_of_its_sect() {
 fn sect_agrees_with_the_suns_house_in_both_hemispheres() {
     let cases = [
         // New York, around sunrise and sunset on 2024-06-21 (EDT).
-        ("America/New_York", (40_712_800, -74_006_000), (2024, 6, 21), [(5, 0), (5, 50), (20, 0), (20, 50)]),
+        (
+            "America/New_York",
+            (40_712_800, -74_006_000),
+            (2024, 6, 21),
+            [(5, 0), (5, 50), (20, 0), (20, 50)],
+        ),
         // Sydney, around sunrise and sunset on 2024-06-21 (AEST, winter).
-        ("Australia/Sydney", (-33_868_800, 151_209_300), (2024, 6, 21), [(6, 30), (7, 20), (16, 30), (17, 20)]),
+        (
+            "Australia/Sydney",
+            (-33_868_800, 151_209_300),
+            (2024, 6, 21),
+            [(6, 30), (7, 20), (16, 30), (17, 20)],
+        ),
     ];
     for (zone, place, date, times) in cases {
         for (hour, minute) in times {
@@ -66,10 +87,20 @@ fn sect_agrees_with_the_suns_house_in_both_hemispheres() {
                 minute,
                 second: 0,
             };
-            let reading = seal(birth(date, time, zone, Some(place)), ZONE_FROM_1970, FoldChoice::Refuse, everything()).unwrap();
+            let reading = seal(
+                birth(date, time, zone, Some(place)),
+                ZONE_FROM_1970,
+                FoldChoice::Refuse,
+                everything(),
+            )
+            .unwrap();
             let chart = reading.exact().unwrap();
             let sun = chart.points.iter().find(|p| p.id == "sun").unwrap();
-            let fortune = chart.points.iter().find(|p| p.id == "part_of_fortune").unwrap();
+            let fortune = chart
+                .points
+                .iter()
+                .find(|p| p.id == "part_of_fortune")
+                .unwrap();
             let above = matches!(sun.house, Some(7..=12));
             assert_eq!(
                 fortune.model.contains("day chart"),
@@ -128,7 +159,13 @@ fn every_point_option_seals_and_each_one_off_changes_the_digest() {
         "America/New_York",
         Some(NEW_YORK),
     );
-    let all = seal(facts.clone(), ZONE_FROM_1970, FoldChoice::Refuse, everything()).unwrap();
+    let all = seal(
+        facts.clone(),
+        ZONE_FROM_1970,
+        FoldChoice::Refuse,
+        everything(),
+    )
+    .unwrap();
     let chart = all.exact().unwrap();
     let ids: Vec<&str> = chart.points.iter().map(|p| p.id.as_str()).collect();
     for id in [
@@ -167,10 +204,20 @@ fn every_point_option_seals_and_each_one_off_changes_the_digest() {
     else {
         panic!("houses at a known time and place");
     };
-    assert_eq!(point("ascendant").longitude_microdegrees, ascendant_microdegrees);
+    assert_eq!(
+        point("ascendant").longitude_microdegrees,
+        ascendant_microdegrees
+    );
     assert_eq!(point("ascendant").house, Some(1));
     assert_eq!(point("descendant").house, Some(7));
-    assert!(all.aspects.as_ref().unwrap().hits.iter().any(|h| h.first.contains("node") || h.second.contains("node")));
+    assert!(
+        all.aspects
+            .as_ref()
+            .unwrap()
+            .hits
+            .iter()
+            .any(|h| h.first.contains("node") || h.second.contains("node"))
+    );
     reopen(&all);
 
     let turned_off: [fn(&mut ChartSettings); 5] = [
@@ -192,15 +239,28 @@ fn every_point_option_seals_and_each_one_off_changes_the_digest() {
     let mut settings = everything();
     settings.points.mean_lilith_longitude = MeanLilithLongitude::ProjectedOnEcliptic;
     let projected = seal(facts, ZONE_FROM_1970, FoldChoice::Refuse, settings).unwrap();
-    let other = projected.exact().unwrap().points.iter().find(|p| p.id == "mean_lilith").unwrap();
-    let gap = i64::from(other.longitude_microdegrees) - i64::from(point("mean_lilith").longitude_microdegrees);
+    let other = projected
+        .exact()
+        .unwrap()
+        .points
+        .iter()
+        .find(|p| p.id == "mean_lilith")
+        .unwrap();
+    let gap = i64::from(other.longitude_microdegrees)
+        - i64::from(point("mean_lilith").longitude_microdegrees);
     assert!(gap != 0 && gap.abs() < 120_000, "{gap}");
 }
 
 #[test]
 fn defaults_leave_earlier_settings_bytes_unchanged() {
     let text = serde_json::to_string(&modern_western()).unwrap();
-    for field in ["node", "lilith", "fortune", "angles_as_points", "south_nodes"] {
+    for field in [
+        "node",
+        "lilith",
+        "fortune",
+        "angles_as_points",
+        "south_nodes",
+    ] {
         assert!(!text.contains(field), "{field} in {text}");
     }
 }
@@ -241,9 +301,17 @@ fn a_window_reading_follows_the_nodes_and_lilith_but_not_the_angles() {
     };
     for id in ["mean_node", "true_south_node", "osculating_lilith"] {
         let point = chart.points.iter().find(|p| p.id == id).unwrap();
-        assert_ne!(point.at_start.longitude_microdegrees, point.at_end.longitude_microdegrees, "{id}");
+        assert_ne!(
+            point.at_start.longitude_microdegrees, point.at_end.longitude_microdegrees,
+            "{id}"
+        );
     }
-    assert!(!chart.points.iter().any(|p| p.id == "ascendant" || p.id == "part_of_fortune"));
+    assert!(
+        !chart
+            .points
+            .iter()
+            .any(|p| p.id == "ascendant" || p.id == "part_of_fortune")
+    );
     for id in ["houses", "ascendant", "part_of_fortune"] {
         assert!(chart.unavailable.iter().any(|u| u == id), "{id}");
     }

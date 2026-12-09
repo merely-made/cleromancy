@@ -339,7 +339,8 @@ fn the_stated_time_setting_reaches_the_action_and_the_reading() {
         crate::chart_settings::ApproximateTime::StatedTimeWithWindow
     );
     let mut ui = state();
-    ui.catalog.natal_v2_readings = vec![seal_window(birth_at((2000, 6, 15), approximate), settings)];
+    ui.catalog.natal_v2_readings =
+        vec![seal_window(birth_at((2000, 6, 15), approximate), settings)];
     let h = app(ui);
     let stated = text_at(&h, "natal-v2-stated");
     assert!(stated.contains("2000-06-15 18:00:00 UTC"), "{stated}");
@@ -387,12 +388,85 @@ fn point_options_reach_the_action_and_the_reading_lists_them() {
     ui.catalog.natal_v2_readings = vec![reading];
     let h = app(ui);
     let placements = text_at(&h, "natal-v2-placements");
-    for name in ["True node", "True south node", "Mean Lilith", "Part of Fortune", "Imum coeli"] {
-        assert!(placements.contains(name), "{name} missing from {placements}");
+    for name in [
+        "True node",
+        "True south node",
+        "Mean Lilith",
+        "Part of Fortune",
+        "Imum coeli",
+    ] {
+        assert!(
+            placements.contains(name),
+            "{name} missing from {placements}"
+        );
     }
     let (pluto, node) = (
         placements.find("Pluto").unwrap(),
         placements.find("True node").unwrap(),
     );
     assert!(pluto < node, "bodies list before points");
+}
+
+#[test]
+fn a_new_house_system_and_its_fallback_reach_the_reading() {
+    let mut h = app(state());
+    assert!(click(&mut h, "chart-settings-edit").is_none());
+    assert!(click(&mut h, "chart-settings-houses-5").is_none());
+    assert!(click(&mut h, "chart-settings-fallback-4").is_none());
+    let Some(ConsultationAction::CreateNatalV2 { settings, .. }) = click(&mut h, "natal-v2-read")
+    else {
+        panic!("the create button did not record a second-edition action");
+    };
+    assert_eq!(
+        settings.houses.system,
+        Some(crate::chart_settings::HouseSystemChoice::Koch)
+    );
+    assert_eq!(
+        settings.houses.polar_fallback,
+        crate::chart_settings::PolarFallback::Use {
+            system: crate::chart_settings::HouseSystemChoice::Porphyry
+        }
+    );
+
+    // Tromso at midsummer, the midheaven near Cancer: Koch cannot be drawn.
+    let facts = BirthFacts {
+        schema: BIRTH_FACTS_SCHEMA.into(),
+        subject: subject(),
+        date: CivilDate::new(2000, 6, 21).unwrap(),
+        time: BirthTime::Known {
+            hour: 12,
+            minute: 16,
+            second: 0,
+        },
+        place: Some(BirthPlace {
+            label: "Public Tromso coordinate fixture".into(),
+            latitude_microdegrees: Some(69_649_200),
+            longitude_microdegrees: Some(18_955_300),
+            precision: "Public synthetic".into(),
+        }),
+        timezone: None,
+        source: FactSource {
+            label: "Public synthetic birth fixture".into(),
+            reference: None,
+        },
+    };
+    let reading = crate::natal_v2::NatalReadingV2::seal(crate::natal_v2::NatalDraft {
+        persona: "acting-persona".into(),
+        subject_label: "Synthetic subject".into(),
+        birth: ::personal_facts::birth_resource(&facts).unwrap(),
+        question: "Which themes can I reflect on?".into(),
+        time_basis: CivilTimeBasis::LocalMeanTime {},
+        fold: crate::natal::FoldChoice::Refuse,
+        settings,
+        orientation: None,
+        created_at_ms: 1_792_149_302_000,
+        nonce: "0000000000000000000000000000000f".into(),
+    })
+    .unwrap();
+    let mut ui = state();
+    ui.catalog.natal_v2_readings = vec![reading];
+    let h = app(ui);
+    let houses = text_at(&h, "natal-v2-houses");
+    assert!(houses.contains("Porphyry houses"), "{houses}");
+    assert!(houses.contains("Koch could not be drawn here"), "{houses}");
 }

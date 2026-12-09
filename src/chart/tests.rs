@@ -217,3 +217,45 @@ fn the_scale_seam_at_1972_moves_tt_by_the_leap_second_count() {
     // Delta-T at the end of 1971 is about 42.2 s, so the seam is continuous.
     assert!((before.tt_minus_ut_microseconds - after.tt_minus_ut_microseconds).abs() < 1_000_000);
 }
+
+#[test]
+fn every_house_system_draws_new_york_and_koch_falls_back_in_the_arctic() {
+    let mut settings = first_edition_match();
+    let at = |settings: &ChartSettings, place: ChartPlace, when: &str| {
+        let receipt = exact(&instant(when), Some(place), settings, None).unwrap();
+        let ChartOutcome::Exact(chart) = receipt.outcome else {
+            panic!("an exact chart");
+        };
+        chart.houses
+    };
+    for system in HouseSystemChoice::ALL {
+        settings.houses.system = Some(system);
+        let houses = at(&settings, NEW_YORK, "2000-06-21 12:00:00");
+        assert_eq!(houses.used, Some(system));
+        assert!(
+            matches!(
+                houses.outcome,
+                crate::natal_houses::HouseOutcome::Calculated { .. }
+            ),
+            "{system:?}"
+        );
+    }
+    // At 70 degrees north with the midheaven near Cancer, its degree never sets.
+    let arctic = ChartPlace {
+        latitude_microdegrees: 70_000_000,
+        longitude_microdegrees: 0,
+    };
+    settings.houses.system = Some(HouseSystemChoice::Koch);
+    let refused = at(&settings, arctic, "2000-06-21 12:00:00");
+    let crate::natal_houses::HouseOutcome::Unavailable { reason } = &refused.outcome else {
+        panic!("Koch should refuse here");
+    };
+    assert!(reason.contains("Koch"), "{reason}");
+    settings.houses.polar_fallback = PolarFallback::Use {
+        system: HouseSystemChoice::Porphyry,
+    };
+    let fell_back = at(&settings, arctic, "2000-06-21 12:00:00");
+    assert!(fell_back.fallback_applied);
+    assert_eq!(fell_back.used, Some(HouseSystemChoice::Porphyry));
+    assert!(fell_back.fallback_reason.unwrap().contains("Koch"));
+}

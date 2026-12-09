@@ -10,8 +10,8 @@ use crate::aspects_v2::{
     ParallelSettings,
 };
 use crate::chart_settings::{
-    ApproximateTime, BODY_POINTS, CHART_SETTINGS_SCHEMA, ChartSettings, HouseSettings, HouseSystemChoice,
-    PointSettings, PolarFallback, SavedChartSettings, Zodiac, modern_western,
+    ApproximateTime, BODY_POINTS, CHART_SETTINGS_SCHEMA, ChartSettings, HouseSettings,
+    HouseSystemChoice, PointSettings, PolarFallback, SavedChartSettings, Zodiac, modern_western,
 };
 
 pub(super) const CUSTOM_SLOTS: usize = 3;

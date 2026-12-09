@@ -74,24 +74,61 @@ pub enum HouseSystemChoice {
     WholeSign,
     Equal,
     Placidus,
+    Porphyry,
+    Koch,
+    Regiomontanus,
+    Campanus,
+    Alcabitius,
+    Morinus,
+    Topocentric,
+    Meridian,
 }
 
 impl HouseSystemChoice {
-    pub const ALL: [Self; 3] = [Self::WholeSign, Self::Equal, Self::Placidus];
+    pub const ALL: [Self; 11] = [
+        Self::WholeSign,
+        Self::Equal,
+        Self::Placidus,
+        Self::Porphyry,
+        Self::Koch,
+        Self::Regiomontanus,
+        Self::Campanus,
+        Self::Alcabitius,
+        Self::Morinus,
+        Self::Topocentric,
+        Self::Meridian,
+    ];
 
     pub fn label(self) -> &'static str {
         match self {
             Self::WholeSign => "Whole Sign",
             Self::Equal => "Equal House",
             Self::Placidus => "Placidus",
+            Self::Porphyry => "Porphyry",
+            Self::Koch => "Koch",
+            Self::Regiomontanus => "Regiomontanus",
+            Self::Campanus => "Campanus",
+            Self::Alcabitius => "Alcabitius",
+            Self::Morinus => "Morinus",
+            Self::Topocentric => "Topocentric",
+            Self::Meridian => "Meridian",
         }
     }
 
     pub(crate) fn engine(self) -> turquet::houses::HouseSystem {
+        use turquet::houses::HouseSystem;
         match self {
-            Self::WholeSign => turquet::houses::HouseSystem::WholeSign,
-            Self::Equal => turquet::houses::HouseSystem::Equal,
-            Self::Placidus => turquet::houses::HouseSystem::Placidus,
+            Self::WholeSign => HouseSystem::WholeSign,
+            Self::Equal => HouseSystem::Equal,
+            Self::Placidus => HouseSystem::Placidus,
+            Self::Porphyry => HouseSystem::Porphyry,
+            Self::Koch => HouseSystem::Koch,
+            Self::Regiomontanus => HouseSystem::Regiomontanus,
+            Self::Campanus => HouseSystem::Campanus,
+            Self::Alcabitius => HouseSystem::Alcabitius,
+            Self::Morinus => HouseSystem::Morinus,
+            Self::Topocentric => HouseSystem::Topocentric,
+            Self::Meridian => HouseSystem::Meridian,
         }
     }
 }

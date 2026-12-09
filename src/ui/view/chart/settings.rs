@@ -252,10 +252,10 @@ pub(super) fn panel(ui: &ConsultationUi) -> Vec<ConsultationView> {
     )]
 }
 
-fn editor(ui: &ConsultationUi) -> Vec<ConsultationView> {
+/// The house system and the polar fallback.
+fn house_rows(ui: &ConsultationUi) -> Vec<ConsultationView> {
     let state = &ui.chart_settings;
-    let mut views = vec![text(ui, "Profile name", SettingsText::Label)];
-
+    let mut views = Vec::new();
     views.push(note(
         "House system. Without one, a reading has placements in signs only.",
     ));
@@ -276,67 +276,29 @@ fn editor(ui: &ConsultationUi) -> Vec<ConsultationView> {
     views.push(note(
         "When the house system cannot be drawn, as with Placidus near the poles:",
     ));
-    let fallbacks = [
-        (None, "Refuse and say why"),
-        (Some(HouseSystemChoice::WholeSign), "Use Whole Sign"),
-        (Some(HouseSystemChoice::Equal), "Use Equal"),
-    ]
-    .into_iter()
-    .enumerate()
-    .map(|(index, (system, label))| {
-        choice(
-            label.to_string(),
-            format!("chart-settings-fallback-{index}"),
-            state.fallback == system,
-            move |ui| ui.chart_settings.fallback = system,
+    let fallbacks = [(None, "Refuse and say why".to_string())]
+        .into_iter()
+        .chain(
+            HouseSystemChoice::ALL.map(|system| (Some(system), format!("Use {}", system.label()))),
         )
-    })
-    .collect();
+        .enumerate()
+        .map(|(index, (system, label))| {
+            choice(
+                label,
+                format!("chart-settings-fallback-{index}"),
+                state.fallback == system,
+                move |ui| ui.chart_settings.fallback = system,
+            )
+        })
+        .collect();
     views.push(row("choice-row", "Polar fallback", fallbacks));
+    views
+}
 
-    views.push(note("Bodies, each with its own orb and widening for the orb rules that use them. A blank value uses the default."));
-    for (index, id) in BODY_POINTS.into_iter().enumerate() {
-        let name = point_name(id);
-        views.push(row(
-            "settings-row",
-            &name,
-            vec![
-                choice(
-                    name.clone(),
-                    format!("chart-settings-body-{id}"),
-                    state.bodies[index].enabled,
-                    move |ui| {
-                        let body = &mut ui.chart_settings.bodies[index];
-                        body.enabled = !body.enabled;
-                    },
-                ),
-                text(
-                    ui,
-                    &format!("{name} orb (degrees)"),
-                    SettingsText::BodyOrb(index),
-                ),
-                text(
-                    ui,
-                    &format!("{name} widening (per mille)"),
-                    SettingsText::BodyWidening(index),
-                ),
-            ],
-        ));
-    }
-    views.extend(point_options(ui));
-    views.push(row(
-        "settings-row",
-        "Default body orb",
-        vec![
-            text(ui, "Default body orb (degrees)", SettingsText::DefaultOrb),
-            text(
-                ui,
-                "Default widening (per mille)",
-                SettingsText::DefaultWidening,
-            ),
-        ],
-    ));
-
+/// The aspect table, the orb rule and parallels.
+fn aspect_rows(ui: &ConsultationUi) -> Vec<ConsultationView> {
+    let state = &ui.chart_settings;
+    let mut views = Vec::new();
     views.push(note("How an aspect's allowed orb is set: the aspect's own orb; that orb widened by the two bodies' widening; or the mean of the two bodies' orbs (moiety), scaled by the aspect."));
     let combines = OrbCombine::ALL
         .into_iter()
@@ -383,6 +345,14 @@ fn editor(ui: &ConsultationUi) -> Vec<ConsultationView> {
             ],
         ));
     }
+    views.extend(custom_aspect_rows(ui));
+    views
+}
+
+/// The person's own aspects.
+fn custom_aspect_rows(ui: &ConsultationUi) -> Vec<ConsultationView> {
+    let state = &ui.chart_settings;
+    let mut views = Vec::new();
     views.push(note(
         "Your own aspects: a name of letters and dashes, an exact angle and an orb.",
     ));
@@ -438,6 +408,59 @@ fn editor(ui: &ConsultationUi) -> Vec<ConsultationView> {
             text(ui, "Parallel orb (degrees)", SettingsText::ParallelOrb),
         ],
     ));
+    views
+}
+
+fn editor(ui: &ConsultationUi) -> Vec<ConsultationView> {
+    let state = &ui.chart_settings;
+    let mut views = vec![text(ui, "Profile name", SettingsText::Label)];
+
+    views.extend(house_rows(ui));
+
+    views.push(note("Bodies, each with its own orb and widening for the orb rules that use them. A blank value uses the default."));
+    for (index, id) in BODY_POINTS.into_iter().enumerate() {
+        let name = point_name(id);
+        views.push(row(
+            "settings-row",
+            &name,
+            vec![
+                choice(
+                    name.clone(),
+                    format!("chart-settings-body-{id}"),
+                    state.bodies[index].enabled,
+                    move |ui| {
+                        let body = &mut ui.chart_settings.bodies[index];
+                        body.enabled = !body.enabled;
+                    },
+                ),
+                text(
+                    ui,
+                    &format!("{name} orb (degrees)"),
+                    SettingsText::BodyOrb(index),
+                ),
+                text(
+                    ui,
+                    &format!("{name} widening (per mille)"),
+                    SettingsText::BodyWidening(index),
+                ),
+            ],
+        ));
+    }
+    views.extend(point_options(ui));
+    views.push(row(
+        "settings-row",
+        "Default body orb",
+        vec![
+            text(ui, "Default body orb (degrees)", SettingsText::DefaultOrb),
+            text(
+                ui,
+                "Default widening (per mille)",
+                SettingsText::DefaultWidening,
+            ),
+        ],
+    ));
+
+    views.extend(aspect_rows(ui));
     views.push(row(
         "settings-row",
         "Approximate birth time",

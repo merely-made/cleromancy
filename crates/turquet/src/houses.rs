@@ -11,10 +11,16 @@ use observer::EarthOrientation;
 use orientation;
 use std::{f64::consts::PI, fmt};
 
+mod divisions;
+
 pub const HOUSE_GEOMETRY: Model = Model::new("Turquet tropical horizon / IAU 2006/2000A", "1");
 /// Semi-arc Placidus geometry using the legacy uncorrected horizon.
 pub const PLACIDUS_HOUSE_GEOMETRY: Model =
     Model::new("Turquet tropical Placidus semi-arcs / IAU 2006/2000A", "2");
+/// Porphyry, Koch, Regiomontanus, Campanus, Alcabitius, Morinus, Topocentric
+/// and Meridian, each from its geometric definition (`houses/divisions.rs`).
+pub const DIVISION_HOUSE_GEOMETRY: Model =
+    Model::new("Turquet tropical house divisions / IAU 2006/2000A", "1");
 /// Caller-EOP geometry using the inverse-pom00 geodetic zenith horizon.
 /// The selected house division remains explicit in [`Houses::system`].
 pub const OBSERVED_HOUSE_GEOMETRY: Model = Model::new(
@@ -25,11 +31,38 @@ pub const OBSERVED_HOUSE_GEOMETRY: Model = Model::new(
 /// ascendant itself. Both progress in twelve equal 30-degree longitude spans.
 /// Placidus divides diurnal/nocturnal semi-arcs and has unequal spans; it is
 /// unavailable at or beyond the polar circle and never falls back.
+///
+/// The other eight systems open on the ascendant and midheaven, except
+/// Meridian and Morinus, whose first cusp is not the horizon ascendant;
+/// [`Houses::ascendant`] is still the horizon ascendant for every system.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HouseSystem {
     WholeSign,
     Equal,
     Placidus,
+    /// The ecliptic arcs between the angles, each in thirds.
+    Porphyry,
+    /// Ascendants at the times the midheaven's degree had covered and will
+    /// cover thirds of its diurnal semi-arc; refused when that degree is
+    /// circumpolar.
+    Koch,
+    /// Circles through the horizon's north and south points and equator
+    /// points every 30 degrees from the meridian.
+    Regiomontanus,
+    /// Circles through the horizon's north and south points and prime-vertical
+    /// points every 30 degrees from the zenith.
+    Campanus,
+    /// The ascendant's semi-arcs in right ascension, each in thirds.
+    Alcabitius,
+    /// Equator points every 30 degrees carried to the ecliptic along circles
+    /// through the ecliptic poles.
+    Morinus,
+    /// Oblique horizons with pole heights in thirds of the latitude's tangent
+    /// (Polich and Page).
+    Topocentric,
+    /// Hour circles every 30 degrees of right ascension from the meridian;
+    /// cusp 1 is the equatorial ascendant.
+    Meridian,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HouseError {
@@ -37,6 +70,12 @@ pub enum HouseError {
     /// Circumpolar geometry, a degenerate horizon, or an unsolved cusp prevents
     /// a complete, ordered Placidus result. No substitute cusps are returned.
     PlacidusUnavailable,
+    /// The midheaven's degree never rises or sets here, so it has no
+    /// semi-arc to divide.
+    KochUnavailable,
+    /// Inside the polar circles the cusps fall out of zodiacal order. The
+    /// ascendant and midheaven are never flipped to restore it.
+    UnorderedCusps,
 }
 impl fmt::Display for HouseError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
@@ -46,6 +85,12 @@ impl fmt::Display for HouseError {
             },
             HouseError::PlacidusUnavailable => {
                 "Placidus houses unavailable: circumpolar geometry or unsolved cusps"
+            },
+            HouseError::KochUnavailable => {
+                "Koch houses unavailable: the midheaven's degree never rises or sets at this latitude"
+            },
+            HouseError::UnorderedCusps => {
+                "House cusps fall out of zodiacal order at this latitude and sidereal time"
             },
         })
     }
@@ -165,26 +210,9 @@ fn geometry(theta: f64, epsilon: f64, phi: f64, system: HouseSystem) -> Result<H
     } else {
         HouseError::UndefinedAscendant
     };
+    let asc = rising(theta, epsilon, phi).ok_or(undefined)?;
     let (st, ct) = theta.sin_cos();
-    let (se, ce) = epsilon.sin_cos();
-    let (sp, cp) = phi.sin_cos();
-    // For an ecliptic direction (cos λ, sin λ cos ε, sin λ sin ε),
-    // the zenith dot product is A cos λ + B sin λ. Its roots are opposite.
-    let a = cp * ct;
-    let b = cp * st * ce + sp * se;
-    if cp.abs() < 1e-12 || a.hypot(b) < 1e-12 {
-        return Err(undefined);
-    }
-    let mut asc = a.atan2(-b);
-    // Choose the root whose altitude increases as Earth rotates: rising,
-    // rather than the opposite (setting) intersection, including south/polar latitudes.
-    let rate = cp * (-st * asc.cos() + ct * asc.sin() * ce);
-    if rate.abs() < 1e-12 {
-        return Err(undefined);
-    }
-    if rate < 0.0 {
-        asc += PI;
-    }
+    let ce = epsilon.sin_cos().1;
     let ascendant = Longitude::from_radians(asc).unwrap();
     let midheaven = Longitude::from_radians(st.atan2(ct * ce)).unwrap();
     if system == HouseSystem::Placidus {
@@ -200,6 +228,7 @@ fn geometry(theta: f64, epsilon: f64, phi: f64, system: HouseSystem) -> Result<H
         HouseSystem::WholeSign => (ascendant.degrees() / 30.0).floor() * 30.0,
         HouseSystem::Equal => ascendant.degrees(),
         HouseSystem::Placidus => unreachable!("handled above"),
+        _ => return divisions::houses(system, theta, epsilon, phi, ascendant, midheaven),
     };
     let mut cusps =
         std::array::from_fn(|i| Longitude::from_degrees(first + i as f64 * 30.0).unwrap());
@@ -215,6 +244,32 @@ fn geometry(theta: f64, epsilon: f64, phi: f64, system: HouseSystem) -> Result<H
         midheaven,
         cusps,
     })
+}
+
+/// The rising intersection of the ecliptic with the horizon of pole height
+/// `phi` at sidereal angle `theta`, in radians; `None` when it is not unique.
+fn rising(theta: f64, epsilon: f64, phi: f64) -> Option<f64> {
+    let (st, ct) = theta.sin_cos();
+    let (se, ce) = epsilon.sin_cos();
+    let (sp, cp) = phi.sin_cos();
+    // For an ecliptic direction (cos λ, sin λ cos ε, sin λ sin ε),
+    // the zenith dot product is A cos λ + B sin λ. Its roots are opposite.
+    let a = cp * ct;
+    let b = cp * st * ce + sp * se;
+    if cp.abs() < 1e-12 || a.hypot(b) < 1e-12 {
+        return None;
+    }
+    let mut asc = a.atan2(-b);
+    // Choose the root whose altitude increases as Earth rotates: rising,
+    // rather than the opposite (setting) intersection, including south/polar latitudes.
+    let rate = cp * (-st * asc.cos() + ct * asc.sin() * ce);
+    if rate.abs() < 1e-12 {
+        return None;
+    }
+    if rate < 0.0 {
+        asc += PI;
+    }
+    Some(asc)
 }
 
 /// Solve the semi-arc definition directly, without Swiss source or runtime.

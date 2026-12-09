@@ -112,7 +112,10 @@ pub fn requested(settings: &PointSettings) -> Vec<(&'static str, Tracked)> {
     if matches!(settings.lilith, LilithChoice::Mean | LilithChoice::Both) {
         out.push(("mean_lilith", apogee(ApogeeModel::Mean)));
     }
-    if matches!(settings.lilith, LilithChoice::Osculating | LilithChoice::Both) {
+    if matches!(
+        settings.lilith,
+        LilithChoice::Osculating | LilithChoice::Both
+    ) {
         out.push(("osculating_lilith", apogee(ApogeeModel::Osculating)));
     }
     out
@@ -170,11 +173,12 @@ fn lunar_point(
 }
 
 /// Microdegrees a day, from a central difference.
-pub(super) fn speed(tracked: Tracked, tt: JulianDate<TerrestrialTime>) -> Result<i64, LunarPointError> {
+pub(super) fn speed(
+    tracked: Tracked,
+    tt: JulianDate<TerrestrialTime>,
+) -> Result<i64, LunarPointError> {
     let at = |offset: f64| {
-        tracked.longitude(
-            JulianDate::from_julian_day(tt.day() + offset).expect("finite epoch"),
-        )
+        tracked.longitude(JulianDate::from_julian_day(tt.day() + offset).expect("finite epoch"))
     };
     let before = at(-SPEED_HALF_STEP_DAYS)?.degrees();
     let after = at(SPEED_HALF_STEP_DAYS)?.degrees();
@@ -182,7 +186,10 @@ pub(super) fn speed(tracked: Tracked, tt: JulianDate<TerrestrialTime>) -> Result
     Ok((step / (2.0 * SPEED_HALF_STEP_DAYS) * 1e6).round() as i64)
 }
 
-fn declination(direction: Direction<TrueEclipticEquinoxOfDate>, tt: JulianDate<TerrestrialTime>) -> i32 {
+fn declination(
+    direction: Direction<TrueEclipticEquinoxOfDate>,
+    tt: JulianDate<TerrestrialTime>,
+) -> i32 {
     let equatorial = equatorial::declination_and_right_ascension(direction, tt).into_value();
     signed_microdegrees(equatorial.latitude().degrees())
 }
@@ -303,7 +310,10 @@ fn sun_above_horizon(
         equatorial::declination_and_right_ascension(direction, tt).into_value()
     };
     let sidereal = equatorial_of(midheaven, 0).longitude().radians();
-    let place = equatorial_of(sun.tropical_longitude_microdegrees, sun.latitude_microdegrees);
+    let place = equatorial_of(
+        sun.tropical_longitude_microdegrees,
+        sun.latitude_microdegrees,
+    );
     let (right_ascension, declination) = (place.longitude().radians(), place.latitude().radians());
     let phi = (f64::from(latitude_microdegrees) / 1e6).to_radians();
     phi.sin() * declination.sin()
@@ -312,7 +322,13 @@ fn sun_above_horizon(
 }
 
 /// The Part of Fortune and the label recording its sect and formula.
-pub fn fortune(choice: FortuneChoice, day: bool, ascendant: u32, sun: u32, moon: u32) -> (u32, String) {
+pub fn fortune(
+    choice: FortuneChoice,
+    day: bool,
+    ascendant: u32,
+    sun: u32,
+    moon: u32,
+) -> (u32, String) {
     let day_formula = day || choice == FortuneChoice::DayFormulaAlways;
     let longitude = if day_formula {
         (ascendant + moon + FULL_CIRCLE - sun) % FULL_CIRCLE
@@ -329,5 +345,8 @@ pub fn fortune(choice: FortuneChoice, day: bool, ascendant: u32, sun: u32, moon:
         FortuneChoice::DayFormulaAlways => "day formula always",
         _ => "by sect",
     };
-    (longitude, format!("Part of Fortune, {rule}: {sect}, {formula}"))
+    (
+        longitude,
+        format!("Part of Fortune, {rule}: {sect}, {formula}"),
+    )
 }

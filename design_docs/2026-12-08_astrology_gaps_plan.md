@@ -1663,6 +1663,20 @@ Lilith are tracked like bodies (stations from six-hour speed samples), and
 the Part of Fortune and the extra angles join `unavailable`. Found
 2026-12-09.
 
+**F29. House divisions as built in P6.** Regiomontanus and Campanus use the
+oblique-horizon form (east-point right ascension and pole height) rather
+than a great-circle intersection helper: the two give the same circle, but
+the great-circle form splits it at the horizon's north point and the oblique
+form at the circle's own highest point, so near the poles they can pick
+opposite roots. The oblique form is the one Swiss Ephemeris and Holden use,
+and the test checks both agree from 60 S to 60 N. Because Turquet's
+ascendant is always the rising root, its right ascension lies within half a
+turn east of the meridian; Porphyry, Alcabitius, Meridian and Morinus are
+therefore always in zodiacal order, and only Regiomontanus, Campanus,
+Topocentric and Koch can refuse with `UnorderedCusps` (about a third of the
+polar rows tested). The polar fallback now offers every system, not only
+Whole Sign and Equal. Found 2026-12-09.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
@@ -1734,6 +1748,15 @@ the Part of Fortune and the extra angles join `unavailable`. Found
   action and the reading. Open: the osculating node and apogee against JPL
   Horizons (Data item 3) and the Swiss reference numbers (Data item 5), both
   waiting on Mark's approval to download.
+- 2026-12-09, P6 landed apart from the Swiss gate. Turquet's `HouseSystem`
+  gains the eight systems in `houses/divisions.rs`, sharing the existing
+  rising-root solution, and `HouseError` gains `KochUnavailable` and
+  `UnorderedCusps` (F29). Placidus, Whole Sign and Equal are bit-identical
+  (`apparent_bits`). The settings panel lists all eleven systems and offers
+  each as the polar fallback; a 70 N reading with Koch refuses under
+  `Refuse` and draws Porphyry with `fallback_applied` when chosen
+  (`chart/tests.rs`, `natal_v2_form_tests.rs`). Open: the Swiss reference
+  cusps (Data item 5).
 
 ## 8. Decisions
 
