@@ -16,14 +16,14 @@ impl ScenarioDriver<'_, '_> {
         match line {
             "natal-aspects-exact-draft" => {
                 self.ctx.runner.update(|s| {
-                    s.consultation.natal_aspect_orbs =
+                    s.consultation.natal.aspect_orbs =
                         std::array::from_fn(|_| cambium::TextInput::new("0"))
                 });
                 Ok(())
             },
             "natal-select-aspects" => {
                 self.ctx.runner.update(|s| {
-                    s.consultation.natal_selected = s
+                    s.consultation.natal.selected = s
                         .consultation
                         .catalog
                         .natal_readings
@@ -35,7 +35,7 @@ impl ScenarioDriver<'_, '_> {
             },
             "natal-prepare-subject" => {
                 self.ctx.runner.update(|s| {
-                    s.consultation.natal_name =
+                    s.consultation.natal.name =
                         cambium::TextInput::new("Public synthetic natal subject")
                 });
                 Ok(())
@@ -43,13 +43,46 @@ impl ScenarioDriver<'_, '_> {
             "natal-prepare-birth" => {
                 self.ctx.runner.update(|s| {
                     let ui = &mut s.consultation;
-                    ui.natal_date = cambium::TextInput::new("2000-01-01");
-                    ui.natal_time = cambium::TextInput::new("12:00:00");
-                    ui.natal_zone = cambium::TextInput::new("UTC");
-                    ui.natal_source =
+                    ui.natal.date = cambium::TextInput::new("2000-01-01");
+                    ui.natal.time = cambium::TextInput::new("12:00:00");
+                    ui.natal.zone = cambium::TextInput::new("UTC");
+                    ui.natal.source =
                         cambium::TextInput::new("Public synthetic fixture; no real birth data");
-                    ui.natal_question = cambium::TextInput::new(
+                    ui.natal.question = cambium::TextInput::new(
                         "Which themes can I reflect on in this synthetic natal occasion?",
+                    );
+                });
+                Ok(())
+            },
+            "natal-prepare-1930" => {
+                self.ctx.runner.update(|s| {
+                    let ui = &mut s.consultation;
+                    for (field, text) in [
+                        (&mut ui.natal.date, "1930-05-01"),
+                        (&mut ui.natal.time, "12:00:00"),
+                        (&mut ui.natal.zone, "America/New_York"),
+                        (&mut ui.natal.place, "Public New York coordinate fixture"),
+                        (&mut ui.natal.latitude, "40.7128"),
+                        (&mut ui.natal.longitude, "-74.0060"),
+                        (&mut ui.natal.source, "Public synthetic fixture; no real birth data"),
+                        (
+                            &mut ui.natal.question,
+                            "Which themes can I reflect on in this synthetic natal occasion?",
+                        ),
+                    ] {
+                        *field = cambium::TextInput::new(text);
+                    }
+                });
+                Ok(())
+            },
+            "natal-v2-explicit-offset" => {
+                self.ctx.runner.update(|s| {
+                    let natal = &mut s.consultation.natal;
+                    natal.basis = crate::ui::natal_state::BasisChoice::ExplicitOffset;
+                    natal.offset = cambium::TextInput::new("-04:00");
+                    natal.offset_source = crate::civil_time::OffsetSource::BirthRecord;
+                    natal.offset_note = cambium::TextInput::new(
+                        "Eastern Daylight Time, as a synthetic certificate states",
                     );
                 });
                 Ok(())
@@ -57,9 +90,9 @@ impl ScenarioDriver<'_, '_> {
             "natal-prepare-place" => {
                 self.ctx.runner.update(|s| {
                     let ui = &mut s.consultation;
-                    ui.natal_place = cambium::TextInput::new("Public New York coordinate fixture");
-                    ui.natal_latitude = cambium::TextInput::new("40.7128");
-                    ui.natal_longitude = cambium::TextInput::new("-74.0060");
+                    ui.natal.place = cambium::TextInput::new("Public New York coordinate fixture");
+                    ui.natal.latitude = cambium::TextInput::new("40.7128");
+                    ui.natal.longitude = cambium::TextInput::new("-74.0060");
                 });
                 Ok(())
             },
@@ -71,7 +104,7 @@ impl ScenarioDriver<'_, '_> {
                 let missing = line == "natal-select-missing-place";
                 self.ctx.runner.update(|s| {
                     let ui = &mut s.consultation;
-                    ui.natal_selected = ui
+                    ui.natal.selected = ui
                         .catalog
                         .natal_readings
                         .iter()
@@ -98,12 +131,12 @@ impl ScenarioDriver<'_, '_> {
             "natal-prepare-correction" => {
                 self.ctx
                     .runner
-                    .update(|s| s.consultation.natal_time = cambium::TextInput::new("13:00:00"));
+                    .update(|s| s.consultation.natal.time = cambium::TextInput::new("13:00:00"));
                 Ok(())
             },
             "natal-prepare-observed" => {
                 self.ctx.runner.update(|s| {
-                    s.consultation.natal_eop = cambium::TextInput::new(include_str!(
+                    s.consultation.natal.eop = cambium::TextInput::new(include_str!(
                         "../../../../tests/fixtures/natal-observed-finals2000a.txt"
                     ))
                 });
@@ -112,14 +145,14 @@ impl ScenarioDriver<'_, '_> {
             "natal-clear-observed" => {
                 self.ctx
                     .runner
-                    .update(|s| s.consultation.natal_eop = cambium::TextInput::default());
+                    .update(|s| s.consultation.natal.eop = cambium::TextInput::default());
                 Ok(())
             },
             "natal-prepare-polar" => {
                 self.ctx.runner.update(|s| {
-                    s.consultation.natal_latitude = cambium::TextInput::new("70.0");
-                    s.consultation.natal_longitude = cambium::TextInput::new("0.0");
-                    s.consultation.natal_place =
+                    s.consultation.natal.latitude = cambium::TextInput::new("70.0");
+                    s.consultation.natal.longitude = cambium::TextInput::new("0.0");
+                    s.consultation.natal.place =
                         cambium::TextInput::new("Public synthetic polar fixture");
                 });
                 Ok(())
@@ -127,11 +160,11 @@ impl ScenarioDriver<'_, '_> {
             "natal-select-cap" | "natal-select-observed" | "natal-select-polar" => {
                 let observed = line == "natal-select-observed";
                 let polar = line == "natal-select-polar";
-                self.ctx.runner.update(|s|s.consultation.natal_selected=s.consultation.catalog.natal_readings.iter().find(|r|r.supplement.as_ref().is_some_and(|c|c.house_system==Some(crate::natal_cap::HouseChoice::Placidus)&&if polar {matches!(c.houses,Some(crate::natal_houses::HouseOutcome::Unavailable{..}))}else{c.observed_values.is_some()==observed&&matches!(c.houses,Some(crate::natal_houses::HouseOutcome::Calculated{..}))})).map(|r|r.id.clone()));
+                self.ctx.runner.update(|s|s.consultation.natal.selected=s.consultation.catalog.natal_readings.iter().find(|r|r.supplement.as_ref().is_some_and(|c|c.house_system==Some(crate::natal_cap::HouseChoice::Placidus)&&if polar {matches!(c.houses,Some(crate::natal_houses::HouseOutcome::Unavailable{..}))}else{c.observed_values.is_some()==observed&&matches!(c.houses,Some(crate::natal_houses::HouseOutcome::Calculated{..}))})).map(|r|r.id.clone()));
                 Ok(())
             },
             "natal-prepare-reflection" => {
-                self.ctx.runner.update(|s|s.consultation.natal_reflection=cambium::TextInput::new("Public natal fixture: an authored prompt offers a question, not a prediction."));
+                self.ctx.runner.update(|s|s.consultation.natal.reflection=cambium::TextInput::new("Public natal fixture: an authored prompt offers a question, not a prediction."));
                 Ok(())
             },
             "c8-prepare-reflection" => {

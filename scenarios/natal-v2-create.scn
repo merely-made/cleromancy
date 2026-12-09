@@ -1,0 +1,42 @@
+wait 1800
+assert snap catalog-ready == true
+assert snap mere-unavailable == false
+show-chart
+settle 6
+capture chart-settings-panel
+c5-control-reveal natal-open
+c5-control-click natal-open
+wait 1800
+natal-prepare-subject
+c5-control-reveal natal-create-subject
+c5-control-click natal-create-subject
+wait 1800
+assert snap subject-count == 1
+natal-prepare-1930
+c5-control-reveal natal-save-birth
+c5-control-click natal-save-birth
+wait 1800
+assert snap birth-count == 1
+reveal class civil-time
+settle 4
+assert text Not yet: Before 1970
+capture civil-time-refused
+natal-v2-explicit-offset
+reveal class civil-time
+settle 4
+assert text Resolves to 1930-05-01 16:00:00 UTC
+capture civil-time-explicit
+c5-control-reveal natal-v2-read
+c5-control-key natal-v2-read
+wait 1800
+assert snap natal-v2-count == 1
+reveal class natal-v2-placements
+settle 4
+assert text Placements
+capture natal-v2-reading
+reveal class natal-v2-houses
+settle 4
+capture natal-v2-houses
+reveal class natal-v2-aspects
+settle 4
+capture natal-v2-aspects

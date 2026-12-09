@@ -17,37 +17,37 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
             .attr("data-key", "natal-open"),
         ),
     ];
-    if !ui.birth_notice.is_empty() {
-        views.push(Box::new(el("p", ui.birth_notice.clone())));
+    if !ui.natal.birth_notice.is_empty() {
+        views.push(Box::new(el("p", ui.natal.birth_notice.clone())));
     }
     views.push(labelled_text(
         "New subject name",
         "cleromancy-natal-name",
         false,
-        &ui.natal_name,
+        &ui.natal.name,
         name,
     ));
     views.push(Box::new(
         button("Create shared contact", |ui: &mut ConsultationUi, _| {
-            let label = ui.natal_name.text().to_string();
+            let label = ui.natal.name.text().to_string();
             ui.record_action(Some(ConsultationAction::CreateSubject { label }));
         })
         .attr("data-key", "natal-create-subject"),
     ));
-    if let Some(catalog) = &ui.birth_catalog {
+    if let Some(catalog) = &ui.natal.birth_catalog {
         for (index, subject) in catalog.subjects.iter().enumerate() {
             views.push(Box::new(
                 button(
                     format!(
                         "{}{}",
-                        if index == ui.birth_subject {
+                        if index == ui.natal.birth_subject {
                             "Selected: "
                         } else {
                             "Subject: "
                         },
                         subject.label
                     ),
-                    move |ui: &mut ConsultationUi, _| ui.birth_subject = index,
+                    move |ui: &mut ConsultationUi, _| ui.natal.birth_subject = index,
                 )
                 .attr("data-key", format!("natal-subject-{index}")),
             ));
@@ -58,38 +58,38 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                     $label,
                     concat!("cleromancy-natal-", $id),
                     false,
-                    &ui.$field,
+                    &ui.natal.$field,
                     $get,
                 ));
             };
         }
-        input!("Birth date (YYYY-MM-DD)", natal_date, date, "date");
+        input!("Birth date (YYYY-MM-DD)", date, date, "date");
         input!(
             "Birth time (HH:MM:SS, unknown, or ~HH:MM:SS ±seconds)",
-            natal_time,
+            time,
             time,
             "time"
         );
         input!(
             "IANA timezone (for example America/New_York)",
-            natal_zone,
+            zone,
             zone,
             "zone"
         );
-        input!("Birthplace label (optional)", natal_place, place, "place");
+        input!("Birthplace label (optional)", place, place, "place");
         input!(
             "Latitude degrees (optional)",
-            natal_latitude,
+            latitude,
             latitude,
             "latitude"
         );
         input!(
             "Longitude degrees (optional)",
-            natal_longitude,
+            longitude,
             longitude,
             "longitude"
         );
-        input!("Birth facts source", natal_source, source, "source");
+        input!("Birth facts source", source, source, "source");
         views.push(Box::new(
             button(
                 "Save shared birth revision",
@@ -108,7 +108,7 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                 button(
                     format!(
                         "{}Birth revision {}-{:02}-{:02} · {} · {} · {}",
-                        if index == ui.birth_revision {
+                        if index == ui.natal.birth_revision {
                             "Selected: "
                         } else {
                             ""
@@ -125,23 +125,37 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                             .unwrap_or("Unavailable subject"),
                         &birth.resource.revision[..12]
                     ),
-                    move |ui: &mut ConsultationUi, _| ui.birth_revision = index,
+                    move |ui: &mut ConsultationUi, _| {
+                        super::super::natal_v2::select_birth_revision(ui, index)
+                    },
                 )
                 .attr("data-key", format!("natal-birth-{index}")),
             ));
         }
         input!(
             "Question for this natal occasion",
-            natal_question,
+            question,
             question,
             "question"
         );
         input!(
             "Repeated local time choice (refuse, earlier, later)",
-            natal_fold,
+            fold,
             fold,
             "fold"
         );
+        views.push(labelled_text(
+            "Retained IERS finals2000A records (optional; final observed Bulletin B values only)",
+            "cleromancy-natal-eop",
+            true,
+            &ui.natal.eop,
+            eop,
+        ));
+        views.push(Box::new(el("p", "Paste an observed IERS excerpt covering the birth instant to use measured Earth orientation from 1972. Blank uses the disclosed UT1 = UTC approximation. Nothing is fetched automatically.")));
+        views.extend(super::super::natal_v2::civil_time_group(ui));
+        views.extend(super::super::natal_v2::create_button(ui));
+        views.push(Box::new(el("h3", "First edition")));
+        views.push(Box::new(el("p", "The first edition covers 1972 to 2098 from the zone database alone, with a 1° aspect orb or five explicit orbs. It stays so earlier readings can be compared. Placidus is unavailable in polar regions; no alternate system is substituted.")));
         views.push(Box::new(el("p", "House system for this new occasion")));
         for (choice, label, key) in [
             (None, "Placements only", "natal-houses-none"),
@@ -165,44 +179,36 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                 button(
                     format!(
                         "{}{}",
-                        if ui.natal_house_system == choice {
+                        if ui.natal.house_system == choice {
                             "Selected: "
                         } else {
                             ""
                         },
                         label
                     ),
-                    move |ui: &mut ConsultationUi, _| ui.natal_house_system = choice,
+                    move |ui: &mut ConsultationUi, _| ui.natal.house_system = choice,
                 )
                 .attr("data-key", key),
             ));
         }
-        views.push(labelled_text(
-            "Retained IERS finals2000A records (optional; final observed Bulletin B values only)",
-            "cleromancy-natal-eop",
-            true,
-            &ui.natal_eop,
-            eop,
-        ));
-        views.push(Box::new(el("p", "Paste an observed IERS excerpt covering the birth instant to use measured Earth orientation. Blank uses the disclosed UT1 = UTC approximation. Nothing is fetched automatically. Placidus is unavailable in polar regions; no alternate system is substituted.")));
         views.push(Box::new(el("h3", "Aspects for this new occasion")));
         let aspect_choices: Vec<ConsultationView> = vec![
             Box::new(
                 button("Explicit aspect rules", |ui: &mut ConsultationUi, _| {
-                    ui.natal_aspects_enabled = true
+                    ui.natal.aspects_enabled = true
                 })
                 .attr("data-key", "natal-aspects-on")
                 .attr("class", "natal-aspect-choice")
-                .attr("aria-pressed", ui.natal_aspects_enabled.to_string()),
+                .attr("aria-pressed", ui.natal.aspects_enabled.to_string()),
             ),
             Box::new(
                 button(
                     "Original 1° aspect edition",
-                    |ui: &mut ConsultationUi, _| ui.natal_aspects_enabled = false,
+                    |ui: &mut ConsultationUi, _| ui.natal.aspects_enabled = false,
                 )
                 .attr("data-key", "natal-aspects-off")
                 .attr("class", "natal-aspect-choice")
-                .attr("aria-pressed", (!ui.natal_aspects_enabled).to_string()),
+                .attr("aria-pressed", (!ui.natal.aspects_enabled).to_string()),
             ),
         ];
         views.push(Box::new(
@@ -210,7 +216,7 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                 .attr("role", "group")
                 .attr("aria-label", "Natal aspect edition"),
         ));
-        if ui.natal_aspects_enabled {
+        if ui.natal.aspects_enabled {
             views.push(Box::new(el("p", "Orbs are inclusive maximum differences from the exact angle. The editable product preset is conjunction/opposition 8°, trine/square 6°, sextile 4°. These are chosen geometric rules, with no luminary bonus or applying/separating claim. Zero admits exact matches only. All matching kinds are retained when wide orbs overlap.")));
             for (index, (label, id, get)) in [
                 (
@@ -234,28 +240,26 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                     label,
                     id,
                     false,
-                    &ui.natal_aspect_orbs[index],
+                    &ui.natal.aspect_orbs[index],
                     get,
                 ));
             }
         }
         views.push(Box::new(
-            button("Create natal reading", |ui: &mut ConsultationUi, _| {
-                let choice = match ui.natal_fold.text().trim() {
-                    "" | "refuse" => FoldChoice::Refuse,
-                    "earlier" => FoldChoice::Earlier,
-                    "later" => FoldChoice::Later,
-                    _ => {
-                        ui.error = Some("Choose refuse, earlier or later.".into());
+            button("Create first-edition reading", |ui: &mut ConsultationUi, _| {
+                let choice = match crate::ui::natal_state::fold_choice(ui.natal.fold.text()) {
+                    Ok(choice) => choice,
+                    Err(error) => {
+                        ui.error = Some(error);
                         return;
                     },
                 };
                 if let Some(birth) = ui
-                    .birth_catalog
+                    .natal.birth_catalog
                     .as_ref()
-                    .and_then(|c| c.births.get(ui.birth_revision))
+                    .and_then(|c| c.births.get(ui.natal.birth_revision))
                 {
-                    let aspects = if ui.natal_aspects_enabled {
+                    let aspects = if ui.natal.aspects_enabled {
                         match aspect_rules(ui) {
                             Ok(rules) => Some(rules),
                             Err(error) => {
@@ -268,13 +272,13 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                     };
                     let action = ConsultationAction::CreateNatal {
                         resource: birth.resource.clone(),
-                        question: ui.natal_question.text().to_string(),
+                        question: ui.natal.question.text().to_string(),
                         fold: choice,
-                        houses: ui.natal_house_system,
+                        houses: ui.natal.house_system,
                         aspects,
-                        orientation: (!ui.natal_eop.text().trim().is_empty()).then(|| {
+                        orientation: (!ui.natal.eop.text().trim().is_empty()).then(|| {
                             crate::natal_cap::OrientationSnapshot {
-                                finals2000a: ui.natal_eop.text().to_string(),
+                                finals2000a: ui.natal.eop.text().to_string(),
                             }
                         }),
                     };
@@ -285,26 +289,15 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
         ));
     }
     let form = std::mem::take(&mut views);
-    for reading in &ui.catalog.natal_readings {
-        let id = reading.id.clone();
-        views.push(Box::new(
-            button(
-                format!(
-                    "Open natal occasion for {} · {}",
-                    reading.subject_label,
-                    crate::situation::utc_label(reading.created_at_ms)
-                ),
-                move |ui: &mut ConsultationUi, _| ui.natal_selected = Some(id.clone()),
-            )
-            .attr("data-key", format!("natal-select-{}", reading.id)),
-        ));
-    }
-    let history = std::mem::take(&mut views);
-    let selected = ui
-        .natal_selected
-        .as_ref()
-        .and_then(|id| ui.catalog.natal_readings.iter().find(|r| &r.id == id))
-        .or_else(|| ui.catalog.natal_readings.first());
+    let history = super::super::natal_v2::history(ui);
+    let selected = match super::super::natal_v2::selected(ui) {
+        Some(super::super::natal_v2::Selected::Second(reading)) => {
+            views.extend(super::super::natal_v2::reading_view(ui, reading));
+            None
+        },
+        Some(super::super::natal_v2::Selected::First(reading)) => Some(reading),
+        None => None,
+    };
     if let Some(reading) = selected {
         views.push(Box::new(el(
             "h3",
@@ -335,18 +328,18 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                 views.push(Box::new(el("p",format!("I resolved the saved civil birth time in {} to {}. Turquet calculates {} geocentric tropical placements; the original calculation edition retains a {} degree aspect orb. Explicit aspect rules, when chosen, appear below. {} {}",resolution.timezone,resolution.utc.replace('T'," ").replace("+00:00"," UTC"),facts.placements.len(),reading.orb_millidegrees as f64/1000.,crate::content::natal_pack().intro,house_summary(reading))).attr("data-key","natal-narration").attr("class","natal-narration")));
                 views.push(Box::new(
                     button(
-                        if ui.natal_details {
+                        if ui.natal.details {
                             "Hide calculation details"
                         } else {
                             "Show calculation details"
                         },
-                        |ui: &mut ConsultationUi, _| ui.natal_details = !ui.natal_details,
+                        |ui: &mut ConsultationUi, _| ui.natal.details = !ui.natal.details,
                     )
                     .attr("data-key", "natal-details"),
                 ));
                 // Keep one receipt slot mounted so toggling cannot shift the
                 // retained prompt nodes into a different semantic role.
-                let receipt = if ui.natal_details {
+                let receipt = if ui.natal.details {
                     format!(
                         "Birth resource {} at revision {}; timezone database {}; selected UTC offset {} seconds; repeated-time choice {:?}; numerical method {}. {}",
                         reading.birth.resource.id,
@@ -395,7 +388,7 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                     }
                 },
             }
-            if ui.natal_details {
+            if ui.natal.details {
                 aspect_views.push(Box::new(el("p", format!("Aspect method {}; schema {}. Original chart and its earlier calculation edition remain inspectable in the sealed receipt.", receipt.method, receipt.schema))));
             }
             views.push(Box::new(
@@ -433,7 +426,7 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
             if let Some(o) = &s.observed_values {
                 motion_views.push(Box::new(el("p",format!("Observed Earth orientation: UT1−UTC {:+.6} s; polar motion x {:+.6} arcsec, y {:+.6} arcsec. Retained IERS final observations.",o.dut1_microseconds as f64/1e6,o.xp_microarcseconds as f64/1e6,o.yp_microarcseconds as f64/1e6))));
             }
-            if ui.natal_details {
+            if ui.natal.details {
                 motion_views.push(Box::new(el("p",format!("Supplement {}; supplier {}. Original planetary positions retain their own earlier numerical edition.",s.schema,s.supplier))));
             }
             views.push(Box::new(
@@ -508,7 +501,7 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                     }
                 },
             }
-            if ui.natal_details {
+            if ui.natal.details {
                 house_views.push(Box::new(el("p",format!("House method {}; supplier {}; selected system {:?}; {}. Longitude angles retained in microdegrees.",method,supplier,system,earth_rotation))));
             }
         }
@@ -517,50 +510,10 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                 .attr("data-key", "natal-houses")
                 .attr("class", "natal-houses"),
         ));
-        for reflection in ui
-            .catalog
-            .natal_reflections
-            .iter()
-            .filter(|r| r.session_id == reading.id)
-        {
-            views.push(Box::new(el(
-                "p",
-                format!("Reflection: {}", reflection.body),
-            )));
-        }
-        let example = format!(
-            "Thinking about {}: what in my experience speaks to this reading?",
-            reading.question
-        );
-        views.push(Box::new(
-            button(
-                "Use a reflection example",
-                move |ui: &mut ConsultationUi, _| {
-                    ui.natal_reflection = TextInput::new(example.clone());
-                },
-            )
-            .attr("data-key", format!("natal-example-{}", reading.id)),
-        ));
-        views.push(labelled_text(
-            "Reflection on this natal occasion",
-            "cleromancy-natal-reflection",
-            true,
-            &ui.natal_reflection,
-            reflection,
-        ));
-        let id = reading.id.clone();
-        views.push(Box::new(
-            button(
-                "Save natal reflection",
-                move |ui: &mut ConsultationUi, _| {
-                    let action = ConsultationAction::ReflectNatal {
-                        id: id.clone(),
-                        body: ui.natal_reflection.text().to_string(),
-                    };
-                    ui.record_action(Some(action));
-                },
-            )
-            .attr("data-key", format!("natal-reflect-{}", reading.id)),
+        views.extend(super::super::natal_v2::reflection_block(
+            ui,
+            &reading.id,
+            &reading.question,
         ));
     }
     vec![

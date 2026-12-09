@@ -189,13 +189,16 @@ fn labelled_control(label: &str, id: &str, control: ConsultationView) -> Consult
     )
 }
 
-fn labelled_text(
+fn labelled_text<F>(
     label: &str,
     id: &str,
     multiline: bool,
     input: &TextInput,
-    state: fn(&mut ConsultationUi) -> &mut TextInput,
-) -> ConsultationView {
+    state: F,
+) -> ConsultationView
+where
+    F: for<'a> Fn(&'a mut ConsultationUi) -> &'a mut TextInput + 'static,
+{
     let field = if multiline {
         textarea_typed(input)
     } else {

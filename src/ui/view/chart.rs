@@ -5,6 +5,8 @@
 //! optional adapter action, while this reader only projects saved values.
 
 mod natal;
+mod natal_v2;
+mod settings;
 
 use cambium::{
     AngleStripMark, GridColumn, GridSpec, GridView, RangeScrubber, RangeScrubberEvent,
@@ -57,7 +59,8 @@ pub(super) fn chart_region(ui: &ConsultationUi) -> ConsultationView {
         },
     );
     let picker = map_state(scrubber, chart_state);
-    let mut children = natal::region(ui);
+    let mut children = settings::panel(ui);
+    children.extend(natal::region(ui));
     children.extend(vec![
         Box::new(el::<_, ConsultationUi, ()>("h2", "Chart")) as ConsultationView,
         Box::new(

@@ -54,8 +54,9 @@ fn resident_scenario_sources_parse_with_the_shared_assertion_grammar() {
         include_str!("../../../../scenarios/c8-die-seed.scn"),
         include_str!("../../../../scenarios/c8-die-os-reopen.scn"),
         include_str!("../../../../scenarios/c8-die-seed-reopen.scn"),
+        include_str!("../../../../scenarios/natal-v2-create.scn"),
     ] {
-        taproot::Scenario::parse(script).expect("C8 die scenario");
+        taproot::Scenario::parse(script).expect("C8 die or natal scenario");
     }
     assert!(taproot::Scenario::parse("assert snap readings = 3").is_err());
 }

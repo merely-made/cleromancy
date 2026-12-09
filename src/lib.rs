@@ -15,8 +15,12 @@ pub mod ambient;
 pub mod ambient_scene;
 #[cfg(not(feature = "portable-core"))]
 pub mod app;
+pub mod aspects_v2;
 pub mod astrology;
 pub mod cards;
+pub mod chart;
+pub mod chart_settings;
+pub mod civil_time;
 pub mod composer;
 pub mod concurrence;
 pub mod consultation;
@@ -37,6 +41,7 @@ pub mod natal;
 pub mod natal_aspects;
 pub mod natal_cap;
 pub mod natal_houses;
+pub mod natal_v2;
 #[cfg(not(feature = "portable-core"))]
 mod projection;
 pub mod reading;

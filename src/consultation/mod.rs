@@ -43,6 +43,13 @@ pub struct ConsultationCatalog {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub natal_readings: Vec<crate::natal::NatalReading>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub natal_v2_readings: Vec<crate::natal_v2::NatalReadingV2>,
+    /// Saved chart settings profiles, most recently saved first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub chart_settings: Vec<crate::chart_settings::SavedChartSettings>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub civil_time_bases: Vec<crate::civil_time::RememberedBasis>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub natal_reflections: Vec<crate::Reflection>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ambient_memory: Vec<crate::ambient::MemorySummary>,

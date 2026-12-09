@@ -43,6 +43,7 @@ use crate::{
 mod ambient;
 mod cards;
 mod catalog;
+mod chart_records;
 mod domain;
 mod inference;
 mod natal;

@@ -1,0 +1,143 @@
+// Copyright 2026 Mark AB (markik)
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! What a chart computes and how. A saved profile is a content-addressed
+//! record; every receipt keeps a full copy, so editing or deleting a profile
+//! never changes a reading.
+
+use serde::{Deserialize, Serialize};
+
+use crate::aspects_v2::AspectSettings;
+
+mod presets;
+pub use presets::{first_edition_match, modern_western, presets, traditional};
+
+pub const CHART_SETTINGS_SCHEMA: &str = "cleromancy.chart-settings/v1";
+/// A saved profile: [`SavedChartSettings`] at `cleromancy://chart-settings/<digest>`.
+pub const CHART_SETTINGS_FACET: &str = "cleromancy.chart-settings/v1";
+/// The ten bodies of Turquet's apparent pipeline, in chart order.
+pub const BODY_POINTS: [&str; 10] = [
+    "sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto",
+];
+const MAX_LABEL_CHARS: usize = 120;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChartSettings {
+    pub schema: String,
+    pub label: String,
+    pub zodiac: Zodiac,
+    pub houses: HouseSettings,
+    pub points: PointSettings,
+    pub aspects: AspectSettings,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Zodiac {
+    Tropical,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HouseSystemChoice {
+    WholeSign,
+    Equal,
+    Placidus,
+}
+
+impl HouseSystemChoice {
+    pub const ALL: [Self; 3] = [Self::WholeSign, Self::Equal, Self::Placidus];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::WholeSign => "Whole Sign",
+            Self::Equal => "Equal House",
+            Self::Placidus => "Placidus",
+        }
+    }
+
+    pub(crate) fn engine(self) -> turquet::houses::HouseSystem {
+        match self {
+            Self::WholeSign => turquet::houses::HouseSystem::WholeSign,
+            Self::Equal => turquet::houses::HouseSystem::Equal,
+            Self::Placidus => turquet::houses::HouseSystem::Placidus,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HouseSettings {
+    /// `None` computes no houses.
+    pub system: Option<HouseSystemChoice>,
+    pub polar_fallback: PolarFallback,
+}
+
+/// What to do when the requested system has no answer at this latitude.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum PolarFallback {
+    Refuse,
+    Use { system: HouseSystemChoice },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PointSettings {
+    /// Bodies in chart order.
+    pub bodies: Vec<String>,
+}
+
+impl PointSettings {
+    pub fn all_bodies() -> Self {
+        Self {
+            bodies: BODY_POINTS.iter().map(|id| id.to_string()).collect(),
+        }
+    }
+}
+
+impl ChartSettings {
+    pub fn digest(&self) -> String {
+        crate::context::canonical_digest(self)
+    }
+
+    /// # Errors
+    ///
+    /// An unknown schema, an empty or overlong name, unknown or unordered
+    /// bodies, or invalid aspect settings.
+    pub fn validate(&self) -> Result<(), String> {
+        if self.schema != CHART_SETTINGS_SCHEMA {
+            return Err("Unknown chart settings schema".into());
+        }
+        if self.label.trim().is_empty() || self.label.chars().count() > MAX_LABEL_CHARS {
+            return Err("A chart settings profile needs a name of at most 120 characters".into());
+        }
+        let mut last = None;
+        for body in &self.points.bodies {
+            let index = BODY_POINTS
+                .iter()
+                .position(|id| id == body)
+                .ok_or_else(|| format!("Unknown chart body {body}"))?;
+            if last.is_some_and(|previous| previous >= index) {
+                return Err("Chart bodies must be listed once each, in chart order".into());
+            }
+            last = Some(index);
+        }
+        self.aspects.validate()
+    }
+}
+
+/// A profile the person saved. Its address is the digest of its settings, so
+/// saving the same settings again only moves its time.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SavedChartSettings {
+    pub settings: ChartSettings,
+    pub saved_at_ms: u64,
+}
+
+impl SavedChartSettings {
+    pub fn address(&self) -> String {
+        format!("cleromancy://chart-settings/{}", self.settings.digest())
+    }
+}

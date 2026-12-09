@@ -115,8 +115,16 @@ impl AstrologyPromptPack {
             .map(|x| x.theme.as_str())
     }
     pub fn prompts(&self, facts: &AstrologyFacts) -> Vec<AstrologyPrompt> {
+        self.prompts_for(&facts.placements, &facts.aspects)
+    }
+    /// Prompts for placements and the five major aspects among them.
+    pub fn prompts_for(
+        &self,
+        placements: &[crate::AstrologyPlacement],
+        aspects: &[crate::AstrologyAspect],
+    ) -> Vec<AstrologyPrompt> {
         let mut result = Vec::new();
-        let mut placements = facts.placements.iter().collect::<Vec<_>>();
+        let mut placements = placements.iter().collect::<Vec<_>>();
         placements.sort_by_key(|p| {
             self.body_themes
                 .iter()
@@ -148,7 +156,7 @@ impl AstrologyPromptPack {
                 text,
             });
         }
-        for (i, a) in facts.aspects.iter().enumerate() {
+        for (i, a) in aspects.iter().enumerate() {
             let (Some(first), Some(second), Some(lens)) = (
                 self.body(&a.first),
                 self.body(&a.second),

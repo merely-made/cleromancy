@@ -10,7 +10,7 @@ fn invalid(reason: impl std::fmt::Display) -> HostError {
 }
 impl<B: Backend> CleromancyHost<B> {
     pub fn natal_reflections(&self, id: &str) -> Result<Vec<crate::Reflection>, HostError> {
-        if !self.natal_readings()?.iter().any(|r| r.id == id) {
+        if !self.is_natal_reading(id)? {
             return Err(invalid("Unknown natal occasion"));
         }
         let mut records = self.canonical_facet_values(

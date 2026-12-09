@@ -1,19 +1,19 @@
 // Copyright 2026 Mark AB (markik)
 // SPDX-License-Identifier: MIT OR Apache-2.0
-use crate::natal::{FoldChoice, NatalOutcome};
+use crate::natal::NatalOutcome;
 use crate::ui::view::{ConsultationView, labelled_text};
 use crate::ui::{action::ConsultationAction, state::ConsultationUi};
 use cambium::{TextInput, button, el};
 fn draft(ui: &ConsultationUi) -> Result<dramatis::birth::BirthFacts, String> {
     let subject = ui
-        .birth_catalog
+        .natal.birth_catalog
         .as_ref()
-        .and_then(|c| c.subjects.get(ui.birth_subject))
+        .and_then(|c| c.subjects.get(ui.natal.birth_subject))
         .ok_or("Choose a shared subject")?
         .subject
         .clone();
     let d = ui
-        .natal_date
+        .natal.date
         .text()
         .split('-')
         .map(str::parse::<i32>)
@@ -27,7 +27,7 @@ fn draft(ui: &ConsultationUi) -> Result<dramatis::birth::BirthFacts, String> {
         month: u8::try_from(d[1]).map_err(|_| "Invalid month")?,
         day: u8::try_from(d[2]).map_err(|_| "Invalid day")?,
     };
-    let t = ui.natal_time.text().trim();
+    let t = ui.natal.time.text().trim();
     let time = if t == "unknown" {
         dramatis::birth::BirthTime::Unknown
     } else {
@@ -74,16 +74,16 @@ fn draft(ui: &ConsultationUi) -> Result<dramatis::birth::BirthFacts, String> {
         }
         Ok(Some((n * 1e6).round() as i32))
     };
-    let lat = coordinate(ui.natal_latitude.text())?;
-    let lon = coordinate(ui.natal_longitude.text())?;
-    let place = if ui.natal_place.text().trim().is_empty() {
+    let lat = coordinate(ui.natal.latitude.text())?;
+    let lon = coordinate(ui.natal.longitude.text())?;
+    let place = if ui.natal.place.text().trim().is_empty() {
         if lat.is_some() || lon.is_some() {
             return Err("Supply a place label with coordinates".into());
         }
         None
     } else {
         Some(dramatis::birth::BirthPlace {
-            label: ui.natal_place.text().to_string(),
+            label: ui.natal.place.text().to_string(),
             latitude_microdegrees: lat,
             longitude_microdegrees: lon,
             precision: "User supplied; coordinate rounding to microdegrees".into(),
@@ -95,20 +95,20 @@ fn draft(ui: &ConsultationUi) -> Result<dramatis::birth::BirthFacts, String> {
         date,
         time,
         place,
-        timezone: (!ui.natal_zone.text().trim().is_empty())
-            .then(|| ui.natal_zone.text().trim().to_string()),
+        timezone: (!ui.natal.zone.text().trim().is_empty())
+            .then(|| ui.natal.zone.text().trim().to_string()),
         source: dramatis::birth::FactSource {
-            label: ui.natal_source.text().to_string(),
+            label: ui.natal.source.text().to_string(),
             reference: None,
         },
     };
     facts.validate().map_err(|e| e.to_string())?;
     Ok(facts)
 }
-macro_rules! getter{($($name:ident=>$field:ident),*)=>{$(fn $name(ui:&mut ConsultationUi)->&mut TextInput{&mut ui.$field})*};}
-getter!(eop=>natal_eop,reflection=>natal_reflection,name=>natal_name,date=>natal_date,time=>natal_time,zone=>natal_zone,place=>natal_place,latitude=>natal_latitude,longitude=>natal_longitude,source=>natal_source,question=>natal_question,fold=>natal_fold);
+macro_rules! getter{($($name:ident=>$field:ident),*)=>{$(fn $name(ui:&mut ConsultationUi)->&mut TextInput{&mut ui.natal.$field})*};}
+getter!(eop=>eop,name=>name,date=>date,time=>time,zone=>zone,place=>place,latitude=>latitude,longitude=>longitude,source=>source,question=>question,fold=>fold);
 
-fn time_label(time: &dramatis::birth::BirthTime) -> String {
+pub(super) fn time_label(time: &dramatis::birth::BirthTime) -> String {
     match time {
         dramatis::birth::BirthTime::Unknown => "unknown".into(),
         dramatis::birth::BirthTime::Known {
@@ -170,23 +170,23 @@ fn house_summary(reading: &crate::natal::NatalReading) -> String {
 }
 
 fn conjunction_orb(ui: &mut ConsultationUi) -> &mut TextInput {
-    &mut ui.natal_aspect_orbs[0]
+    &mut ui.natal.aspect_orbs[0]
 }
 fn opposition_orb(ui: &mut ConsultationUi) -> &mut TextInput {
-    &mut ui.natal_aspect_orbs[1]
+    &mut ui.natal.aspect_orbs[1]
 }
 fn trine_orb(ui: &mut ConsultationUi) -> &mut TextInput {
-    &mut ui.natal_aspect_orbs[2]
+    &mut ui.natal.aspect_orbs[2]
 }
 fn square_orb(ui: &mut ConsultationUi) -> &mut TextInput {
-    &mut ui.natal_aspect_orbs[3]
+    &mut ui.natal.aspect_orbs[3]
 }
 fn sextile_orb(ui: &mut ConsultationUi) -> &mut TextInput {
-    &mut ui.natal_aspect_orbs[4]
+    &mut ui.natal.aspect_orbs[4]
 }
 fn aspect_rules(ui: &ConsultationUi) -> Result<crate::natal_aspects::AspectRules, String> {
     let mut values = [0; 5];
-    for (index, input) in ui.natal_aspect_orbs.iter().enumerate() {
+    for (index, input) in ui.natal.aspect_orbs.iter().enumerate() {
         let label = ["Conjunction", "Opposition", "Trine", "Square", "Sextile"][index];
         if input.text().trim().is_empty() {
             return Err(format!(

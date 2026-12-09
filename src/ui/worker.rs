@@ -319,8 +319,20 @@ pub(crate) fn execute<B: muniment::Backend>(
         ConsultationAction::RefreshBirthFacts
         | ConsultationAction::CreateSubject { .. }
         | ConsultationAction::SaveBirthFacts { .. }
-        | ConsultationAction::CreateNatal { .. } => {
+        | ConsultationAction::CreateNatal { .. }
+        | ConsultationAction::CreateNatalV2 { .. } => {
             unreachable!("personal facts require the admitted resident lane")
+        },
+        ConsultationAction::SaveChartSettings { settings } => {
+            let saved = crate::chart_settings::SavedChartSettings {
+                settings,
+                saved_at_ms: std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_millis() as u64,
+            };
+            consultation.host_mut_candidate().save_chart_settings(&saved)?;
+            Ok(WorkerUpdate::Catalog(consultation.catalog()?))
         },
 
         ConsultationAction::OpenNeighborhood {

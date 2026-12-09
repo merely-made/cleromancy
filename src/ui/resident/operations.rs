@@ -101,6 +101,7 @@ impl ResidentConsultation {
                 | ConsultationAction::CreateSubject { .. }
                 | ConsultationAction::SaveBirthFacts { .. }
                 | ConsultationAction::CreateNatal { .. }
+                | ConsultationAction::CreateNatalV2 { .. }
         ) {
             return self.personal_action(action).await;
         }
@@ -226,6 +227,9 @@ impl ResidentConsultation {
         }
         let client = self.personal.as_mut().unwrap();
         match action {
+            action @ ConsultationAction::CreateNatalV2 { .. } => {
+                return self.create_natal_v2(action).await;
+            },
             ConsultationAction::RefreshBirthFacts => {},
             ConsultationAction::CreateSubject { label } => {
                 client.create_contact(&label).await?;

@@ -12,16 +12,16 @@ pub(super) fn apply_worker_update(
         WorkerUpdate::BirthFacts { catalog, notice } => runner.update(move |state| {
             let ui = &mut state.consultation;
             let subject = ui
-                .birth_catalog
+                .natal.birth_catalog
                 .as_ref()
-                .and_then(|c| c.subjects.get(ui.birth_subject))
+                .and_then(|c| c.subjects.get(ui.natal.birth_subject))
                 .map(|s| s.subject.clone());
             let birth = ui
-                .birth_catalog
+                .natal.birth_catalog
                 .as_ref()
-                .and_then(|c| c.births.get(ui.birth_revision))
+                .and_then(|c| c.births.get(ui.natal.birth_revision))
                 .map(|b| b.resource.clone());
-            ui.birth_subject = catalog
+            ui.natal.birth_subject = catalog
                 .as_ref()
                 .and_then(|c| {
                     c.subjects
@@ -29,7 +29,7 @@ pub(super) fn apply_worker_update(
                         .position(|s| Some(&s.subject) == subject.as_ref())
                 })
                 .unwrap_or(0);
-            ui.birth_revision = catalog
+            ui.natal.birth_revision = catalog
                 .as_ref()
                 .and_then(|c| {
                     c.births
@@ -38,8 +38,12 @@ pub(super) fn apply_worker_update(
                 })
                 .unwrap_or(0);
             let failed = catalog.is_none();
-            ui.birth_catalog = catalog;
-            ui.birth_notice = notice.clone();
+            ui.natal.birth_catalog = catalog;
+            // A newly selected revision brings back the basis it was last read with.
+            if ui.natal.selected_birth().map(|b| &b.resource) != birth.as_ref() {
+                ui.natal.offer_remembered(&ui.catalog.civil_time_bases);
+            }
+            ui.natal.birth_notice = notice.clone();
             state.consultation.status = super::super::ConsultationStatus::Ready;
             state.consultation.error = failed.then_some(notice);
         }),
@@ -81,7 +85,7 @@ pub(super) fn apply_worker_update(
                 state.mere.model.actions.clear();
                 state.mere.pending = None;
                 state.mere.model.archive = None;
-                state.consultation.birth_catalog = None;
+                state.consultation.natal.birth_catalog = None;
                 state.consultation.clear_selection();
                 state.consultation.replace_catalog(empty_catalog());
                 state.mere.model.status =

@@ -42,6 +42,18 @@ pub enum ConsultationAction {
         orientation: Option<crate::natal_cap::OrientationSnapshot>,
         aspects: Option<crate::natal_aspects::AspectRules>,
     },
+    /// Seal a second-edition natal reading under these settings.
+    CreateNatalV2 {
+        resource: dramatis::resources::ResourceRef,
+        question: String,
+        basis: crate::civil_time::CivilTimeBasis,
+        fold: crate::natal::FoldChoice,
+        settings: crate::chart_settings::ChartSettings,
+        orientation: Option<crate::natal_cap::OrientationSnapshot>,
+    },
+    SaveChartSettings {
+        settings: crate::chart_settings::ChartSettings,
+    },
 
     OpenNeighborhood {
         session_id: String,

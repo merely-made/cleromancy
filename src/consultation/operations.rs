@@ -39,17 +39,23 @@ impl<B: Backend> Consultation<B> {
                 })
             })
             .collect::<Result<Vec<_>, ConsultationError>>()?;
+        let natal_readings = self.host.natal_readings()?;
+        let natal_v2_readings = self.host.natal_v2_readings()?;
+        let natal_reflections = natal_readings
+            .iter()
+            .map(|r| &r.id)
+            .chain(natal_v2_readings.iter().map(|r| &r.id))
+            .map(|id| self.host.natal_reflections(id))
+            .collect::<Result<Vec<_>, _>>()?
+            .into_iter()
+            .flatten()
+            .collect();
         Ok(ConsultationCatalog {
-            natal_readings: self.host.natal_readings()?,
-            natal_reflections: self
-                .host
-                .natal_readings()?
-                .iter()
-                .map(|r| self.host.natal_reflections(&r.id))
-                .collect::<Result<Vec<_>, _>>()?
-                .into_iter()
-                .flatten()
-                .collect(),
+            natal_readings,
+            natal_v2_readings,
+            chart_settings: self.host.chart_settings_profiles()?,
+            civil_time_bases: self.host.remembered_bases()?,
+            natal_reflections,
             ambient_memory: self.host.ambient_memories()?,
             contexts: self.host.contexts()?,
             fields: self.host.fields()?,

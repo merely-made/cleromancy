@@ -203,5 +203,6 @@ fn natal_nonce() -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+mod chart_operations;
 mod operations;
 mod view_state;

@@ -111,6 +111,7 @@ impl ConsultationUi {
             .selected_day
             .selected
             .min(catalog.sky_day_facts.len().saturating_sub(1));
+        self.chart_settings.offer(&catalog.chart_settings);
         self.catalog = catalog;
         self.error = None;
         // A resident catalog refresh can precede the operation's detail.

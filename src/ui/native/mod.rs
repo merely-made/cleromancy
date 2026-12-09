@@ -110,6 +110,9 @@ pub fn run(data_root: &Path) -> Result<(), String> {
 fn empty_catalog() -> ConsultationCatalog {
     ConsultationCatalog {
         natal_readings: Vec::new(),
+        natal_v2_readings: Vec::new(),
+        chart_settings: Vec::new(),
+        civil_time_bases: Vec::new(),
         natal_reflections: Vec::new(),
         ambient_memory: Vec::new(),
         contexts: Vec::new(),
@@ -451,26 +454,41 @@ fn consultation_text_slot(
         )
     })?;
     macro_rules! field {
-        ($member:ident) => {
+        ($($path:tt)+) => {
             Some(FocusedTextSlot {
                 node,
-                get: Box::new(|ui| &ui.$member),
-                get_mut: Box::new(|ui| &mut ui.$member),
+                get: Box::new(|ui| &ui.$($path)+),
+                get_mut: Box::new(|ui| &mut ui.$($path)+),
             })
         };
     }
+    if let Some(slot) = crate::ui::chart_settings_state::SettingsText::parse(marker) {
+        return Some(FocusedTextSlot {
+            node,
+            get: Box::new(move |ui| slot.get(&ui.chart_settings)),
+            get_mut: Box::new(move |ui| slot.get_mut(&mut ui.chart_settings)),
+        });
+    }
     match marker {
-        "cleromancy-natal-reflection" => field!(natal_reflection),
-        "cleromancy-natal-name" => field!(natal_name),
-        "cleromancy-natal-date" => field!(natal_date),
-        "cleromancy-natal-time" => field!(natal_time),
-        "cleromancy-natal-zone" => field!(natal_zone),
-        "cleromancy-natal-place" => field!(natal_place),
-        "cleromancy-natal-latitude" => field!(natal_latitude),
-        "cleromancy-natal-longitude" => field!(natal_longitude),
-        "cleromancy-natal-source" => field!(natal_source),
-        "cleromancy-natal-question" => field!(natal_question),
-        "cleromancy-natal-fold" => field!(natal_fold),
+        "cleromancy-natal-reflection" => field!(natal.reflection),
+        "cleromancy-natal-name" => field!(natal.name),
+        "cleromancy-natal-date" => field!(natal.date),
+        "cleromancy-natal-time" => field!(natal.time),
+        "cleromancy-natal-zone" => field!(natal.zone),
+        "cleromancy-natal-place" => field!(natal.place),
+        "cleromancy-natal-latitude" => field!(natal.latitude),
+        "cleromancy-natal-longitude" => field!(natal.longitude),
+        "cleromancy-natal-source" => field!(natal.source),
+        "cleromancy-natal-question" => field!(natal.question),
+        "cleromancy-natal-fold" => field!(natal.fold),
+        "cleromancy-natal-eop" => field!(natal.eop),
+        "cleromancy-natal-offset" => field!(natal.offset),
+        "cleromancy-natal-offset-note" => field!(natal.offset_note),
+        "natal-orb-conjunction" => field!(natal.aspect_orbs[0]),
+        "natal-orb-opposition" => field!(natal.aspect_orbs[1]),
+        "natal-orb-trine" => field!(natal.aspect_orbs[2]),
+        "natal-orb-square" => field!(natal.aspect_orbs[3]),
+        "natal-orb-sextile" => field!(natal.aspect_orbs[4]),
 
         "cleromancy-context-label" => field!(context_label),
         "cleromancy-question" => field!(question),
@@ -503,6 +521,8 @@ fn consultation_text_slot(
 
 #[cfg(test)]
 mod focused_text_tests;
+#[cfg(test)]
+mod natal_v2_form_tests;
 
 pub(super) struct NativeState {
     worker: Option<ConsultationWorker>,

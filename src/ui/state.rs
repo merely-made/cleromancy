@@ -103,27 +103,8 @@ pub struct ConsultationUi {
     pub(super) astrology_orb: TextInput,
     pub(super) astrology_positions: TextInput,
     pub(super) comparison_select: SelectState,
-    pub(super) birth_notice: String,
-    pub(super) natal_details: bool,
-    pub(super) natal_selected: Option<String>,
-    pub(super) birth_catalog: Option<mere_resident::personal_facts::PersonalFactsCatalog>,
-    pub(super) natal_reflection: TextInput,
-    pub(super) birth_subject: usize,
-    pub(super) birth_revision: usize,
-    pub(super) natal_name: TextInput,
-    pub(super) natal_date: TextInput,
-    pub(super) natal_time: TextInput,
-    pub(super) natal_zone: TextInput,
-    pub(super) natal_place: TextInput,
-    pub(super) natal_latitude: TextInput,
-    pub(super) natal_longitude: TextInput,
-    pub(super) natal_source: TextInput,
-    pub(super) natal_question: TextInput,
-    pub(super) natal_fold: TextInput,
-    pub(super) natal_house_system: Option<crate::natal_cap::HouseChoice>,
-    pub(super) natal_eop: TextInput,
-    pub(super) natal_aspects_enabled: bool,
-    pub(super) natal_aspect_orbs: [TextInput; 5],
+    pub(super) natal: super::natal_state::NatalState,
+    pub(super) chart_settings: super::chart_settings_state::ChartSettingsState,
     pub(super) chart: ChartState,
     pub(super) journal: JournalState,
     pub(super) sky: SkyState,
@@ -196,27 +177,8 @@ impl ConsultationUi {
             astrology_orb: TextInput::new("1"),
             astrology_positions: TextInput::default(),
             comparison_select: SelectState::new(0).with_label("Compare with"),
-            birth_notice: String::new(),
-            natal_details: false,
-            natal_selected: None,
-            birth_catalog: None,
-            natal_reflection: TextInput::default(),
-            birth_subject: 0,
-            birth_revision: 0,
-            natal_name: TextInput::default(),
-            natal_date: TextInput::default(),
-            natal_time: TextInput::default(),
-            natal_zone: TextInput::default(),
-            natal_place: TextInput::default(),
-            natal_latitude: TextInput::default(),
-            natal_longitude: TextInput::default(),
-            natal_source: TextInput::default(),
-            natal_question: TextInput::default(),
-            natal_fold: TextInput::default(),
-            natal_house_system: None,
-            natal_eop: TextInput::default(),
-            natal_aspects_enabled: false,
-            natal_aspect_orbs: ["8", "8", "6", "6", "4"].map(TextInput::new),
+            natal: super::natal_state::NatalState::new(),
+            chart_settings: super::chart_settings_state::ChartSettingsState::new(),
             chart: ChartState::new(),
             journal: JournalState::new(),
             sky: SkyState::new(),
@@ -254,6 +216,8 @@ impl ConsultationUi {
                     | ConsultationAction::CreateSubject { .. }
                     | ConsultationAction::SaveBirthFacts { .. }
                     | ConsultationAction::CreateNatal { .. }
+                    | ConsultationAction::CreateNatalV2 { .. }
+                    | ConsultationAction::SaveChartSettings { .. }
                     | ConsultationAction::ReflectNatal { .. }
             )
         ) {
@@ -264,8 +228,11 @@ impl ConsultationUi {
             self.error = None;
         }
 
-        if matches!(action, Some(ConsultationAction::CreateNatal { .. })) {
-            self.natal_selected = None;
+        if matches!(
+            action,
+            Some(ConsultationAction::CreateNatal { .. } | ConsultationAction::CreateNatalV2 { .. })
+        ) {
+            self.natal.selected = None;
         }
         self.pending_action = action;
     }

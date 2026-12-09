@@ -146,6 +146,8 @@ impl mandrake::Product for Product {
                 .to_string(),
             )
             .with_field("natal-count", ui.catalog.natal_readings.len().to_string())
+            .with_field("natal-v2-count", ui.catalog.natal_v2_readings.len().to_string())
+            .with_field("chart-settings-count", ui.catalog.chart_settings.len().to_string())
             .with_field(
                 "natal-aspects",
                 ui.catalog
@@ -216,14 +218,14 @@ impl mandrake::Product for Product {
             )
             .with_field(
                 "birth-count",
-                ui.birth_catalog
+                ui.natal.birth_catalog
                     .as_ref()
                     .map_or(0, |c| c.births.len())
                     .to_string(),
             )
             .with_field(
                 "subject-count",
-                ui.birth_catalog
+                ui.natal.birth_catalog
                     .as_ref()
                     .map_or(0, |c| c.subjects.len())
                     .to_string(),
@@ -418,7 +420,7 @@ impl mandrake::Product for Product {
                 && self.state.borrow().catalog_ready
                 && !ui.catalog.natal_readings.is_empty()
                 && !ui.catalog.natal_reflections.is_empty();
-            let receipt = serde_json::json!({"schema":"cleromancy.natal-native/v1","phase":self.phase,"ok":ok,"log":outcome.log,"readings":ui.catalog.natal_readings,"reflections":ui.catalog.natal_reflections,"shared":ui.birth_catalog,"error":ui.error(),"probe_events":self.state.borrow().probe_events});
+            let receipt = serde_json::json!({"schema":"cleromancy.natal-native/v1","phase":self.phase,"ok":ok,"log":outcome.log,"readings":ui.catalog.natal_readings,"reflections":ui.catalog.natal_reflections,"shared":ui.natal.birth_catalog,"error":ui.error(),"probe_events":self.state.borrow().probe_events});
             std::fs::write(
                 self.dir.join("receipt.json"),
                 serde_json::to_vec_pretty(&receipt).map_err(|e| e.to_string())?,

@@ -16,8 +16,11 @@ use crate::{
     ThreeCardSpread,
 };
 
-const DOMAIN_FACETS: [&str; 18] = [
+const DOMAIN_FACETS: [&str; 21] = [
     crate::natal::NATAL_FACET,
+    crate::natal_v2::NATAL_V2_FACET,
+    crate::chart_settings::CHART_SETTINGS_FACET,
+    crate::civil_time::CIVIL_TIME_BASIS_FACET,
     crate::situation::SITUATION_FACET,
     crate::inference::INFERENCE_FACET,
     AMBIENT_VIEW_FACET,
@@ -101,6 +104,9 @@ impl<B: Backend> CleromancyHost<B> {
         // Canonical enumeration decodes every value and verifies its address,
         // including records not referenced by a current reading session.
         self.natal_readings()?;
+        self.natal_v2_readings()?;
+        self.chart_settings_profiles()?;
+        self.remembered_bases()?;
         self.contexts()?;
         self.fields()?;
         self.spread_templates()?;
@@ -172,11 +178,7 @@ impl<B: Backend> CleromancyHost<B> {
         )?;
         for reflection in reflections {
             reflection.validate()?;
-            if !self
-                .natal_readings()?
-                .iter()
-                .any(|r| r.id == reflection.session_id)
-            {
+            if !self.is_natal_reading(&reflection.session_id)? {
                 self.reading_session_for_id(&reflection.session_id)?;
             }
         }

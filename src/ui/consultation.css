@@ -138,3 +138,7 @@ pre, code { font-family: var(--tabard-font-code, monospace); }
 .generated-inference { padding: 12px 0; }
 
 .natal-aspect-choice[aria-pressed='true'] { background: var(--tabard-color-surface-hover,#574124); border: 2px solid var(--tabard-color-text-header,#e4cf9f); }
+.choice[aria-pressed='true'] { background: var(--tabard-color-surface-hover,#574124); border: 2px solid var(--tabard-color-text-header,#e4cf9f); }
+.choice-row, .settings-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: flex-end; margin: 0 0 8px; }
+.settings-row .control { margin: 0; min-width: 110px; }
+.chart-settings, .civil-time { border-top: 1px solid var(--tabard-color-text-disabled,#7b725f); margin-top: 12px; padding-top: 8px; }

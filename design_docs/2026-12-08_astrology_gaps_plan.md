@@ -1574,6 +1574,49 @@ names 0.17.0 in the v3 chart engine string. Q5's rule for frozen supplier
 text covers both: the pins moved to `>=0.18.0`, the strings stay, and
 `apparent_bits` with `tests/natal_replay.rs` hold the bits they describe.
 
+**F21. v1 parity is a rounding bound, not equality.** v1 stores
+millidegrees and v2 microdegrees, each rounded from the same apparent
+longitude. Two correct roundings of one value differ by at most 500
+microdegrees, so `tests/natal_v2.rs` holds |v2 − 1000·v1| ≤ 500 (with the
+360° wrap) for all 19 calculated v1 charts in the fixtures, each sealed as its
+own persona. Equality after a second rounding would fail a value lying within
+half a microdegree of a millidegree boundary. Found 2026-12-08 during P2.
+
+**F22. A unit variant in an internally tagged enum ignores extra fields.**
+serde accepts `{"kind":"local_mean_time","offset_seconds":0}` for a unit
+variant even under `deny_unknown_fields`, so a record could carry a stray
+offset beside the basis that ignores it. `CivilTimeBasis::LocalMeanTime {}`
+is a struct variant, which strict decoding refuses with the field named.
+Refines the illustrative enum in P2 above. Found 2026-12-08.
+
+**F23. What a forged seal can and cannot do.** The id is the canonical digest
+of the record without `id`. A changed fact (offset, note, a longitude, an
+aspect deviation) fails `validate()` even when the forger recomputes the id,
+because validation recomputes the facts from the inputs. A changed input that
+moves no fact, such as the settings label or the question, validates under a
+fresh id, but its node address moves with the id, so the stored node's
+address check refuses it in place. `tests/chart_authority_guest.rs` shows the
+first case refused through the wasm authority guest with the graph and
+revision unchanged. Found 2026-12-08.
+
+**F24. Edges as built in P2.** The chart range is checked on the UTC label:
+1885-01-01T00:00:00 through 2098-12-31T23:59:59 seal, 1884-12-31T23:59:59 and
+2099-01-01 are `Unavailable`, and the 1971/1972 seam is `Exact`. Inside that
+range no body is omitted, Pluto included (F18); `ChartReceipt.omitted` stays
+for a body a later settings choice adds. `TimeScaleReceipt` records TT − UT
+and UT1 − UTC in microseconds. `HouseReceiptV2.model` and the record's
+`aspects` are options: a chart with no house system or no birthplace has no
+house model, and a chart whose outcome is not exact has no aspect receipt. An unknown or
+approximate birth time is refused in v2 until P3.
+
+**F25. The form keeps both editions.** The Chart surface shows the chart
+settings panel, then the civil time group and "Create natal reading" (v2),
+then a "First edition" block that keeps v1's house and aspect controls and
+its button, so a v1 reading can still be made and compared. History lists
+both editions in one list, newest first, and the reflection block is shared,
+keeping v1's data keys. A refused seal reports as an error and leaves the
+shared birth facts open. Found 2026-12-08.
+
 ## 7. Progress
 
 - 2026-12-08, P0 landed. `tests/natal_replay.rs` replays every stored v1
@@ -1600,12 +1643,37 @@ text covers both: the pins moved to `>=0.18.0`, the strings stay, and
   `portolan` to `periplus`, on `main` before this branch; P1's gates ran
   through the root package.
 
+- 2026-12-09, P2 landed on D1 and D2 and Q7's recommended answer. New modules: `civil_time` (three bases,
+  remembered basis), `chart_settings` (presets, saved profiles), `chart` and
+  `chart/houses` (ten bodies, TT and UT1 receipts, house fallback),
+  `aspects_v2` (per-body and per-aspect orbs, phase, parallels) and `natal_v2`
+  (the sealed record). Storage adds three facets (`DOMAIN_FACETS` is 21) and
+  the authority guest validates them: `tests/chart_authority_guest.rs` admits
+  a 1930 explicit-offset reading, a settings profile, a remembered basis and a
+  reflection across apps and refuses three forged facts. The Chart surface
+  gains the settings panel, the civil time group with a live preview, the
+  second-edition reading view, and the first edition beside it (F25);
+  `src/ui/native/natal_v2_form_tests.rs` types a 1930 offset through the
+  production text slots and seals it. `tests/natal_v2.rs` holds v1 parity
+  (F21), the 1930 bases and the range edges (F24). `scenarios/natal-v2-create.scn`
+  is written and parses; its headed run waits on a store that is not Mark's
+  live resident, since the app attaches to the running Djinn by default.
+
 ## 8. Decisions
 
-No question is answered yet. When Mark answers, each ruling takes the key
-`astrology_gaps D<n>` in answer order and a `Links:` line, per
-`DOC_POLICY.md` section 11. The questions are grouped in rounds of at most
-four. The recommended option is listed first.
+Each ruling takes the key `astrology_gaps D<n>` in answer order and a
+`Links:` line, per `DOC_POLICY.md` section 11. The questions are grouped in
+rounds of at most four. The recommended option is listed first. Round 1 was
+built on its recommended answers (Progress, P0 and P1) and has no ruling in
+words yet.
+
+- **astrology_gaps D1.** Q6, where the hand-entered UTC offset is stored, put
+  as "(a) kept in each reading, plus a remembered last choice". "ah, ok,
+  proceed" (2026-12-09). Outcome: new.
+  Links: area natal · plans P2 · summary the offset lives in each v2 reading's time basis, with a Cleromancy record remembering the last basis per birth revision
+- **astrology_gaps D2.** Q10, where chart settings profiles live, put as
+  "(a) records in your divination data". The same answer. Outcome: new.
+  Links: area natal · plans P2 · summary settings profiles are divination-mere records, one node per profile
 
 ### Round 1: blocks P0, P1, P2
 
