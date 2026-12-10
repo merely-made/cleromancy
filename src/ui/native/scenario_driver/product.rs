@@ -146,8 +146,14 @@ impl mandrake::Product for Product {
                 .to_string(),
             )
             .with_field("natal-count", ui.catalog.natal_readings.len().to_string())
-            .with_field("natal-v2-count", ui.catalog.natal_v2_readings.len().to_string())
-            .with_field("chart-settings-count", ui.catalog.chart_settings.len().to_string())
+            .with_field(
+                "natal-v2-count",
+                ui.catalog.natal_v2_readings.len().to_string(),
+            )
+            .with_field(
+                "chart-settings-count",
+                ui.catalog.chart_settings.len().to_string(),
+            )
             .with_field(
                 "natal-aspects",
                 ui.catalog
@@ -218,14 +224,16 @@ impl mandrake::Product for Product {
             )
             .with_field(
                 "birth-count",
-                ui.natal.birth_catalog
+                ui.natal
+                    .birth_catalog
                     .as_ref()
                     .map_or(0, |c| c.births.len())
                     .to_string(),
             )
             .with_field(
                 "subject-count",
-                ui.natal.birth_catalog
+                ui.natal
+                    .birth_catalog
                     .as_ref()
                     .map_or(0, |c| c.subjects.len())
                     .to_string(),
@@ -246,6 +254,7 @@ impl mandrake::Product for Product {
             )
             .with_field("ambient-ticks", ui.ambient.ticks.to_string())
             .with_field("ambient-error", ui.ambient.error.is_some().to_string());
+        snapshot = super::astrology_steps::astrology_fields(snapshot, ui);
         if let Some(detail) = ui.detail() {
             snapshot = snapshot
                 .with_field(

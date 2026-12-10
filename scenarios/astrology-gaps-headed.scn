@@ -1,0 +1,189 @@
+# Second-edition natal readings against the public synthetic fixture: place
+# search, chart settings (Lahiri, Placidus, points, stars), timing records,
+# an unknown-time window, a comparison, then a first-edition reading and a
+# reflection for the natal completion check. No real birth data.
+wait 1800
+assert snap catalog-ready == true
+assert snap mere-unavailable == false
+show-chart
+settle 6
+c5-control-reveal natal-open
+c5-control-click natal-open
+wait 1800
+astro-set name Public synthetic subject
+c5-control-reveal natal-create-subject
+c5-control-click natal-create-subject
+wait 1800
+assert snap subject-count == 1
+astro-set place-search Lyon
+settle 4
+c5-control-reveal natal-place-result-0
+capture place-search
+c5-control-click natal-place-result-0
+settle 4
+astro-set date 1990-07-14
+astro-set time 15:30:00
+astro-set source Public synthetic fixture; no real birth data
+astro-set question Which themes can I reflect on in this synthetic natal occasion?
+astro-reveal control id cleromancy-natal-time
+settle 4
+capture place-filled
+c5-control-reveal natal-save-birth
+c5-control-click natal-save-birth
+wait 1800
+assert snap birth-count == 1
+astro-pick-birth 1990-07-14
+c5-control-reveal chart-settings-edit
+c5-control-click chart-settings-edit
+settle 4
+c5-control-reveal chart-settings-zodiac-lahiri
+c5-control-click chart-settings-zodiac-lahiri
+settle 4
+capture settings-zodiac
+c5-control-reveal chart-settings-houses-3
+c5-control-click chart-settings-houses-3
+c5-control-reveal chart-settings-node-2
+c5-control-click chart-settings-node-2
+c5-control-reveal chart-settings-lilith-1
+c5-control-click chart-settings-lilith-1
+c5-control-reveal chart-settings-fortune-1
+c5-control-click chart-settings-fortune-1
+astro-reveal choice data-key chart-settings-houses
+settle 4
+capture settings-houses-points
+astro-reveal choice data-key chart-settings-node
+settle 4
+capture settings-points
+c5-control-reveal chart-settings-body-ceres
+c5-control-click chart-settings-body-ceres
+c5-control-reveal chart-settings-stars-traditional
+c5-control-click chart-settings-stars-traditional
+settle 4
+c5-control-reveal chart-settings-stars
+capture settings-bodies-stars
+c5-control-reveal chart-settings-parallels
+c5-control-click chart-settings-parallels
+astro-set settings-label Headed test: Lahiri, Placidus, points and stars
+c5-control-reveal chart-settings-save
+c5-control-click chart-settings-save
+wait 1800
+assert snap chart-settings-count == 1
+reveal class chart-settings
+settle 4
+assert text New readings use Headed test
+capture settings-saved
+c5-control-reveal natal-v2-read
+c5-control-key natal-v2-read
+wait 2400
+assert snap natal-v2-count == 1
+astro-select 0
+settle 4
+reveal class natal-narration
+settle 4
+assert text Lahiri ayanamsa of date
+capture reading-narration
+reveal class natal-v2-placements
+settle 4
+capture reading-placements
+reveal class natal-v2-houses
+settle 4
+capture reading-houses
+reveal class natal-v2-aspects
+settle 4
+capture reading-aspects
+reveal class natal-v2-stars
+settle 4
+capture reading-stars
+astro-set transit-at 2026-12-10 12:00
+c5-control-reveal transits-snapshot
+c5-control-click transits-snapshot
+wait 2400
+assert snap transit-count == 1
+reveal class transit-reading
+settle 4
+capture transit-snapshot
+astro-set transit-start 2026-12-01
+c5-control-reveal transits-search
+c5-control-click transits-search
+wait 3600
+assert snap transit-count == 2
+astro-reveal-transit search
+settle 4
+capture transit-search
+astro-set progression-target 2026-12-10
+c5-control-reveal progressions-create
+c5-control-click progressions-create
+wait 2400
+assert snap progression-count == 1
+reveal class progression-reading
+settle 4
+capture progression
+astro-set return-around 2026-07-14
+c5-control-reveal returns-create
+c5-control-click returns-create
+wait 3600
+assert snap return-count == 1
+reveal class return-reading
+settle 4
+capture solar-return
+astro-set date 1991-01-15
+astro-set time unknown
+c5-control-reveal natal-save-birth
+c5-control-click natal-save-birth
+wait 1800
+assert snap birth-count == 2
+astro-pick-birth 1991-01-15
+reveal class civil-time
+settle 4
+capture window-preview
+c5-control-reveal natal-v2-read
+c5-control-key natal-v2-read
+wait 3600
+assert snap natal-v2-count == 2
+astro-select 1
+settle 4
+reveal class natal-v2-window
+settle 4
+capture window-reading
+reveal class natal-v2-aspects
+settle 4
+capture window-aspects
+astro-set date 1992-03-03
+astro-set time 08:15:00
+c5-control-reveal natal-save-birth
+c5-control-click natal-save-birth
+wait 1800
+assert snap birth-count == 3
+astro-pick-birth 1992-03-03
+c5-control-reveal natal-v2-read
+c5-control-key natal-v2-read
+wait 2400
+assert snap natal-v2-count == 3
+astro-compare 0 2
+settle 4
+c5-control-reveal compare-synastry
+c5-control-click compare-synastry
+wait 2400
+assert snap synastry-count == 1
+reveal class synastry-reading
+settle 4
+capture synastry
+c5-control-reveal compare-midpoint
+c5-control-click compare-midpoint
+wait 2400
+assert snap composite-count == 1
+reveal class composite-reading
+settle 4
+capture composite
+astro-pick-birth 1990-07-14
+c5-control-reveal natal-read
+settle 4
+c5-control-key natal-read
+wait 1800
+assert snap natal-count == 1
+natal-prepare-reflection
+c5-control-reveal natal-latest-reflect
+settle 4
+c5-control-click natal-latest-reflect
+wait 1800
+assert snap natal-reflections == 1

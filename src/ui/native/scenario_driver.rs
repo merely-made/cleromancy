@@ -541,4 +541,6 @@ fn observation(runner: &ConsultationRunner, catalog_ready: bool) -> Observation 
 
 mod app_steps;
 
+mod astrology_steps;
+
 mod product;

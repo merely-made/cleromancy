@@ -13,6 +13,9 @@ impl ScenarioDriver<'_, '_> {
         {
             return self.control_step(line, command);
         }
+        if let Some(result) = self.astrology_step(line) {
+            return result;
+        }
         match line {
             "natal-aspects-exact-draft" => {
                 self.ctx.runner.update(|s| {
@@ -64,7 +67,10 @@ impl ScenarioDriver<'_, '_> {
                         (&mut ui.natal.place, "Public New York coordinate fixture"),
                         (&mut ui.natal.latitude, "40.7128"),
                         (&mut ui.natal.longitude, "-74.0060"),
-                        (&mut ui.natal.source, "Public synthetic fixture; no real birth data"),
+                        (
+                            &mut ui.natal.source,
+                            "Public synthetic fixture; no real birth data",
+                        ),
                         (
                             &mut ui.natal.question,
                             "Which themes can I reflect on in this synthetic natal occasion?",
