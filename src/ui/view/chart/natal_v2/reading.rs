@@ -51,12 +51,12 @@ fn narration(reading: &NatalReadingV2, chart: &ExactChart) -> String {
         .map(|point| format!(" {} is left out: {}.", point_name(&point.id), point.reason))
         .collect::<String>();
     format!(
-        "I resolved the saved civil birth time to {}: {}. Terrestrial time ran {:.3} s ahead of universal time ({}). {} Turquet places {} points in the {} zodiac under the settings {}. {}{} {}",
+        "I resolved the saved civil birth time to {}: {}. Terrestrial time ran {:.3} s ahead of universal time ({}). {}. Turquet places {} points in the {} zodiac under the settings {}. {}{} {}",
         utc_label(&chart.instant.utc),
         provenance_sentence(&chart.instant),
         scales.tt_minus_ut_microseconds as f64 / 1e6,
         scales.model,
-        scales.ut1_basis,
+        scales.ut1_basis.trim_end_matches('.'),
         chart.points.len(),
         if chart.zodiac.ayanamsa_microdegrees.is_some() {
             "sidereal"
