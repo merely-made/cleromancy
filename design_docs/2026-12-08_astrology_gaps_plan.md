@@ -1,13 +1,13 @@
 # Astrology gaps: implementation plan
 
-**Status (2026-12-09): in progress** on branch `astrology-gaps`. P0 to P6,
-P8 and P10 to P13 have landed (Progress); P7, P9, P14 and P15 remain. D1 to
-D8 are ruled. P7 waits on how Raman's and Krishnamurti's ayanamsas are
-carried and which value of Lahiri's is used, put to Mark 2026-12-09. Work
-proceeds on each question's recommended option until Mark rules; a different
-ruling is applied where it lands. Downloads not yet approved (the reference
-values from the Swiss Ephemeris and pyswisseph, and the Horizons Moon gate)
-wait for his approval.
+**Status (2026-12-11): landed on main.** All sixteen phases landed on
+branch `astrology-gaps`, the headed test passed on a public synthetic
+resident (Progress, 2026-12-10), and the branch merged into main. D1 to D14
+are ruled. Still open: the two P7 questions (Lahiri's value taken as true,
+and the linear rules applied without nutation), built on their recommended
+options until Mark rules, and the data gates whose downloads
+are not yet approved (the reference values from the Swiss Ephemeris and
+pyswisseph, the Horizons Moon gate, published star places).
 
 This plan closes nine gaps found in a review of Cleromancy's natal charts and
 of Turquet, the astronomy engine in `crates/turquet`. It covers the whole
@@ -2119,6 +2119,22 @@ longitudes as printed. Found 2026-12-09.
   awaiting downloads (Horizons Moon and passes, Data items 3 and 6; Swiss
   vectors, Data item 5; published star places, Data item 8); and rulings
   on the two P7 questions.
+- 2026-12-10, headed test. A public synthetic resident (Graphshell's
+  `c1-receipt-host`), its own vault and store, and a test-signed guest
+  (`examples/install_test_guest.rs`, which refuses any root without the
+  synthetic marker) run `scenarios/astrology-gaps-headed.scn` with the
+  release build: place search; Lahiri, Placidus and every point option;
+  the traditional stars; a v2 reading; a transit snapshot and search; a
+  progression; a solar return; an unknown-time window; synastry and a
+  midpoint composite; then a first-edition reading and reflection for the
+  natal completion receipt. Every assert passes on a fresh fixture; the 21
+  captures stay under `Code/testing/cleromancy/`. The captures showed
+  sidereal readings closing on the first natal pack's "geocentric tropical
+  placements" and a missing full stop after the UT1 basis. The full stop is
+  fixed; D14 gives the second edition its own pack, and the scenario
+  asserts its intro. Not traced: the debug build overflows the main
+  thread's stack on Windows, so the test runs the release build; whether
+  main before this branch overflows too is unchecked.
 
 ## Decisions
 
@@ -2224,6 +2240,19 @@ words yet.
   fixed 2e10 budget; that line is Mere's to change. Outcome: applies D7. Phases: P11.
 
   Links: area checker · draws on astrology-gaps D7 · summary per-domain fuel budget merged into Graphshell main
+
+- **D14, the second edition gets its own prompt pack.** The headed test's
+  finding that a sidereal second-edition reading closes on the first natal
+  pack's "geocentric tropical placements", put as "(Recommended) a
+  second-edition prompt pack whose intro names no zodiac, sealed by
+  second-edition readings while first-edition readings keep theirs; or the
+  views print their own sentence; or merge as is", answered "The
+  recommendation" (2026-12-11). `natal-reflective-v2` keeps the first
+  pack's themes and templates; its rationale describes edition 2's prompts
+  instead of edition 1's limits. F15 stands: the first pack is untouched.
+  Outcome: new. Phases: P15.
+
+  Links: area natal · summary second-edition readings seal natal-reflective-v2, whose intro names no zodiac; first-edition readings keep natal-reflective-v1
 
 ### Round 1: blocks P0, P1, P2
 

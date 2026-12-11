@@ -199,6 +199,23 @@ mod tests {
         assert_eq!(pack.aspect_themes.len(), 5);
         assert_eq!(pack.digest(), super::astrology_pack().digest());
     }
+
+    #[test]
+    fn the_second_natal_pack_keeps_the_themes_and_names_no_zodiac() {
+        let (first, second) = (super::natal_pack(), super::natal_v2_pack());
+        assert_ne!(first.id, second.id);
+        assert_ne!(first.digest(), second.digest());
+        assert_eq!(first.body_themes, second.body_themes);
+        assert_eq!(first.sign_themes, second.sign_themes);
+        assert_eq!(first.aspect_themes, second.aspect_themes);
+        assert_eq!(first.placement_template, second.placement_template);
+        assert_eq!(first.aspect_template, second.aspect_template);
+        assert_eq!(first.retrograde, second.retrograde);
+        assert!(first.intro.contains("tropical"));
+        for word in ["tropical", "sidereal"] {
+            assert!(!second.intro.contains(word) && !second.rationale.contains(word));
+        }
+    }
 }
 
 /// Authored natal interpretation, distinct from the preserved moment-reading edition.
@@ -207,5 +224,15 @@ pub fn natal_pack() -> &'static AstrologyPromptPack {
     PACK.get_or_init(|| {
         serde_json::from_str(include_str!("content/astrology-natal-v1.json"))
             .expect("bundled natal prompts")
+    })
+}
+
+/// The second natal edition's prompts: the first natal pack's themes under an
+/// intro that names no zodiac, since a second-edition chart may be sidereal.
+pub fn natal_v2_pack() -> &'static AstrologyPromptPack {
+    static PACK: OnceLock<AstrologyPromptPack> = OnceLock::new();
+    PACK.get_or_init(|| {
+        serde_json::from_str(include_str!("content/astrology-natal-v2.json"))
+            .expect("bundled second-edition natal prompts")
     })
 }

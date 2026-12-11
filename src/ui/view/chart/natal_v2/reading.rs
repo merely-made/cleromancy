@@ -66,7 +66,7 @@ fn narration(reading: &NatalReadingV2, chart: &ExactChart) -> String {
         reading.settings.label,
         crate::chart::zodiac::describe(&chart.zodiac),
         omitted,
-        crate::content::natal_pack().intro,
+        crate::content::natal_v2_pack().intro,
     )
 }
 

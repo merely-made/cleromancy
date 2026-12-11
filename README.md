@@ -139,7 +139,9 @@ still replays byte for byte. A second-edition reading:
   fixed stars from the Yale Bright Star Catalogue;
 - takes its birthplace from an offline GeoNames search;
 - feeds transits, progressions, solar and lunar returns, synastry and
-  composites, each a record of its own.
+  composites, each a record of its own;
+- seals prompts from its own pack, `natal-reflective-v2`, whose intro names
+  no zodiac; first-edition readings keep `natal-reflective-v1`.
 
 The authority guest recomputes every new record kind; it is 7.5 MB, under
 its 16 MiB cap.

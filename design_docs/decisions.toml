@@ -86,3 +86,9 @@ source = "design_docs/2026-12-08_astrology_gaps_plan.md"
 area = "checker"
 summary = "per-domain fuel budget merged into Graphshell main"
 draws_on = ["astrology-gaps D7"]
+
+[decisions."astrology-gaps D14"]
+title = "the second edition gets its own prompt pack"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "natal"
+summary = "second-edition readings seal natal-reflective-v2, whose intro names no zodiac; first-edition readings keep natal-reflective-v1"

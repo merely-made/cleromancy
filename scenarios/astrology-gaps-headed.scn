@@ -81,6 +81,7 @@ settle 4
 reveal class natal-narration
 settle 4
 assert text Lahiri ayanamsa of date
+assert text A symbolic natal reflection on geocentric placements
 capture reading-narration
 reveal class natal-v2-placements
 settle 4

@@ -139,8 +139,9 @@ The active engine and shared sky consolidation are indexed above. Product milest
   closes the nine natal and Turquet gaps (date range and civil time, unknown
   birth time, chart points, aspects, timing techniques, sidereal zodiac, house
   systems, place lookup, fixed stars) behind a new natal v2 record, with v1
-  replay frozen. All sixteen phases landed 2026-12-09; open items (headed
-  captures, data gates awaiting downloads, pending rulings) are listed in its
+  replay frozen. All sixteen phases landed 2026-12-09, the headed test
+  passed 2026-12-10 and the branch merged into main 2026-12-11; open items
+  (data gates awaiting downloads, the two P7 rulings) are listed in its
   Progress section.
 
 - [A13 astrology facts](archive_docs/2026-11-01/2026-08-04_a13_astrology_facts.md): positions to

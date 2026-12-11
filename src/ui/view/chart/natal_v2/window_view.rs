@@ -188,7 +188,7 @@ pub(super) fn window_reading(
             format!(
                 "{} {}",
                 window_sentence(&chart.window),
-                crate::content::natal_pack().intro
+                crate::content::natal_v2_pack().intro
             ),
         )
         .attr("class", "natal-narration")

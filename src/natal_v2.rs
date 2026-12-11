@@ -292,13 +292,13 @@ fn compute(
     })
 }
 
-/// The natal pack's prompts for the chart's bodies and its five major aspects.
+/// The second-edition pack's prompts for the chart's bodies and its five major aspects.
 fn prompts(
     chart: &ChartReceipt,
     aspects: Option<&AspectReceiptV2>,
     window_aspects: Option<&WindowAspectReceipt>,
 ) -> PromptReceipt {
-    let pack = crate::content::natal_pack();
+    let pack = crate::content::natal_v2_pack();
     let prompts = match &chart.outcome {
         ChartOutcome::Unavailable { .. } => Vec::new(),
         // Only a sign or aspect that holds across the whole window gets a prompt.
