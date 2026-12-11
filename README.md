@@ -6,6 +6,11 @@ deterministic, securely cast, or derived from a public seed, and every result
 keeps a replayable receipt that separates context, qualification, selection,
 and interpretation.
 
+<p align="center">
+  <img src="assets/screenshots/reading.png" alt="Cleromancy with a three-card tarot reading: the question and stored deck on the left, the drawn cards, the first card's prompt and how the reading was made on the right" width="900"><br>
+  <sub>A three-card reading in an authored layout, with the cards' prompts and how they were drawn.</sub>
+</p>
+
 ## Tarot vocabulary
 
 The tarot reading view exposes a JSON-LD graph linking each sealed result to
