@@ -164,6 +164,9 @@ The active engine and shared sky consolidation are indexed above. Product milest
 
 Entries marked archived live in `archive_docs/2026-11-01/` (or `archive_docs/2026-10-11/`).
 
+- [Reading table](2026-12-11_reading_table_plan.md): plan, 2026-12-11; the
+  reading gets the whole screen (S0), cards sit on a cloth in slots and flip
+  (S1), and faces are generated from card data (S2). Soothsayer follows later.
 - [Codex handoff (October 15)](archive_docs/2026-11-01/2026-10-15_cleromancy_codex_handoff.md): where
   Cleromancy stands after the Mere stack lift: C1/C2 are merged, the canonical
   branch-source manifests and locks are published, and personal-sync's optional
