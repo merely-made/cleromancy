@@ -3,6 +3,7 @@ assert snap catalog-ready == true
 show-mere
 wait 1800
 settle 8
+open-fold reflections
 c5-control-reveal c8-saved-os
 settle 4
 c5-control-click c8-saved-os
@@ -12,6 +13,7 @@ assert snap die == true
 assert snap die-seeded == false
 assert snap readings == 1
 assert text Outcome
+open-fold narration
 reveal class reading-narrative
 settle 4
 capture reopened-die-narrative
@@ -23,6 +25,7 @@ capture compact-reopened-die-narrative
 
 show-consultation
 settle 8
+show-ask
 c8-control-reveal die-os
 settle 4
 c8-control-key die-os

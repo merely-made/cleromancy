@@ -10,6 +10,7 @@ advance
 wait
 assert snap product-busy == false
 assert snap reflections == 1
+open-fold narration
 assert text operating system
 assert text cannot repeat
 reveal class reading-spread-cards

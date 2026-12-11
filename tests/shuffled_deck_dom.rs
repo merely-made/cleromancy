@@ -59,6 +59,7 @@ fn public_seed_multi_position_reading_exposes_orientation_and_saved_meaning_acce
     );
     assert!(dom::text_at_key(&h, "reading-narrative").contains("C5 public deck"));
     // Rehydration restores the public seed controls as well as the sealed draw.
+    assert!(dom::click_key(&mut h, "edit-reading").is_none());
     let cleromancy::ConsultationAction::Read {
         mode,
         derivation,
@@ -74,6 +75,7 @@ fn public_seed_multi_position_reading_exposes_orientation_and_saved_meaning_acce
         cleromancy::ConsultationLayout::Authored(_)
     ));
     assert_eq!(derivation.unwrap().seed, "C5 public deck");
+    assert!(dom::click_key(&mut h, "back-to-cast").is_none());
     h.layout_at(420.0, 16000.0);
     for p in &expected.session.placements {
         let (x, _, w, _) = dom::rect_at_key(&h, &format!("scene-card:{}", p.position));

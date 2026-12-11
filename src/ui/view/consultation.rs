@@ -13,6 +13,7 @@ use super::{ConsultationView, labelled_control, labelled_text, never_select_acti
 use crate::Field;
 use crate::tarot::RWS_MAJOR_ARCANA_ID;
 use crate::ui::state::ConsultationUi;
+use crate::ui::today_state::{Fold, TodayLayout};
 
 pub(super) fn consultation_region(ui: &ConsultationUi) -> ConsultationView {
     let context_labels = std::iter::once("New context".to_string())
@@ -99,16 +100,20 @@ pub(super) fn consultation_region(ui: &ConsultationUi) -> ConsultationView {
     );
     let astrology_facts_select = map_state(astrology_facts_select, astrology_facts_select_state);
 
-    let mut children: Vec<ConsultationView> = vec![
-        Box::new(el::<_, ConsultationUi, ()>("h2", "Consultation")),
-        labelled_control("Context", "cleromancy-context", Box::new(context_select)),
-        labelled_text(
-            "Context label",
-            "cleromancy-context-label",
-            false,
-            &ui.context_label,
-            context_label_state,
-        ),
+    let mut children: Vec<ConsultationView> =
+        vec![Box::new(el::<_, ConsultationUi, ()>("h2", "Consultation"))];
+    if ui.detail.is_some() && ui.today_layout() == TodayLayout::Ask {
+        // Not "back-to-reading": selector attributes match by substring, so
+        // that key would also answer for `read`.
+        children.push(Box::new(
+            button("Back to the reading", |ui: &mut ConsultationUi, _| {
+                ui.return_to_reading();
+            })
+            .attr("data-key", "back-to-cast")
+            .attr("class", "back-to-cast"),
+        ));
+    }
+    children.extend([
         labelled_text(
             "Question",
             "cleromancy-question",
@@ -116,23 +121,38 @@ pub(super) fn consultation_region(ui: &ConsultationUi) -> ConsultationView {
             &ui.question,
             question_state,
         ),
+        labelled_text(
+            "Context label",
+            "cleromancy-context-label",
+            false,
+            &ui.context_label,
+            context_label_state,
+        ),
         labelled_control("Stored field", "cleromancy-field", Box::new(field_select)),
         Box::new(
-            button("Add tarot decks", |ui: &mut ConsultationUi, _| {
-                let action = ui.request_typed_decks();
-                ui.record_action(action);
-            })
-            .attr("data-key", "install-typed-decks")
-            .attr("class", "install-decks"),
+            el::<_, ConsultationUi, ()>(
+                "div",
+                vec![
+                    Box::new(
+                        button("Add tarot decks", |ui: &mut ConsultationUi, _| {
+                            let action = ui.request_typed_decks();
+                            ui.record_action(action);
+                        })
+                        .attr("data-key", "install-typed-decks")
+                        .attr("class", "install-decks"),
+                    ) as ConsultationView,
+                    Box::new(
+                        button("Add a six-sided die", |ui: &mut ConsultationUi, _| {
+                            let action = ui.request_die();
+                            ui.record_action(action);
+                        })
+                        .attr("data-key", "install-six-sided-die"),
+                    ),
+                ],
+            )
+            .attr("class", "install-row"),
         ),
-        Box::new(
-            button("Add a six-sided die", |ui: &mut ConsultationUi, _| {
-                let action = ui.request_die();
-                ui.record_action(action);
-            })
-            .attr("data-key", "install-six-sided-die"),
-        ),
-    ];
+    ]);
     if die {
         for (label, key, selected) in [
             ("Use operating-system randomness", "die-os", 1),
@@ -186,37 +206,16 @@ pub(super) fn consultation_region(ui: &ConsultationUi) -> ConsultationView {
             Box::new(template_select),
         ));
     }
-    if ui.mode.selected == 2 {
-        children.extend([
-            labelled_text(
-                "Derived seed",
-                "cleromancy-derived-seed",
-                false,
-                &ui.derived_seed,
-                derived_seed_state,
-            ),
-            labelled_text(
-                "Derived domain",
-                "cleromancy-derived-domain",
-                false,
-                &ui.derived_domain,
-                derived_domain_state,
-            ),
-        ]);
+    if ui.mode.selected == 2 && !ui.today.is_open(Fold::MoreOptions) {
+        children.push(Box::new(
+            el::<_, ConsultationUi, ()>(
+                "p",
+                "Derived readings need a seed and domain, under More options.",
+            )
+            .attr("class", "context-explanation")
+            .attr("data-key", "derived-seed-hint"),
+        ));
     }
-    children.push(Box::new(
-        button(
-            "Explore an astrological reading",
-            |ui: &mut ConsultationUi, _| {
-                super::screen::select_surface(
-                    &mut ui.surface_tabs,
-                    super::ConsultationScreen::Chart,
-                );
-            },
-        )
-        .attr("data-key", "explore-astrology"),
-    ));
-    children.push(super::situation::controls(ui));
     children.push(Box::new(
         button(
             if die { "Roll the die" } else { "Read" },
@@ -236,7 +235,31 @@ pub(super) fn consultation_region(ui: &ConsultationUi) -> ConsultationView {
         )
         .attr("class", "selection-explanation"),
     ));
-    children.extend([
+
+    let mut more: Vec<ConsultationView> = vec![labelled_control(
+        "Context",
+        "cleromancy-context",
+        Box::new(context_select),
+    )];
+    if ui.mode.selected == 2 {
+        more.extend([
+            labelled_text(
+                "Derived seed",
+                "cleromancy-derived-seed",
+                false,
+                &ui.derived_seed,
+                derived_seed_state,
+            ),
+            labelled_text(
+                "Derived domain",
+                "cleromancy-derived-domain",
+                false,
+                &ui.derived_domain,
+                derived_domain_state,
+            ),
+        ]);
+    }
+    more.extend([
         labelled_text(
             "Tags",
             "cleromancy-tags",
@@ -258,10 +281,23 @@ pub(super) fn consultation_region(ui: &ConsultationUi) -> ConsultationView {
             )
             .attr("class", "context-explanation"),
         ),
+        super::situation::controls(ui),
         labelled_control(
             "Astrology facts to associate",
             "cleromancy-astrology-facts",
             Box::new(astrology_facts_select),
+        ),
+        Box::new(
+            button(
+                "Explore an astrological reading",
+                |ui: &mut ConsultationUi, _| {
+                    super::screen::select_surface(
+                        &mut ui.surface_tabs,
+                        super::ConsultationScreen::Chart,
+                    );
+                },
+            )
+            .attr("data-key", "explore-astrology"),
         ),
         Box::new(
             el::<_, ConsultationUi, ()>(
@@ -306,11 +342,12 @@ pub(super) fn consultation_region(ui: &ConsultationUi) -> ConsultationView {
             .attr("aria-label", "Save authored layout"),
         ) as ConsultationView,
     ];
-    children.push(Box::new(disclosure(
+    more.push(Box::new(disclosure(
         &ui.layout_editor,
         authoring,
         |ui: &mut ConsultationUi| ui.layout_editor.toggle(),
     )));
+    children.push(super::fold::fold(ui, Fold::MoreOptions, more));
 
     Box::new(
         el::<_, ConsultationUi, ()>("section", children)
@@ -320,7 +357,7 @@ pub(super) fn consultation_region(ui: &ConsultationUi) -> ConsultationView {
     )
 }
 
-fn field_label(field: &Field) -> String {
+pub(super) fn field_label(field: &Field) -> String {
     if let Some(deck) = &field.tarot {
         format!("{} ({} cards)", deck.title, deck.cards.len())
     } else if field.rules == crate::UNIFORM_DIE_RULE {

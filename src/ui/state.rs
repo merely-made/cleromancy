@@ -118,6 +118,7 @@ pub struct ConsultationUi {
     /// presentation state only; it never selects or writes anything.
     pub(super) position_hover: Option<(String, String)>,
     pub(super) layout_editor: DisclosureState,
+    pub(crate) today: super::today_state::TodayState,
     pub(super) reflection: TextInput,
     pub(super) detail: Option<ConsultationDetail>,
     pub(super) comparison: Option<ReceiptComparison>,
@@ -194,6 +195,7 @@ impl ConsultationUi {
             reading_focus: Default::default(),
             position_hover: None,
             layout_editor: DisclosureState::new("cleromancy-layout-editor", "Author a layout"),
+            today: Default::default(),
             reflection: TextInput::default(),
             detail: None,
             comparison: None,

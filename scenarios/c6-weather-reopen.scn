@@ -7,9 +7,12 @@ assert snap situation-positions == 10
 assert snap reflections == 1
 assert snap future-place-consent == false
 assert snap future-weather-consent == false
+open-fold situation
 reveal class situation-weather
 settle 2
 capture offline-weather-reopened
+show-ask
+open-fold more-options
 reveal class situation-controls
 settle 2
 capture reopened-consent-off
@@ -22,6 +25,7 @@ c5-control-click read
 wait
 assert snap product-busy == false
 assert text No reading was saved
+show-reading
 reveal class situation-weather
 settle 2
 capture offline-failed-new-request

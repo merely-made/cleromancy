@@ -66,6 +66,7 @@ fn retained_consultation_dispatches_authored_layout_and_chart_input_actions() {
         other => panic!("expected default cast, found {other:?}"),
     }
     choose(&mut h, "Derived");
+    assert!(click_key(&mut h, "fold:more-options").is_none());
     type_into(&mut h, "Derived seed", "a public seed");
     type_into(&mut h, "Derived domain", "reading-trial/v1");
     choose(&mut h, "Cast");
@@ -92,6 +93,8 @@ fn retained_consultation_dispatches_authored_layout_and_chart_input_actions() {
     );
 
     let mut h = harness(catalog);
+    // Layout authoring and chart association sit under More options.
+    assert!(click_key(&mut h, "fold:more-options").is_none());
     assert_eq!(
         support::attr_at_id(&h, "cleromancy-layout-editor-trigger", "aria-expanded").as_deref(),
         Some("false")

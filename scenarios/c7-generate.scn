@@ -1,11 +1,13 @@
 wait 1800
 assert snap catalog-ready == true
+open-fold reflections
 c5-control-reveal session:e71ffc8833ff02bacc4c13463eb8b3333f59ddbaff507aa2a62ed4d1c01803e7
 settle 2
 c5-control-click session:e71ffc8833ff02bacc4c13463eb8b3333f59ddbaff507aa2a62ed4d1c01803e7
 wait 1800
 assert snap product-busy == false
 assert snap inference-count == 0
+open-fold inferences
 c5-control-reveal inference-formula
 settle 2
 c5-control-click inference-formula

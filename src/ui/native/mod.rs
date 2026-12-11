@@ -32,6 +32,7 @@ mod appearance_view;
 mod fonts;
 mod placement;
 mod scenario_driver;
+mod today_layout;
 
 use appearance_view::{ApplicationUi, Child};
 
@@ -46,12 +47,16 @@ pub fn run(data_root: &Path) -> Result<(), String> {
     std::fs::create_dir_all(data_root)
         .map_err(|error| format!("create {}: {error}", data_root.display()))?;
     let directory = std::env::var_os("CLEROMANCY_ONTOLOGY_DIR").map(std::path::PathBuf::from);
-    let consultation =
+    let mut consultation =
         ConsultationUi::with_ontology_directory(empty_catalog(), directory.as_deref())
             .map_err(|error| format!("load reading ontology: {error}"))?;
     let scenario = scenario::load();
     let placement_path = scenario.is_none().then(|| data_root.join("window.json"));
     let initial_geometry = placement_path.as_deref().and_then(placement::load);
+    let today = today_layout::TodayLayoutStore::load(
+        scenario.is_none().then(|| data_root.join("today.json")),
+    );
+    consultation.set_keep_form_beside(today.keep_form_beside());
     let state = Rc::new(RefCell::new(NativeState::new(scenario)));
     let init_state = state.clone();
     let (selection, library) = appearance::paths(data_root);
@@ -93,7 +98,7 @@ pub fn run(data_root: &Path) -> Result<(), String> {
             }
         },
         {
-            let mut hooks = hooks(state);
+            let mut hooks = hooks(state, today);
             if let Some(path) = placement_path {
                 hooks = hooks.save_window_placement_on_exit(move |geometry| {
                     if let Err(error) = placement::save(&path, geometry) {
@@ -138,13 +143,17 @@ fn install_worker(state: &Rc<RefCell<NativeState>>, wake: &HostWake) {
     state.updates = Some(receiver);
 }
 
-fn hooks(state: Rc<RefCell<NativeState>>) -> HostHooks<ApplicationUi, ApplicationLogic, Child> {
+fn hooks(
+    state: Rc<RefCell<NativeState>>,
+    mut today: today_layout::TodayLayoutStore,
+) -> HostHooks<ApplicationUi, ApplicationLogic, Child> {
     let mut hooks = inert_hooks();
     let waking = state.clone();
     hooks.after_wake = Box::new(move |ctx| drain_worker(ctx, &waking));
     let dispatching = state.clone();
     hooks.after_dispatch = Box::new(move |ctx| {
         appearance_host::after_dispatch(ctx);
+        today.sync(ctx.runner.state().consultation.keep_form_beside());
         dispatch_action(ctx, &dispatching);
     });
     let mut previews = tabard_workshop::native_host::PreviewBindings::default();
@@ -535,9 +544,9 @@ fn consultation_text_slot(
 }
 
 #[cfg(test)]
-mod focused_text_tests;
-#[cfg(test)]
 mod compare_dom_tests;
+#[cfg(test)]
+mod focused_text_tests;
 #[cfg(test)]
 mod natal_v2_form_tests;
 #[cfg(test)]

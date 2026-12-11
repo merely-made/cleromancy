@@ -8,6 +8,7 @@ assert snap shuffled == true
 assert snap unique-cards == 3
 assert snap reversed-cards >= 1
 assert snap reflections == 1
+open-fold narration
 assert text What I must release
 assert text Fisher–Yates
 assert text C5 public deck

@@ -186,6 +186,14 @@ fn selected_detail(ui: &ConsultationUi, children: &mut Vec<ConsultationView>) {
         "h3",
         "Selected session",
     )));
+    children.push(Box::new(
+        button("Open on Today", |ui: &mut ConsultationUi, _| {
+            ui.return_to_reading();
+            super::screen::select_surface(&mut ui.surface_tabs, super::ConsultationScreen::Today);
+        })
+        .attr("data-key", "journal-open-today")
+        .attr("aria-label", "Open this reading on Today"),
+    ));
     let mut detail_children: Vec<ConsultationView> = vec![
         Box::new(el::<_, ConsultationUi, ()>("h4", "Context")),
         Box::new(

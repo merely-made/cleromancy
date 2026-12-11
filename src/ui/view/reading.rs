@@ -6,12 +6,15 @@
 use cambium::{button, detail_panel, disclosure, el, map_action, map_state};
 
 use super::ConsultationView;
+use super::fold::fold;
 use crate::narrative::{ReadingNarrative, narrate, position_meaning};
 use crate::ui::screen::{self, ConsultationScreen};
 use crate::ui::state::ConsultationUi;
+use crate::ui::today_state::Fold;
 use crate::{ASTROLOGY_FACTS_ROLE, ConsultationDetail, format_relative_date};
 
-pub(super) fn reading_region(ui: &ConsultationUi) -> ConsultationView {
+/// `actions` adds New reading and Edit, which only Today can honour.
+pub(super) fn reading_region(ui: &ConsultationUi, actions: bool) -> ConsultationView {
     let mut children: Vec<ConsultationView> =
         vec![Box::new(el::<_, ConsultationUi, ()>("h2", "Reading"))];
     match ui.detail.as_ref() {
@@ -25,6 +28,9 @@ pub(super) fn reading_region(ui: &ConsultationUi) -> ConsultationView {
         Some(detail) => {
             append_ontology(ui, detail, &mut children);
             children.push(context_with_reading(ui, detail));
+            if actions {
+                children.push(super::reading_summary::summary(detail));
+            }
             if let Some((_concurrence_id, facts_digest, placements)) = chart_concurrence(ui) {
                 let link_digest = facts_digest.clone();
                 children.push(Box::new(
@@ -96,22 +102,33 @@ pub(super) fn reading_region(ui: &ConsultationUi) -> ConsultationView {
                         .attr("aria-live", "polite"),
                 ));
             }
-            children.push(narrative_view(
-                &narrative,
-                &focused,
-                if detail.field.rules == crate::UNIFORM_DIE_RULE {
-                    "Face"
-                } else {
-                    "Card"
-                },
-            ));
-            children.push(super::situation::recorded(detail));
-            if detail.field.rules != crate::UNIFORM_DIE_RULE {
-                children.push(super::inference::generated(ui, detail));
-                children.push(super::ambient::neighborhood(ui));
-            }
             if let Some(card) = super::typed_card::card_view(ui, detail, &focused) {
                 children.push(card);
+            }
+            let die = detail.field.rules == crate::UNIFORM_DIE_RULE;
+            if !die {
+                children.push(super::ambient::neighborhood(ui));
+            }
+            children.push(fold(
+                ui,
+                Fold::Narration,
+                vec![narrative_view(
+                    &narrative,
+                    &focused,
+                    if die { "Face" } else { "Card" },
+                )],
+            ));
+            children.push(fold(
+                ui,
+                Fold::Situation,
+                vec![super::situation::recorded(detail)],
+            ));
+            if !die {
+                children.push(fold(
+                    ui,
+                    Fold::Inferences,
+                    vec![super::inference::generated(ui, detail)],
+                ));
             }
             let sections = detail
                 .session

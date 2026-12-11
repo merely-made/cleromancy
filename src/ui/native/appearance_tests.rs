@@ -166,6 +166,8 @@ fn selected_radio_uses_canonical_on_primary_without_recoloring_unchecked_options
     let saved = theme(&dir.path().join("themes.json"), false);
     let mut host = mounted(&dir);
     action(&mut host, "toggle-appearance");
+    // The consent radios sit under More options.
+    click(&mut host, Selector::role("button").with_attr("data-key", "fold:more-options"));
     click(
         &mut host,
         Selector::role("button").with_attr("data-appearance-theme", &saved.id),
@@ -204,6 +206,8 @@ fn selected_radio_uses_authored_on_primary_after_actual_selection_changes() {
             .unwrap();
         let mut host = mounted(&dir);
         action(&mut host, "toggle-appearance");
+        // The consent radios sit under More options.
+        click(&mut host, Selector::role("button").with_attr("data-key", "fold:more-options"));
         click(
             &mut host,
             Selector::role("button").with_attr("data-appearance-theme", &saved.id),

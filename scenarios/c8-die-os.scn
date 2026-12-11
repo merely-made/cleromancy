@@ -35,6 +35,7 @@ assert snap product-busy == false
 assert snap reflections == 1
 show-mere
 settle 8
+open-fold narration
 assert text 6 faces
 reveal class reading-narrative
 settle 4

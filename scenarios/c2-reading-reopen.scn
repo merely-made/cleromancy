@@ -4,6 +4,7 @@ advance
 wait
 assert snap readings == 3
 assert snap reflections == 1
+open-fold narration
 assert text What I must release
 assert text operating-system randomness
 reveal key reading-context reading-context

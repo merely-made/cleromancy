@@ -18,6 +18,7 @@ advance
 wait
 assert snap product-busy == false
 assert snap reflections == 1
+open-fold narration
 assert text What I must release
 assert text Fisher–Yates
 assert text C5 public deck

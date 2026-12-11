@@ -10,6 +10,7 @@ assert snap readings == 3
 advance
 wait
 assert snap reflections == 1
+open-fold narration
 assert text How this reading was made
 assert text operating-system randomness
 assert text this deck has no reversed cards
@@ -27,6 +28,7 @@ settle 2
 reveal key reading-narrative reading-narrative
 settle 2
 capture narration
+open-fold reflections
 reveal key reflection-examples reflection-examples
 settle 2
 capture reflection-examples

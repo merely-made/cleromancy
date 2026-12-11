@@ -99,6 +99,7 @@ fn die_form_emits_explicit_single_roll_modes_and_refuses_stale_calculated_mode()
         }
         h.update(|ui| ui.present_error("test completes roll"));
         support::click_key(&mut h, "die-seed");
+        support::click_key(&mut h, "fold:more-options");
         support::type_into(&mut h, "Derived seed", "C8 disclosed seed");
         support::type_into(&mut h, "Derived domain", "dice");
         match support::one(support::click_key(&mut h, "read")) {

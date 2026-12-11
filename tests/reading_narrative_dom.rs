@@ -221,7 +221,8 @@ fn reader_shows_saved_labels_narration_context_hover_meaning_and_examples() {
     let mut h = harness(catalog.clone());
     h.update(move |ui| ui.present_reading(catalog, detail));
 
-    assert!(support::has_attr(&h, "aria-label", "Authored layout"));
+    // Reading shows how it was cast; the form returns through Edit.
+    assert!(text_at_key(&h, "reading-cast-summary").starts_with("Letting go · Cast"));
     assert!(!text_at_key(&h, "reading-context-facts").contains("in the future"));
     // The authored label reaches the scene, the focused card and the receipt.
     assert_eq!(
@@ -302,6 +303,7 @@ fn reader_shows_saved_labels_narration_context_hover_meaning_and_examples() {
 
     // The reflection editor opens with examples taken from this reading.
     h.layout_at(1600.0, 4000.0);
+    assert!(click_key(&mut h, "fold:reflections").is_none());
     let example = text_at_key(&h, "reflection-example:0");
     assert!(
         example.starts_with("The Fool in “What I must release”: where I notice it"),

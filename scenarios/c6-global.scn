@@ -1,6 +1,7 @@
 wait
 assert snap product-busy == false
 c6-prepare-global
+open-fold more-options
 reveal class situation-controls
 settle 2
 capture global-consent-off
@@ -17,6 +18,7 @@ advance
 wait
 assert snap product-busy == false
 assert snap reflections == 1
+open-fold situation
 reveal class recorded-situation
 settle 2
 capture global-recorded

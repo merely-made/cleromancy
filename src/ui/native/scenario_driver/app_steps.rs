@@ -16,6 +16,9 @@ impl ScenarioDriver<'_, '_> {
         if let Some(result) = self.astrology_step(line) {
             return result;
         }
+        if let Some(result) = self.today_step(line) {
+            return result;
+        }
         match line {
             "natal-aspects-exact-draft" => {
                 self.ctx.runner.update(|s| {

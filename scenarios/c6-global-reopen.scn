@@ -9,6 +9,7 @@ assert snap situation-positions == 10
 assert snap future-place-consent == false
 assert snap future-weather-consent == false
 assert snap reflections == 1
+open-fold situation
 reveal class recorded-situation
 settle 2
 capture global-offline-reopened

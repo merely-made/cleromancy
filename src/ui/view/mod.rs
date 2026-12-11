@@ -11,6 +11,7 @@ use cambium::{
 
 use super::screen::{self, ConsultationScreen};
 use super::state::ConsultationUi;
+use super::today_state::{Fold, TodayLayout};
 use crate::SelectionMode;
 
 mod ambient;
@@ -18,14 +19,16 @@ mod astrology_reading;
 pub(super) mod chart;
 pub(super) mod chart_aspect;
 mod consultation;
+mod fold;
+mod inference;
 mod journal;
 mod named_text;
 mod rationale;
 mod reading;
 mod reading_scene;
+mod reading_summary;
 mod shared;
 mod situation;
-mod inference;
 #[cfg(feature = "sky-timeline")]
 mod sky;
 mod trail;
@@ -56,7 +59,7 @@ pub(crate) fn resident_reader_view(ui: &ConsultationUi) -> ConsultationView {
     if ui.ambient.context.is_some() {
         children.push(reading::ambient_reader(ui));
     } else {
-        children.push(reading_region(ui));
+        children.push(reading_region(ui, false));
         children.push(trail_region(ui));
     }
     Box::new(
@@ -106,17 +109,12 @@ pub fn consultation_view(ui: &ConsultationUi) -> ConsultationView {
     chrome.push(Box::new(map_state(tabs, surface_tabs_state)));
 
     let screen = ui.screen();
+    let today = ui.today_layout();
     let regions = match screen {
         ConsultationScreen::Today if ui.ambient.context.is_some() => {
             vec![reading::ambient_reader(ui)]
         },
-        ConsultationScreen::Today => vec![
-            consultation_region(ui),
-            Box::new(
-                el::<_, ConsultationUi, ()>("div", vec![reading_region(ui), trail_region(ui)])
-                    .attr("class", "reading-column"),
-            ) as ConsultationView,
-        ],
+        ConsultationScreen::Today => today_regions(ui, today),
         ConsultationScreen::Journal => vec![journal_region(ui)],
         ConsultationScreen::Sky => {
             #[cfg(feature = "sky-timeline")]
@@ -145,14 +143,7 @@ pub fn consultation_view(ui: &ConsultationUi) -> ConsultationView {
                 // tab through `aria-labelledby`.
                 Box::new(
                     el::<_, ConsultationUi, ()>("main", regions)
-                        .attr(
-                            "class",
-                            if screen == ConsultationScreen::Today && ui.ambient.context.is_none() {
-                                "cleromancy-regions consultation-columns"
-                            } else {
-                                "cleromancy-regions"
-                            },
-                        )
+                        .attr("class", regions_class(ui, screen, today))
                         .attr("role", "tabpanel")
                         .attr("id", screen.panel_id())
                         .attr("aria-labelledby", screen.tab_dom_id()),
@@ -160,8 +151,41 @@ pub fn consultation_view(ui: &ConsultationUi) -> ConsultationView {
             ],
         )
         .attr("class", "cleromancy-consultation")
-        .attr("data-screen", screen.key()),
+        .attr("data-screen", screen.key())
+        .attr("data-today", today.key()),
     )
+}
+
+/// Ask is the form alone; Reading is the reading alone; Beside keeps the
+/// earlier two columns. Recent sessions and reflections fold in every state.
+fn today_regions(ui: &ConsultationUi, today: TodayLayout) -> Vec<ConsultationView> {
+    let trail = || fold::fold(ui, Fold::Reflections, vec![trail_region(ui)]);
+    match today {
+        TodayLayout::Ask => vec![consultation_region(ui), trail()],
+        TodayLayout::Reading => vec![reading_region(ui, true), trail()],
+        TodayLayout::Beside => vec![
+            consultation_region(ui),
+            Box::new(
+                el::<_, ConsultationUi, ()>("div", vec![reading_region(ui, true), trail()])
+                    .attr("class", "reading-column"),
+            ) as ConsultationView,
+        ],
+    }
+}
+
+fn regions_class(
+    ui: &ConsultationUi,
+    screen: ConsultationScreen,
+    today: TodayLayout,
+) -> &'static str {
+    if screen != ConsultationScreen::Today || ui.ambient.context.is_some() {
+        return "cleromancy-regions";
+    }
+    match today {
+        TodayLayout::Ask => "cleromancy-regions today-ask",
+        TodayLayout::Reading => "cleromancy-regions today-reading",
+        TodayLayout::Beside => "cleromancy-regions consultation-columns",
+    }
 }
 
 fn surface_tabs_state(ui: &mut ConsultationUi) -> &mut SelectionState {

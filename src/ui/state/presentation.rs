@@ -148,6 +148,7 @@ impl ConsultationUi {
         let session_id = detail.session.id.clone();
         self.adopt_detail(catalog, detail);
         self.workings.expanded = false;
+        self.today.editing = false;
         self.reflection = TextInput::default();
         self.comparison = None;
         self.status = ConsultationStatus::ReadingSaved(session_id);
@@ -167,6 +168,7 @@ impl ConsultationUi {
     pub fn present_session(&mut self, catalog: ConsultationCatalog, detail: ConsultationDetail) {
         let session_id = detail.session.id.clone();
         self.adopt_detail(catalog, detail);
+        self.today.editing = false;
         self.comparison = None;
         self.status = ConsultationStatus::ViewingSession(session_id);
     }

@@ -7,6 +7,7 @@ assert event semantic
 assert event durable
 advance
 wait
+open-fold reflections
 assert text Trial note: return after using the app
 assert snap sessions >= 1
 assert snap readings >= 3

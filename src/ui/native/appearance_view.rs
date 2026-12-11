@@ -58,7 +58,12 @@ pub(super) fn root(state: &ApplicationUi, captions: Child) -> Child {
                         if state.appearance.editor_open || !state.mere.has_publication {
                             return None;
                         }
-                        let graph = state.mere.model.sessions.iter().find(|s| s.attached && !s.trashed);
+                        let graph = state
+                            .mere
+                            .model
+                            .sessions
+                            .iter()
+                            .find(|s| s.attached && !s.trashed);
                         Some(cambium::MereFocus {
                             domain: "divination".into(),
                             mere_id: state.mere.model.mere_id.map(|id| id.to_string()),
@@ -66,9 +71,12 @@ pub(super) fn root(state: &ApplicationUi, captions: Child) -> Child {
                         })
                     }),
                     Box::new(
-                        button("Graph workspace", |state: &mut ApplicationUi, _: PointerClick| {
-                            state.mere.open = !state.mere.open;
-                        })
+                        button(
+                            "Graph workspace",
+                            |state: &mut ApplicationUi, _: PointerClick| {
+                                state.mere.open = !state.mere.open;
+                            },
+                        )
                         .attr("data-action", "toggle-mere")
                         .attr("aria-expanded", state.mere.open.to_string())
                         .attr("aria-controls", "cleromancy-mere-workspace"),
@@ -230,6 +238,17 @@ fn panel(state: &ApplicationUi) -> Child {
                 .attr("aria-label", "Presentation mode"),
         ),
     ];
+    let beside = state.consultation.keep_form_beside();
+    children.push(Box::new(
+        button(
+            "Keep the casting form beside the reading",
+            move |state: &mut ApplicationUi, _: PointerClick| {
+                state.consultation.set_keep_form_beside(!beside);
+            },
+        )
+        .attr("data-action", "toggle-form-beside")
+        .attr("aria-pressed", beside.to_string()),
+    ));
     children.extend(notices(state, "cleromancy-appearance-notice"));
     if state.appearance.authoring_available {
         children.push(Box::new(

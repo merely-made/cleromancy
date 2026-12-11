@@ -24,6 +24,7 @@ mod screen;
 mod sky_state;
 mod state;
 mod timing_actions;
+mod today_state;
 mod transit_state;
 mod view;
 mod weather;

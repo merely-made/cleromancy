@@ -39,6 +39,8 @@ fn saved_prompt_inputs_start_collapsed_and_inspection_emits_no_owner_action() {
     let text = support::text_at_key(&h, "reading-inferences");
     assert!(text.contains(&record.label));
     assert!(!text.contains("Current occasion"));
+    // Reflection prompts are a folded section of the reading.
+    assert!(support::click_key(&mut h, "fold:inferences").is_none());
     let key = format!("inference-inspect:{}", record.digest());
     assert!(support::click_key(&mut h, &key).is_none());
     assert!(support::text_at_key(&h, "reading-inferences").contains("Current occasion"));

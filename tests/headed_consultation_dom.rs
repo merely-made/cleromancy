@@ -111,7 +111,8 @@ fn four_surface_tabs_are_local_accessible_and_bounded() {
     );
     assert!(take_action(&mut h).is_none());
 
-    assert_surface(&h, "today", &["consultation", "reading", "trail"]);
+    // Ask: the form, and the trail folded beneath it.
+    assert_surface(&h, "today", &["consultation", "trail"]);
     for session_id in session_ids.iter().take(5) {
         assert!(has_key(&h, &format!("session:{session_id}")));
     }
@@ -177,12 +178,14 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
     let catalog = consultation.catalog().unwrap();
     let mut invalid = harness(catalog.clone());
 
-    // Today is the default surface: the consultation form, the current
-    // reading, and the bounded recent trail. The full journal is one tab away.
-    assert_eq!(count_attr(&invalid, "role", "region"), 3);
+    // Today opens on Ask: the consultation form and the bounded recent trail,
+    // folded. The reading replaces the form once there is one. The full
+    // journal is one tab away.
+    assert_eq!(count_attr(&invalid, "role", "region"), 2);
+    assert!(has_attr(&invalid, "data-today", "ask"));
+    assert!(!has_key(&invalid, "region:reading"));
     for (key, heading) in [
         ("region:consultation", "Consultation"),
-        ("region:reading", "Reading"),
         ("region:trail", "Recent"),
     ] {
         assert_eq!(
@@ -225,21 +228,17 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
     h.tab(true);
     assert_eq!(
         h.focus().and_then(|node| accessible_label(&h, node)),
-        Some("Context".into())
+        Some("Question".into())
     );
     h.tab(true);
     assert_eq!(
         h.focus().and_then(|node| accessible_label(&h, node)),
         Some("Context label".into())
     );
-    h.tab(true);
-    assert_eq!(
-        h.focus().and_then(|node| accessible_label(&h, node)),
-        Some("Question".into())
-    );
 
     type_into(&mut h, "Context label", "A changing structure");
     type_into(&mut h, "Question", "What deserves attention now?");
+    assert!(click_key(&mut h, "fold:more-options").is_none());
     type_into(&mut h, "Tags", "change, reflection");
     type_into(&mut h, "Additional facts", "season: late summer");
     select(&mut h, "Stored field", "Rider-Waite-Smith Major Arcana");
@@ -300,12 +299,13 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
         text_at_key(&h, "reading-question"),
         "What deserves attention now?"
     );
+    assert!(has_attr(&h, "data-today", "reading"));
+    assert!(!has_key(&h, "region:consultation"));
     h.layout_at(1160.0, 760.0);
-    let (form_x, _, form_width, _) = support::rect_at_key(&h, "region:consultation");
     let (reading_x, reading_y, reading_width, _) = support::rect_at_key(&h, "region:reading");
     assert!(
-        reading_x >= form_x + form_width,
-        "reading must sit beside the form"
+        reading_x < 60.0 && reading_width > 1000.0,
+        "the reading owns the width: {reading_x} + {reading_width}"
     );
     assert!(
         reading_x + reading_width <= 1160.0,
@@ -343,6 +343,15 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
     }
     assert!(previous > 100.0, "the page must actually scroll");
     h.wheel(0.0, -100000.0);
+    // The setting restores the casting form beside the reading.
+    h.update(|ui| ui.set_keep_form_beside(true));
+    let (form_x, _, form_width, _) = support::rect_at_key(&h, "region:consultation");
+    let (beside_x, _, _, _) = support::rect_at_key(&h, "region:reading");
+    assert!(
+        beside_x >= form_x + form_width,
+        "reading must sit beside the form"
+    );
+    h.update(|ui| ui.set_keep_form_beside(false));
     h.layout_at(1600.0, 4000.0);
 
     assert_eq!(
@@ -388,6 +397,7 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
     switch_surface(&mut h, "Today");
     assert_eq!(text_at_key(&h, "result-prompt"), expected_tension);
 
+    assert!(click_key(&mut h, "fold:reflections").is_none());
     assert!(click_key(&mut h, "save-reflection").is_none());
     assert!(
         h.state()
@@ -495,7 +505,12 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
     let catalog = consultation.catalog().unwrap();
     h.update(move |ui| ui.present_session(catalog, selected));
     assert_eq!(h.state().detail().unwrap().session.id, session_id);
-    switch_surface(&mut h, "Today");
+    // Reopening from the Journal lands on Reading; Edit returns to the form.
+    assert!(click_key(&mut h, "journal-open-today").is_none());
+    assert!(has_attr(&h, "data-screen", "today"));
+    assert!(has_attr(&h, "data-today", "reading"));
+    assert!(click_key(&mut h, "edit-reading").is_none());
+    assert!(has_attr(&h, "data-today", "ask"));
 
     for (label, id) in [
         ("Context label", "cleromancy-context-label"),

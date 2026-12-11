@@ -58,12 +58,15 @@ fn reopening_a_weather_reading_shows_saved_evidence_with_both_future_consents_of
     assert!(dom::text_at_key(&h, "situation-weather").contains("model estimate"));
     assert!(dom::text_at_key(&h, "situation-hour").contains("Traditional planetary hour"));
     assert!(dom::text_at_key(&h, "situation-circumstances").contains("UT1-minus-UTC=0"));
+    assert!(dom::click_key(&mut h, "edit-reading").is_none());
     let cleromancy::ConsultationAction::Read { situation, .. } =
         dom::click_key(&mut h, "read").unwrap()
     else {
         panic!("read")
     };
     assert_eq!(situation, SituationPreferences::default());
+    assert!(dom::click_key(&mut h, "back-to-cast").is_none());
+    assert!(dom::click_key(&mut h, "fold:situation").is_none());
     h.layout_at(420., 20000.);
     for key in [
         "situation-weather",

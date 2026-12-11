@@ -38,7 +38,8 @@ pub(super) struct AppearanceState {
 
 impl Default for AppearanceState {
     fn default() -> Self {
-        let available_fonts = cambium_genet_winit_host::available_font_families(&super::fonts::bundled_fonts());
+        let available_fonts =
+            cambium_genet_winit_host::available_font_families(&super::fonts::bundled_fonts());
         let mut font_editor = tabard_workshop::fonts::FontRoleEditor::new(Default::default());
         font_editor.set_available_families(available_fonts.clone());
         Self {
@@ -123,8 +124,11 @@ impl AppearanceState {
                 ))
             },
         }
-        state.font_editor = tabard_workshop::fonts::FontRoleEditor::new(state.store.choice().fonts.clone());
-        state.font_editor.set_available_families(state.available_fonts.clone());
+        state.font_editor =
+            tabard_workshop::fonts::FontRoleEditor::new(state.store.choice().fonts.clone());
+        state
+            .font_editor
+            .set_available_families(state.available_fonts.clone());
         state
     }
 
@@ -249,13 +253,31 @@ impl AppearanceState {
         Ok(())
     }
 
-    pub fn font_preferences(&self) -> &tabard::typography::FontPreferences { &self.store.choice().fonts }
+    pub fn font_preferences(&self) -> &tabard::typography::FontPreferences {
+        &self.store.choice().fonts
+    }
 
     pub fn font_diagnostics(&self) -> Vec<String> {
         let mut messages = Vec::new();
-        for resolved in self.font_preferences().resolve(&self.available_fonts, &super::fonts::defaults()) {
-            let missing: Vec<_> = resolved.requested.iter().filter(|family| !family.is_generic() && !self.available_fonts.iter().any(|name| name.eq_ignore_ascii_case(family.name()))).map(|family| family.name()).collect();
-            if !missing.is_empty() { messages.push(format!("{}: {} unavailable here; using {} with glyph fallback. Saved requests are retained.", resolved.role.label(), missing.join(", "), resolved.family.name())); }
+        for resolved in self
+            .font_preferences()
+            .resolve(&self.available_fonts, &super::fonts::defaults())
+        {
+            let missing: Vec<_> = resolved
+                .requested
+                .iter()
+                .filter(|family| {
+                    !family.is_generic()
+                        && !self
+                            .available_fonts
+                            .iter()
+                            .any(|name| name.eq_ignore_ascii_case(family.name()))
+                })
+                .map(|family| family.name())
+                .collect();
+            if !missing.is_empty() {
+                messages.push(format!("{}: {} unavailable here; using {} with glyph fallback. Saved requests are retained.", resolved.role.label(), missing.join(", "), resolved.family.name()));
+            }
         }
         messages
     }
@@ -401,7 +423,12 @@ impl AppearanceState {
                 format!("{base}\n{}", rules.join("\n"))
             },
         };
-        format!("{themed}\n{}\n{}", tabard_workshop::fonts::FONT_ROLE_CSS, self.font_preferences().css_custom_properties(&self.available_fonts, &super::fonts::defaults()))
+        format!(
+            "{themed}\n{}\n{}",
+            tabard_workshop::fonts::FONT_ROLE_CSS,
+            self.font_preferences()
+                .css_custom_properties(&self.available_fonts, &super::fonts::defaults())
+        )
     }
 
     pub fn take_stylesheet_change(&mut self) -> Option<String> {
@@ -495,13 +522,19 @@ fn same_destination(left: &Path, right: &Path) -> bool {
 fn product_resolution(choice: &ThemeChoice) -> Result<ResolvedThemeChoice, String> {
     let theme = product_theme();
     let mode = choice.theme_mode.clone().unwrap_or(Mode::Dark);
+    let measures = choice.measures.over(theme.measures);
     let presentation = theme
-        .presentation_for_mode(&mode)
+        .presentation_with_measures(&mode, measures)
         .map_err(|error| error.to_string())?;
     Ok(ResolvedThemeChoice {
         requested: choice.clone(),
-        resolved: ThemeChoice { fonts: choice.fonts.clone(), ..ThemeChoice::new(PRODUCT_DEFAULT, Some(mode)) },
+        resolved: ThemeChoice {
+            fonts: choice.fonts.clone(),
+            measures: choice.measures,
+            ..ThemeChoice::new(PRODUCT_DEFAULT, Some(mode))
+        },
         theme,
+        measures,
         presentation,
         diagnostics: vec![],
     })

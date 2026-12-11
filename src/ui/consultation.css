@@ -142,3 +142,21 @@ pre, code { font-family: var(--tabard-font-code, monospace); }
 .choice-row, .settings-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: flex-end; margin: 0 0 8px; }
 .settings-row .control { margin: 0; min-width: 110px; }
 .chart-settings, .civil-time { border-top: 1px solid var(--tabard-color-text-disabled,#7b725f); margin-top: 12px; padding-top: 8px; }
+
+/* Today: Ask centres the form; Reading owns the width. */
+.today-ask > section, .today-ask > .fold { max-width: 680px; margin: 0 auto 16px; }
+.today-reading > section, .today-reading > .fold { margin-bottom: 16px; }
+.install-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.install-row button { margin-top: 0; }
+.reading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.reading-actions button { margin-top: 0; padding: 6px 12px; }
+.reading-cast-summary { flex: 1 1 240px; min-width: 0; margin: 0; font-size: 14px; color: var(--tabard-color-text-dim,#d7c9a9); }
+.back-to-cast { margin: 0 0 12px; }
+.fold { margin: 12px 0; min-width: 0; }
+.fold-trigger { width: 100%; text-align: left; color: var(--tabard-color-text,#f1ede4); background: var(--tabard-color-surface-2,#302d26); }
+.fold-trigger[aria-expanded='true'] { border-color: var(--tabard-color-primary,#d7b46a); }
+.fold-panel { padding-top: 8px; min-width: 0; }
+@media (max-width: 600px) {
+  .cleromancy-consultation { padding: 12px; }
+  section[role='region'] { padding: 12px; }
+}
