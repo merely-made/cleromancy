@@ -1,0 +1,41 @@
+# Reading table S0 from a fresh profile: the app opens on Ask, casts a
+# three-card authored layout, lands on Reading, saves a reflection, then
+# captures Ask and Reading at wide and compact sizes.
+wait
+settle 2
+capture ask-empty
+c2-author-layout
+wait
+wait
+c2-read-layout
+wait
+wait
+wait
+assert snap readings == 3
+advance
+wait
+assert snap reflections == 1
+settle 2
+capture reading-wide
+open-fold narration
+settle 2
+c4-reveal fold:narration
+settle 2
+capture reading-wide-narration-open
+show-ask
+settle 2
+c4-reveal back-to-cast
+settle 2
+capture ask-filled
+show-reading
+resize 420 760
+wait
+settle 2
+c4-reveal new-reading
+settle 2
+capture reading-compact
+show-ask
+settle 2
+c4-reveal back-to-cast
+settle 2
+capture ask-compact

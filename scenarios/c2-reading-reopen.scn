@@ -6,7 +6,7 @@ assert snap readings == 3
 assert snap reflections == 1
 open-fold narration
 assert text What I must release
-assert text operating-system randomness
+assert text random seed from your operating system
 reveal key reading-context reading-context
 settle 2
 capture reopened-reading

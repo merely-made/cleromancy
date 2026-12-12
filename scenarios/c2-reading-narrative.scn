@@ -12,8 +12,8 @@ wait
 assert snap reflections == 1
 open-fold narration
 assert text How this reading was made
-assert text operating-system randomness
-assert text this deck has no reversed cards
+assert text random seed from your operating system
+assert text reversal changes the placement
 reveal key reading-context reading-context
 settle 2
 capture reading-first-viewport

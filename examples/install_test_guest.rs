@@ -6,6 +6,10 @@
 //! `install_test_guest <isolated-root> <persona-uuid>` builds the guest, signs it with the
 //! public test seed and approves it into `<isolated-root>/shared`'s guest store. It refuses
 //! a root without the public synthetic marker, so it never touches a real persona's store.
+//!
+//! A fresh fixture needs it between the resident's `new` and `reopen` starts: the resident
+//! registers `divination` only from guests already approved when it starts, so a fixture
+//! served straight from `new` refuses the domain (`domain-not-registered: divination`).
 
 #[allow(dead_code)]
 #[path = "../tests/common/authority_pack.rs"]

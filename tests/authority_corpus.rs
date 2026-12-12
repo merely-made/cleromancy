@@ -361,6 +361,25 @@ fn the_seven_tests_graphs_and_their_tampers_have_native_verdicts() {
     );
 }
 
+/// A fresh profile has no divination authority until its owner approves the guest, and a
+/// registry built before the approval keeps refusing: approve first, then start the resident.
+#[test]
+fn a_fresh_profile_registers_divination_once_its_guest_is_approved() {
+    use mere_resident::authority_guest::GuestStore;
+    use mere_resident::domain_registry::DomainRegistry;
+
+    let persona = personae::PersonaId::from_uuid(uuid::Uuid::from_u128(0x4652_4553));
+    let root = tempfile::tempdir().unwrap();
+    let store = GuestStore::at(root.path(), persona);
+    let before = DomainRegistry::resident_defaults(persona, &store).unwrap();
+    assert_eq!(before.domains(), ["personal-facts"]);
+
+    common::authority_pack::install_divination_guest(root.path(), persona);
+    assert_eq!(before.domains(), ["personal-facts"]);
+    let after = DomainRegistry::resident_defaults(persona, &store).unwrap();
+    assert_eq!(after.domains(), ["divination", "personal-facts"]);
+}
+
 /// The guest, installed as the owner approves it, gives the native validator's verdict and
 /// its refusal text on every case; none traps. Prints the measurements the plan records.
 #[test]
