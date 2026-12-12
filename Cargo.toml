@@ -27,6 +27,9 @@ analytic-ephemeris = []
 sky-timeline = ["dep:cleromancy-sky"]
 personal-sync = ["pandect/personal-sync", "incipit-session/personal-sync", "dep:uuid"]
 graphshell-admission = ["graphshell-host/native"]
+# `cleromancy dev-approve-guest`: approve a test-signed divination guest into a
+# development profile. A build without debug assertions refuses this feature.
+dev-guest = ["dep:eidetic", "dep:sporran", "dep:uuid"]
 
 # Family repositories share a canonical Git URL and branch = "main".
 # Cargo.lock records the exact tested revisions; intake updates the lock.
@@ -90,6 +93,8 @@ tabard = { git = "https://github.com/merely-made/graphshell.git", branch = "main
 tabard-workshop = { git = "https://github.com/merely-made/graphshell.git", branch = "main", features = ["native-host"] }
 tinct = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 uuid = { version = "1", features = ["serde"], optional = true }
+eidetic = { git = "https://github.com/merely-made/eidetic.git", branch = "main", features = ["pack-signing"], optional = true }
+sporran = { git = "https://github.com/merely-made/dramatis.git", branch = "main", optional = true }
 # One Turquet source serves the v1 timeline (30875f30), houses (e2f65c02) and
 # cap (8e3755bb) editions, whose receipts keep their 0.17.0 supplier text;
 # tests/natal_replay.rs and Turquet's apparent_bits snapshot hold them bit for

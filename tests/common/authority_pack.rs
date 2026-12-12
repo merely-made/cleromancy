@@ -3,7 +3,7 @@
 
 // The divination authority guest as a reviewed, installed component: build it, sign it
 // into the pack the owner reviews, and approve it into a persona's guest store. Shared by
-// the conformance tests and `examples/build_authority_pack.rs`.
+// the conformance tests and `examples/build_authority_pack.rs` and `src/dev_guest.rs`.
 //
 // The author's key is the author's to hold. The tests sign with a fixed public seed; the
 // example takes the seed from a file and never generates or stores one.

@@ -171,6 +171,7 @@ cargo run --bin cleromancy         # the local consultation window
 cargo run --features analytic-ephemeris,sky-timeline --bin cleromancy # chart calculator and stored Sky facts
 cargo test --features sky-timeline --test sky_timeline # daily timeline consumer
 cargo test                         # the proof wall
+cargo run --features dev-guest --bin cleromancy -- dev-approve-guest <shared-root> # debug builds: let a development profile cast
 
 # Per-slice receipt binaries, e.g.
 cargo run --features legacy-receipts --bin cleromancy_receipt -- receipts/a0.html

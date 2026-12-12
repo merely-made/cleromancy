@@ -92,6 +92,19 @@ The Windows baseline for the [H7 source pass](2026-11-03_source_splits_plan.md) 
 
 **Done when:** the two named integration cases pass on the locked graph while retaining authored-action and live-grant/revocation behavior, with the source plan's external evidence used as the control. This is product follow-up and does not imply phase acceptance.
 
+### O8. Approve the divination guest at install
+
+A new profile cannot cast. The resident serves `divination` only from a guest approved in `<shared root>/authority-guests/<persona>/`, and as of 2026-12-12 only tests and development tools call `AuthorityReview::approve`: no installer, package, `djinn` option or unlock path does. The direction is approval as part of installing, with no runtime approval screen. It takes:
+
+- **A release pack.** `examples/build_authority_pack.rs` signs one with the author's key, which is Mark's to hold. `packaging/macos/package.py` ships neither the pack nor the component, and there is no Windows or Linux package for Cleromancy.
+- **An install command in Graphshell's `mere-resident`,** which owns the guest store: given a pack, its address and its component, run `prepare` and `approve` for one persona. It names no application, so every guest domain uses it.
+- **A place after the identity exists.** Pins are per persona, so a package unpacked before the first persona has nothing to approve into. The step runs at the end of identity setup, or on first run when a persona exists and the domain has no pin. A second persona needs its own approval.
+- **A resident start after it.** Residents read pins when they start. `install-windows.ps1` already stops and starts the resident, so an install step placed between them needs no live registration.
+
+Until then, `dev-approve-guest` (feature `dev-guest`, `src/dev_guest.rs`) approves a test-signed guest into a development profile. Release builds refuse the feature.
+
+**Done when:** installing the resident and Cleromancy on a machine with neither, then setting up an identity, gives a release build that casts and saves with no development tool.
+
 ## Findings
 
 - 2026-11-01: Isocosm no longer depends on Cleromancy: its commit `9c991e87` ("Remove Cleromancy from the VTT") removed the dependency, and its `Cargo.toml` has no Cleromancy entry. The headed plan's second-consumer item is therefore closed, not open.

@@ -189,6 +189,7 @@ Entries marked archived live in `archive_docs/2026-11-01/` (or `archive_docs/202
   no phase accepted.**
   O7 now carries the existing authoring-DOM and declared ambient-route
   failures found by the H7 source-maintenance baseline.
+  O8 holds install-time approval of the divination guest.
   - Published H/f7ec/N composes Cleromancy's product-owned validator into the
     resident. Ordinary Cleromancy attaches or embeds the resident; private
     snapshot/authority paths are retired from its default product. Historical

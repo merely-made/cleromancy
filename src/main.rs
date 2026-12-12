@@ -6,6 +6,12 @@
 use std::ffi::OsString;
 use std::path::PathBuf;
 
+#[cfg(all(feature = "dev-guest", not(debug_assertions)))]
+compile_error!("dev-guest approves a guest signed with a public test key; build it without --release");
+
+#[cfg(feature = "dev-guest")]
+mod dev_guest;
+
 #[cfg(all(feature = "legacy-receipts", feature = "personal-sync"))]
 use cleromancy::{CleromancySyncSelection, CleromancySyncSettings, sync_settings_path};
 
@@ -23,6 +29,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .is_some_and(|argument| argument == "sync-consent")
     {
         return sync_consent(&arguments);
+    }
+    #[cfg(feature = "dev-guest")]
+    if arguments
+        .first()
+        .is_some_and(|argument| argument == dev_guest::COMMAND)
+    {
+        return dev_guest::run(&arguments);
     }
     if !arguments.is_empty() {
         return Err(invalid_input("usage: cleromancy"));
