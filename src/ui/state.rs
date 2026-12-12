@@ -104,7 +104,9 @@ pub struct ConsultationUi {
     pub(super) astrology_positions: TextInput,
     pub(super) comparison_select: SelectState,
     pub(super) natal: super::natal_state::NatalState,
-    pub(super) chart_settings: super::chart_settings_state::ChartSettingsState,
+    /// Boxed: its fixed rows of text fields are half of this state, which the
+    /// host moves by value through its frames.
+    pub(super) chart_settings: Box<super::chart_settings_state::ChartSettingsState>,
     pub(super) transits: super::transit_state::TransitState,
     pub(super) progressions: super::progression_state::ProgressionState,
     pub(super) returns: super::return_state::ReturnState,
@@ -183,7 +185,7 @@ impl ConsultationUi {
             astrology_positions: TextInput::default(),
             comparison_select: SelectState::new(0).with_label("Compare with"),
             natal: super::natal_state::NatalState::new(),
-            chart_settings: super::chart_settings_state::ChartSettingsState::new(),
+            chart_settings: Box::new(super::chart_settings_state::ChartSettingsState::new()),
             transits: super::transit_state::TransitState::new(),
             progressions: super::progression_state::ProgressionState::new(),
             returns: super::return_state::ReturnState::new(),

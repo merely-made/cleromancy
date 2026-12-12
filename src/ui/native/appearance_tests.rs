@@ -53,7 +53,7 @@ fn mounted(dir: &tempfile::TempDir) -> Host {
     let mut appearance = state(dir);
     let sheet = appearance.take_stylesheet_change().unwrap();
     let state = appearance_view::ApplicationUi {
-        consultation: crate::ConsultationUi::new(empty_catalog()),
+        consultation: Box::new(crate::ConsultationUi::new(empty_catalog())),
         mere: Default::default(),
         appearance,
     };
@@ -501,7 +501,7 @@ fn shared_mere_and_focused_reading_share_the_ordinary_wide_viewport() {
 fn mere_refresh_preserves_pending_until_atomic_command_response_restores_selection() {
     let dir = tempfile::tempdir().unwrap();
     let mut ui = appearance_view::ApplicationUi {
-        consultation: crate::ConsultationUi::new(empty_catalog()),
+        consultation: Box::new(crate::ConsultationUi::new(empty_catalog())),
         mere: Default::default(),
         appearance: state(&dir),
     };

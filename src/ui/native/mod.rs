@@ -47,9 +47,7 @@ pub fn run(data_root: &Path) -> Result<(), String> {
     std::fs::create_dir_all(data_root)
         .map_err(|error| format!("create {}: {error}", data_root.display()))?;
     let directory = std::env::var_os("CLEROMANCY_ONTOLOGY_DIR").map(std::path::PathBuf::from);
-    let mut consultation =
-        ConsultationUi::with_ontology_directory(empty_catalog(), directory.as_deref())
-            .map_err(|error| format!("load reading ontology: {error}"))?;
+    let mut consultation = boxed_consultation(directory.as_deref())?;
     let scenario = scenario::load();
     let placement_path = scenario.is_none().then(|| data_root.join("window.json"));
     let initial_geometry = placement_path.as_deref().and_then(placement::load);
@@ -110,6 +108,16 @@ pub fn run(data_root: &Path) -> Result<(), String> {
         },
     )
     .map_err(|error| format!("run Cleromancy native host: {error}"))
+}
+
+/// The consultation state, built here so its by-value temporaries live in a
+/// frame that returns before the host starts; `run`'s frame lasts the whole
+/// session under the event loop and holds only the box.
+#[inline(never)]
+fn boxed_consultation(directory: Option<&Path>) -> Result<Box<ConsultationUi>, String> {
+    ConsultationUi::with_ontology_directory(empty_catalog(), directory)
+        .map(Box::new)
+        .map_err(|error| format!("load reading ontology: {error}"))
 }
 
 fn empty_catalog() -> ConsultationCatalog {

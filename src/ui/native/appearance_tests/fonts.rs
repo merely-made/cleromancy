@@ -145,7 +145,7 @@ fn role_families_shape_real_bundled_faces_and_authored_css_retains_precedence() 
         Init {
             sheet: format!("{}{}", appearance.stylesheet(), probe),
             state: appearance_view::ApplicationUi {
-                consultation: crate::ConsultationUi::new(empty_catalog()),
+                consultation: Box::new(crate::ConsultationUi::new(empty_catalog())),
                 mere: Default::default(),
                 appearance,
             },

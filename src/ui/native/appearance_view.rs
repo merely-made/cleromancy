@@ -8,7 +8,7 @@ use crate::{ConsultationUi, consultation_view};
 use cambium::{AnyView, GenetCtx, GenetElement, PointerClick, button, el, lens, text};
 
 pub(super) struct ApplicationUi {
-    pub consultation: ConsultationUi,
+    pub consultation: Box<ConsultationUi>,
     pub appearance: AppearanceState,
     pub mere: MereUi,
 }
@@ -399,3 +399,14 @@ pub(super) const PRODUCT_DEFAULT_CSS: &str = r#"
 .cleromancy-desktop .cleromancy-consultation .astrology-prompt { border-left: 2px solid #897550; background: #302b22; }
 .cleromancy-desktop .cleromancy-consultation .astrology-prompt h4 { color: #fff0cf; }
 "#;
+
+/// The host runs on the main thread (1 MiB on Windows) and its generic
+/// frames, monomorphized over this state, sit under the GPU driver's device
+/// creation. Debug frames copy the state several times each, so a large
+/// by-value state overflowed the stack inside `vkCreateDevice`.
+#[cfg(test)]
+#[test]
+fn application_state_stays_small_by_value() {
+    assert!(std::mem::size_of::<ApplicationUi>() <= 8 * 1024);
+    assert!(std::mem::size_of::<ConsultationUi>() <= 24 * 1024);
+}
