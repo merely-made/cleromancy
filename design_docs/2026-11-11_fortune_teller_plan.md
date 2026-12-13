@@ -59,23 +59,147 @@ practice and the advice the player wants to give. The resulting histories
 are part of a collection the player makes, owns and manages. Distinguish
 readings for oneself, real friends and fictional clients.
 
-**Reading, not ruled.** Separate the things a seed currently bundles:
+#### How a person comes back
+
+**Reading, not ruled.** A regular can remember a particular thing you
+said. On a later visit they can quote it back with a different meaning.
+Their next question comes from what happened in between. The collection
+is playable because it gives the pair a vocabulary of their own.
+
+Separate the things a seed currently bundles:
 
 | Record | What persists or changes |
 |---|---|
-| Character | Stable identity, appearance, voice, habits and ties. A name or portrait is not an identity. |
-| Life event | A change to a job, relationship, possession or commitment, with its cause. Situations require matching facts and can leave open questions. |
-| Visit | A distinct occasion, linked character, reason for coming now, preferred practice, prior events known to the client and the offer the player saw. |
-| Performance | The committed hand, selected senses and connections, delivery, reference editions and what the client actually heard. |
-| Response | Immediate reaction, what stayed with the client and what they subsequently chose to do. Separate enjoying a performance from taking its advice. |
+| Person | Local person ID, origin, sign, resolved appearance kit, voice, habitual gesture, priorities. Two Baxters can be strangers. |
+| Life event | Event ID, actors, cause, before and after facts, witnesses. Project current jobs, ties, possessions and commitments from events. |
+| Visit | Visit ID, person ID, situation edition, bound people and objects, known events, open alternatives, sky, featured spread, offer and opening as shown. |
+| Performance | Visit ID, actual spread, sealed hand and edition, stance, ordered phrases, senses, card paths, links, delivery and any cited memory. |
+| Response | What caught their attention, what they took away, the actual reply, and any reason to return. Their eventual action is a separate event. |
+| Relationship | Reader and person IDs, visits, remembered passages with their source and interpretation, outstanding follow-ups and roster membership. |
 
-Generate a choice of compatible visits from current lives. Let a visitor's
-habits shape movement while their concern shapes expression and timing.
-Preview attention or hesitation during composition. Reserve the considered
-reply for delivery. Preserve the actual visit and reply across generator
-changes. A later concern can follow a choice or an unresolved obligation.
+**At the door.** Offer the daily beside a new visitor and a familiar
+face with unfinished business. Fill an empty place with another walk-in.
+The orb shows who, why today, what kind of reading they hope for and, if
+known, where you left off. Vary dilemmas and preferred forms across the
+offers. Choosing a person should tell you something about the puzzle
+without showing the draw. Keep the archive reachable separately.
+
+The daily's public opening stays playable without private history. A local
+continuation can branch from that visit. Nomination concerns the public
+premise, never a player's continuation. Revisiting the same delivered
+reading opens its record rather than earning another return.
+
+**Making someone recognizable.** Build one jointed, pixel-snapped figure
+from compatible silhouettes, heads, hair, clothes, hands and carried
+objects. Resolve attachment points and check clearance for the walk,
+seat and reach poses. Give a person a cadence and a characteristic action
+such as smoothing a sleeve. Layer gaze, posture and the timing of that
+action over the common poses. A habitual fidget stopping midway through
+a phrase can say more than a smile. Show the same cue in words and use
+held poses with reduced motion. Reuse the figure in the queue, at the
+table and in the roster. Change a prop when its owner parts with it.
+
+Derive independent random streams for appearance, life, visit, hand and
+response from stable IDs and domain labels. Store resolved choices and
+content editions. Adding a hairstyle must not change a job or a draw.
+The character keeps their sign; the visiting sky varies mood and sound
+taste per D7. Personality influences what they value and how they express
+it. A portrait part must not encode the winning answer.
+
+**Giving someone a problem.** Author situations as TOML rules over roles,
+required facts, a trigger, conflicting interests, possible actions, lines
+by voice, effects and follow-up conditions. Bind roles to compatible people
+and objects before offering the visit. A situation can require a job but
+cannot assign one to a returning person. Sample first meetings with enough
+initial facts to support the premise. Prefer a live consequence to repeating
+a resolved dilemma. If a premise expires before selection, refresh the offer
+and explain the change. Once accepted, preserve the visit as seen.
+
+The garden question needs a gardener, a neighbour who has helped, a spare
+key and an approaching inspection. Lending the key changes custody and
+can create a promise to return it. Keeping it leaves watering to arrange.
+The neighbour can later ask about the promise without knowing what the
+gardener told the reader. Generate dialogue only from facts a speaker
+knows. A proposed action changes nothing until somebody acts.
+
+**Making a case.** Give the player a way to point at a possibility and
+urge it, warn against it or attach a condition. Let the words do the
+persuading. "Lend it until Thursday" leaves a different opening from
+"Keep it" even if both readings connect trust and doubt. Neither is a
+solution key. Show the competing interests in what the visitor says and
+does. The puzzle is finding a way through the actual hand to express a
+position this particular listener can take seriously or enjoy.
+
+Keep the first-reveal commitment (D43). Normalize each form into the
+same performance record, keeping the selected senses and trails:
+
+| Form | What the visitor hears |
+|---|---|
+| Single | One image qualifying the proposed action. |
+| Advice | A situation, an action in response and a likely outcome. |
+| Two paths | One reading per live alternative. Keep which path is which. |
+| Pair | Two images with the player's chosen relation and direction. |
+| Chain | Six ordered links. A later link can answer an earlier doubt. |
+
+Give linked readings access to delivery too. During editing show what
+drew attention; reserve the considered reply for delivery.
+
+At delivery, evaluate the whole reading once:
+
+1. Find which stated interests the selected senses address, in what roles,
+   and whether their connections support or complicate the stance. Repeated
+   mentions of one interest count as one piece of evidence. Inspecting a
+   different link cannot change the result.
+2. Independently find what was striking in the sound, construction and
+   delivery for this listener. Missing pronunciation is unknown. An odd
+   reading can be memorable on performance alone. Use seeded variation
+   among supported reactions. Show the reasons afterward.
+3. Keep the particular line or connection that landed, with the listener's
+   interpretation. They can disagree, remember it and want another reading.
+   Decide their action from their priorities, feasible alternatives and
+   what persuaded them. A wonderful delivery cannot give away their key.
+
+**Returning.** Give each visitor two ways to remember a reading:
+
+- A **thought** connects a possibility to something at stake and addresses
+  the reservation that makes it difficult. A condition can do that even
+  on a single card. The listener should be able to say what changed in
+  their thinking, including why they now feel sure they disagree.
+- A **turn of phrase** suits a taste they have shown and does something
+  distinctive with the hand: a rhythmic surprise, an unlikely connection
+  they can follow, a familiar image turned inside out. A favourite delivery
+  button by itself cannot do this.
+
+Author each route as a recognizable pattern of evidence with a reply
+that cites it. For instance, bind a reservation about losing access to
+the condition "until Thursday" and a time sense, or match a taste for
+rhythm against a Mora scan of the completed line with a well-placed pause.
+Use the delivered record rather than trying to parse unrestricted prose.
+Let the visitor pick the most salient match. Either route can earn a
+return. With neither, end the visit normally and file the reading.
+
+For a match, save the passage and what could bring them back: a result
+to report, an objection, or an invitation to hear more in that style.
+When the reason comes due, offer a fresh question. After meeting again,
+let the reader invite them to stay. Keep a regular on the roster between
+questions, even after an awkward reading. Let the reader call on them,
+revisit their history or retire them. Time away should not erase a bond.
+
+On a return, put the remembered phrase beside the new card words. The
+reader can echo it, challenge it or give it a new ending. Link back to
+the original hand and forward to the consequence. The advantage is a new
+move grounded in shared experience; quoting an old success earns nothing
+by itself. Store the resolved records as versioned JSON. Old encounter
+saves stay intact; never infer kinship or merge people from a name match.
+
+#### Personal records and Cleromancy
+
 Only fictional clients take part in simulated responses and return rules.
-How readers move their own records between the applications remains open.
+Keep personal and friend readings out of generation, scoring and public
+offers. The atlas can explain a reading through a named tradition; the
+visitor responds in their own terms. How readers move their own records
+between the applications remains open.
+
 The [reading table](archive_docs/2026-12-13/2026-12-11_reading_table_plan.md)
 offers reusable layout data. Sharing a layout or generating booth faces
 from the same paths is a proposal. Soothsayer retains its voxel direction.
@@ -86,6 +210,15 @@ recognize the same animated regular with a changed concern. A prior reading
 can be revisited beside its consequences without regenerating it. A changed
 occupation has a history. Players can manage their collections, distinguish
 their own, friends' and customers' readings, and still play the daily.
+
+**Checks for this proposal.** Hold a hand fixed and vary the advice,
+then hold the advice fixed and vary the telling. Show a persuasive reading,
+a memorable miss and a pleasant but forgettable one. Repeat with the chain
+focused on each link. Verify that reload cannot duplicate an invitation,
+a transferred object leaves the giver's current portrait, a witness can
+follow up and a stranger cannot quote a private reading. Reopen the
+original after a content change and check that the portrait, hand, words,
+voice and reply survive.
 
 ### Three game gates (2026-11-16)
 
@@ -160,6 +293,8 @@ Each is Mark's to rule.
 
 - How the daily fits the choice of visitors, what draws a regular back,
   and what can change while a character is away.
+- How the player communicates a position on the client's dilemma and what
+  the client infers from the performance.
 - What players can keep, annotate, export and carry between the two
   applications, and how readings involving real people are kept distinct.
 - Which day boundary sets the customer and the Moon's sign (UTC, as
@@ -419,6 +554,16 @@ Initial rulings were recorded on 2026-11-11. Later rulings follow in order.
   Links: area game · draws on fortune-teller D3 · amends fortune-teller D44 · amends fortune-teller D45 · amends fortune-teller D47 · summary choose visitors and cultivate a personal community through readings, alongside the daily puzzle
 
 ## Findings
+
+- 2026-12-13. Soothsayer `5b78430`, [walk-in and reaction probes](archive_docs/receipts/2026-11-11_fortune_teller_plan_receipts.md#walk-in-identity-and-reaction-probes).
+  `generatedClient` spreads Nell's defaults into every walk-in, including
+  her age and taste. `web/nell-reactions.js` misses bare "trust", a theme
+  in both the garden and postcard situations and on 62 of 156 orientations.
+  In `web/walk-in-reactions.js` even one recognized concern yields curiosity
+  or delight in every scene. This mood cannot distinguish a performance
+  worth returning for. `web/booth.js` hides delivery for pairs and chains
+  and saves the focused link as the main reply alongside the chain's six
+  replies. Focus is an editing choice, not a statement of intent.
 
 - 2026-12-13. In the released booth, `web/reading-world.js` draws a name,
   voice and palette separately from the situation, which supplies the

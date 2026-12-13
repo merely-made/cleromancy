@@ -116,3 +116,36 @@ warnings. The build output it left was removed afterwards.
 
 - Control for the first run: `grep` on the dictionary file confirmed "gargle", "expository" and
   "conjunct" are absent, while "conjunction" and "insert" are present.
+
+## 2026-12-13
+
+### Walk-in identity and reaction probes
+
+Published Soothsayer `5b784301aa67808e365ae0e374b3e727ecdbe312`. Ran the JS
+functions under Node 24.11.0 with their published JSON inputs. These are
+function probes, not observations of players or a headed playtest.
+
+- `web/reading-world.js`: call `generatedClient(i, defaults)` with
+  `web/customer.json` for each integer in 0..65535 inclusive. Group by
+  (name, sceneId): 50 combinations. Each of ten names held all five jobs.
+  Seeds 0 and 1 give Baxter with the postcard under distinct IDs. Every
+  result carries age 58 and taste "A steady rhythm" from Nell.
+- `web/nell-reactions.js`, `web/walk-in-reactions.js`: for each of five
+  scenes, three voices and five relations, pass both ordered finds to
+  `pairReaction` as bare phrases, taking the Cartesian square of money,
+  promise, doubt, resolve, change, work, time, choice, trust and bicycle.
+  Include repeats. The last two classify as strange. Of 7,500 trials:
+
+  | Recognized finds | Delighted | Curious | Puzzled |
+  |---|---:|---:|---:|
+  | 2 | 3840 | 960 | 0 |
+  | 1 | 1920 | 480 | 0 |
+  | 0 | 0 | 0 | 300 |
+
+  With a recognized find, Pull against yields curious and the other four
+  relations delighted. This isolates the mood rule. Real selections can
+  supply definitions and broader concepts instead.
+- Flatten the 78 cards of `web/tarot-deck.json` into upright and reversed
+  records. Of 156 records, 62 carry trust. Count records sharing at least
+  one tag with the situation: bread 82, postcard 94, record 106, key 82,
+  clock 60. These are direct overlaps, not reachability through WordNet.
