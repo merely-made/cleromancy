@@ -249,6 +249,7 @@ fn panel(state: &ApplicationUi) -> Child {
         .attr("data-action", "toggle-form-beside")
         .attr("aria-pressed", beside.to_string()),
     ));
+    children.extend(super::today_layout::controls(&state.consultation));
     children.extend(notices(state, "cleromancy-appearance-notice"));
     if state.appearance.authoring_available {
         children.push(Box::new(
@@ -391,8 +392,8 @@ pub(super) const PRODUCT_DEFAULT_CSS: &str = r#"
 .cleromancy-desktop .cleromancy-consultation .control [role='combobox'] { border: 1px solid #7b725f; background: #302d26; }
 .cleromancy-desktop .cleromancy-consultation .select-list { border: 1px solid #897550; background: #302d26; }
 .cleromancy-desktop .cleromancy-consultation .select-option[aria-selected='true'] { background: #6e522a; }
-.cleromancy-desktop .cleromancy-consultation .scene-card { background: #302b22; }
-.cleromancy-desktop .cleromancy-consultation .scene-card[aria-pressed='true'] { background: #574124; border: 2px solid #e4cf9f; }
+.cleromancy-desktop .cleromancy-consultation .scene-card { background: transparent; border: 0; }
+.cleromancy-desktop .cleromancy-consultation .scene-card[aria-pressed='true'] .card-side { border-color: #e4cf9f; }
 .cleromancy-desktop .cleromancy-consultation .scene-position { color: #d7b46a; }
 .cleromancy-desktop .cleromancy-consultation .scene-title { color: #fff0cf; }
 .cleromancy-desktop .cleromancy-consultation .reading-card .position-rationale { color: #d7c9a9; }

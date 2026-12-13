@@ -37,6 +37,7 @@ impl ConsultationUi {
         self.detail = None;
         self.comparison = None;
         self.reading_focus.clear();
+        self.today.change_session();
         self.position_hover = None;
         self.reflection = TextInput::default();
         self.status = ConsultationStatus::Ready;
@@ -234,6 +235,10 @@ impl ConsultationUi {
         catalog: ConsultationCatalog,
         detail: ConsultationDetail,
     ) {
+        if self.detail.as_ref().map(|d| &d.session.id) != Some(&detail.session.id) {
+            self.today.change_session();
+            self.workings.expanded = false;
+        }
         if self
             .ambient
             .context

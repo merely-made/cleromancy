@@ -5,11 +5,90 @@
 //! and source/occurrence distinction without making the saved reading mutable.
 use super::ConsultationView;
 use crate::narrative::reading_layout;
-use crate::reading_scene::reading_scene;
+use crate::reading_scene::{Slot, TableLayout, reading_scene};
 use crate::ui::state::ConsultationUi;
-use cambium::{HoverPhase, button_with, el, on_hover};
+use crate::ui::table::Reversal;
+use cambium::{FocusPhase, HoverPhase, button_with, el, on_focus, on_hover};
 
-pub(super) fn spread_view(ui: &ConsultationUi) -> ConsultationView {
+mod lines;
+mod sky;
+
+fn placement(table: &TableLayout, slot: &Slot) -> String {
+    format!(
+        "left:{}%;top:{}%;width:{}%;height:{}%;",
+        (slot.x - table.width / 2.) * 100.,
+        (slot.y - table.height / 2.) * 100.,
+        table.width * 100.,
+        table.height * 100.
+    )
+}
+
+fn sides(
+    ui: &ConsultationUi,
+    reading: &crate::Reading,
+    slot: &Slot,
+    index: usize,
+) -> ConsultationView {
+    let position = &slot.id;
+    let up = ui.face_up(position);
+    let angle = if up {
+        ui.today.table.angle(position)
+    } else {
+        0.
+    };
+    let reversed = reading.orientation() == crate::Orientation::Reversed;
+    let reversal = ui.table_settings().reversal;
+    let turn = reversed && reversal != Reversal::Mark;
+    let mark = reversed && reversal != Reversal::Turn;
+    let title = el::<_, ConsultationUi, ()>("span", reading.title.clone())
+        .attr("class", "scene-title")
+        .attr(
+            "style",
+            if turn {
+                "transform:rotate(180deg)"
+            } else {
+                "transform:none"
+            },
+        )
+        .attr(
+            "data-key",
+            if index == 0 {
+                "result-title".into()
+            } else {
+                format!("result-title:{position}")
+            },
+        );
+    let mut face: Vec<ConsultationView> = vec![Box::new(title)];
+    if mark {
+        face.push(Box::new(
+            el::<_, ConsultationUi, ()>("span", "Reversed").attr("class", "reversal-mark"),
+        ));
+    }
+    let back = el::<_, ConsultationUi, ()>("span", "◇")
+        .attr("class", "card-side card-back")
+        .attr("style", format!("transform:rotateY({angle}deg)"));
+    let front = el::<_, ConsultationUi, ()>("span", face)
+        .attr("class", "card-side card-front")
+        .attr("data-key", format!("card-front:{position}"))
+        .attr("style", format!("transform:rotateY({}deg)", angle - 180.));
+    Box::new(
+        el::<_, ConsultationUi, ()>(
+            "span",
+            vec![Box::new(back) as ConsultationView, Box::new(front)],
+        )
+        .attr("class", "card-turn")
+        .attr("aria-hidden", "true")
+        .attr(
+            "style",
+            format!("transform:rotate({}deg)", slot.rotation_degrees),
+        ),
+    )
+}
+
+pub(super) fn spread_view(
+    ui: &ConsultationUi,
+    chart: Option<&crate::StoredAstrologyChart>,
+) -> ConsultationView {
     let detail = ui
         .detail
         .as_ref()
@@ -18,14 +97,9 @@ pub(super) fn spread_view(ui: &ConsultationUi) -> ConsultationView {
     let layout = reading_layout(detail);
     let selected = ui.focused_position(detail);
     let mut cards: Vec<ConsultationView> = Vec::new();
-    for (index, ((_item, position), meaning)) in projection
-        .scene
-        .items
-        .iter()
-        .zip(&projection.positions)
-        .zip(&layout.positions)
-        .enumerate()
-    {
+    let table = &projection.table;
+    for (index, (slot, meaning)) in table.slots.iter().zip(&layout.positions).enumerate() {
+        let position = &slot.id;
         let Some(reading) = detail
             .readings
             .iter()
@@ -42,18 +116,7 @@ pub(super) fn spread_view(ui: &ConsultationUi) -> ConsultationView {
                     .attr("class", "scene-position")
                     .attr("data-key", format!("reading-position:{position}")),
             ),
-            Box::new(
-                el::<_, ConsultationUi, ()>("span", reading.display_title())
-                    .attr("class", "scene-title")
-                    .attr(
-                        "data-key",
-                        if index == 0 {
-                            "result-title".into()
-                        } else {
-                            format!("result-title:{position}")
-                        },
-                    ),
-            ),
+            sides(ui, reading, slot, index),
         ];
         let card = button_with(content, move |ui: &mut ConsultationUi, _| {
             // A queued event for an older session cannot select the current one.
@@ -71,10 +134,16 @@ pub(super) fn spread_view(ui: &ConsultationUi) -> ConsultationView {
                     ui.ambient.close();
                 }
                 ui.set_card_preview(None);
+                ui.turn_card(&target);
                 ui.reading_focus.insert(session.clone(), target.clone());
             }
         })
         .attr("class", "scene-card")
+        .attr("style", placement(table, slot))
+        .attr(
+            "data-face",
+            if ui.face_up(position) { "up" } else { "down" },
+        )
         .attr("data-orientation", reading.orientation().label())
         .attr("data-key", format!("scene-card:{position}"))
         .attr(
@@ -84,13 +153,17 @@ pub(super) fn spread_view(ui: &ConsultationUi) -> ConsultationView {
         .attr("title", meaning.meaning.clone())
         .attr(
             "aria-pressed",
-            if *position == selected {
+            if *position == selected && ui.face_up(position) {
                 "true"
             } else {
                 "false"
             },
         );
         let session = projection.session_id.clone();
+        let focused = position.clone();
+        let card = on_focus(card, move |ui: &mut ConsultationUi, event| {
+            ui.today.table.keyboard = (event.phase == FocusPhase::Gained).then(|| focused.clone());
+        });
         let hovered = position.clone();
         cards.push(Box::new(on_hover(
             card,
@@ -120,6 +193,7 @@ pub(super) fn spread_view(ui: &ConsultationUi) -> ConsultationView {
         .as_ref()
         .filter(|(session, _)| *session == projection.session_id)
         .map(|(_, position)| position.clone())
+        .or_else(|| ui.today.table.keyboard.clone())
         .unwrap_or(selected);
     let meaning = layout
         .positions
@@ -146,17 +220,29 @@ pub(super) fn spread_view(ui: &ConsultationUi) -> ConsultationView {
             ) as ConsultationView
         });
 
+    let settings = ui.table_settings();
+    let focus = ui.today.table.keyboard.as_deref().unwrap_or(&shown);
+    let edges = lines::draw(table, settings.relation_lines, focus);
+    // Keep the buttons at stable DOM indices when the focused edges change.
+    cards.push(Box::new(
+        el::<_, ConsultationUi, ()>("div", edges)
+            .attr("class", "spread-lines")
+            .attr("aria-label", "Authored position relations"),
+    ));
+    let scale = settings.card_size.scale();
+    let width = table.size().w * scale;
+    let height = table.size().h * scale;
+    let cloth = Box::new(
+        el::<_, ConsultationUi, ()>("div", cards)
+            .attr("class", "reading-spread-cards")
+            .attr("style", format!("max-width:{width}px;height:{height}px")),
+    ) as ConsultationView;
     let mut children: Vec<ConsultationView> = vec![Box::new(
-        el::<_, ConsultationUi, ()>(
-            "div",
-            Box::new(
-                el::<_, ConsultationUi, ()>("div", cards).attr("class", "reading-spread-cards"),
-            ) as ConsultationView,
-        )
-        .attr("class", "reading-scene")
-        .attr("role", "group")
-        .attr("aria-label", "Reading spread")
-        .attr("data-key", "reading-scene"),
+        el::<_, ConsultationUi, ()>("div", sky::surround(cloth, chart, settings, height))
+            .attr("class", "reading-scene")
+            .attr("role", "group")
+            .attr("aria-label", "Reading spread")
+            .attr("data-key", "reading-scene"),
     )];
     children.extend(meaning);
     Box::new(el::<_, ConsultationUi, ()>("div", children).attr("class", "reading-spread"))

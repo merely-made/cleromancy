@@ -61,6 +61,7 @@ impl ConsultationUi {
             context.data.session_id.clone(),
             context.data.position.clone(),
         );
+        self.turn_card(&context.data.position);
         self.ambient.present(context);
     }
     pub fn neighborhood_view(&self) -> Option<&AmbientView> {

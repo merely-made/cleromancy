@@ -54,7 +54,7 @@ pub fn run(data_root: &Path) -> Result<(), String> {
     let today = today_layout::TodayLayoutStore::load(
         scenario.is_none().then(|| data_root.join("today.json")),
     );
-    consultation.set_keep_form_beside(today.keep_form_beside());
+    today.apply(&mut consultation);
     let state = Rc::new(RefCell::new(NativeState::new(scenario)));
     let init_state = state.clone();
     let (selection, library) = appearance::paths(data_root);
@@ -161,7 +161,7 @@ fn hooks(
     let dispatching = state.clone();
     hooks.after_dispatch = Box::new(move |ctx| {
         appearance_host::after_dispatch(ctx);
-        today.sync(ctx.runner.state().consultation.keep_form_beside());
+        today.sync(&ctx.runner.state().consultation);
         dispatch_action(ctx, &dispatching);
     });
     let mut previews = tabard_workshop::native_host::PreviewBindings::default();
@@ -212,7 +212,7 @@ fn hooks(
         }
         sync_chart_angle_strip(ctx);
         sync_chart_aspect_dimension(ctx);
-        ambient::sync(ctx, &mut ambient_runtime)
+        today_layout::animate(ctx) | ambient::sync(ctx, &mut ambient_runtime)
     });
     let run = state.borrow_mut().scenario.take();
     let mut lane = run.map(|run| scenario_driver::lane(state.clone(), run));

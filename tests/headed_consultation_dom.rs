@@ -272,7 +272,7 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
     ))
     .unwrap();
     assert_eq!(detail.readings.len(), 3);
-    let expected_title = detail.readings[0].display_title();
+    let expected_title = detail.readings[0].title.clone();
     let expected_prompt = detail.readings[0].interpretation.clone();
     let expected_tension = detail.readings[1].interpretation.clone();
     let unchanged_session = detail.session.clone();
@@ -292,6 +292,13 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
 
     for position in ["foundation", "tension", "next_step"] {
         assert!(has_key(&h, &format!("reading-position:{position}")));
+    }
+    for key in [
+        "scene-card:next_step",
+        "scene-card:tension",
+        "scene-card:foundation",
+    ] {
+        assert!(click_key(&mut h, key).is_none());
     }
     assert_eq!(text_at_key(&h, "result-title"), expected_title);
     assert_eq!(text_at_key(&h, "result-prompt"), expected_prompt);

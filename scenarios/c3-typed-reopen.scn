@@ -5,6 +5,10 @@ wait
 assert snap fields == 2
 assert snap readings == 1
 assert snap reflections == 1
+c4-reveal scene-card:focus
+settle 2
+c4-click scene-card:focus
+settle 2
 assert text number: 8
 assert text What can I meet patiently?
 reveal key typed-card typed-card

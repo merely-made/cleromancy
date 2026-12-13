@@ -23,9 +23,12 @@ impl ScenarioDriver<'_, '_> {
             // open-fold NAME, NAME as in `fold:NAME`.
             "open-fold" => match FOLDS.iter().find(|f| f.key() == format!("fold:{rest}")) {
                 Some(&fold) => {
-                    self.ctx
-                        .runner
-                        .update(|state| state.consultation.today.open(fold));
+                    self.ctx.runner.update(|state| {
+                        let ui = &mut state.consultation;
+                        if !ui.today.is_open(fold) {
+                            ui.toggle_fold(fold);
+                        }
+                    });
                     Ok(())
                 },
                 None => Err(format!("unknown fold {rest}")),

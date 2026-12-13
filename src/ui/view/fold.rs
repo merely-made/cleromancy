@@ -18,7 +18,7 @@ pub(super) fn fold(
     let open = ui.today.is_open(fold);
     let panel_id = fold.panel_id();
     let trigger = button(fold.label(), move |ui: &mut ConsultationUi, _| {
-        ui.today.toggle(fold);
+        ui.toggle_fold(fold);
     })
     .attr("class", "disclosure-trigger fold-trigger")
     .attr("data-key", fold.key())

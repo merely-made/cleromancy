@@ -167,7 +167,7 @@ pub struct Spread {
 /// The fixed layout's two relations, each stated from the earlier card to
 /// the later (declared-lens D42): the tension questions the foundation, and
 /// leads to the next step.
-const THREE_CARD_RELATIONS: [(ThreeCardPosition, ThreeCardPosition, TermId, &str); 2] = [
+pub(crate) const THREE_CARD_RELATIONS: [(ThreeCardPosition, ThreeCardPosition, TermId, &str); 2] = [
     (
         ThreeCardPosition::Tension,
         ThreeCardPosition::Foundation,

@@ -66,11 +66,66 @@ button:focus, input:focus, textarea:focus, select:focus, [role='textbox']:focus 
 .select-option { padding: 8px 10px; cursor: pointer; }
 .select-option[aria-selected='true'] { background: var(--tabard-color-primary,#6e522a); }
 
-.reading-scene { overflow: auto; margin: 14px 0; padding: 2px; }
-.scene-card { color: var(--tabard-color-text,#f7f2e7); display: flex; flex-direction: column; justify-content: center; gap: 14px; margin: 0; padding: 12px; background: var(--tabard-color-surface-2,#302b22); text-align: left; }
-.scene-card[aria-pressed='true'] { background: var(--tabard-color-surface-hover,#574124); border: 2px solid var(--tabard-color-text-header,#e4cf9f); }
-.scene-position { display: block; font-size: 13px; color: var(--tabard-color-primary,#d7b46a); }
-.scene-title { display: block; font-family: var(--tabard-font-reading, serif); font-size: 23px; color: var(--tabard-color-text-header,#fff0cf); }
+/* The scene and hit boxes share the same unit cloth. Only the card turns. */
+.reading-scene {
+  margin: 14px 0; border: 1px solid var(--tabard-color-text-disabled,#625d50);
+  border-radius: 12px; background: var(--tabard-color-bg,#181714);
+  background-image: radial-gradient(ellipse at center,rgba(62,125,111,0.34),rgba(23,54,52,0.17));
+}
+.reading-spread-cards { position: relative; width: 100%; margin: 0 auto; }
+.scene-card { position: absolute; display: block; margin: 0; padding: 0; border: 0; background: transparent; text-align: center; overflow: visible; }
+.scene-position {
+  display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: 38px;
+  overflow: hidden; overflow-wrap: anywhere; font-size: 13px; line-height: 18px;
+  color: var(--tabard-color-text-dim,#d7c9a9);
+}
+.card-turn { position: absolute; top: 0; left: 0; width: 100%; bottom: 46px; perspective: 720px; transform-style: preserve-3d; }
+.card-side {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  border-radius: 8px; border: 2px solid var(--tabard-color-text-disabled,#897550);
+  backface-visibility: hidden; overflow: hidden; overflow-wrap: anywhere;
+  color: var(--tabard-color-text-header,#e4cf9f);
+}
+.card-back {
+  font-size: 40px; background: var(--tabard-color-surface-2,#302d26);
+  background-image: repeating-linear-gradient(45deg,transparent 0px,transparent 7px,rgba(203,172,106,0.12) 8px,transparent 9px),
+    repeating-linear-gradient(-45deg,transparent 0px,transparent 7px,rgba(203,172,106,0.12) 8px,transparent 9px);
+  box-shadow: inset 0 0 0 5px var(--tabard-color-surface-2,#302d26),inset 0 0 0 6px currentColor;
+}
+.card-front { padding: 6px; background: var(--tabard-color-surface,#24221d); }
+.scene-card[data-face='down'] .card-front { display: none; }
+.scene-card[aria-pressed='true'] .card-side, .scene-card:hover .card-side { border-color: var(--tabard-color-text-header,#e4cf9f); }
+.scene-title { display: block; max-width: 100%; font-size: 18px; line-height: 1.15; color: var(--tabard-color-text-header,#fff0cf); }
+.reversal-mark { font-size: 12px; margin-top: 6px; color: var(--tabard-color-text-dim,#d7c9a9); }
+@media (prefers-reduced-motion: reduce) {
+  .scene-card[data-face='up'] .card-front { transform: none !important; }
+  .scene-card[data-face='up'] .card-back { display: none; }
+}
+.spread-lines { pointer-events: none; color: var(--tabard-color-text-header,#e4cf9f); }
+.relation-stroke, .relation-tip { position: absolute; display: block; }
+.relation-stroke { min-width: 2px; min-height: 2px; background: currentColor; }
+.relation-tip { width: 0; height: 0; border: 5px solid transparent; }
+.relation-tip.right { margin: -4px 0 0 -8px; border-left: 8px solid currentColor; }
+.relation-tip.left { margin: -4px 0 0 -5px; border-right: 8px solid currentColor; }
+.relation-tip.down { margin: -8px 0 0 -4px; border-top: 8px solid currentColor; }
+.relation-tip.up { margin: -5px 0 0 -4px; border-bottom: 8px solid currentColor; }
+.sky-band { font-size: 12px; line-height: 14px; color: var(--tabard-color-text-dim,#d7c9a9); }
+.sky-moment { text-align: center; padding: 5px; }
+.sky-middle { position: relative; padding: 0 38px; }
+.sky-edge { display: flex; }
+.sky-edge.south { flex-direction: row-reverse; }
+.sky-edge.east, .sky-edge.west { position: absolute; height: 36px; }
+.sky-edge.east { top: 0; left: 100%; transform-origin: 0 0; transform: rotate(90deg); }
+.sky-edge.west { top: 100%; left: 0; transform-origin: 0 0; transform: rotate(-90deg); }
+.sky-sign { position: relative; flex: 1 1 0; min-width: 0; text-align: center; padding: 3px; border-bottom: 1px solid currentColor; overflow-wrap: anywhere; }
+.sky-sign.occupied { background: var(--tabard-color-surface-hover,#574124); color: var(--tabard-color-text-header,#e4cf9f); }
+.sky-tick { position: absolute; bottom: 0; width: 2px; height: 5px; background: currentColor; }
+@media (max-width:600px) {
+  .scene-title { font-size: 14px; }
+  .scene-position, .reversal-mark { font-size: 11px; }
+  .card-front { padding: 2px; }
+}
 .reading-card .position-rationale { font-family: var(--tabard-font-interface, sans-serif); font-size: 14px; line-height: 1.5; color: var(--tabard-color-text-dim,#d7c9a9); }
 .astrology-prompt { padding: 16px; margin: 12px 0; border-left: 2px solid var(--tabard-color-primary,#897550); background: var(--tabard-color-surface-2,#302b22); }
 .astrology-prompt h4 { font-family: var(--tabard-font-reading, serif); font-size: 23px; margin: 0 0 8px; color: var(--tabard-color-text-header,#fff0cf); }
@@ -104,9 +159,6 @@ button:focus, input:focus, textarea:focus, select:focus, [role='textbox']:focus 
 .reading-card h4, .scene-title, .astrology-prompt h4 { font-family: var(--tabard-font-heading, serif); }
 pre, code { font-family: var(--tabard-font-code, monospace); }
 
-/* Reading order stays fixed while cards reflow to the available width. */
-.reading-spread-cards { display:flex; flex-wrap:wrap; gap:12px; }
-.reading-spread-cards .scene-card { flex:1 1 150px; min-width:0; min-height:136px; overflow-wrap:anywhere; }
 .cleromancy-consultation { overflow-wrap:anywhere; }
 
 .typed-card { margin-top: 16px; min-width: 0; }

@@ -15,7 +15,13 @@ use crate::{SessionSummary, format_relative_date};
 
 /// The append-only reflection editor: field, control, and its explanation.
 pub(super) fn reflection_editor(ui: &ConsultationUi, children: &mut Vec<ConsultationView>) {
-    if let Some(detail) = &ui.detail {
+    if let Some(detail) = &ui.detail
+        && detail
+            .session
+            .placements
+            .iter()
+            .all(|p| ui.face_up(&p.position))
+    {
         reflection_examples(detail, &ui.focused_position(detail), children);
     }
     children.push(labelled_text(

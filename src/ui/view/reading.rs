@@ -3,7 +3,7 @@
 
 //! The reading region: per-position results and the collapsed workings.
 
-use cambium::{button, detail_panel, disclosure, el, map_action, map_state};
+use cambium::{button, detail_panel, disclosure, el};
 
 use super::ConsultationView;
 use super::fold::fold;
@@ -31,8 +31,16 @@ pub(super) fn reading_region(ui: &ConsultationUi, actions: bool) -> Consultation
             if actions {
                 children.push(super::reading_summary::summary(detail));
             }
-            if let Some((_concurrence_id, facts_digest, placements)) = chart_concurrence(ui) {
-                let link_digest = facts_digest.clone();
+            let chart = chart_concurrence(ui);
+            if let Some(stored) = chart {
+                let link_digest = stored.facts.digest();
+                let placements = stored
+                    .facts
+                    .placements
+                    .iter()
+                    .map(|placement| format!("{} {:?}", placement.body, placement.sign))
+                    .collect::<Vec<_>>()
+                    .join(", ");
                 children.push(Box::new(
                     el::<_, ConsultationUi, ()>(
                         "aside",
@@ -65,9 +73,10 @@ pub(super) fn reading_region(ui: &ConsultationUi, actions: bool) -> Consultation
                     .attr("data-key", "reading-chart-concurrence"),
                 ));
             }
-            children.push(super::reading_scene::spread_view(ui));
+            children.push(super::reading_scene::spread_view(ui, chart));
             let narrative = narrate(detail);
             let focused = ui.focused_position(detail);
+            let mut focused_views: Vec<ConsultationView> = Vec::new();
             if let Some((placement, reading)) = detail
                 .session
                 .placements
@@ -95,7 +104,7 @@ pub(super) fn reading_region(ui: &ConsultationUi, actions: bool) -> Consultation
                             .attr("data-key", "focused-position-meaning"),
                     ),
                 ];
-                children.push(Box::new(
+                focused_views.push(Box::new(
                     el::<_, ConsultationUi, ()>("article", card)
                         .attr("class", "reading-card")
                         .attr("data-key", "focused-reading")
@@ -103,8 +112,16 @@ pub(super) fn reading_region(ui: &ConsultationUi, actions: bool) -> Consultation
                 ));
             }
             if let Some(card) = super::typed_card::card_view(ui, detail, &focused) {
-                children.push(card);
+                focused_views.push(card);
             }
+            let mut panel =
+                el::<_, ConsultationUi, ()>("div", focused_views).attr("data-key", "table-detail");
+            if !ui.face_up(&focused) {
+                panel = panel.attr("hidden", "true");
+                children.push(Box::new(el::<_, ConsultationUi, ()>("p",
+                    "Select a card to turn it over. Opening the narration, prompts or workings reveals the spread.")));
+            }
+            children.push(Box::new(panel));
             let die = detail.field.rules == crate::UNIFORM_DIE_RULE;
             if !die {
                 children.push(super::ambient::neighborhood(ui));
@@ -143,18 +160,17 @@ pub(super) fn reading_region(ui: &ConsultationUi, actions: bool) -> Consultation
                     )
                 })
                 .collect::<Vec<_>>();
-            let details = detail_panel::<cambium::DisclosureState, ()>(&sections);
-            // Cambium's `disclosure` reports the toggle back to the caller
-            // rather than mutating its own state (mere `crates/cambium/cambium/
-            // src/disclosure.rs`). This view's state *is* the disclosure state,
-            // so the handler is `DisclosureState::toggle`, which is the form
-            // that crate's own doc names for exactly this case.
-            let workings = map_action(
-                disclosure(&ui.workings, details, cambium::DisclosureState::toggle),
-                never_disclosure_action,
-            );
-            let workings = map_state(workings, workings_state);
-            children.push(Box::new(workings));
+            let details = detail_panel::<ConsultationUi, ()>(&sections);
+            children.push(Box::new(disclosure(
+                &ui.workings,
+                details,
+                |ui: &mut ConsultationUi| {
+                    ui.workings.toggle();
+                    if ui.workings.expanded {
+                        ui.show_spread();
+                    }
+                },
+            )));
         },
     }
 
@@ -282,7 +298,7 @@ fn narrative_view(narrative: &ReadingNarrative, focused: &str, noun: &str) -> Co
 /// Resolve only canonical astrology-facts addresses that remain in the
 /// replay-verified catalog. A stale or unknown member is intentionally absent
 /// rather than projected as a chart.
-fn chart_concurrence(ui: &ConsultationUi) -> Option<(String, String, String)> {
+fn chart_concurrence(ui: &ConsultationUi) -> Option<&crate::StoredAstrologyChart> {
     const FACTS_PREFIX: &str = "cleromancy://astrology/facts/";
     ui.detail
         .as_ref()?
@@ -294,28 +310,11 @@ fn chart_concurrence(ui: &ConsultationUi) -> Option<(String, String, String)> {
                     .then(|| member.address.strip_prefix(FACTS_PREFIX))
                     .flatten()
             })?;
-            let stored = ui
-                .catalog
+            ui.catalog
                 .astrology_charts
                 .iter()
-                .find(|stored| stored.facts.digest() == digest)?;
-            let placements = stored
-                .facts
-                .placements
-                .iter()
-                .map(|placement| format!("{} {:?}", placement.body, placement.sign))
-                .collect::<Vec<_>>()
-                .join(", ");
-            Some((concurrence.id.clone(), digest.to_string(), placements))
+                .find(|stored| stored.facts.digest() == digest)
         })
-}
-
-fn workings_state(ui: &mut ConsultationUi) -> &mut cambium::DisclosureState {
-    &mut ui.workings
-}
-
-fn never_disclosure_action(_: &mut cambium::DisclosureState, _: ()) {
-    unreachable!("disclosures do not bubble unit actions")
 }
 
 /// Focused neighborhood workspace: keep the question and exact current card

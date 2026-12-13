@@ -16,6 +16,7 @@ fn reader_crosswalks_without_drawing_and_discloses_each_tradition() {
     let mut h = harness(catalog.clone());
     let expected = detail.clone();
     h.update(move |ui| ui.present_reading(catalog, detail));
+    assert!(click_key(&mut h, "scene-card:focus").is_none());
     assert!(text_at_key(&h, "typed-card-axes").contains("number: 8"));
     let ontology = text_at_key(&h, "reading-ontology");
     let gd = text_at_key(&h, "correspondence:book-t");
@@ -63,6 +64,7 @@ fn cited_sign_opens_matching_cards_without_changing_the_draw() {
     let mut h = harness(catalog.clone());
     let saved = detail.clone();
     h.update(move |ui| ui.present_reading(catalog, detail));
+    assert!(click_key(&mut h, "scene-card:focus").is_none());
     let graph = text_at_key(&h, "reading-ontology");
     let source = "correspondence-term:book-t:Sign:Leo";
     assert!(click_key(&mut h, source).is_none());

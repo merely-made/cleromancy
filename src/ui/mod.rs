@@ -23,6 +23,7 @@ pub(crate) mod scenario;
 mod screen;
 mod sky_state;
 mod state;
+pub mod table;
 mod timing_actions;
 mod today_state;
 mod transit_state;

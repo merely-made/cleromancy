@@ -75,6 +75,7 @@ fn chart_surface_projects_stored_values_and_keeps_manual_import_available() {
     let detail_catalog = h.state().catalog().clone();
     h.update(move |ui| ui.present_session(detail_catalog, detail));
     assert!(!has_key(&h, "reading-chart-concurrence"));
+    assert!(!has_key(&h, "sky-band"));
     switch_surface(&mut h, "Chart");
     assert!(has_text(&h, &selector_label));
     assert!(has_key(&h, "astrological-reading"));
@@ -318,6 +319,29 @@ fn chart_concurrence_is_resolved_locally_without_a_product_action() {
     let detail_catalog = h.state().catalog().clone();
     h.update(move |ui| ui.present_session(detail_catalog, detail));
     assert!(has_key(&h, "reading-chart-concurrence"));
+    use cleromancy::ui::table::{SkyBand, SkyLabels};
+    assert!(text_at_key(&h, "sky-band").contains("2024-04-08T18:18:00Z"));
+    assert_eq!(text_at_key(&h, "sky-sign:Gemini"), "Gemini Moon");
+    assert_eq!(text_at_key(&h, "sky-sign:Aries"), "Aries Sun");
+    assert!(!text_at_key(&h, "sky-band").contains("Venus"));
+    h.update(|ui| {
+        let mut settings = ui.table_settings();
+        settings.sky_labels = SkyLabels::Glyphs;
+        ui.set_table_settings(settings);
+    });
+    assert_eq!(text_at_key(&h, "sky-sign:Gemini"), "♊ ☽");
+    h.update(|ui| {
+        let mut settings = ui.table_settings();
+        settings.sky_band = SkyBand::Signs;
+        ui.set_table_settings(settings);
+    });
+    assert_eq!(text_at_key(&h, "sky-sign:Gemini"), "♊");
+    h.update(|ui| {
+        let mut settings = ui.table_settings();
+        settings.sky_band = SkyBand::Off;
+        ui.set_table_settings(settings);
+    });
+    assert!(!has_key(&h, "sky-band"));
     let strip = text_at_key(&h, "reading-chart-concurrence");
     for expected in ["it did not choose the cards", "Moon Gemini", "Sun Aries"] {
         assert!(

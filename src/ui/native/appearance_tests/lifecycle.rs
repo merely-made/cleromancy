@@ -427,3 +427,36 @@ fn mounted_save_back_edit_apply_reuses_saved_identity_without_early_publication(
     );
     assert_eq!(host.state().consultation, consultation);
 }
+
+#[test]
+fn table_choices_operate_in_the_appearance_panel() {
+    use crate::ui::table::*;
+    let dir = tempfile::tempdir().unwrap();
+    let mut host = mounted(&dir);
+    host.layout_at(1160., 4000.);
+    action(&mut host, "toggle-appearance");
+    for name in [
+        "Card size: Small",
+        "Reversals: Mark",
+        "Flip animation: Off",
+        "Sky band: Signs",
+        "Sky labels: Glyphs",
+        "Relation lines: All",
+    ] {
+        click(
+            &mut host,
+            Selector::role("button").with_attr("aria-label", name),
+        );
+    }
+    assert_eq!(
+        host.state().consultation.table_settings(),
+        TableSettings {
+            card_size: CardSize::Small,
+            reversal: Reversal::Mark,
+            animate_flip: false,
+            sky_band: SkyBand::Signs,
+            sky_labels: SkyLabels::Glyphs,
+            relation_lines: Lines::All
+        }
+    );
+}

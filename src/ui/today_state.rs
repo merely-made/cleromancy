@@ -70,6 +70,7 @@ pub(crate) struct TodayState {
     pub(crate) editing: bool,
     /// User setting: keep the casting form beside the reading.
     pub(crate) keep_form_beside: bool,
+    pub(crate) table: super::table::TableState,
     open: BTreeSet<Fold>,
 }
 
@@ -78,14 +79,16 @@ impl TodayState {
         self.open.contains(&fold)
     }
 
-    pub(crate) fn open(&mut self, fold: Fold) {
-        self.open.insert(fold);
-    }
-
     pub(crate) fn toggle(&mut self, fold: Fold) {
         if !self.open.remove(&fold) {
             self.open.insert(fold);
         }
+    }
+
+    pub(crate) fn change_session(&mut self) {
+        self.table.clear();
+        self.open.remove(&Fold::Narration);
+        self.open.remove(&Fold::Inferences);
     }
 
     pub(crate) fn layout(&self, has_reading: bool) -> TodayLayout {
@@ -100,6 +103,13 @@ impl TodayState {
 }
 
 impl super::ConsultationUi {
+    pub(crate) fn toggle_fold(&mut self, fold: Fold) {
+        self.today.toggle(fold);
+        if self.today.is_open(fold) && matches!(fold, Fold::Narration | Fold::Inferences) {
+            self.show_spread();
+        }
+    }
+
     pub(crate) fn today_layout(&self) -> TodayLayout {
         self.today.layout(self.detail.is_some())
     }

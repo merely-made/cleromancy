@@ -230,6 +230,7 @@ fn reader_shows_saved_labels_narration_context_hover_meaning_and_examples() {
         "What I must release"
     );
     assert_eq!(text_at_key(&h, "reading-position:tension"), "What resists");
+    assert!(click_key(&mut h, "scene-card:foundation").is_none());
     let focused = text_at_key(&h, "focused-reading");
     assert!(focused.contains("What I must release"), "{focused}");
     assert!(!focused.contains("Foundation"), "{focused}");
@@ -303,6 +304,7 @@ fn reader_shows_saved_labels_narration_context_hover_meaning_and_examples() {
 
     // The reflection editor opens with examples taken from this reading.
     h.layout_at(1600.0, 4000.0);
+    assert!(click_key(&mut h, "fold:narration").is_none());
     assert!(click_key(&mut h, "fold:reflections").is_none());
     let example = text_at_key(&h, "reflection-example:0");
     assert!(
