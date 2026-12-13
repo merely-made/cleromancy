@@ -64,6 +64,9 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   confidences and pass on attributed gossip. Preserve what happened.
   Generate the situation and give it voice through reusable speech moves,
   vivid details and bespoke lines for especially meaningful moments.
+- **Shared lives, separate worlds (D57–D58).** Cosmograph supplies the
+  everyday-life generator. Each game supplies its setting and play. A
+  fictional guest can be deliberately copied with selected history.
 
 ### Personal community (2026-12-13)
 
@@ -334,13 +337,22 @@ before the reading. Distinguish who owns, holds and may use an object.
 Test pleasure without compliance, a solved concern before a promised
 return, and two superficially different offers with the same dilemma.
 
-#### What Soothsayer could share with Isocosm
+#### Sharing everyday lives with Isocosm
 
-**Reading, not ruled.** Share the part that still happens when the
-fortune teller is absent. Cosmograph, the simulator under Isocosm, is
-the natural owner of the people and their deeds. A shared rule need
-not imply a shared save. The booth needs a small community with its own
-clock, not a running tabletop session.
+**D57–D58, planned adoption.** The common design lives in
+`isocosm/design_docs/2026-12-13_everyday_life_plan.md` (cases 1343–1352).
+The booth supplies its culture, occupations, visible dilemmas and ways
+of reading. Its community has its own clock. It does not require a
+running tabletop session. The interface and tests below are proposals.
+
+**What a word can do here.** A visitor can speak of borrowing a key that
+the gardener described as lending. Both accounts can point to the same
+handover. A word trail can suggest trust; it cannot prove the gardener
+trusted them. Show the local expression, the speaker’s interpretation and
+an optional English gloss separately. Preserve the chosen sense by source
+edition and stable sense ID rather than a browser index. When the visitor
+returns, let a change of mind sit beside the earlier reading. Test that
+seeing a person save money does not disclose the private aim of that act.
 
 | Concern | What Cosmograph supplies | What the design still needs |
 |---|---|---|
@@ -383,6 +395,14 @@ leave an earlier hearer mistaken. A confidence must survive direct report,
 bulk telling and discovery through a place. The card game need not ship
 the tabletop host. Whether the current Rust crate fits the booth's WebAssembly
 build or needs a smaller shared library is unmeasured.
+
+**Done when:** Soothsayer can obtain an offer from a Cosmograph person's
+own competing purposes, show only what that person can disclose, record
+advice without choosing for them, then reopen their actual response and
+see what they did. A deliberate guest copy carries the selected fictional
+history, can take a different path and never changes its source world.
+Test that omitting a confidant also removes identifying references from
+the copied account. Personal readings and friends are outside this path.
 
 #### Personal records and Cleromancy
 
@@ -483,8 +503,8 @@ Done when:
 
 Each is Mark's to rule.
 
-- Where the everyday-life generator belongs, and whether the games share
-  only mechanics, selected fictional guests or a live world.
+- Which parts of a fictional guest's history the player may select and
+  how the preview shows omissions.
 - What advances the personal day, and which sky accompanies a consultation
   when the personal and public calendars differ.
 - Which patterns of evidence let a listener remember a reading and what
@@ -804,6 +824,21 @@ Mark on the next four choices: "i like all four recommendations!"
 
   Links: area game · amends fortune-teller D45 · amends fortune-teller D51 · draws on fortune-teller D55 · summary compose speech from generated circumstances with occasional bespoke lines
 
+Mark on the following two choices: "i like both recommendations!"
+
+- **D57, shared everyday lives.** (2026-12-13)
+  "Make everyday lives a shared Cosmograph capability. Each game supplies
+  its own local culture, occupations and ways to play." Outcome: refines
+  D51 and D53. The generator belongs in Cosmograph.
+
+  Links: area game · amends fortune-teller D51 · amends fortune-teller D53 · summary share everyday lives through Cosmograph and author the setting and play in each game
+
+- **D58, a guest is a copy.** (2026-12-13)
+  "Keep separate worlds by default. Allow a deliberate, one-way guest
+  copy with selected history." Outcome: refines D48 and D57.
+
+  Links: area game · amends fortune-teller D48 · draws on fortune-teller D55 · draws on fortune-teller D57 · summary separate worlds with deliberate one-way copies of fictional guests and selected history
+
 ## Findings
 
 - 2026-12-13. Isocosm `2e438b29`, paths under
@@ -1068,6 +1103,9 @@ Mark on the next four choices: "i like all four recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-13. D57 and D58 settle generation ownership and the one-way
+  guest boundary. Adoption is planned, not implemented.
 
 - 2026-12-13. D53–D56 settle community formation, calendars, attributed
   speech and writing. Mapped potential reuse in Cosmograph. No dependency

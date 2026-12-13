@@ -376,6 +376,7 @@ No new headed consultation or model acceptance is claimed by this source intake.
 
 - [Soothsayer](2026-11-11_fortune_teller_plan.md): playable offline booth;
   three offers, a persuasion puzzle and regulars with connected lives
-  and differing accounts are in design (D48–D56). Reddit playtest unverified.
+  and differing accounts are in design. Shared Cosmograph generation and
+  separate worlds with guest copies are planned (D48–D58). Reddit playtest unverified.
 
 - [Source splits, H7](2026-11-03_source_splits_plan.md): 9 responsibility and fixture-group splits landed; zero ceiling exceptions, scoped software gates and external evidence; product failures carry forward in divination O7.

@@ -168,6 +168,21 @@ summary = "compose speech from generated circumstances with occasional bespoke l
 draws_on = ["fortune-teller D55"]
 amends = ["fortune-teller D45", "fortune-teller D51"]
 
+[decisions."fortune-teller D57"]
+title = "shared everyday lives"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "share everyday lives through Cosmograph and author the setting and play in each game"
+amends = ["fortune-teller D51", "fortune-teller D53"]
+
+[decisions."fortune-teller D58"]
+title = "a guest is a copy"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "separate worlds with deliberate one-way copies of fictional guests and selected history"
+draws_on = ["fortune-teller D55", "fortune-teller D57"]
+amends = ["fortune-teller D48"]
+
 [decisions."reading-table D1"]
 title = "scene direction"
 source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"
