@@ -107,6 +107,38 @@ summary = "choose visitors and cultivate a personal community through readings, 
 draws_on = ["fortune-teller D3"]
 amends = ["fortune-teller D44", "fortune-teller D45", "fortune-teller D47"]
 
+[decisions."fortune-teller D49"]
+title = "three offers"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "choose among three offers with the archive separate"
+amends = ["fortune-teller D24", "fortune-teller D48"]
+replaces = ["fortune-teller D3"]
+
+[decisions."fortune-teller D50"]
+title = "an earned return and a chosen regular"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "a memorable visit earns a return and a second meeting opens an invitation"
+draws_on = ["fortune-teller D47"]
+amends = ["fortune-teller D48"]
+
+[decisions."fortune-teller D51"]
+title = "connected lives"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "choices can change other lives through jobs, possessions, promises and relationships"
+draws_on = ["fortune-teller D44"]
+amends = ["fortune-teller D48"]
+
+[decisions."fortune-teller D52"]
+title = "advice as a stance"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "make a case for a stance on a concrete possibility"
+draws_on = ["fortune-teller D46"]
+amends = ["fortune-teller D47", "fortune-teller D48"]
+
 [decisions."reading-table D1"]
 title = "scene direction"
 source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"

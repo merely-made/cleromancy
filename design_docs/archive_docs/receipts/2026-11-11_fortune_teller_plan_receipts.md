@@ -149,3 +149,30 @@ function probes, not observations of players or a headed playtest.
   records. Of 156 records, 62 carry trust. Count records sharing at least
   one tag with the situation: bread 82, postcard 94, record 106, key 82,
   clock 60. These are direct overlaps, not reachability through WordNet.
+
+### Shared help and causal claims
+
+Design probe only. Ran `node cover-obligations.cjs` in
+`Code/testing/soothsayer/design-review-2026-12-13/`. Synthetic one-window
+projects inspired by the five walk-ins and Nell: mind the stall, cover a
+shift, meet the roofer, water the garden, collect a part, staff the counter.
+These helper assignments are not facts in the published booth.
+
+Number six tasks and six helpers cyclically. Task i can use helper i or
+i+1. Each helper can take one task. For each proposed booking i with
+helper i free, enumerate all 31 nonempty subsets of the other tasks due
+and 32 subsets of the other helpers already busy. Search for a simultaneous
+assignment of all due tasks before and after taking helper i.
+
+- Of 5,952 cases, 2,784 were infeasible beforehand. Of the remaining
+  3,168, 1,488 had no shared helper with the booking, 696 shared one but
+  could still cover all promises, and 984 lost feasible cover.
+- Of the 984, 696 blocked an individual task. In the other 288, each task
+  still had an option on its own. Removing dispensable tasks left conflicts
+  of size 2, 3, 4 and 5 in 204, 60, 18 and 6 cases respectively.
+- Controls: tasks 4 and 5 due, booking helper 0. Everyone free: both
+  covered. Helper 4 busy: each now needs helper 5. Helper 5 busy instead:
+  task 5 loses its last option. Both busy: already infeasible. All passed.
+
+This tests a causal filter for a scarce resource, not the frequency of
+interesting stories, quality of dialogue or a running community.

@@ -36,7 +36,7 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   came to ask about. The *element* is that of the sign the real Moon is in on
   the day, and sets their mood. "Mars x Water x Libra" is a Libra visiting
   under a water Moon that stands nearest Mars.
-- **Reading.** The day sets the customer and a featured spread. The player
+- **Reading.** The day sets the daily customer and featured spread. The player
   can choose another spread to change how they answer. They can shuffle the
   face-down deck repeatedly and commit their personal draw by revealing the
   first card. The fortune is a template filled from words associated with
@@ -46,11 +46,16 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   and chance shape the response. An odd fortune can delight a customer
   who enjoys how it was told. Mora measures sound and the association graph
   describes card connections. The breakdown follows delivery.
-- **Daily and personal play.** The daily and its backwards archive give
-  players a shared occasion. Players also choose between prospective clients
-  and cultivate regulars. How D3's daily-first opening fits that choice
-  remains open. A player's regular is distinct from a walk-in nominated for
-  a public weekly. Shared visits should stand alone.
+- **At the door (D49).** Choose between the shared daily, a walk-in and
+  a returning face when available. Keep the archive separate. A player's
+  regular is distinct from a walk-in nominated for a public weekly. Shared
+  visits should stand alone.
+- **Regulars (D50–D51).** A memorable performance earns a return. After
+  meeting again, the player can invite that person onto the roster.
+  Jobs, possessions, promises and relationships can change. One person's
+  choice can change another's prospects in a small connected community.
+- **Advice (D52).** Take a stance on a concrete possibility. Use the
+  cards, words and delivery to make the case.
 
 ### Personal community (2026-12-13)
 
@@ -77,8 +82,7 @@ Separate the things a seed currently bundles:
 | Response | What caught their attention, what they took away, the actual reply, and any reason to return. Their eventual action is a separate event. |
 | Relationship | Reader and person IDs, visits, remembered passages with their source and interpretation, outstanding follow-ups and roster membership. |
 
-**At the door.** Offer the daily beside a new visitor and a familiar
-face with unfinished business. Fill an empty place with another walk-in.
+**At the door.** Fill an empty return place with another walk-in.
 The orb shows who, why today, what kind of reading they hope for and, if
 known, where you left off. Vary dilemmas and preferred forms across the
 offers. Choosing a person should tell you something about the puzzle
@@ -106,21 +110,11 @@ The character keeps their sign; the visiting sky varies mood and sound
 taste per D7. Personality influences what they value and how they express
 it. A portrait part must not encode the winning answer.
 
-**Giving someone a problem.** Author situations as TOML rules over roles,
-required facts, a trigger, conflicting interests, possible actions, lines
-by voice, effects and follow-up conditions. Bind roles to compatible people
-and objects before offering the visit. A situation can require a job but
-cannot assign one to a returning person. Sample first meetings with enough
-initial facts to support the premise. Prefer a live consequence to repeating
-a resolved dilemma. If a premise expires before selection, refresh the offer
-and explain the change. Once accepted, preserve the visit as seen.
-
-The garden question needs a gardener, a neighbour who has helped, a spare
-key and an approaching inspection. Lending the key changes custody and
-can create a promise to return it. Keeping it leaves watering to arrange.
-The neighbour can later ask about the promise without knowing what the
-gardener told the reader. Generate dialogue only from facts a speaker
-knows. A proposed action changes nothing until somebody acts.
+**Giving someone a problem.** Find a choice in the visitor's life
+([generating connected lives](#generating-connected-lives)). A situation
+can require a job but cannot assign one to a returning person. If a premise
+expires before selection, refresh the offer and explain the change. Once
+accepted, preserve the visit as seen.
 
 **Making a case.** Give the player a way to point at a possibility and
 urge it, warn against it or attach a condition. Let the words do the
@@ -191,6 +185,146 @@ the original hand and forward to the consequence. The advantage is a new
 move grounded in shared experience; quoting an old success earns nothing
 by itself. Store the resolved records as versioned JSON. Old encounter
 saves stay intact; never infer kinship or merge people from a name match.
+
+#### Generating connected lives
+
+**Reading, not ruled.** Write what people can do for one another and
+what they care about. Let the booth notice when those things come into
+conflict. A new consultation is a view of a choice still open in someone's
+life. It need not have a corresponding scene in a script.
+
+**Start with a past.** Give people ordinary pursuits that can succeed
+without the reader. Someone wants to be known for their own work; someone
+else likes being the person others turn to. Both might volunteer for the
+same market. Give each a way to pursue that desire, a value that can get
+in its way and a habit that shows up in speech or action. Put them in
+overlapping households, workplaces and shared undertakings. Let some
+meet the community for the first time at the booth.
+
+Run the same actions used during play to establish a short history. Keep
+the deeds. "Helped with the watering three times" can explain who knows
+the plants, who feels indebted, why the neighbour expects to be asked and
+why the gardener worries about taking advantage. A single friendship
+score would lose all four distinctions. Affection, reliance, obligation
+and confidence in someone's discretion can differ in each direction.
+Keep ordinary successes too: someone can come back to share good news.
+
+**What to author.** Author reusable rules and language in TOML. These
+are proposed records, not shipped content:
+
+| Unit | Fields and responsibility |
+|---|---|
+| Project | Participants, desired change, milestones, needs, opportunities, expiry and what happens if left alone. A household or club can outlast its current participants. |
+| Action | Typed roles, distinctness and consent, required facts, time or goods claimed, effects on success or refusal, who can observe which parts. |
+| Stake | Person, valued outcome, reason or formative event, what would satisfy or threaten it. Several people can value the same thing for different reasons. |
+| Event | Bound action, cause, time, participants, guarded changes and observations. Record a promise separately from its fulfilment, release or breach. |
+| Account | Speaker, claim about an event, source and audience. Keep an observation separate from what the observer thinks it meant. |
+| Dilemma | Decider, triggering change, live alternatives, what each protects or risks, affected people, supporting events and what the decider can say. |
+| Speech move | Intent, required known facts, phrase variants by voice, gesture and references to the facts it expresses. |
+
+An action like **lend** requires authority, present custody, a willing
+recipient and terms. Move custody, retain ownership and open a return
+commitment. The key grants access; the record affords listening. Only
+a thing with an access rule opens a door. A recipe can be copied without
+losing possession; permission to sell it and credit for inventing it are
+different facts. These distinctions belong to the objects and actions,
+so each new character can use them.
+
+**How facts acquire meaning.** Write interpretations against changes
+and roles. For each affected person, ask which of their pursuits or
+past deeds the change touches. Keep the evidence, including conflicting
+interpretations. A valuable pattern works across otherwise unlike acts:
+
+| Change | Grounding in this life | Possible meaning for that person |
+|---|---|---|
+| A request turns into a standing assignment | The helper used to choose each time | Being needed versus losing the freedom to decline |
+| A private contribution becomes visible | Someone taught, financed or made part of it | Pride in what grew from it versus wanting credit |
+| A thing changes hands or state | The person ties a memory to its present form | Making use of it versus keeping a connection intact |
+| Someone arranges a substitute | A promise was made to a particular person | Practical relief versus missing the promised company |
+| A favour can finally be returned | There is an earlier unreciprocated kindness | Gratitude versus a wish to stop keeping accounts |
+
+These are reasons to consider, not universal reactions. If the helper
+has been looking for steady work, the same standing assignment can be
+the opportunity they wanted. Carry the chosen reason into the opening,
+the listener's response and their later decision. A trait that changes
+only an adjective has done too little.
+
+**Coverage of the current cast.**
+
+| Published premise | Reusable ingredients | Another person's possible stake |
+|---|---|---|
+| Bread in the window | Make, teach, book, display, credit | Someone who taught the technique wants to see it carried on. |
+| Postcard | Lose touch, invite, travel, cover a shift | The person who offered cover has a reason to go too. |
+| Record | Acquire, cherish, offer, sell, repair | The buyer meant it as a gift and now knows what the sale would cost the seller. |
+| Garden key | Help, entrust access, inspect, return | The neighbour likes helping but fears becoming responsible for every absence. |
+| Clock | Inherit, preserve, source a part, restore | Another relative remembers the stopped hands as part of the object. |
+| Nell's lease | Promise, move, delegate, find someone | The customer collecting boots was counting on seeing Nell herself. |
+
+The right column is invented to show what the rules support. Bind it
+only when the history earns it. These are not six prescribed sequels.
+
+**Finding a consultation.** When a fact changes, reconsider projects
+that depend on that fact. Index by participant, item, place, commitment
+and due occasion. People pursue their own goals, offer help, decline,
+make plans and act. A request can create a choice for its recipient;
+it cannot commit them. Resolve competing claims against the same state
+and record a change once. Recheck preconditions when acting. A plan that
+falls through becomes a fact the person can respond to.
+
+For a live decision, compare the consequences of feasible alternatives
+on a copy of the affected facts. Include waiting only when it has a
+meaningful consequence. Keep an alternative when it protects something
+another would give up, changes who bears a cost, or exposes a genuine
+uncertainty. Save the shortest explanation the visitor could give for
+the trade. A hard choice can be about pride, tenderness or belonging
+even when every practical need could be met.
+
+For a claimed knock-on effect, change just the proposed action and hold
+unrelated choices fixed. Can the same promise still be kept another way?
+If so, do not tell the player it must be broken. If asking a substitute
+would itself cost someone something, identify that stake instead. Stop
+at the next independent choice. The neighbour might refuse; the reader
+cannot know the whole future from the gardener's opening.
+
+The booth selects among the choices people can articulate. Prefer a
+specific reason for coming now, a tie the reader can recognize, and a
+different kind of choice from recent visits. Count repeats by the
+underlying conflict, affected roles and possible effects, rather than
+the words or props. Rotate who initiates things. A regular's return is
+owed even if their problem resolved offstage: let them report the result
+and bring a fresh question. Quiet lives need not be thrown into crisis
+to fill the queue. A missed offer is not a rejected friendship.
+
+Keep three operations separate in Soothsayer: advance lives by recording
+actions, find offers by querying that history, and render a visit from
+the chosen facts. Browsing the orb must not advance anyone's life.
+Only an actual event can affect another character. The advice targets a
+specific alternative and can change how the listener weighs a stated
+cost, never silently supply resources, consent or another person's trust.
+
+**Turning events into speech.** Pick the speaker's point first. Choose
+a concrete remembered detail, state what changed, then voice the part
+they cannot decide. A guarded speaker might name the object and trail
+off; another quotes somebody. Supply a plain rendering of each supported
+fact, reusable turns of speech and distinctive lines with stricter
+conditions. Tie pronouns, ownership, chronology and gestures to the same
+bindings. If a line has no support, drop it. Keep a speaker's knowledge
+separate from the simulation's access to the reader's notebook.
+
+For instance, both people know the neighbour has watered over the fence.
+The gardener can say, "They already know which pot needs water before I
+do." After the handover the neighbour might say, "I liked being asked."
+That last line needs an established pleasure in helping and a new worry
+that the favour is becoming a duty. The key changes hands once; its
+meaning changes depending on who is sitting across the table.
+
+**Checks.** Replay a community with the same inputs, then remove the
+causal event. Dependent questions must change or disappear; unrelated
+histories should survive. Remove a witness and check the dialogue.
+Test a spare helper, an unavailable one and a promise already impossible
+before the reading. Distinguish who owns, holds and may use an object.
+Test pleasure without compliance, a solved concern before a promised
+return, and two superficially different offers with the same dilemma.
 
 #### Personal records and Cleromancy
 
@@ -291,10 +425,10 @@ Done when:
 
 Each is Mark's to rule.
 
-- How the daily fits the choice of visitors, what draws a regular back,
-  and what can change while a character is away.
-- How the player communicates a position on the client's dilemma and what
-  the client infers from the performance.
+- How new visitors connect to the community, when life advances, how
+  accounts can differ and how generated events become speech.
+- Which patterns of evidence let a listener remember a reading and what
+  they can infer from it.
 - What players can keep, annotate, export and carry between the two
   applications, and how readings involving real people are kept distinct.
 - Which day boundary sets the customer and the Moon's sign (UTC, as
@@ -553,7 +687,44 @@ Initial rulings were recorded on 2026-11-11. Later rulings follow in order.
 
   Links: area game · draws on fortune-teller D3 · amends fortune-teller D44 · amends fortune-teller D45 · amends fortune-teller D47 · summary choose visitors and cultivate a personal community through readings, alongside the daily puzzle
 
+Mark on the following four choices: "i like all four recommendations!"
+
+- **D49, three offers.** (2026-12-13)
+  "Three offers: the daily, a walk-in and a returning face when available.
+  Keep the archive separate." Outcome: refines D48 and replaces D3's
+  compulsory daily-first order. The daily remains a shared occasion.
+
+  Links: area game · amends fortune-teller D48 · replaces fortune-teller D3 · amends fortune-teller D24 · summary choose among three offers with the archive separate
+
+- **D50, an earned return and a chosen regular.** (2026-12-13)
+  "A memorable performance earns a return; after meeting again, you can
+  invite them to stay on the roster." Outcome: refines D48. Earning a
+  return and inviting a regular are separate.
+
+  Links: area game · amends fortune-teller D48 · draws on fortune-teller D47 · summary a memorable visit earns a return and a second meeting opens an invitation
+
+- **D51, connected lives.** (2026-12-13)
+  "A small connected community: jobs, possessions, promises and
+  relationships change, and one person’s choice can affect another."
+  Outcome: refines D48.
+
+  Links: area game · amends fortune-teller D48 · draws on fortune-teller D44 · summary choices can change other lives through jobs, possessions, promises and relationships
+
+- **D52, advice as a stance.** (2026-12-13)
+  "Choose a stance toward a concrete possibility, then use the cards,
+  words and delivery to make the case." Outcome: refines D47 and D48.
+
+  Links: area game · amends fortune-teller D47 · amends fortune-teller D48 · draws on fortune-teller D46 · summary make a case for a stance on a concrete possibility
+
 ## Findings
+
+- 2026-12-13. In Soothsayer `5b78430`, `web/reading-world.js` states the
+  twins' tie in prose. `web/walk-in-reactions.js` has eight concern entries
+  per situation, forty for five situations. Handwriting this cross-product
+  for each new predicament would multiply work. A separate
+  [synthetic check](archive_docs/receipts/2026-11-11_fortune_teller_plan_receipts.md#shared-help-and-causal-claims)
+  found that sharing a helper is insufficient to infer a conflict and
+  that checking each promise alone misses some joint conflicts.
 
 - 2026-12-13. Soothsayer `5b78430`, [walk-in and reaction probes](archive_docs/receipts/2026-11-11_fortune_teller_plan_receipts.md#walk-in-identity-and-reaction-probes).
   `generatedClient` spreads Nell's defaults into every walk-in, including
@@ -754,8 +925,8 @@ Initial rulings were recorded on 2026-11-11. Later rulings follow in order.
   any pronunciation source is not yet checked.
 - 2026-11-11. The Moon changes sign about every 2.3 days and its phase cycle is
   29.5 days. A taste read from the sky alone would be nearly the same on
-  neighbouring days, and D3 makes a session's customers consecutive days; this
-  is why profiles cycle and the sky seasons them (D5, D6).
+  neighbouring days. Under the original D3, a session covered consecutive
+  days. D49 now separates the archive from the three offers.
 - 2026-11-11. Reported by a read-only sweep and not yet verified against the
   code: public-seed derived readings replay byte-equal
   (`tests/derived_selection.rs`), and Turquet names no WebAssembly target.
@@ -796,6 +967,10 @@ Initial rulings were recorded on 2026-11-11. Later rulings follow in order.
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-13. D49–D52 settle the opening, invitation, connected lives and
+  stance. The generation rules above are design proposals. The only new
+  executable check was an independent probe of competing commitments.
 
 - 2026-11-17. Soothsayer `5b78430` expands new hands to the complete
   78-card deck, with 156 original upright/reversed game interpretations.
