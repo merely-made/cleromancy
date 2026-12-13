@@ -35,6 +35,7 @@ dev-guest = ["dep:eidetic", "dep:sporran", "dep:uuid"]
 # Cargo.lock records the exact tested revisions; intake updates the lock.
 # The original C1/C2 qualification retains its frozen supplier identities.
 [dependencies]
+paint_list_api = { git = "https://github.com/merely-made/netrender.git", branch = "main" }
 mere-ontology = { git = "https://github.com/merely-made/mere.git", branch = "main" }
 dramatis-resident = { git = "https://github.com/merely-made/dramatis.git", branch = "main", default-features = false }
 dramatis = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }

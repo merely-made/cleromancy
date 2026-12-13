@@ -3,6 +3,9 @@
 **Date:** 2026-11-01
 **Status (2026-11-01):** cut from [the divination plan](archive_docs/2026-11-01/2026-09-23_divination_mere_plan.md), archived whole with the history, rulings and receipts. C1 to C8 (first die) and the natal, aspects and packaging slices have bounded qualification; **no phase is accepted**, which is Mark's verdict to give. Open work follows.
 
+**Design update (2026-12-13):** comparative atlas and personal practice
+in design (D7, O9). Earlier acceptance status unchanged.
+
 ## Decisions
 
 ### divination D1: cut the plan, draft first (2026-11-01)
@@ -42,6 +45,17 @@ Mark ruled in Mere's domain contract (`mere/design_docs/mere_docs/technical_arch
 The contract check (same document, "Cleromancy against the contract") found Cleromancy conforming through the route, with two changes on this side: the theme choice in `appearance.json` moves to the person's settings (Mere adoption plan D7), and the `reading-workspace` view splits so its layout replicates while selection and focus stay on the device (contract C7). Neither is scheduled.
 
 Links: area divination mere · follows mere domain contract O8, C1 · summary new causal-log meres start empty; old stores kept, not converted
+
+- **D7, the reader is a peer studying traditions.** (2026-12-13) Mark chose an
+  atlas to accomplish both a personal study and a contemporary reading
+  experience: "B, to accomplish A and C. but esoteric, well, more like,
+  treating the person as a peer analyzing the tradition(s) instead of a
+  consumer. and as a bonus, that atlas should be a useful reference for
+  soothsayer! a relationship between those two seems as natural as woodshed
+  and hocket." Outcome: new. The atlas organizes the product. The table is a
+  place to consult it, the journal a place to develop one's own reading.
+
+  Links: area divination mere · summary a comparative atlas for fellow interpreters, a personal study and a reference for Soothsayer
 
 ## Open work
 
@@ -105,7 +119,40 @@ Until then, `dev-approve-guest` (feature `dev-guest`, `src/dev_guest.rs`) approv
 
 **Done when:** installing the resident and Cleromancy on a machine with neither, then setting up an identity, gives a release build that casts and saves with no development tool.
 
+### O9. Comparative atlas and personal practice
+
+Cleromancy owns the reference. A reader can investigate a tradition without
+casting, or enter from a particular reading and return to it. Give the reader
+the same opportunity to make, compare and question claims as the authors
+being studied. Keep the reader's own work recognizable as theirs.
+The [table](archive_docs/2026-12-13/2026-12-11_reading_table_plan.md) and
+[Soothsayer](2026-11-11_fortune_teller_plan.md) have different uses for the
+same reference. O4's particular visualization proposals remain open.
+
+**Reading, not ruled.** Treat a claim as a link with a source, not a property
+of a card. A useful comparison lines up the subject, relationship, object,
+tradition, source passage and transcription edition. Distinguish a different
+answer from a source that is silent or an axis still to be transcribed.
+Keep the calculation, the source's interpretation, a reader's annotation and
+a game's use of it independently inspectable. A personal disagreement can
+cite a claim without replacing it. Journal entries can lead with the question
+or context, then show who the reading concerned and what the reader kept.
+
+**Done when:** a reader can compare two accounts, inspect the evidence for
+each and keep a dissenting interpretation. From a saved consultation they
+can recover the edition they used even after the reference changes. A player
+can follow a Soothsayer interpretation to its relevant source or identify it
+as game-authored, then resume the same hand. Looking up a term requires
+neither access to the private journal nor disclosure of a friend's reading.
+
 ## Findings
+
+- 2026-12-13: `src/cards.rs` retains tradition, source and version on
+  `Correspondence`. `src/ui/view/typed_card.rs` shows sources and cross-deck
+  matches from a reading. `SessionSummary` in `src/host/summary.rs` already
+  includes the question. The visible row in `src/ui/view/shared.rs` now leads with
+  that question, falling back to the context label. `Reflection` in `src/session.rs` attaches to a session, not to
+  an individual source claim.
 
 - 2026-11-01: Isocosm no longer depends on Cleromancy: its commit `9c991e87` ("Remove Cleromancy from the VTT") removed the dependency, and its `Cargo.toml` has no Cleromancy entry. The headed plan's second-consumer item is therefore closed, not open.
 - 2026-11-12: `core/`'s test targets do not compile under `cargo check --locked --all-targets` in the `core/` lock root: `tests/common/authority_pack.rs` names `eidetic`, `mere_resident` and `ostiary`, which `core/Cargo.toml` does not declare (its test targets point at `../tests`). Seen during the engine split's P4 relock (`617e005`); a lock cannot change a manifest, so it predates the relock, but it was read, not baselined at the earlier commit. The library check is clean.

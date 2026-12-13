@@ -62,6 +62,10 @@ fn uniform_die_uses_scalar_replay_and_saved_outcome_meaning() {
             ui.present_reading(c.catalog().unwrap(), a);
         });
         let text = support::text_at_key(&h, "focused-reading");
+        assert!(support::has_key(&h, "result-title"));
+        assert!(!support::has_key(&h, "turn-all"));
+        assert!(!support::has_key(&h, "arrange-table"));
+        assert!(!support::has_key(&h, "overlay:Deck"));
         assert!(text.contains("Outcome"));
         assert!(!text.contains("upright"));
         let narration = support::text_at_key(&h, "reading-narrative");

@@ -1,14 +1,17 @@
-# Fortune teller: a daily game for Reddit
+# Soothsayer: a fortune-teller and a community of regulars
 
-**Status (2026-11-15): local playtest.** The draw crate and one playable
-customer run in a browser. Devvit playtest feasibility is still open.
+**Status (2026-12-13): local playtest; persistent community in design.**
+The released booth has walk-ins, WordNet, the full deck and saved hands.
+Devvit playtest feasibility remains open. The original competition has closed.
 
-A cozy fortune-teller game. A customer sits down; cards are drawn for them; the
-player composes the reading by filling a templated fortune from a word bank.
-The customer reacts to how the reading sounds and to whether its words suit the
-cards. It is a candidate entry for Reddit's "Game of the Day" hackathon.
+A player chooses whom to read for, interprets a draw and tries to persuade
+or delight that person. A good encounter can bring someone back. Who keeps
+coming, what they remember and what changes in their lives give each player
+a different community. The daily puzzle remains part of that practice.
+Cleromancy's [atlas](2026-11-01_divination_mere_plan.md#o9-comparative-atlas-and-personal-practice)
+is a reference for the player.
 
-## The occasion
+## The original occasion (historical)
 
 Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
 
@@ -43,12 +46,46 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   and chance shape the response. An odd fortune can delight a customer
   who enjoys how it was told. Mora measures sound and the association graph
   describes card connections. The breakdown follows delivery.
-- **Daily loop.** The first customer of a session is today's daily. Each
-  customer after that is the previous day's daily, walking back through the
-  archive. Most visits introduce a new customer. Occasional return visits use
-  the authoring ledger for continuity and supply enough context to stand alone.
-  Walk-ins provide puzzles between scheduled visits. A promoted walk-in can
-  appear in a weekly, with a new scenario if that customer returns.
+- **Daily and personal play.** The daily and its backwards archive give
+  players a shared occasion. Players also choose between prospective clients
+  and cultivate regulars. How D3's daily-first opening fits that choice
+  remains open. A player's regular is distinct from a walk-in nominated for
+  a public weekly. Shared visits should stand alone.
+
+### Personal community (2026-12-13)
+
+Choosing between animated visitors is a choice about the person, the
+practice and the advice the player wants to give. The resulting histories
+are part of a collection the player makes, owns and manages. Distinguish
+readings for oneself, real friends and fictional clients.
+
+**Reading, not ruled.** Separate the things a seed currently bundles:
+
+| Record | What persists or changes |
+|---|---|
+| Character | Stable identity, appearance, voice, habits and ties. A name or portrait is not an identity. |
+| Life event | A change to a job, relationship, possession or commitment, with its cause. Situations require matching facts and can leave open questions. |
+| Visit | A distinct occasion, linked character, reason for coming now, preferred practice, prior events known to the client and the offer the player saw. |
+| Performance | The committed hand, selected senses and connections, delivery, reference editions and what the client actually heard. |
+| Response | Immediate reaction, what stayed with the client and what they subsequently chose to do. Separate enjoying a performance from taking its advice. |
+
+Generate a choice of compatible visits from current lives. Let a visitor's
+habits shape movement while their concern shapes expression and timing.
+Preview attention or hesitation during composition. Reserve the considered
+reply for delivery. Preserve the actual visit and reply across generator
+changes. A later concern can follow a choice or an unresolved obligation.
+Only fictional clients take part in simulated responses and return rules.
+How readers move their own records between the applications remains open.
+The [reading table](archive_docs/2026-12-13/2026-12-11_reading_table_plan.md)
+offers reusable layout data. Sharing a layout or generating booth faces
+from the same paths is a proposal. Soothsayer retains its voxel direction.
+
+**Done when:** players can distinguish prospective visitors by person and
+kind of reading, choose one, give a performance that affects a return, and
+recognize the same animated regular with a changed concern. A prior reading
+can be revisited beside its consequences without regenerating it. A changed
+occupation has a history. Players can manage their collections, distinguish
+their own, friends' and customers' readings, and still play the daily.
 
 ### Three game gates (2026-11-16)
 
@@ -109,18 +146,22 @@ Done when:
   day the game ran.
 - A screenshot of the whole booth at phone width is in the receipts file.
 
-### F3. Reddit-native and polish
+### F3. Reddit-native and polish (original competition targets)
 
 Done when:
 
 - A new daily post appears without manual action.
 - A player can share their reading where other players see it.
-- The submission checklist in "The occasion" is complete.
+- The submission checklist in the original occasion is historical.
 
 ## Open questions
 
 Each is Mark's to rule.
 
+- How the daily fits the choice of visitors, what draws a regular back,
+  and what can change while a character is away.
+- What players can keep, annotate, export and carry between the two
+  applications, and how readings involving real people are kept distinct.
 - Which day boundary sets the customer and the Moon's sign (UTC, as
   `sky-timeline` uses, or something else).
 - What the positions of the two-, four- and five-card spreads are called.
@@ -364,7 +405,27 @@ Initial rulings were recorded on 2026-11-11. Later rulings follow in order.
   D28. Numeric breakdown stays after delivery.
   Links: area game · amends fortune_teller D2 · amends fortune_teller D28 · summary animated reactions before and after delivery
 
+- **D48, personal community and performance.** (2026-12-13)
+  Simulator and character narrative: "A+C, though i do like the daily puzzle
+  aspect of it too!" Mark wants to "pick a little procedurally
+  generated/animated character, who if you play well becomes a regular and
+  sticks around", a "tamagotchi collected community x persuasion performance
+  puzzle loop" and "data that you own, make, manage as a personal joy."
+  Distinguish “your own personal readings and the readings of your roster
+  of irl friends and ‘customers’” and let the player pick "the sort of
+  fortune telling you'd like to do/advice you'd like to give/who you'd like
+  to be a regular." Outcome: refines D44, D45 and D47.
+
+  Links: area game · draws on fortune-teller D3 · amends fortune-teller D44 · amends fortune-teller D45 · amends fortune-teller D47 · summary choose visitors and cultivate a personal community through readings, alongside the daily puzzle
+
 ## Findings
+
+- 2026-12-13. In the released booth, `web/reading-world.js` draws a name,
+  voice and palette separately from the situation, which supplies the
+  occupation. `web/booth.js` keys a save by the seeded encounter. This
+  reopens one visit but cannot give one person several visits. Both pair
+  and chain show the active pair's full reply while composing and repeat
+  it on delivery. These are gaps in continuity and performance.
 
 - 2026-11-13. The misaki lexicons checked as a third dictionary (version
   0.9.4 as bundled in `loqui-g2p` 0.4.0; receipts file):

@@ -437,6 +437,8 @@ fn table_choices_operate_in_the_appearance_panel() {
     action(&mut host, "toggle-appearance");
     for name in [
         "Card size: Small",
+        "Card faces: Text",
+        "Tradition: Compare",
         "Reversals: Mark",
         "Flip animation: Off",
         "Sky band: Signs",
@@ -452,6 +454,8 @@ fn table_choices_operate_in_the_appearance_panel() {
         host.state().consultation.table_settings(),
         TableSettings {
             card_size: CardSize::Small,
+            face: FaceStyle::Text,
+            overlay: Overlay::Compare,
             reversal: Reversal::Mark,
             animate_flip: false,
             sky_band: SkyBand::Signs,
@@ -459,4 +463,28 @@ fn table_choices_operate_in_the_appearance_panel() {
             relation_lines: Lines::All
         }
     );
+}
+
+#[test]
+fn scrolling_consultation_keeps_window_controls_stationary() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut host = mounted(&dir);
+    present_test_reading(&mut host);
+    host.layout_at(680.0, 420.0);
+    let find =
+        |class| host.with_dom(|dom| taproot::matching_classes(dom, &Selector::class(class))[0]);
+    let bar = find("cambium-title-bar");
+    let header = find("app-header");
+    let before = host.painted_rect(bar).unwrap();
+    let content_y = host.painted_rect(header).unwrap().1;
+    host.move_to(340.0, 240.0);
+    host.wheel(0.0, 180.0);
+    assert!(host.painted_rect(header).unwrap().1 < content_y);
+    assert_eq!(host.visible_rect(bar), Some(before));
+    for _ in 0..12 {
+        host.wheel(0.0, 600.0);
+    }
+    assert_eq!(host.visible_rect(bar), Some(before));
+    action(&mut host, "toggle-appearance");
+    assert!(host.state().appearance.open);
 }

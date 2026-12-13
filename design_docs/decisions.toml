@@ -92,3 +92,67 @@ title = "the second edition gets its own prompt pack"
 source = "design_docs/2026-12-08_astrology_gaps_plan.md"
 area = "natal"
 summary = "second-edition readings seal natal-reflective-v2, whose intro names no zodiac; first-edition readings keep natal-reflective-v1"
+
+[decisions."divination-mere D7"]
+title = "the reader is a peer studying traditions"
+source = "design_docs/2026-11-01_divination_mere_plan.md"
+area = "divination mere"
+summary = "a comparative atlas for fellow interpreters, a personal study and a reference for Soothsayer"
+
+[decisions."fortune-teller D48"]
+title = "personal community and performance"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "choose visitors and cultivate a personal community through readings, alongside the daily puzzle"
+draws_on = ["fortune-teller D3"]
+amends = ["fortune-teller D44", "fortune-teller D45", "fortune-teller D47"]
+
+[decisions."reading-table D1"]
+title = "scene direction"
+source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"
+archived = true
+area = "reading table"
+summary = "table only"
+
+[decisions."reading-table D2"]
+title = "card faces"
+source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"
+archived = true
+area = "reading table"
+summary = "generate vector faces from the saved deck"
+
+[decisions."reading-table D3"]
+title = "structure"
+source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"
+archived = true
+area = "reading table"
+summary = "give the reading the screen"
+
+[decisions."reading-table D4"]
+title = "deck identity and named overlays"
+source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"
+archived = true
+area = "reading table"
+summary = "separate deck identity from the chosen correspondence tradition"
+amends = ["reading-table D2"]
+
+[decisions."reading-table D5"]
+title = "reveal and return"
+source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"
+archived = true
+area = "reading table"
+summary = "remember individual and complete reveals locally"
+
+[decisions."reading-table D6"]
+title = "personal arrangement"
+source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"
+archived = true
+area = "reading table"
+summary = "personal slot arrangement and focus links preserve the draw"
+
+[decisions."reading-table D7"]
+title = "linked sky"
+source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"
+archived = true
+area = "reading table"
+summary = "show the linked chart at its own time"

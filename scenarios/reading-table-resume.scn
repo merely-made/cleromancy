@@ -1,0 +1,54 @@
+# Same profile, new process. The first card is visible; Reveal all still exists.
+wait
+advance
+wait
+wait
+assert snap readings == 3
+assert snap reflections == 1
+c4-reveal scene-card:foundation
+settle 2
+assert visible key scene-title result-title
+capture resumed-partial
+c4-reveal turn-all
+settle 2
+c4-click turn-all
+settle 40
+c4-reveal scene-card:foundation
+settle 2
+capture table-open
+c4-click overlay:Compare
+settle 3
+capture table-compare
+c4-reveal arrange-table
+settle 2
+c4-click arrange-table
+settle 2
+c4-key move:Right
+settle 2
+c4-click save-table
+settle 2
+c4-reveal scene-card:foundation
+settle 2
+capture table-arranged
+open-fold narration
+settle 2
+c4-reveal fold:narration
+settle 2
+capture reading-wide-narration-open
+show-ask
+settle 2
+c4-reveal back-to-cast
+settle 2
+capture ask-filled
+show-reading
+resize 420 760
+wait
+settle 2
+c4-reveal new-reading
+settle 2
+capture reading-compact
+show-ask
+settle 2
+c4-reveal back-to-cast
+settle 2
+capture ask-compact

@@ -37,6 +37,7 @@ fn public_seed_multi_position_reading_exposes_orientation_and_saved_meaning_acce
     let expected = detail.clone();
     let mut h = dom::harness(catalog.clone());
     h.update(move |ui| ui.present_reading(catalog, detail));
+    assert!(dom::click_key(&mut h, "turn-all").is_none());
     for (i, p) in expected.session.placements.iter().enumerate() {
         let r = &expected.readings[i];
         let key = format!("scene-card:{}", p.position);

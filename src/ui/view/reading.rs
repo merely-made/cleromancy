@@ -15,8 +15,7 @@ use crate::{ASTROLOGY_FACTS_ROLE, ConsultationDetail, format_relative_date};
 
 /// `actions` adds New reading and Edit, which only Today can honour.
 pub(super) fn reading_region(ui: &ConsultationUi, actions: bool) -> ConsultationView {
-    let mut children: Vec<ConsultationView> =
-        vec![Box::new(el::<_, ConsultationUi, ()>("h2", "Reading"))];
+    let mut children: Vec<ConsultationView> = Vec::new();
     match ui.detail.as_ref() {
         None => children.push(Box::new(
             el::<_, ConsultationUi, ()>(

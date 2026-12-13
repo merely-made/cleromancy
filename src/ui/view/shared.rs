@@ -9,7 +9,7 @@
 
 use cambium::{TextInput, button, button_with, el};
 
-use super::{ConsultationView, labelled_text, short_digest};
+use super::{ConsultationView, labelled_text};
 use crate::ui::state::ConsultationUi;
 use crate::{SessionSummary, format_relative_date};
 
@@ -116,7 +116,7 @@ pub(super) fn saved_reflections(ui: &ConsultationUi, children: &mut Vec<Consulta
 pub(super) fn session_row(
     summary: &SessionSummary,
     now_ms: u64,
-    fields: &[crate::Field],
+    ui: &ConsultationUi,
 ) -> ConsultationView {
     let id = summary.session_id.clone();
     let relative_date = format_relative_date(summary.created_at_ms, now_ms);
@@ -127,7 +127,9 @@ pub(super) fn session_row(
         .collect::<Vec<_>>();
     let mode_text = modes.join(" and ");
     let placement_count = summary.placement_count();
-    let die = fields
+    let die = ui
+        .catalog
+        .fields
         .iter()
         .any(|f| f.rules == crate::UNIFORM_DIE_RULE && f.digest() == summary.field_digest);
     let placement_text = if die {
@@ -141,12 +143,23 @@ pub(super) fn session_row(
     let card_text = summary
         .placements
         .iter()
-        .map(|placement| format!("{}: {}", placement.position, placement.title))
+        .map(|placement| {
+            let local = &ui.today.table.local;
+            if !die && !local.visible(&summary.session_id, &placement.position) {
+                format!("{}: face down", placement.position)
+            } else {
+                format!("{}: {}", placement.position, placement.title)
+            }
+        })
         .collect::<Vec<_>>()
         .join(", ");
     let visible_label = format!(
         "{} · {} · {} · {}",
-        short_digest(&summary.session_id),
+        summary
+            .question
+            .as_deref()
+            .filter(|q| !q.is_empty())
+            .unwrap_or(&summary.context_label),
         relative_date,
         placement_text,
         mode_text,

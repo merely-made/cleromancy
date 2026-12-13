@@ -5,11 +5,14 @@
 //! and source/occurrence distinction without making the saved reading mutable.
 use super::ConsultationView;
 use crate::narrative::reading_layout;
-use crate::reading_scene::{Slot, TableLayout, reading_scene};
+use crate::reading_scene::reading_scene_with_layout;
+use crate::reading_scene::{Slot, TableLayout};
 use crate::ui::state::ConsultationUi;
 use crate::ui::table::Reversal;
 use cambium::{FocusPhase, HoverPhase, button_with, el, on_focus, on_hover};
 
+mod controls;
+mod face;
 mod lines;
 mod sky;
 
@@ -38,33 +41,17 @@ fn sides(
     };
     let reversed = reading.orientation() == crate::Orientation::Reversed;
     let reversal = ui.table_settings().reversal;
-    let turn = reversed && reversal != Reversal::Mark;
     let mark = reversed && reversal != Reversal::Turn;
-    let title = el::<_, ConsultationUi, ()>("span", reading.title.clone())
-        .attr("class", "scene-title")
-        .attr(
-            "style",
-            if turn {
-                "transform:rotate(180deg)"
-            } else {
-                "transform:none"
-            },
-        )
-        .attr(
-            "data-key",
-            if index == 0 {
-                "result-title".into()
-            } else {
-                format!("result-title:{position}")
-            },
-        );
-    let mut face: Vec<ConsultationView> = vec![Box::new(title)];
-    if mark {
+    let mut face = Vec::new();
+    if up {
+        face.extend(face::front(ui, reading, index, position));
+    }
+    if mark && up {
         face.push(Box::new(
             el::<_, ConsultationUi, ()>("span", "Reversed").attr("class", "reversal-mark"),
         ));
     }
-    let back = el::<_, ConsultationUi, ()>("span", "◇")
+    let back = el::<_, ConsultationUi, ()>("span", face::art(ui, None))
         .attr("class", "card-side card-back")
         .attr("style", format!("transform:rotateY({angle}deg)"));
     let front = el::<_, ConsultationUi, ()>("span", face)
@@ -93,9 +80,13 @@ pub(super) fn spread_view(
         .detail
         .as_ref()
         .expect("reading scene needs a saved reading");
-    let projection = reading_scene(detail);
+    let mut layout = TableLayout::for_reading(detail);
+    ui.today.table.local.apply(&detail.session.id, &mut layout);
+    let projection = reading_scene_with_layout(detail, layout);
+    let editing = ui.today.table.local.draft.is_some();
     let layout = reading_layout(detail);
     let selected = ui.focused_position(detail);
+    let die = detail.field.rules == crate::UNIFORM_DIE_RULE;
     let mut cards: Vec<ConsultationView> = Vec::new();
     let table = &projection.table;
     for (index, (slot, meaning)) in table.slots.iter().zip(&layout.positions).enumerate() {
@@ -116,7 +107,15 @@ pub(super) fn spread_view(
                     .attr("class", "scene-position")
                     .attr("data-key", format!("reading-position:{position}")),
             ),
-            sides(ui, reading, slot, index),
+            if die {
+                Box::new(
+                    el::<_, ConsultationUi, ()>("span", reading.title.clone())
+                        .attr("class", "die-face")
+                        .attr("data-key", "result-title"),
+                )
+            } else {
+                sides(ui, reading, slot, index)
+            },
         ];
         let card = button_with(content, move |ui: &mut ConsultationUi, _| {
             // A queued event for an older session cannot select the current one.
@@ -134,7 +133,9 @@ pub(super) fn spread_view(
                     ui.ambient.close();
                 }
                 ui.set_card_preview(None);
-                ui.turn_card(&target);
+                if !editing {
+                    ui.turn_card(&target);
+                }
                 ui.reading_focus.insert(session.clone(), target.clone());
             }
         })
@@ -144,11 +145,32 @@ pub(super) fn spread_view(
             "data-face",
             if ui.face_up(position) { "up" } else { "down" },
         )
-        .attr("data-orientation", reading.orientation().label())
+        .attr(
+            "data-orientation",
+            if die {
+                "none"
+            } else if ui.face_up(position) {
+                reading.orientation().label()
+            } else {
+                "hidden"
+            },
+        )
         .attr("data-key", format!("scene-card:{position}"))
         .attr(
             "aria-label",
-            format!("{label}: {}", reading.display_title()),
+            if die {
+                format!("{label}: {}", reading.title)
+            } else if editing {
+                format!("Move {label}")
+            } else if ui.face_up(position) {
+                format!(
+                    "{label}: {} · {}",
+                    reading.title,
+                    reading.orientation().label()
+                )
+            } else {
+                format!("Reveal {label}")
+            },
         )
         .attr("title", meaning.meaning.clone())
         .attr(
@@ -163,6 +185,19 @@ pub(super) fn spread_view(
         let focused = position.clone();
         let card = on_focus(card, move |ui: &mut ConsultationUi, event| {
             ui.today.table.keyboard = (event.phase == FocusPhase::Gained).then(|| focused.clone());
+        });
+        let drag_position = position.clone();
+        let size = [table.width, table.height];
+        let card = cambium::on_pointer(card, move |ui: &mut ConsultationUi, e| {
+            if editing && ui.today.table.local.draft.is_some() {
+                if e.phase == cambium::PointerPhase::Down
+                    && let Some(d) = &ui.detail
+                {
+                    ui.reading_focus
+                        .insert(d.session.id.clone(), drag_position.clone());
+                }
+                ui.today.table.local.pointer(&drag_position, size, e);
+            }
         });
         let hovered = position.clone();
         cards.push(Box::new(on_hover(
@@ -244,6 +279,9 @@ pub(super) fn spread_view(
             .attr("aria-label", "Reading spread")
             .attr("data-key", "reading-scene"),
     )];
+    if !die {
+        children.push(controls::bar(ui, table));
+    }
     children.extend(meaning);
     Box::new(el::<_, ConsultationUi, ()>("div", children).attr("class", "reading-spread"))
 }

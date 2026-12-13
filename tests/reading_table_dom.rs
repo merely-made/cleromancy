@@ -15,6 +15,33 @@ use pollster::block_on;
 
 type Store = Consultation<muniment::MemoryBackend>;
 
+#[test]
+fn pointer_moves_the_slot_without_turning_a_card() {
+    let (mut c, context, field) = store();
+    let detail = block_on(c.read_three_card(&context, &field)).unwrap();
+    let catalog = c.catalog().unwrap();
+    let mut h = harness(catalog.clone());
+    h.update(|ui| ui.present_reading(catalog, detail.clone()));
+    assert!(dom::click_key(&mut h, "arrange-table").is_none());
+    let key = "scene-card:tension";
+    let (x, y, w, height) = rect_at_key(&h, key);
+    let (u, v) = (x + w / 2., y + height / 2.);
+    h.press_at(u, v);
+    assert!(h.pointer_capture().is_some());
+    h.move_to(u + 18., v + 10.);
+    h.relayout();
+    h.release_at(u + 18., v + 10.);
+    assert!(h.pointer_capture().is_none());
+    assert!(dom::click_key(&mut h, "save-table").is_none());
+    let (left, top, _, _) = rect_at_key(&h, key);
+    assert!(
+        (left - x - 18.).abs() < 2. && (top - y - 10.).abs() < 2.,
+        "{x},{y} -> {left},{top}"
+    );
+    assert_eq!(attr_at_key(&h, key, "data-face").as_deref(), Some("down"));
+    assert_eq!(h.state().detail(), Some(&detail));
+}
+
 fn store() -> (Store, String, String) {
     let mut c = Consultation::new(CleromancyHost::empty(muniment::MemoryBackend::new()));
     let field = block_on(c.install_builtin_tarot_at(1)).unwrap();
@@ -70,7 +97,11 @@ fn pin(
             assert!(
                 attr_at_key(&h, &key, "aria-label")
                     .unwrap()
-                    .ends_with(&reading.display_title())
+                    .ends_with(&format!(
+                        "{} · {}",
+                        reading.title,
+                        reading.orientation().label()
+                    ))
             );
             let (left, top, card, height) = rect_at_key(&h, &key);
             assert!(
@@ -213,14 +244,15 @@ fn tab_and_enter_reveal_in_draw_order_and_filter_authored_arrows() {
         if i > 0 {
             h.tab(true);
         }
+        let label = cleromancy::narrative::position_meaning(&saved, &p.position).label;
         let name = format!(
-            "{}: {}",
-            cleromancy::narrative::position_meaning(&saved, &p.position).label,
-            saved.readings[i].display_title()
+            "{label}: {} · {}",
+            saved.readings[i].title,
+            saved.readings[i].orientation().label()
         );
         assert_eq!(
             h.focus().and_then(|node| dom::accessible_label(&h, node)),
-            Some(name.clone())
+            Some(format!("Reveal {label}"))
         );
         assert_eq!(attr_at_key(&h, &key, "data-face").as_deref(), Some("down"));
         assert_eq!(dom::has_attr(&h, "data-to", "foundation"), i != 2);
@@ -264,17 +296,13 @@ fn reversal_options_preserve_the_name_and_turn_only_the_face() {
         .unwrap();
     let position = &detail.session.placements[index].position;
     let button = format!("scene-card:{position}");
-    let title = if index == 0 {
-        "result-title".into()
-    } else {
-        format!("result-title:{position}")
-    };
+    let title = format!("plate:{position}");
     let front = format!("card-front:{position}");
     let catalog = c.catalog().unwrap();
     let mut h = harness(catalog.clone());
     h.update(move |ui| ui.present_reading(catalog, detail));
-    let name = attr_at_key(&h, &button, "aria-label");
     assert!(dom::click_key(&mut h, &button).is_none());
+    let name = attr_at_key(&h, &button, "aria-label");
     assert_eq!(
         attr_at_key(&h, &front, "style").as_deref(),
         Some("transform:rotateY(-180deg)")

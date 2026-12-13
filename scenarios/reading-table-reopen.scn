@@ -1,0 +1,20 @@
+# Reopen the completed, rearranged reading without opening any folds.
+wait
+advance
+wait
+wait
+assert snap readings == 3
+assert snap reflections == 1
+c4-reveal scene-card:foundation
+settle 2
+assert visible key scene-title result-title
+assert visible key scene-title result-title:tension
+assert visible key scene-title result-title:next_step
+assert visible key card-source face:foundation:book-t
+assert visible key card-source face:foundation:thierens-1930
+capture reopened-table
+resize 420 760
+wait
+c4-reveal scene-card:foundation
+settle 2
+capture reopened-compact

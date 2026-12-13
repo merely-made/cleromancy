@@ -1,7 +1,7 @@
 // Copyright 2026 Mark AB (markik)
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-//! Table preferences persist. Turns belong only to the open reading.
+//! Table preferences persist. Personal arrangement and reveal are keyed by session, not by a result.
 
 use super::ConsultationUi;
 use serde::{Deserialize, Serialize};
@@ -56,10 +56,31 @@ pub enum Lines {
     Off,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum FaceStyle {
+    #[default]
+    Pips,
+    Glyph,
+    Text,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Overlay {
+    #[default]
+    Deck,
+    BookT,
+    Thierens,
+    Compare,
+}
+
+pub(crate) mod personal;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct TableSettings {
     pub card_size: CardSize,
+    pub face: FaceStyle,
+    pub overlay: Overlay,
     pub reversal: Reversal,
     pub animate_flip: bool,
     pub sky_band: SkyBand,
@@ -70,6 +91,8 @@ pub struct TableSettings {
 impl Default for TableSettings {
     fn default() -> Self {
         Self {
+            face: FaceStyle::default(),
+            overlay: Overlay::default(),
             card_size: CardSize::default(),
             reversal: Reversal::default(),
             animate_flip: true,
@@ -85,6 +108,8 @@ const TURN_SECONDS: f32 = 0.42;
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TableState {
     settings: TableSettings,
+    pub(crate) local: personal::Local,
+    pub(crate) ink: super::card_art::Ink,
     pub(crate) keyboard: Option<String>,
     // None is a completed turn. Repeated results still turn independently.
     turns: BTreeMap<String, Option<Instant>>,
@@ -94,6 +119,7 @@ pub(crate) struct TableState {
 impl TableState {
     pub(super) fn clear(&mut self) {
         self.turns.clear();
+        self.local.cancel();
         self.keyboard = None;
         self.frame = None;
     }
@@ -146,13 +172,21 @@ impl ConsultationUi {
         self.detail
             .as_ref()
             .is_some_and(|d| d.field.rules == crate::UNIFORM_DIE_RULE)
-            || self.today.table.turns.contains_key(position)
+            || self
+                .detail
+                .as_ref()
+                .is_some_and(|d| self.today.table.local.visible(&d.session.id, position))
     }
 
     pub(super) fn turn_card(&mut self, position: &str) {
+        let Some(d) = &self.detail else { return };
+        if !d.session.placements.iter().any(|p| p.position == position) {
+            return;
+        }
         if self.face_up(position) {
             return;
         }
+        self.today.table.local.reveal(&d.session.id, position);
         let animate = self.table_settings().animate_flip;
         self.today
             .table
@@ -162,11 +196,16 @@ impl ConsultationUi {
     }
 
     pub(super) fn show_spread(&mut self) {
-        if let Some(detail) = &self.detail
-            && detail.field.rules != crate::UNIFORM_DIE_RULE
-        {
+        if let Some(detail) = &self.detail {
             let now = self.table_settings().animate_flip.then(Instant::now);
             for placement in &detail.session.placements {
+                if self.face_up(&placement.position) {
+                    continue;
+                }
+                self.today
+                    .table
+                    .local
+                    .reveal(&detail.session.id, &placement.position);
                 self.today
                     .table
                     .turns

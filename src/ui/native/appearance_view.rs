@@ -254,7 +254,7 @@ fn panel(state: &ApplicationUi) -> Child {
     if state.appearance.authoring_available {
         children.push(Box::new(
             button(
-                "Edit themesâ€¦",
+                "Edit themes…",
                 |state: &mut ApplicationUi, _: PointerClick| {
                     state.appearance.notice = state.appearance.begin_edit().err();
                 },
@@ -271,7 +271,7 @@ fn panel(state: &ApplicationUi) -> Child {
     for message in state.appearance.font_diagnostics() {
         children.push(Box::new(el("p", text(message)).attr("role", "status")));
     }
-    children.push(Box::new(el("p", text("Bundled: IBM Plex Mono and Source Serif 4. Chooseâ€¦ lists the families available here.")).attr("class", "cleromancy-font-inventory")));
+    children.push(Box::new(el("p", text("Bundled: IBM Plex Mono and Source Serif 4. Choose… lists the families available here.")).attr("class", "cleromancy-font-inventory")));
     children.push(Box::new(
         button(
             "Reload theme library",
@@ -335,6 +335,11 @@ pub(super) const CHROME_CSS: &str = "
 .cleromancy-body > .cleromancy-consultation { flex:1;min-height:0;overflow:auto; }
 .cleromancy-header-actions { display:flex;align-items:center;gap:8px; }
 .cleromancy-header-actions button { margin:0;padding:6px 10px; }
+@media(max-width:600px) {
+  .cleromancy-desktop .title-bar-title { visibility:hidden; }
+  .cleromancy-header-actions { gap:4px; }
+  .cleromancy-header-actions button { font-size:12px;padding:6px 5px; }
+}
 .cleromancy-mere-workspace { display:flex;flex:1;min-height:0;overflow:hidden; }
 .cleromancy-mere-workspace > .mere-view { flex-shrink:0;border-right:1px solid var(--tabard-color-text-disabled,#625d50); }
 .cleromancy-mere-workspace .cleromancy-mere-reading { flex:1;min-width:0;min-height:0;overflow:auto;padding:16px; }

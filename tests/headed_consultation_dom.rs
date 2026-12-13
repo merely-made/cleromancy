@@ -280,6 +280,28 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
     let mut repeated = detail.clone();
     repeated.session.placements[1].reading_id = repeated.session.placements[0].reading_id.clone();
     let scene = cleromancy::reading_scene::reading_scene(&repeated);
+    assert_eq!(
+        scene
+            .table
+            .slots
+            .iter()
+            .map(|s| (s.y, s.rotation_degrees))
+            .collect::<Vec<_>>(),
+        [(0.53, -3.), (0.47, 0.), (0.53, 3.)]
+    );
+    assert_eq!(
+        scene
+            .table
+            .slots
+            .iter()
+            .map(|s| s.outgoing.len())
+            .sum::<usize>(),
+        2
+    );
+    assert_eq!(
+        scene.table,
+        serde_json::from_slice(&serde_json::to_vec(&scene.table).unwrap()).unwrap()
+    );
     assert_eq!(scene.scene.items[0].source, scene.scene.items[1].source);
     assert_ne!(scene.positions[0], scene.positions[1]);
     assert_ne!(

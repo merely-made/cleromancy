@@ -36,6 +36,10 @@ consumer tests, native authoring/reopening and preserved historical evidence.
 
 ## Working principles
 
+- Treat the reader as a peer comparing traditions. Keep the evidence
+  behind each account available for inspection and the reader's own
+  interpretations identifiable. The atlas also serves Soothsayer.
+
 - Preserve exact literal and fixture bytes when splitting source. Copy only the
   bounded source-notice comment block into a child, since a missing blank line
   after SPDX does not make following code part of that header. Recheck cfg on
@@ -164,9 +168,10 @@ The active engine and shared sky consolidation are indexed above. Product milest
 
 Entries marked archived live in `archive_docs/2026-11-01/` (or `archive_docs/2026-10-11/`).
 
-- [Reading table](2026-12-11_reading_table_plan.md): plan, 2026-12-11; the
-  reading gets the whole screen (S0), cards sit on a cloth in slots and flip
-  (S1), and faces are generated from card data (S2). Soothsayer follows later.
+- [Reading table](archive_docs/2026-12-13/2026-12-11_reading_table_plan.md):
+  landed 2026-12-13. Ask and Reading, reversible personal layouts, linked
+  sky, generated faces and Book T / Thierens comparison. The wider atlas
+  and Soothsayer reference remain in the divination and fortune teller plans.
 - [Codex handoff (October 15)](archive_docs/2026-11-01/2026-10-15_cleromancy_codex_handoff.md): where
   Cleromancy stands after the Mere stack lift: C1/C2 are merged, the canonical
   branch-source manifests and locks are published, and personal-sync's optional
@@ -190,6 +195,8 @@ Entries marked archived live in `archive_docs/2026-11-01/` (or `archive_docs/202
   O7 now carries the existing authoring-DOM and declared ambient-route
   failures found by the H7 source-maintenance baseline.
   O8 holds install-time approval of the divination guest.
+  [O9](2026-11-01_divination_mere_plan.md#o9-comparative-atlas-and-personal-practice)
+  covers the comparative atlas, personal study and Soothsayer reference.
   - Published H/f7ec/N composes Cleromancy's product-owned validator into the
     resident. Ordinary Cleromancy attaches or embeds the resident; private
     snapshot/authority paths are retired from its default product. Historical
@@ -367,6 +374,8 @@ Canonical plan and receipts:
 `mere/design_docs/mere_docs/implementation_strategy/2026-10-31_distillery_extraction_plan.md`.
 No new headed consultation or model acceptance is claimed by this source intake.
 
-- [Fortune teller](2026-11-11_fortune_teller_plan.md): plan, 2026-11-11; a daily Reddit game for the Game of the Day hackathon (closes 2026-12-08). Rulings D1-D8 recorded; platform feasibility (F0) unverified, nothing built.
+- [Soothsayer](2026-11-11_fortune_teller_plan.md): playable offline booth;
+  selectable visitors, animated regulars and a player-owned community
+  alongside the daily puzzle are in design (D48). Reddit playtest unverified.
 
 - [Source splits, H7](2026-11-03_source_splits_plan.md): 9 responsibility and fixture-group splits landed; zero ceiling exceptions, scoped software gates and external evidence; product failures carry forward in divination O7.

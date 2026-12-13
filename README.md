@@ -6,10 +6,31 @@ deterministic, securely cast, or derived from a public seed, and every result
 keeps a replayable receipt that separates context, qualification, selection,
 and interpretation.
 
-<p align="center">
-  <img src="assets/screenshots/reading.png" alt="Cleromancy with a three-card tarot reading: the question and stored deck on the left, the drawn cards, the first card's prompt and how the reading was made on the right" width="900"><br>
-  <sub>A three-card reading in an authored layout, with the cards' prompts and how they were drawn.</sub>
-</p>
+## Reading at the table
+
+On **Today**, enter the question, pick a deck, layout and mode, and cast.
+More options includes the chart link and layout editor. Casting saves
+the entire draw. Turn a position by selecting it, or use **Reveal all**.
+Opening the narration, inferences or workings also reveals the spread.
+**Journal** lets you return to a reading. On this profile, a half-turned
+spread stays half-turned. Older readings open face up.
+
+**Deck only** shows the printed edition. Choose **Book T**, **Thierens**
+or **Compare** to see attributions on the same cards. Select a face for
+its prompt, source notes and links to corresponding cards. An unstated
+attribution is a gap in that account. The other account does not fill it.
+
+**Arrange** lets you drag positions, or activate a position and use the
+four direction buttons with the keyboard. **Save arrangement** keeps it
+for this reading. To restore the original, choose **Reset** and save.
+The lines follow the authored relations. Moving a position preserves its
+meaning, draw order and receipt.
+
+In **Appearance**, choose the card size, face style, reversal mark or
+rotation, animation, relation lines and sky band. A linked chart supplies
+its own time and positions. You can also keep the casting form beside a
+reading. These preferences, reveals and arrangements live in the local
+`today.json`, separately from the journal.
 
 ## Tarot vocabulary
 

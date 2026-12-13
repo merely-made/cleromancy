@@ -173,3 +173,33 @@ fn graph_state(graph: &Graph) -> serde_json::Value {
     value.as_object_mut().unwrap().remove("timestamp_secs");
     value
 }
+
+#[test]
+fn comparing_sources_preserves_the_printed_edition() {
+    let (consultation, detail) = strength_reading();
+    let catalog = consultation.catalog().unwrap();
+    let mut h = harness(catalog.clone());
+    h.update(|ui| ui.present_reading(catalog, detail.clone()));
+    assert!(click_key(&mut h, "turn-all").is_none());
+    let book = "face:focus:book-t";
+    let thierens = "face:focus:thierens-1930";
+    assert!(!support::has_key(&h, book));
+    assert!(!support::has_key(&h, thierens));
+    for (key, b, t) in [
+        ("BookT", true, false),
+        ("Thierens", false, true),
+        ("Compare", true, true),
+        ("Deck", false, false),
+    ] {
+        assert!(click_key(&mut h, &format!("overlay:{key}")).is_none());
+        assert_eq!(support::has_key(&h, book), b);
+        assert_eq!(support::has_key(&h, thierens), t);
+        if b {
+            assert!(text_at_key(&h, book).contains("Leo"));
+        }
+        if t {
+            assert!(text_at_key(&h, thierens).contains("Aquarius"));
+        }
+        assert_eq!(h.state().detail(), Some(&detail));
+    }
+}

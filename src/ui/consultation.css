@@ -73,6 +73,7 @@ button:focus, input:focus, textarea:focus, select:focus, [role='textbox']:focus 
   background-image: radial-gradient(ellipse at center,rgba(62,125,111,0.34),rgba(23,54,52,0.17));
 }
 .reading-spread-cards { position: relative; width: 100%; margin: 0 auto; }
+.die-face { display:flex; align-items:center; justify-content:center; width:96px; height:96px; margin:0 auto 38px; border:2px solid currentColor; border-radius:16px; font-size:24px; color:var(--tabard-color-text-header,#e4cf9f); background:var(--tabard-color-surface-2,#302d26); }
 .scene-card { position: absolute; display: block; margin: 0; padding: 0; border: 0; background: transparent; text-align: center; overflow: visible; }
 .scene-position {
   display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: 38px;
@@ -111,7 +112,6 @@ button:focus, input:focus, textarea:focus, select:focus, [role='textbox']:focus 
 .relation-tip.down { margin: -8px 0 0 -4px; border-top: 8px solid currentColor; }
 .relation-tip.up { margin: -5px 0 0 -4px; border-bottom: 8px solid currentColor; }
 .sky-band { font-size: 12px; line-height: 14px; color: var(--tabard-color-text-dim,#d7c9a9); }
-.sky-moment { text-align: center; padding: 5px; }
 .sky-middle { position: relative; padding: 0 38px; }
 .sky-edge { display: flex; }
 .sky-edge.south { flex-direction: row-reverse; }
@@ -211,4 +211,44 @@ pre, code { font-family: var(--tabard-font-code, monospace); }
 @media (max-width: 600px) {
   .cleromancy-consultation { padding: 12px; }
   section[role='region'] { padding: 12px; }
+}
+
+/* The question heads the page. Card labels stay upright on the cloth. */
+.app-header { padding:0; border:0; }
+.status-note { margin:0; font-size:12px; text-align:right; }
+.selection-bar { flex-wrap:wrap; margin:4px 0 12px; }
+.selection-item { padding:6px 10px; }
+.selection-disabled-reason { max-width:195px; }
+.reading-context .reading-question { font-family:var(--tabard-font-reading,serif); font-size:27px; line-height:1.2; }
+.reading-context-facts { margin:0; }
+.reading-scene { margin:6px 0; }
+.card-front { padding:6px; box-shadow:inset 0 0 0 3px var(--tabard-color-surface,#24221d),inset 0 0 0 4px var(--tabard-color-text-disabled,#897550); }
+.plate { width:100%; min-height:0; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+.plate-number { font:14px var(--tabard-font-heading,serif); letter-spacing:2px; }
+.card-art { display:block; width:100%; height:100%; min-height:0; }
+.plate .card-art { flex:1 1 0; height:0; }
+.card-back .card-art { width:84%; height:88%; }
+.plate .scene-title { font-size:16px; line-height:1.05; margin:0 2px 4px; }
+.reversal-mark { font-size:11px; margin:1px 0; letter-spacing:1px; }
+.card-source { display:block; max-width:100%; margin-top:2px; font-size:10px; line-height:1.15; border-left:3px solid currentColor; padding:0 3px; }
+.element-Water { border-color:var(--tabard-color-category-1,#78c0d3); }
+.element-Fire { border-color:var(--tabard-color-category-2,#ef8964); }
+.element-Earth { border-color:var(--tabard-color-category-3,#89c890); }
+.element-Air { border-color:var(--tabard-color-category-4,#f1d776); }
+.element-Spirit { border-color:var(--tabard-color-category-5,#c8a8de); }
+.sky-time { padding:5px; text-align:center; }
+.table-tools { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; margin:8px 0 12px; }
+.table-tools button { font-size:13px; padding:5px 9px; margin:0; }
+.table-label { font-size:13px; color:var(--tabard-color-text-dim,#d7c9a9); }
+.cleromancy-consultation .table-tools button[aria-pressed='false'] { background:transparent; color:var(--tabard-color-text,#f1ede4); }
+.scene-card[aria-pressed='true'] { z-index:2; }
+@media (max-width:600px) {
+  .plate .scene-title {font-size:12px;}
+  .reading-context .reading-question { font-size:22px; }
+  .selection-bar {gap:4px;}
+  .selection-item {padding:5px 7px;}
+  .selection-disabled-reason {display:none;}
+  .card-front {padding:5px;}
+  .card-source {font-size:9px;}
+  .sky-middle {padding:0 22px;}
 }

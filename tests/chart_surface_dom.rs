@@ -320,7 +320,7 @@ fn chart_concurrence_is_resolved_locally_without_a_product_action() {
     h.update(move |ui| ui.present_session(detail_catalog, detail));
     assert!(has_key(&h, "reading-chart-concurrence"));
     use cleromancy::ui::table::{SkyBand, SkyLabels};
-    assert!(text_at_key(&h, "sky-band").contains("2024-04-08T18:18:00Z"));
+    assert!(text_at_key(&h, "sky-time").contains("2024-04-08T18:18:00Z"));
     assert_eq!(text_at_key(&h, "sky-sign:Gemini"), "Gemini Moon");
     assert_eq!(text_at_key(&h, "sky-sign:Aries"), "Aries Sun");
     assert!(!text_at_key(&h, "sky-band").contains("Venus"));

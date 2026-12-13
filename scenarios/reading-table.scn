@@ -1,0 +1,26 @@
+# Reading table from a fresh profile: the app opens on Ask, casts a
+# three-card authored layout, lands on Reading, saves a reflection, then
+# leaves two cards face down. Continue with reading-table-resume (reopen).
+wait
+settle 2
+capture ask-empty
+c2-author-layout
+wait
+wait
+c2-read-layout
+wait
+wait
+wait
+assert snap readings == 3
+advance
+wait
+wait
+wait
+assert snap reflections == 1
+settle 2
+capture reading-wide
+c4-reveal scene-card:foundation
+settle 2
+c4-key scene-card:foundation
+settle 40
+capture one-turned

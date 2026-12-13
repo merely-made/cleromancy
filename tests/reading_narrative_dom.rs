@@ -352,3 +352,56 @@ impl EntropySource for FixedEntropy {
             .ok_or_else(|| ReadingError::Entropy("fixed source exhausted".to_string()))
     }
 }
+
+#[test]
+fn personal_table_is_per_occurrence_and_does_not_change_the_cast() {
+    let (_, catalog, detail) = authored_reading();
+    let expected = detail.clone();
+    let layout = cleromancy::reading_scene::TableLayout::for_reading(&detail);
+    assert_eq!(
+        layout
+            .slots
+            .iter()
+            .map(|s| s.id.as_str())
+            .collect::<Vec<_>>(),
+        ["foundation", "tension", "next_step"]
+    );
+    assert_eq!(layout.slots[1].outgoing[0].to, "foundation");
+    assert_eq!(layout.slots[0].x, 0.5 / 3.);
+    assert_eq!(layout.slots[1].x, 0.5);
+    assert_eq!(layout.slots[2].x, 2.5 / 3.);
+    let bytes = serde_json::to_vec(&layout).unwrap();
+    assert_eq!(layout, serde_json::from_slice(&bytes).unwrap());
+    let mut h = harness(catalog.clone());
+    h.update(move |ui| ui.present_reading(catalog, detail));
+    let first = "scene-card:foundation";
+    assert_eq!(
+        attr_at_key(&h, first, "aria-label").as_deref(),
+        Some("Reveal What I must release")
+    );
+    assert!(!has_key(&h, "result-title"));
+    assert!(click_key(&mut h, first).is_none());
+    assert_eq!(attr_at_key(&h, first, "data-face").as_deref(), Some("up"));
+    assert_eq!(
+        attr_at_key(&h, "scene-card:tension", "data-face").as_deref(),
+        Some("down")
+    );
+    let before = attr_at_key(&h, first, "style").unwrap();
+    for key in ["arrange-table", "move:Right", "save-table"] {
+        assert!(click_key(&mut h, key).is_none());
+    }
+    let after = attr_at_key(&h, first, "style").unwrap();
+    assert_ne!(before, after);
+    let catalog = h.state().catalog().clone();
+    h.update(|ui| ui.present_session(catalog, expected.clone()));
+    assert_eq!(attr_at_key(&h, first, "style").unwrap(), after);
+    assert_eq!(
+        attr_at_key(&h, "scene-card:tension", "data-face").as_deref(),
+        Some("down")
+    );
+    for key in ["turn-all", "arrange-table", "reset-table", "save-table"] {
+        assert!(click_key(&mut h, key).is_none());
+    }
+    assert_eq!(attr_at_key(&h, first, "style").unwrap(), before);
+    assert_eq!(h.state().detail(), Some(&expected));
+}

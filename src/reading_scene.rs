@@ -12,8 +12,8 @@ use sceno::{
 
 use serde::{Deserialize, Serialize};
 
-pub const CARD_WIDTH: f32 = 136.0;
-pub const CARD_HEIGHT: f32 = 196.0;
+pub const CARD_WIDTH: f32 = 154.0;
+pub const CARD_HEIGHT: f32 = 250.0;
 pub const GAP: f32 = 36.0;
 
 /// Centres and extents in fractions of the cloth. Order is draw order.
@@ -117,9 +117,15 @@ pub struct ReadingScene {
 }
 
 pub fn reading_scene(detail: &ConsultationDetail) -> ReadingScene {
+    reading_scene_with_layout(detail, TableLayout::for_reading(detail))
+}
+
+pub(crate) fn reading_scene_with_layout(
+    detail: &ConsultationDetail,
+    table: TableLayout,
+) -> ReadingScene {
     let mut scene = Scene::new();
     let mut positions = Vec::new();
-    let table = TableLayout::for_reading(detail);
     for (slot, placement) in table.slots.iter().zip(&detail.session.placements) {
         let source =
             scene.intern_source(SourceRef::new("cleromancy.reading", &placement.reading_id));

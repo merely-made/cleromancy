@@ -167,7 +167,10 @@ fn selected_radio_uses_canonical_on_primary_without_recoloring_unchecked_options
     let mut host = mounted(&dir);
     action(&mut host, "toggle-appearance");
     // The consent radios sit under More options.
-    click(&mut host, Selector::role("button").with_attr("data-key", "fold:more-options"));
+    click(
+        &mut host,
+        Selector::role("button").with_attr("data-key", "fold:more-options"),
+    );
     click(
         &mut host,
         Selector::role("button").with_attr("data-appearance-theme", &saved.id),
@@ -207,7 +210,10 @@ fn selected_radio_uses_authored_on_primary_after_actual_selection_changes() {
         let mut host = mounted(&dir);
         action(&mut host, "toggle-appearance");
         // The consent radios sit under More options.
-        click(&mut host, Selector::role("button").with_attr("data-key", "fold:more-options"));
+        click(
+            &mut host,
+            Selector::role("button").with_attr("data-key", "fold:more-options"),
+        );
         click(
             &mut host,
             Selector::role("button").with_attr("data-appearance-theme", &saved.id),
@@ -452,6 +458,7 @@ fn present_test_reading(host: &mut Host) {
     let catalog = consultation.catalog().unwrap();
     host.update(|state| {
         state.consultation.present_reading(catalog, detail);
+        state.consultation.show_spread();
     });
 }
 
@@ -559,10 +566,8 @@ fn mere_refresh_preserves_pending_until_atomic_command_response_restores_selecti
     assert_eq!(
         ui.mere.view.focused,
         Some(
-            kernel::graph::Graph::node_namespace_id(&format!(
-                "cleromancy://reading/{reading}"
-            ),)
-            .to_string(),
+            kernel::graph::Graph::node_namespace_id(&format!("cleromancy://reading/{reading}"),)
+                .to_string(),
         )
     );
 }
@@ -572,28 +577,3 @@ mod lifecycle;
 
 #[path = "appearance_tests/fonts.rs"]
 mod fonts;
-
-#[test]
-fn scrolling_consultation_keeps_window_controls_stationary() {
-    let dir = tempfile::tempdir().unwrap();
-    let mut host = mounted(&dir);
-    present_test_reading(&mut host);
-    host.layout_at(680.0, 420.0);
-    let find = |class| {
-        host.with_dom(|dom| taproot::matching_classes(dom, &Selector::class(class))[0])
-    };
-    let bar = find("cambium-title-bar");
-    let header = find("app-header");
-    let before = host.painted_rect(bar).unwrap();
-    let content_y = host.painted_rect(header).unwrap().1;
-    host.move_to(340.0, 240.0);
-    host.wheel(0.0, 180.0);
-    assert!(host.painted_rect(header).unwrap().1 < content_y);
-    assert_eq!(host.visible_rect(bar), Some(before));
-    for _ in 0..12 {
-        host.wheel(0.0, 600.0);
-    }
-    assert_eq!(host.visible_rect(bar), Some(before));
-    action(&mut host, "toggle-appearance");
-    assert!(host.state().appearance.open);
-}

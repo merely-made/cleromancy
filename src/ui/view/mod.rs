@@ -69,26 +69,25 @@ pub(crate) fn resident_reader_view(ui: &ConsultationUi) -> ConsultationView {
 }
 
 pub fn consultation_view(ui: &ConsultationUi) -> ConsultationView {
-    let mut chrome = Vec::new();
+    let mut chrome: Vec<ConsultationView> = Vec::new();
     chrome.push(Box::new(
         el::<_, ConsultationUi, ()>(
             "header",
-            (
-                el("p", "Cleromancy").attr("class", "eyebrow"),
-                el("h1", "Local consultation"),
-                el(
-                    "p",
-                    "A private reading with its context, selection, and workings kept together.",
-                ),
-            ),
-        )
-        .attr("class", "app-header"),
-    ) as ConsultationView);
-    chrome.push(Box::new(
-        el::<_, ConsultationUi, ()>("p", ui.status.label())
+            el::<_, ConsultationUi, ()>(
+                "p",
+                match &ui.status {
+                    super::ConsultationStatus::ReadingSaved(_) => "Reading saved".into(),
+                    super::ConsultationStatus::ReflectionSaved(_) => "Reflection saved".into(),
+                    super::ConsultationStatus::ViewingSession(_) => "From your journal".into(),
+                    _ => ui.status.label(),
+                },
+            )
+            .attr("class", "status-note")
             .attr("role", "status")
             .attr("aria-live", "polite")
             .attr("data-key", "consultation-status"),
+        )
+        .attr("class", "app-header"),
     ));
     if let Some(error) = &ui.error {
         chrome.push(Box::new(

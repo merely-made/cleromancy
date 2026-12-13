@@ -22,8 +22,15 @@ pub(super) fn neighborhood(ui: &ConsultationUi) -> ConsultationView {
         let session = detail.session.id.clone();
         return Box::new(
             button(
-                "Explore this card’s neighborhood",
+                if ui.face_up(&position) {
+                    "Explore this card’s neighborhood"
+                } else {
+                    "Reveal and explore this card’s neighborhood"
+                },
                 move |ui: &mut ConsultationUi, _| {
+                    if ui.detail().is_some_and(|d| d.session.id == session) {
+                        ui.turn_card(&position);
+                    }
                     ui.neighborhood_action(ConsultationAction::OpenNeighborhood {
                         session_id: session.clone(),
                         position: position.clone(),

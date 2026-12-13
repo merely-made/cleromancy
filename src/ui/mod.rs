@@ -9,6 +9,7 @@
 
 mod action;
 mod ambient_state;
+mod card_art;
 mod chart_settings_state;
 mod chart_state;
 mod compare_state;

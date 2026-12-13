@@ -396,6 +396,22 @@ impl AppearanceState {
         false
     }
 
+    pub(super) fn card_ink(&self) -> crate::ui::card_art::Ink {
+        let Some(t) = self.applied.as_ref() else {
+            return Default::default();
+        };
+        match &t.presentation {
+            ThemePresentation::Derived(mode) => {
+                let p = mode.palette;
+                crate::ui::card_art::Ink(
+                    [p.text_header.r, p.text_header.g, p.text_header.b],
+                    [p.text_dim.r, p.text_dim.g, p.text_dim.b],
+                )
+            },
+            ThemePresentation::AuthoredStylesheet(_) => Default::default(),
+        }
+    }
+
     pub fn stylesheet(&self) -> String {
         if self.editor_open {
             return format!(

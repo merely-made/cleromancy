@@ -57,7 +57,7 @@ pub(super) fn journal_region(ui: &ConsultationUi) -> ConsultationView {
         children.push(Box::new(el::<_, ConsultationUi, ()>("p", message)));
     } else {
         for summary in &page.summaries {
-            children.push(session_row(summary, ui.journal.now_ms, &ui.catalog.fields));
+            children.push(session_row(summary, ui.journal.now_ms, ui));
         }
     }
     paging_controls(&page, &mut children);
@@ -249,6 +249,16 @@ fn selected_detail(ui: &ConsultationUi, children: &mut Vec<ConsultationView>) {
     }
     detail_children.push(Box::new(el::<_, ConsultationUi, ()>("h4", "Readings")));
     for (placement, reading) in detail.session.placements.iter().zip(&detail.readings) {
+        if !ui.face_up(&placement.position) {
+            detail_children.push(Box::new(
+                el::<_, ConsultationUi, ()>("p", format!("{}: face down", placement.position))
+                    .attr(
+                        "data-key",
+                        format!("journal-reading:{}", placement.position),
+                    ),
+            ));
+            continue;
+        }
         detail_children.push(Box::new(
             el::<_, ConsultationUi, ()>(
                 "article",
@@ -325,6 +335,13 @@ fn comparison(ui: &ConsultationUi, children: &mut Vec<ConsultationView>) {
             .attr("data-key", "receipt-comparison-summary"),
         ));
         for entry in &comparison.entries {
+            let candidate = |id: &str, value: Option<&str>| match value {
+                None => "not present".to_owned(),
+                Some(_) if !ui.today.table.local.visible(id, &entry.position) => {
+                    "face down".to_owned()
+                },
+                Some(v) => v.to_owned(),
+            };
             children.push(Box::new(
                 el::<_, ConsultationUi, ()>(
                     "article",
@@ -334,8 +351,14 @@ fn comparison(ui: &ConsultationUi, children: &mut Vec<ConsultationView>) {
                             "p",
                             format!(
                                 "Candidate: {} / {}. Mode: {} / {}. Receipt: {}.",
-                                entry.left_candidate.as_deref().unwrap_or("not present"),
-                                entry.right_candidate.as_deref().unwrap_or("not present"),
+                                candidate(
+                                    &comparison.left_session_id,
+                                    entry.left_candidate.as_deref()
+                                ),
+                                candidate(
+                                    &comparison.right_session_id,
+                                    entry.right_candidate.as_deref()
+                                ),
                                 entry.left_mode.map(mode_label).unwrap_or("not present"),
                                 entry.right_mode.map(mode_label).unwrap_or("not present"),
                                 entry

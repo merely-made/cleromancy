@@ -152,6 +152,18 @@ impl ConsultationUi {
         self.today.editing = false;
         self.reflection = TextInput::default();
         self.comparison = None;
+        if self
+            .detail
+            .as_ref()
+            .is_some_and(|d| d.field.rules != crate::UNIFORM_DIE_RULE)
+        {
+            self.today
+                .table
+                .local
+                .saved
+                .entry(session_id.clone())
+                .or_default();
+        }
         self.status = ConsultationStatus::ReadingSaved(session_id);
     }
 

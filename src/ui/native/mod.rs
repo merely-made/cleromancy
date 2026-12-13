@@ -30,6 +30,7 @@ mod appearance_host;
 mod appearance_tests;
 mod appearance_view;
 mod fonts;
+mod mere_panel;
 mod placement;
 mod scenario_driver;
 mod today_layout;
@@ -51,9 +52,7 @@ pub fn run(data_root: &Path) -> Result<(), String> {
     let scenario = scenario::load();
     let placement_path = scenario.is_none().then(|| data_root.join("window.json"));
     let initial_geometry = placement_path.as_deref().and_then(placement::load);
-    let today = today_layout::TodayLayoutStore::load(
-        scenario.is_none().then(|| data_root.join("today.json")),
-    );
+    let today = today_layout::TodayLayoutStore::load(Some(data_root.join("today.json")));
     today.apply(&mut consultation);
     let state = Rc::new(RefCell::new(NativeState::new(scenario)));
     let init_state = state.clone();
@@ -61,6 +60,7 @@ pub fn run(data_root: &Path) -> Result<(), String> {
     let appearance = appearance::AppearanceState::load(selection, library, data_root.to_path_buf());
     let options = HostOptions {
         title: "Cleromancy".to_string(),
+        vector_images: Some(Rc::new(super::card_art::resolve)),
         initial_geometry,
         initial_logical_size: (1160.0, 760.0),
         window_frame: WindowFrame::App,
@@ -153,15 +153,21 @@ fn install_worker(state: &Rc<RefCell<NativeState>>, wake: &HostWake) {
 
 fn hooks(
     state: Rc<RefCell<NativeState>>,
-    mut today: today_layout::TodayLayoutStore,
+    today: today_layout::TodayLayoutStore,
 ) -> HostHooks<ApplicationUi, ApplicationLogic, Child> {
     let mut hooks = inert_hooks();
     let waking = state.clone();
-    hooks.after_wake = Box::new(move |ctx| drain_worker(ctx, &waking));
+    let today = Rc::new(RefCell::new(today));
+    let on_wake = today.clone();
+    hooks.after_wake = Box::new(move |ctx| {
+        drain_worker(ctx, &waking);
+        on_wake.borrow_mut().sync(&ctx.runner.state().consultation);
+    });
+    let on_scenario = today.clone();
     let dispatching = state.clone();
     hooks.after_dispatch = Box::new(move |ctx| {
         appearance_host::after_dispatch(ctx);
-        today.sync(&ctx.runner.state().consultation);
+        today.borrow_mut().sync(&ctx.runner.state().consultation);
         dispatch_action(ctx, &dispatching);
     });
     let mut previews = tabard_workshop::native_host::PreviewBindings::default();
@@ -174,42 +180,14 @@ fn hooks(
                 ctx.producers,
             );
         }
-        let window_width = ctx.logical_size.0.round().max(1.0) as u32;
-        let wide = window_width >= 900;
-        let width = if wide { 420 } else { window_width };
-        let height = if wide {
-            (ctx.logical_size.1.round().max(1.0) as u32)
-                .saturating_sub(42)
-                .max(300)
-        } else {
-            300
-        };
-        if ctx.runner.state().mere.width != width
-            || ctx.runner.state().mere.height != height
-            || ctx.runner.state().mere.wide != wide
-        {
-            ctx.runner.update(|state| {
-                state.mere.width = width;
-                state.mere.height = height;
-                state.mere.wide = wide;
-                state.mere.view.lay_out(&state.mere.model, width, height);
+        let ink = ctx.runner.state().appearance.card_ink();
+        let current = &ctx.runner.state().consultation.today.table;
+        if current.ink != ink {
+            ctx.runner.update(|s| {
+                s.consultation.today.table.ink = ink;
             });
         }
-        if ctx.runner.state().mere.open {
-            let leaf = ctx
-                .runner
-                .state()
-                .mere
-                .view_of()
-                .paint_leaf(|_| sprigging::ColorF {
-                    r: 0.20,
-                    g: 0.35,
-                    b: 0.50,
-                    a: 1.0,
-                });
-            ctx.leaves
-                .insert(appearance_view::MERE_LEAF, Box::new(leaf));
-        }
+        mere_panel::sync(ctx);
         sync_chart_angle_strip(ctx);
         sync_chart_aspect_dimension(ctx);
         today_layout::animate(ctx) | ambient::sync(ctx, &mut ambient_runtime)
@@ -219,6 +197,11 @@ fn hooks(
     hooks.after_frame = Box::new(move |ctx| {
         if let Some(lane) = &mut lane {
             scenario_driver::drive(lane, ctx);
+            // Scripted controls dispatch directly into the runner, outside
+            // the host input hook. Exercise the same persistence path.
+            on_scenario
+                .borrow_mut()
+                .sync(&ctx.runner.state().consultation);
         }
     });
     hooks.focused_text = Box::new(appearance_host::focused_text);

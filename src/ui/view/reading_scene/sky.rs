@@ -48,7 +48,10 @@ pub(super) fn surround(
                     marks.push(Box::new(
                         el::<_, ConsultationUi, ()>("span", ())
                             .attr("class", "sky-tick")
-                            .attr("style", format!("left:{offset}%"))
+                            .attr(
+                                "style",
+                                format!("left:{}%", if side == 2 { 100. - offset } else { offset }),
+                            )
                             .attr("data-longitude", p.longitude_millidegrees.to_string())
                             .attr(
                                 "title",
@@ -61,8 +64,8 @@ pub(super) fn surround(
                     ) as ConsultationView);
                 }
             }
-            let occupied = !bodies.is_empty();
-            if occupied && settings.sky_band == SkyBand::SignsAndPlanets {
+            let occupied = !bodies.is_empty() && settings.sky_band == SkyBand::SignsAndPlanets;
+            if occupied {
                 items.push(Box::new(el::<_, ConsultationUi, ()>(
                     "span",
                     format!(" {}", bodies.join(" ")),
@@ -101,26 +104,34 @@ pub(super) fn surround(
     sides.push(cloth);
     let middle = Box::new(el::<_, ConsultationUi, ()>("div", sides).attr("class", "sky-middle"))
         as ConsultationView;
-    let moment = Box::new(
+    Box::new(
         el::<_, ConsultationUi, ()>(
             "div",
-            format!("Linked chart · {}", chart.chart.moment.instant_utc),
+            vec![
+                Box::new(
+                    el::<_, ConsultationUi, ()>(
+                        "div",
+                        format!("Linked chart · {}", chart.chart.moment.instant_utc),
+                    )
+                    .attr("class", "sky-time")
+                    .attr("data-key", "sky-time"),
+                ) as ConsultationView,
+                top,
+                middle,
+                bottom,
+            ],
         )
-        .attr("class", "sky-moment"),
-    ) as ConsultationView;
-    Box::new(
-        el::<_, ConsultationUi, ()>("div", vec![moment, top, middle, bottom])
-            .attr("class", "sky-band")
-            .attr("data-key", "sky-band")
-            .attr("role", "group")
-            .attr(
-                "aria-label",
-                "Sky of the chart saved alongside this reading",
-            ),
+        .attr("class", "sky-band")
+        .attr("data-key", "sky-band")
+        .attr("role", "group")
+        .attr(
+            "aria-label",
+            "Sky of the chart saved alongside this reading",
+        ),
     )
 }
 
-fn glyph(body: &str) -> &str {
+pub(super) fn glyph(body: &str) -> &str {
     match body.to_ascii_lowercase().as_str() {
         "sun" => "☉",
         "moon" => "☽",
@@ -132,6 +143,7 @@ fn glyph(body: &str) -> &str {
         "uranus" => "♅",
         "neptune" => "♆",
         "pluto" => "♇",
+        "earth" => "♁",
         _ => body,
     }
 }

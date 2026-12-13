@@ -9,11 +9,13 @@ use crate::{ConsultationUi, ui::table::*};
 use cambium::{PointerClick, button, el, text};
 use std::path::{Path, PathBuf};
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 struct TodaySettings {
     keep_form_beside: bool,
     #[serde(default)]
     table: TableSettings,
+    #[serde(default)]
+    sessions: std::collections::BTreeMap<String, personal::Saved>,
 }
 
 pub(super) struct TodayLayoutStore {
@@ -22,7 +24,6 @@ pub(super) struct TodayLayoutStore {
 }
 
 impl TodayLayoutStore {
-    /// `None` keeps the setting in memory only (scenario runs).
     pub(super) fn load(path: Option<PathBuf>) -> Self {
         let saved = path.as_deref().map(read).unwrap_or_default();
         Self { path, saved }
@@ -31,16 +32,21 @@ impl TodayLayoutStore {
     pub(super) fn apply(&self, ui: &mut ConsultationUi) {
         ui.set_keep_form_beside(self.saved.keep_form_beside);
         ui.set_table_settings(self.saved.table);
+        ui.today.table.local.saved.clone_from(&self.saved.sessions);
     }
 
     pub(super) fn sync(&mut self, ui: &ConsultationUi) {
+        if ui.keep_form_beside() == self.saved.keep_form_beside
+            && ui.table_settings() == self.saved.table
+            && self.saved.sessions == ui.today.table.local.saved
+        {
+            return;
+        }
         let settings = TodaySettings {
             keep_form_beside: ui.keep_form_beside(),
             table: ui.table_settings(),
+            sessions: ui.today.table.local.saved.clone(),
         };
-        if settings == self.saved {
-            return;
-        }
         let Some(path) = &self.path else { return };
         let result = serde_json::to_vec(&settings)
             .map_err(std::io::Error::other)
@@ -107,6 +113,27 @@ pub(super) fn controls(ui: &ConsultationUi) -> Vec<Child> {
     let s = ui.table_settings();
     vec![
         Box::new(el("h3", text("Reading table"))),
+        choices(
+            "Card faces",
+            s.face,
+            &[
+                (FaceStyle::Pips, "Pips"),
+                (FaceStyle::Glyph, "Glyph only"),
+                (FaceStyle::Text, "Text"),
+            ],
+            |s, v| s.face = v,
+        ),
+        choices(
+            "Tradition",
+            s.overlay,
+            &[
+                (Overlay::Deck, "Deck only"),
+                (Overlay::BookT, "Book T"),
+                (Overlay::Thierens, "Thierens"),
+                (Overlay::Compare, "Compare"),
+            ],
+            |s, v| s.overlay = v,
+        ),
         choices(
             "Card size",
             s.card_size,
@@ -182,7 +209,9 @@ mod tests {
             animate_flip: false,
             sky_band: SkyBand::Off,
             sky_labels: SkyLabels::Glyphs,
-            relation_lines: Lines::Off,
+            relation_lines: Lines::OnFocus,
+            face: FaceStyle::Glyph,
+            overlay: Overlay::Compare,
         };
         ui.set_table_settings(table);
         store.sync(&ui);
@@ -190,7 +219,8 @@ mod tests {
             TodayLayoutStore::load(Some(path.clone())).saved,
             TodaySettings {
                 keep_form_beside: true,
-                table
+                table,
+                ..Default::default()
             }
         );
         ui.set_keep_form_beside(false);
@@ -205,5 +235,51 @@ mod tests {
             TodayLayoutStore::load(Some(path)).saved,
             TodaySettings::default()
         );
+    }
+}
+
+#[cfg(test)]
+mod recall {
+    use super::*;
+    use crate::reading_scene::{Slot, TableLayout};
+    #[test]
+    fn unfinished_then_complete_survive_process_state_reconstruction() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("today.json");
+        let fresh = || ConsultationUi::new(super::super::empty_catalog());
+        let mut store = TodayLayoutStore::load(Some(path.clone()));
+        let mut ui = fresh();
+        let layout = TableLayout {
+            width: 0.3,
+            height: 0.5,
+            slots: vec![Slot {
+                id: "a".into(),
+                x: 0.5,
+                y: 0.5,
+                rotation_degrees: 0.,
+                outgoing: vec![],
+            }],
+        };
+        let local = &mut ui.today.table.local;
+        local.saved.entry("two".into()).or_default();
+        local.reveal("one", "a");
+        local.begin("one", layout.clone());
+        local.nudge("a", [1000, 0], [0.3, 0.5]);
+        local.save("one");
+        store.sync(&ui);
+        for complete in [false, true] {
+            let mut next = fresh();
+            let mut reopened = TodayLayoutStore::load(Some(path.clone()));
+            reopened.apply(&mut next);
+            let local = &mut next.today.table.local;
+            assert!(local.visible("one", "a"));
+            assert!(!local.visible("two", "a"));
+            assert_eq!(local.visible("one", "b"), complete);
+            let mut found = layout.clone();
+            local.apply("one", &mut found);
+            assert_eq!(found.slots[0].x, 0.6);
+            local.reveal("one", "b");
+            reopened.sync(&next);
+        }
     }
 }
