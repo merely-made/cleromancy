@@ -139,6 +139,35 @@ summary = "make a case for a stance on a concrete possibility"
 draws_on = ["fortune-teller D46"]
 amends = ["fortune-teller D47", "fortune-teller D48"]
 
+[decisions."fortune-teller D53"]
+title = "overlapping circles"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "generate overlapping circles with room for outsiders"
+amends = ["fortune-teller D51"]
+
+[decisions."fortune-teller D54"]
+title = "two calendars"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "personal days advance through play while the shared daily keeps real dates"
+amends = ["fortune-teller D49", "fortune-teller D51"]
+
+[decisions."fortune-teller D55"]
+title = "accounts and confidences"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "distinguish events, mistaken accounts, confidences and attributed gossip"
+amends = ["fortune-teller D51"]
+
+[decisions."fortune-teller D56"]
+title = "writing for generated situations"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "compose speech from generated circumstances with occasional bespoke lines"
+draws_on = ["fortune-teller D55"]
+amends = ["fortune-teller D45", "fortune-teller D51"]
+
 [decisions."reading-table D1"]
 title = "scene direction"
 source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"

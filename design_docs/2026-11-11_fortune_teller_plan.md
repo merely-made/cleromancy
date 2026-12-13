@@ -56,6 +56,14 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   choice can change another's prospects in a small connected community.
 - **Advice (D52).** Take a stance on a concrete possibility. Use the
   cards, words and delivery to make the case.
+- **Community and time (D53–D54).** Generate overlapping circles around
+  places, projects and households, with room for outsiders. Play advances
+  the personal world. Several consultations can share a day. The public
+  daily keeps the real calendar.
+- **Accounts and writing (D55–D56).** People can misunderstand, keep
+  confidences and pass on attributed gossip. Preserve what happened.
+  Generate the situation and give it voice through reusable speech moves,
+  vivid details and bespoke lines for especially meaningful moments.
 
 ### Personal community (2026-12-13)
 
@@ -188,10 +196,10 @@ saves stay intact; never infer kinship or merge people from a name match.
 
 #### Generating connected lives
 
-**Reading, not ruled.** Write what people can do for one another and
-what they care about. Let the booth notice when those things come into
-conflict. A new consultation is a view of a choice still open in someone's
-life. It need not have a corresponding scene in a script.
+**D51, D53–D56; mechanics below are proposals.** Write what people can
+do for one another and what they care about. Let the booth notice when
+those things come into conflict. A consultation shows a choice still open
+in someone's life. It need not have a corresponding scene in a script.
 
 **Start with a past.** Give people ordinary pursuits that can succeed
 without the reader. Someone wants to be known for their own work; someone
@@ -326,6 +334,56 @@ before the reading. Distinguish who owns, holds and may use an object.
 Test pleasure without compliance, a solved concern before a promised
 return, and two superficially different offers with the same dilemma.
 
+#### What Soothsayer could share with Isocosm
+
+**Reading, not ruled.** Share the part that still happens when the
+fortune teller is absent. Cosmograph, the simulator under Isocosm, is
+the natural owner of the people and their deeds. A shared rule need
+not imply a shared save. The booth needs a small community with its own
+clock, not a running tabletop session.
+
+| Concern | What Cosmograph supplies | What the design still needs |
+|---|---|---|
+| Founding | `quickstart::Pack` can admit named people with crafts, places and tenancies. | Generate overlapping circles, pursuits, dependencies and a past. Keep the same action rules for backstory and play. |
+| People | `denizen`, `household` and `place_readings` derive kin, ties, homes and work from the world. | Include chosen households and non-resident groups explicitly. Do not invent kinship from co-residence. |
+| Relationships | `standing_in` folds direct deeds into directional trust and affinity with evidence. | Distinguish gratitude, reliance and discretion when a decision calls for them. A global popularity score cannot answer these questions. |
+| Requests | `willing::weigh` can explain acceptance, refusal and counteroffer. Agreements can change and end. | Generalize beyond craft, danger, share and caution to ordinary promises, deadlines, substitutes and release. |
+| Possessions and work | Item custody, stock ownership, project reservations and consent have concrete rules. | Distinguish possession, permission to use, authorship and sentimental attachment. A project to reconcile with a sibling is not a construction order. |
+| Intentions | `goal_threads` connects adoption, participation, causes and endings. | Generate motives and recognize competing stakes. A record of pursuing a goal cannot choose it for someone. |
+| Accounts | `Knowing` supports observations, claims, attributed reports and corrections. | Express richer readings of events and restrict who can repeat what to whom, including what bystanders and later reports can reveal. |
+| Time and history | `Session` advances, saves, replays and forks a world. | The booth sets how consultations advance a personal day. Its public calendar, sealed hands and archived performances are independent. |
+
+**A shared question, different games.** Ask what this person can do next,
+why it matters and who could know. A proposed read-only result carries
+the world revision, decider, observer, alternatives, requirements, affected
+commitments, reasons this observer can know and references to the events
+supporting them. Keep complete simulation facts out of a visitor's view.
+Distinguish a possible consequence from another person's unmade choice.
+
+For example, someone who has watered the garden can accept custody of a
+key while declining responsibility for every absence. Isocosm can offer
+the player an action to negotiate that distinction. Soothsayer can let
+the visitor ask how to draw the line. Both need the same reasoning about
+access, duty and refusal. Only Soothsayer needs to decide whether a
+particular turn of phrase about the key earns a return.
+
+**Boundary.** Reading an offer or trying out advice is a query. A real
+request, answer or handover is an action. Check the revision and live
+conditions before recording it. The visitor can take advice into account
+without treating it as their action. Run a single history per world.
+Keep the reader's private language, roster, hand, delivery and invitation
+in the booth. Give the world only the fictional facts its actors could
+actually observe or hear. A friend's reading cannot seed an NPC's past.
+
+Test the same history through both consumers: browsing leaves it unchanged;
+after a handover, the same person holds the key, the same promise is
+outstanding and the same observer can repeat the same account. Replaying
+the performance must not transfer the key again. A corrected belief can
+leave an earlier hearer mistaken. A confidence must survive direct report,
+bulk telling and discovery through a place. The card game need not ship
+the tabletop host. Whether the current Rust crate fits the booth's WebAssembly
+build or needs a smaller shared library is unmeasured.
+
 #### Personal records and Cleromancy
 
 Only fictional clients take part in simulated responses and return rules.
@@ -425,8 +483,10 @@ Done when:
 
 Each is Mark's to rule.
 
-- How new visitors connect to the community, when life advances, how
-  accounts can differ and how generated events become speech.
+- Where the everyday-life generator belongs, and whether the games share
+  only mechanics, selected fictional guests or a live world.
+- What advances the personal day, and which sky accompanies a consultation
+  when the personal and public calendars differ.
 - Which patterns of evidence let a listener remember a reading and what
   they can infer from it.
 - What players can keep, annotate, export and carry between the two
@@ -716,7 +776,48 @@ Mark on the following four choices: "i like all four recommendations!"
 
   Links: area game · amends fortune-teller D47 · amends fortune-teller D48 · draws on fortune-teller D46 · summary make a case for a stance on a concrete possibility
 
+Mark on the next four choices: "i like all four recommendations!"
+
+- **D53, overlapping circles.** (2026-12-13)
+  "Generate overlapping circles around places, projects and households.
+  Leave room for genuine outsiders." Outcome: refines D51.
+
+  Links: area game · amends fortune-teller D51 · summary generate overlapping circles with room for outsiders
+
+- **D54, two calendars.** (2026-12-13)
+  "Advance the personal world through play, with several consultations
+  able to share a day. Keep the public daily on the real calendar."
+  Outcome: refines D49 and D51.
+
+  Links: area game · amends fortune-teller D49 · amends fortune-teller D51 · summary personal days advance through play while the shared daily keeps real dates
+
+- **D55, accounts and confidences.** (2026-12-13)
+  "Let people misunderstand, keep confidences and pass along attributed
+  gossip. Preserve what actually happened." Outcome: refines D51.
+
+  Links: area game · amends fortune-teller D51 · summary distinguish events, mistaken accounts, confidences and attributed gossip
+
+- **D56, writing for generated situations.** (2026-12-13)
+  "Write reusable speech moves and vivid details, plus bespoke lines for
+  especially meaningful moments. Generate the situation underneath."
+  Outcome: refines D45 and D51.
+
+  Links: area game · amends fortune-teller D45 · amends fortune-teller D51 · draws on fortune-teller D55 · summary compose speech from generated circumstances with occasional bespoke lines
+
 ## Findings
+
+- 2026-12-13. Isocosm `2e438b29`, paths under
+  `isocosm/shared/cosmograph/src/`. `quickstart.rs` admits authored
+  founders; `social/ladder/` reads people and households. Household members
+  are a tenant and qualifying co-resident kin. `social/asks.rs` records
+  the answer even for `Social::Consider`; preview with a pure query, not
+  that command. `social/willing.rs` exposes the non-writing work evaluation.
+  `goals.rs` reads explicit goals. `knowing.rs` limits event readings to
+  Helped and Betrayed. Report requires a held account, which does not
+  establish permission. `knowing/telling.rs` can copy a topic's reports
+  in bulk. `isocosm/eponym/crates/eponym-play/src/contract.rs` uses requests
+  and reports; `isocosm/crates/isocosm-native/src/endpoint.rs` uses telling. See the
+  [native check](archive_docs/receipts/2026-11-11_fortune_teller_plan_receipts.md#cosmograph-social-readings).
 
 - 2026-12-13. In Soothsayer `5b78430`, `web/reading-world.js` states the
   twins' tie in prose. `web/walk-in-reactions.js` has eight concern entries
@@ -967,6 +1068,10 @@ Mark on the following four choices: "i like all four recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-13. D53–D56 settle community formation, calendars, attributed
+  speech and writing. Mapped potential reuse in Cosmograph. No dependency
+  or world transfer was added.
 
 - 2026-12-13. D49–D52 settle the opening, invitation, connected lives and
   stance. The generation rules above are design proposals. The only new

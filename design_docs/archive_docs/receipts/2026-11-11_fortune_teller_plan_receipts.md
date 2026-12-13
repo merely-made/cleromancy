@@ -176,3 +176,23 @@ assignment of all due tasks before and after taking helper i.
 
 This tests a causal filter for a scarce resource, not the frequency of
 interesting stories, quality of dialogue or a running community.
+
+### Cosmograph social readings
+
+Compared published Soothsayer `5b78430` with Isocosm source at
+`2e438b297cc8c616da67c23dcbea5d6749216e7f` using Git objects, not the
+concurrent Isocosm index. The Mill Ford quick-start pack has six authored
+founders, four dwellings and three sites. The booth is a Rust cdylib for
+`wasm32-unknown-unknown` with three direct dependencies and a JS front end.
+Cosmograph is a Rust library with society on by default. It includes world,
+spatial and history dependencies; this comparison does not establish size
+or target compatibility.
+
+Ran a temporary copy of the existing local Cosmograph library test binary
+(`3904867debc9e521`, SHA-256
+`1095DD8315E7200A7B38EFA95AEDACAD0E35C3F3EFE02500F1EDECE18D1BABA3`)
+with filters `social::` and `knowing::`, one test thread. Three social
+ladder tests passed: read-only queries, quick-start replay with equal hash
+and readings, and settlement tiers. 859 filtered out. No knowing tests
+matched. This native binary is not pinned to the inspected commit. Not a
+Soothsayer integration test. Removed the copy after the run.
