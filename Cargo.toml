@@ -53,11 +53,11 @@ mere-view = { git = "https://github.com/merely-made/graphshell.git", branch = "m
 pandect = { git = "https://github.com/merely-made/mere.git", branch = "main" }
 # The reading view's state type (engine split D78: ViewIntent left pandect).
 incipit = { git = "https://github.com/merely-made/graphshell.git", branch = "main", features = ["view"] }
-sprigging = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
+sprigging = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 tokio = { version = "1", features = ["rt-multi-thread", "time"] }
 blake3 = "1"
-cambium = { git = "https://github.com/merely-made/graphshell.git", branch = "main", version = ">=0.6.0" }
-cambium-desktop = { git = "https://github.com/merely-made/graphshell.git", branch = "main", version = ">=0.1.0" }
+cambium = { git = "https://github.com/merely-made/cambium.git", branch = "main", version = ">=0.6.0" }
+cambium-desktop = { git = "https://github.com/merely-made/cambium.git", branch = "main", version = ">=0.1.0" }
 periplus = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 dirs = "7"
 graphshell-host = { git = "https://github.com/merely-made/graphshell.git", branch = "main", default-features = false, features = ["native"] }
@@ -73,16 +73,16 @@ kernel = { package = "incipit-graph", git = "https://github.com/merely-made/grap
 incipit-session = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 # The names the kernel re-exported from the engine, at their home (engine split D141).
 mere = { version = "0.1.0", git = "https://github.com/merely-made/mere.git", branch = "main", default-features = false }
-mandrake = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
-meristem = { git = "https://github.com/merely-made/graphshell.git", branch = "main", version = ">=0.2.0" }
+mandrake = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+meristem = { git = "https://github.com/merely-made/cambium.git", branch = "main", version = ">=0.2.0" }
 muniment = { features = ["redb"], git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 cartography = { package = "mere-cartography", git = "https://github.com/merely-made/graphshell.git", branch = "main", default-features = false, features = ["canvas", "physics-engine"] }
 personae = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }
 pollster = "1"
 getrandom = "0.4"
 sceno = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
-scenograph = { version = ">=0.0.7", git = "https://github.com/merely-made/graphshell.git", branch = "main" }
-scenomise = { version = ">=0.0.8", git = "https://github.com/merely-made/graphshell.git", branch = "main" }
+scenograph = { version = ">=0.0.7", git = "https://github.com/merely-made/cambium.git", branch = "main" }
+scenomise = { version = ">=0.0.8", git = "https://github.com/merely-made/cambium.git", branch = "main" }
 seiche = { git = "https://github.com/merely-made/seiche.git", branch = "main", default-features = false, features = ["serde"] }
 scenotime = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 serde = { version = "1", features = ["derive"] }
@@ -90,8 +90,8 @@ serde_json = "1"
 servitor = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 taproot = { git = "https://github.com/merely-made/genet.git", branch = "main" }
 thiserror = "2"
-tabard = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
-tabard-workshop = { git = "https://github.com/merely-made/graphshell.git", branch = "main", features = ["native-host"] }
+tabard = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+tabard-workshop = { git = "https://github.com/merely-made/cambium.git", branch = "main", features = ["native-host"] }
 tinct = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 uuid = { version = "1", features = ["serde"], optional = true }
 eidetic = { git = "https://github.com/merely-made/eidetic.git", branch = "main", features = ["pack-signing"], optional = true }
@@ -188,16 +188,16 @@ totp-rs = { git = "https://github.com/constantoine/totp-rs", branch = "master" }
 # Producer contracts use the same Mere source as the host.
 sceno = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 scenotime = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
-scenograph = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
-scenomise = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
+scenograph = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+scenomise = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 graphshell-endpoint = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 incipit = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 chirograph = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
-mere-surface-api = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
-cambium = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
-workbench = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
+mere-surface-api = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+workbench = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 hest = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
-sprigging = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
+sprigging = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 # Resident custody and the host share one OS peer-facts vocabulary.
 peer-facts = { version = ">=0.0.1", git = "https://github.com/merely-made/armillary.git", branch = "main" }
 # Promoted sources shared with immutable older Mere suppliers.
@@ -325,4 +325,31 @@ too_many_lines = "warn"
 version = "0.0.1"
 git = "https://github.com/merely-made/armillary.git"
 branch = "main"
+
+# During the repository split, transitive Graphshell imports must resolve
+# to the same toolkit as the direct Cambium dependencies above.
+[patch."https://github.com/merely-made/graphshell.git"]
+backstep = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-web = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-desktop = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-rootstock = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-winit = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-a11y = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+control-tokens = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+mandrake = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+meristem = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+scenograph = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+scenomise = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+sprigging = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+workbench = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+uxtree = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+mere-surface-api = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+surface-api = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+tabard = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+pelt-core = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+pelt-desktop = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+tabard-workshop = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-dialog = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-embed = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
 
