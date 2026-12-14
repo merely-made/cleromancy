@@ -71,8 +71,8 @@ pub(super) fn root(state: &ApplicationUi, captions: Child) -> Child {
                         })
                     }),
                     Box::new(
-                        button(
-                            "Graph workspace",
+                        cambium::icon_button(
+                            "◇", "Graph workspace",
                             |state: &mut ApplicationUi, _: PointerClick| {
                                 state.mere.open = !state.mere.open;
                             },
@@ -82,8 +82,8 @@ pub(super) fn root(state: &ApplicationUi, captions: Child) -> Child {
                         .attr("aria-controls", "cleromancy-mere-workspace"),
                     ) as Child,
                     Box::new(
-                        button(
-                            "Appearance",
+                        cambium::icon_button(
+                            "◐", "Appearance",
                             |state: &mut ApplicationUi, _: PointerClick| {
                                 state.appearance.open = !state.appearance.open;
                             },
