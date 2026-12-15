@@ -2,12 +2,10 @@
 
 **Status (2026-12-11): landed on main.** All sixteen phases landed on
 branch `astrology-gaps`, the headed test passed on a public synthetic
-resident (Progress, 2026-12-10), and the branch merged into main. D1 to D14
-are ruled. Still open: the two P7 questions (Lahiri's value taken as true,
-and the linear rules applied without nutation), built on their recommended
-options until Mark rules, and the data gates whose downloads
-are not yet approved (the reference values from the Swiss Ephemeris and
-pyswisseph, the Horizons Moon gate, published star places).
+resident (Progress, 2026-12-10), and the branch merged into main. D1 to D16
+are ruled. Still open: the data gates whose downloads are not yet approved
+(the reference values from the Swiss Ephemeris and pyswisseph, the Horizons
+Moon gate, published star places).
 
 This plan closes nine gaps found in a review of Cleromancy's natal charts and
 of Turquet, the astronomy engine in `crates/turquet`. It covers the whole
@@ -2135,6 +2133,8 @@ longitudes as printed. Found 2026-12-09.
   asserts its intro. Not traced: the debug build overflows the main
   thread's stack on Windows, so the test runs the release build; whether
   main before this branch overflows too is unchecked.
+- 2026-12-15, the two P7 questions are ruled as built (D15, D16). No code
+  changed.
 
 ## Decisions
 
@@ -2253,6 +2253,22 @@ words yet.
   Outcome: new. Phases: P15.
 
   Links: area natal · summary second-edition readings seal natal-reflective-v2, whose intro names no zodiac; first-edition readings keep natal-reflective-v1
+
+- **D15, Lahiri's value is the true ayanamsa.** P7's first question (F38), put as "should Lahiri's
+  published value count as the true (not mean) ayanamsa", with yes built and
+  recommended, answered "sure" (2026-12-15) to this and D16 together. The
+  nutation of 21 March 1956 (16.78 arcseconds) comes off the 1955 report's
+  value to give the mean. Outcome: refines. Phases: P7.
+
+  Links: area zodiac · amends astrology-gaps D10 · summary Lahiri's 1955 value is read as measured from the true equinox
+
+- **D16, Raman and Krishnamurti apply without nutation.** P7's second question (F38), put as "should
+  the Raman and Krishnamurti rules skip nutation", with yes built and
+  recommended, answered "sure" (2026-12-15). Each linear rule is subtracted
+  from apparent longitude as its author applied it. Outcome: refines.
+  Phases: P7.
+
+  Links: area zodiac · amends astrology-gaps D4 · summary the linear ayanamsa rules are subtracted from apparent longitude with no nutation term
 
 ### Round 1: blocks P0, P1, P2
 

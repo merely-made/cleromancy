@@ -93,6 +93,20 @@ source = "design_docs/2026-12-08_astrology_gaps_plan.md"
 area = "natal"
 summary = "second-edition readings seal natal-reflective-v2, whose intro names no zodiac; first-edition readings keep natal-reflective-v1"
 
+[decisions."astrology-gaps D15"]
+title = "Lahiri's value is the true ayanamsa"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "zodiac"
+summary = "Lahiri's 1955 value is read as measured from the true equinox"
+amends = ["astrology-gaps D10"]
+
+[decisions."astrology-gaps D16"]
+title = "Raman and Krishnamurti apply without nutation"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "zodiac"
+summary = "the linear ayanamsa rules are subtracted from apparent longitude with no nutation term"
+amends = ["astrology-gaps D4"]
+
 [decisions."divination-mere D7"]
 title = "the reader is a peer studying traditions"
 source = "design_docs/2026-11-01_divination_mere_plan.md"
