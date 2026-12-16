@@ -375,7 +375,7 @@ No new headed consultation or model acceptance is claimed by this source intake.
 
 - [Soothsayer](2026-11-11_fortune_teller_plan.md): playable offline booth.
   Separate twelve-word explorer for arbitrary entries and sense changes.
-  Offline writer and reader for the same 100 draws, with alternate accounts.
+  Two offline writers compared on 100 draws, with paths and word omissions.
   Tailor a fortune through prosody, meaning and the listener's concerns.
   A scorecard for qualified ambiguity, three offers, regulars
   with connected lives, shared Cosmograph generation and separate worlds

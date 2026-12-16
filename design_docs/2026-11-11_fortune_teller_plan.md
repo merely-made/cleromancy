@@ -327,6 +327,38 @@ The writer does not decide what the story means to the visitor or how
 to score an answer. A different account under changed evidence is an
 alternative, not a change of epoch.
 
+### Lives from whole draws (2026-12-16)
+
+**Landed separately from the booth.** Compare the same hundred visitors with a writer that
+selects compatible propositions across each whole hand. Retain shared
+references, separate lexical evidence from invented bindings and let
+changes to the people and circumstances supply the question. Keep the
+first writer's outputs intact. Neither the draw number nor the original
+account can participate in generating a history.
+
+**Done when:** all 100 can be compared side by side. Account for every
+word including unused ones, distinguish genuine paths from grammatical
+compatibility and test the effect of withholding each entry without
+rerolling the visitor. Report repeated forms and poor readings as well
+as gains. This is separate from the booth and from Cosmograph simulation.
+
+**Result.** See the [paired comparison](archive_docs/receipts/2026-11-11_fortune_teller_plan_receipts.md#whole-hand-comparison).
+The new search considers all twelve. The number of entries contributing
+to an account rose from 3.29 to 6.14 on average, but those on retained
+shared paths rose only from 2.46 to 2.65. A category can license an
+invented role without connecting that word to another in the dictionary.
+Disabling shared references changed the selected propositions in 69
+draws and the question text in 51. None used all twelve.
+
+**Reading, not ruled.** Distinguish a shared reference, a workable
+sentence and a reason one event matters to another. In 94 a verb connects
+three words. The visitor's years of companionship are fiction. The fact
+that several practices depend on that companionship makes the departure
+matter. In 86 losing a language has a consequence even though the
+selected words have no retained shared trail. The new accounts can also
+read like unrelated notes. These are two ways of writing against the
+same evidence, not a ruling that either replaces the other.
+
 ### Personal community (2026-12-13)
 
 Choosing between animated visitors is a choice about the person, the
@@ -1444,6 +1476,9 @@ Mark on the following two choices: "i like both recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-16. Soothsayer `2cade7e` compares both accounts for all
+  hundred draws and shows the effect of 1,200 individual omissions.
 
 - 2026-12-16. The offline hundred-lives reader and paired controls landed
   in Soothsayer `ada597a`. See “Read a hundred lives” in its README.

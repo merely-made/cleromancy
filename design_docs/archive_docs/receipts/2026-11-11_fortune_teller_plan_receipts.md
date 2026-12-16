@@ -365,3 +365,61 @@ trails and questions. Exercised search, empty results, next, keyboard,
 index, mobile picker and a direct link. Inspected wide and narrow
 screenshots. No network requests or page errors. These are standalone
 reader results, not gameplay or consultation scoring evidence.
+
+### Whole-hand comparison
+
+Soothsayer `2cade7e`. Used the exact draw archive and first book above
+(same SHA256s) with the pinned OEWN 2025 archive. See “Compare lives
+from the whole hand” in the Soothsayer README. Local reader, JSON and
+Markdown: `Code/testing/soothsayer/lives-compared/lives-compared.*`.
+JSON SHA256 `99f2b6a088fc2826a4b813b76cd4318a114991bec2b7d291243b49179d000924`.
+
+The writer gets source entries and lexical evidence. Only after generation
+are the original number, name and first account joined for comparison.
+The same bounded search found 3,942 shared references; 370 of 1,200
+positions reached none. It retains one route per word per reference.
+The solver prunes competing sets of statements by word footprint, clause
+count and semantic domain, not an exhaustive optimum. English affordances,
+costs, dependency rules, state changes and sentence forms are authored.
+The generator takes no model output, story prompt or draw-specific rule.
+
+First book: 329 concrete entries (including intermediate subjects,
+excluding optional indirect cues), 246 on its selected pair paths.
+Second: 530 direct roles and 84 clues to intermediate concepts, 614
+total, 265 on retained paths. 77 draws increased on direct roles alone.
+Including clues, 92 increased, six tied and two decreased. The new range
+was 2–10. Counting only entries on retained paths: 40 increased, 27
+tied, 33 decreased. A path counts actual shared senses, not a claim
+that each edge is narratively useful. 74 visitors used shared references,
+12 used one shared by at least three selected entries, 30 used a verb
+frame or role annotation. 41 had a main change affecting several practices.
+Of 313 selected propositions, 243 started with the ordinary English
+grammar; those could also receive support from paths.
+
+At fixed seed, removing all shared references while retaining lexical
+classes, frames and roles changed 69 sets of facts and 51 questions.
+Removing each word separately changed 614 fact sets, 227 kinds of main
+change and 378 question strings. Options and random-stream consumption
+can still change. These are sensitivity tests, not measures of meaning.
+100 distinct accounts; mean length before the question fell from 108
+words to 52. Distinct question strings rose from 58 to 97, including
+noun substitutions. Ten kinds of change, 29 about contact.
+
+Draw 94 used nine entries, four on shared paths. The correspondence
+between commandant, crenelation and sconce supports the verb garrison.
+Removing mahogany-red changes a detail but not the question; removing
+Friuli changes both the kind of change and the question. Draw 64 used
+two entries, with an unexplained habit of hovering. In 66 ordinary
+breathing became a past habit. Earlier runs treated saving money as a
+paid service and a building as portable. Revised general role filters
+and reran. These draws informed development, not held-out evaluation.
+
+Python 3.11.14: `compare.py` then `check.py` with reversed draws and
+entries, PYTHONHASHSEED 193. Fixed the checker to read verb entry frames
+from the sense rather than only from the shared action map. Confirmed
+source senses, frames, roles, paths, byte-identical replay of all three
+files, and rejection of a removed role. Ruff passed. Headless Chrome
+at 1280, 375 and 320 CSS pixels: all pairs, questions, word counts,
+trails, expanded tables and layout; exercised search, filters, empty
+results, overview, keyboard, direct link and jump. Inspected screenshots;
+no external requests or page errors. No booth or simulator integration.
