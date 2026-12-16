@@ -1,15 +1,15 @@
 # Soothsayer: a fortune-teller and a community of regulars
 
-**Status (2026-12-15): playable offline; language craft and regulars in design.**
+**Status (2026-12-16): playable offline; language craft and regulars in design.**
 The released booth has walk-ins, WordNet, the full deck and saved hands.
 Devvit playtest feasibility remains open. The original competition has closed.
 
 A player chooses whom to read for and tailors a fortune to persuade or
 delight that person. Language is the fabric (D59). How you put the words
 together is part of what you have to say. A good encounter can bring
-someone back. Who keeps
-coming, what they remember and what changes in their lives give each player
-a different community. The daily puzzle remains part of that practice.
+someone back. Who keeps coming, what they remember and what changes in
+their lives give each player a different community. The daily puzzle
+remains part of that practice.
 Cleromancy's [atlas](2026-11-01_divination_mere_plan.md#o9-comparative-atlas-and-personal-practice)
 is a reference for the player.
 
@@ -41,8 +41,8 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
 - **Reading.** The day sets the daily customer and featured spread. The player
   can choose another spread to change how they answer. They can shuffle the
   face-down deck repeatedly and commit their personal draw by revealing the
-  first card. The fortune is a template filled from words associated with
-  the cards.
+  first card. The player builds a hand of words to deliver to this person.
+  Prosody is central. The released forms are templates, pairs and chains.
 - **Reaction.** The customer reacts visibly while the player prepares the
   reading, then responds in their own voice. Their concern, taste, delivery
   and chance shape the response. An odd fortune can delight a customer
@@ -118,6 +118,127 @@ the line fixed, change the promise that was actually made: “I'll be
 there” versus “The boots will be ready.” Substitution matters differently
 in those two cases. A remembered variation should still lead back to the
 verbatim reading after saving and reopening both visits.
+
+### Playing a hand of words (2026-12-16)
+
+The challenge changes character with the customer (D60). A fortune can
+be finely timed, bear on a real decision and admit a second reading.
+Those are three different achievements. The extra points for ambiguity
+depend on the quality of the performance and the readings it can sustain.
+
+**Reading, not ruled.** Give the player two things to listen for: how
+this person speaks and where they hesitate over their question. Let the
+player hear their own line back, see its stresses and grouping, and try
+other wordings against the same draw. A client can pick up a beat or
+repeat a word while the player works. Save the numbers for delivery.
+
+#### A shared language for the hand and the visit
+
+WordNet offers candidate senses. The unit that can match one to one is
+a **claim with roles filled in**. “You owe her a letter” and “She owes
+you a letter” have the same vocabulary. The debtor changes. Build the
+same representation from both sides:
+
+| Record | Fields and source |
+| --- | --- |
+| Source image | Tradition, source and edition, draw or sky configuration, interpretation passage, suggested senses and roles. A tarot orientation and an astrological interpretation can supply images; neither establishes facts about the client. |
+| Concern | Observer, event or alternative, actor, action, affected person or object, time, polarity, possibility or obligation, stake, known evidence and what can be disclosed. Resolve these from the visit before wording the question. |
+| Spoken line | Ordered words, syllables, pronunciation variants, grouping and prominence, source trails, proposed sense bindings and which words supply each role. Keep dictionary stress distinct from emphasis in this performance. |
+| Hearing | Perspective, exact passage, sense and role bindings, supporting visit evidence, inference or advice and the phrasing that permits it. Keep the player's intention separate. |
+
+Use edition-qualified sense IDs and explicit links to reusable actions
+such as setting a device or choosing when to act. A grammar of phrases
+supplies roles, scope, negation and conditions. It can carry those choices
+through composition instead of trying to reconstruct them from the final
+string. A metaphor needs an intelligible mapping between roles. Walking
+to a broad category in WordNet is evidence of an association with a card,
+not evidence that a listener owes someone a letter.
+
+#### What makes two readings count?
+
+The Tower reversed already offers *repair* and *time*. Baxter, the clock
+repairer, has found the part for his brother's clock. For years the hands
+have pointed to three. He knows how to fix it and has been putting it off.
+
+> The TIME | is YOURS | to SET.
+
+| Meaning of *time* | What Baxter could hear | What licenses it |
+| --- | --- | --- |
+| Clock reading | I can move the hands past three. | The stopped dial and his ability to set it. |
+| Suitable moment | I get to choose when I'm ready to wind it. | The part is available; he has been hesitating. |
+| Prison term | I get to decide the length of a sentence. | Reject: nothing in the visit gives him that role or decision. |
+
+The first changes a setting, the second reserves a decision. Baxter
+could act on either without acting on the other. The word *yours* makes
+a case for agency in both. That makes the second hearing worth something.
+Two synonyms for the same conclusion would buy nothing.
+
+Try replacing *time* with *clock*. The booth gives the two lines exactly
+the same rhythm score. The second still tells Baxter he can set the clock,
+but now it takes an extra invention to read *clock* as his choice of
+moment. Ask the player to point to what carries that meaning. This is
+the difference between a double meaning and a sympathetic listener
+supplying a second thought of their own.
+
+For each perspective, generate candidates from the whole utterance and
+keep only those that fit its phrasing, bind the necessary roles, respect
+what that person can know and change how a live stake or choice is
+understood. Advice can propose a change; it needn't describe an event
+that has already happened. Merge equivalent conclusions. Keep the two
+paraphrases and where they diverge so the player can judge the call.
+Write reactions from those results, rather than awarding the points
+because an author supplied a delighted reply.
+
+#### A score a player can reconstruct
+
+One candidate scorecard, with the weights and qualifying marks open:
+
+- **Performance:** matched accent positions / requested accents, respected
+  phrase boundaries / requested boundaries, and cadence at the close.
+  Count intrusive stresses as well as missing ones. Show the troublesome
+  syllable. Unknown pronunciation stays marked; dropping unscannable
+  words must not turn a partial performance into a perfect one.
+- **Bearing:** for each supported reading, count distinct interests it
+  connects to the proposed action and reservations it answers. Show
+  the words that did the work. Keep the path back to the draw separate.
+- **Double meaning:** require a qualifying performance and two distinct
+  supported conclusions. The weaker reading limits the bonus. Repeating
+  a concern, listing senses or imagining an incompatible delivery cannot
+  increase it. A precise single reading can still meet the client's brief.
+
+For example, let each brief name its beat, phrasing and ending tests,
+and which of those must hold. Count one point per passed test. For each
+hearing count one per distinct stake addressed and reservation answered,
+with a trace back to the line. Take the better hearing for base points.
+If the required tests pass, add the weaker hearing's points once for a
+compatible pair. With three performance tests passed and hearings worth
+two and one, that is 3 + 2 + 1. A duplicate instead gives 3 + 2. With
+more candidates, compare pairs, never sum the dictionary. This arithmetic
+illustrates a possible rule, not a settled balance.
+
+Change the *requirements*, not just the passing total. A listener who
+wants a measured answer might attend to a recurring beat and a clear
+ending. Another might listen for a break that turns a warning into a
+choice. Their questions determine what the line has to address. Neither
+needs to be a harder version of the other. Keep earned points reproducible;
+surprise, delight, agreement, future action and wanting to return can
+differ (D47, D50). A glorious piece of nonsense can still be memorable.
+
+**Learning a client.** Save what they repeated, the words they changed,
+the beat they picked up and what they volunteered about why. Let the
+reader compare those moments across visits. A regular who keeps quoting
+the second half of a line after a pause offers a clue about phrasing.
+“I fixed it, but I haven't wound it” reveals which distinction mattered
+to Baxter. Either clue can change the player's next hand without granting
+a passive loyalty bonus.
+
+**Proposed checks.** Hold the hand constant and change one constraint
+at a time. A new cadence preference affects performance, a swapped debtor
+affects bearing, and removing authority over the clock setting removes
+that hearing. The prison sense and a duplicate paraphrase earn zero extra
+points. A replay reproduces the explanation even if the reader inspected
+a different link last. Test across all five forms. An undisclosed fact
+cannot appear in the public explanation.
 
 ### Personal community (2026-12-13)
 
@@ -554,6 +675,9 @@ Done when:
 
 Each is Mark's to rule.
 
+- Which aspects of timing come from the words, which the player marks
+  on the page and which, if any, they perform live.
+- Whose perspective and which visit can qualify a second hearing.
 - How the player shapes the spoken line beyond choosing senses and links,
   and which alterations the listener can offer in return.
 - Which parts of a fictional guest's history the player may select and
@@ -903,7 +1027,28 @@ Mark on the following two choices: "i like both recommendations!"
 
   Links: area game · amends fortune-teller D46 · amends fortune-teller D48 · amends fortune-teller D52 · draws on fortune-teller D50 · summary shape the language of a fortune to fit a particular listener
 
+- **D60, a different hand for each listener.** (2026-12-16)
+  Prosody is “the bread and butter for sure.” The challenges have to
+  be “of a different character, right? For each character.” Put together
+  “using words a hand to deal to somebody” that “has bearing on their
+  situation.” Represent the concern and the fortune “with the same
+  language”. Ambiguity can give “extra points” when multiple readings
+  qualify and the performance remains accurate and consistent. Aim for
+  “figuring out more about the person such that you can make a better
+  fortune next time”. Astrology is a possible source alongside tarot.
+  Outcome: refines D2, D47 and D59. Specific scoring rules remain open.
+
+  Links: area game · amends fortune-teller D2 · amends fortune-teller D47 · amends fortune-teller D59 · draws on fortune-teller D52 · summary judge prosody and bearing for this listener and reward qualified ambiguity
+
 ## Findings
+
+- 2026-12-16. Soothsayer `src/lib.rs` scans the first dictionary
+  pronunciation against iambs. `web/booth.js` reports rhythm on sentence
+  forms; linked forms report pronunciation coverage. `web/word-cloud.js`
+  returns a gloss and nearby broader words, losing the selected sense ID.
+  `web/nell-reactions.js` reduces that evidence to a concern shared by
+  many senses. [Clock and timing probes](archive_docs/receipts/2026-11-11_fortune_teller_plan_receipts.md#clock-reading-timing-and-false-matches)
+  show why the scan and the concern label cannot judge a double meaning.
 
 - 2026-12-15. The booth in `soothsayer/web/booth.js` orders linked finds
   by position. In `web/nell-reactions.js`, `nellPairReaction` quotes them
@@ -1175,6 +1320,10 @@ Mark on the following two choices: "i like both recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-16. D60 records the character of the challenge. Compared the
+  released scanner and reaction rules with the proposed scorecard.
+  The new judge and performance controls remain design work.
 
 - 2026-12-15. Confirmed the M4 source matches the latest of three booth
   releases on upstream main.

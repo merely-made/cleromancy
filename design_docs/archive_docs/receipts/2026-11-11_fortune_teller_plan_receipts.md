@@ -230,3 +230,28 @@ replacing silence with (change, a change) gave two recognized concerns;
 reversing `leads` then changed the appended concern line but kept the
 rent suggestion. These are function inputs, not claims about which
 WordNet paths a particular hand offers.
+
+## 2026-12-16
+
+### Clock reading, timing and false matches
+
+Used the same v0.3.0 offline file as above. Loaded the embedded WebAssembly
+in Node. For each UTF-8 line, cleared the scan input, pushed each byte
+and called `scan_input_fit`. “The time is yours to set.” scored 66, as
+did capitalizing YOURS, adding a comma after yours or inserting a spaced
+dash there. “The clock is yours to set.” also scored 66.
+“The hour is yours to set.” scored 71. “You set the time.”
+scored 75; “Set the time.” scored 0. “The time is blorptazz to set.”
+returned −1 (unavailable). These are text scans, not heard performances.
+
+Decompressed the embedded WordNet graph. Of the 15 nodes listing “time”,
+10 are nouns. Compared the definitions with the 2025 XML. In Node,
+used `generatedClient(6, {})` (Baxter, clock), the verb “set” meaning
+“decide upon or fix definitely” and each noun sense of “time”. Supplied
+both finds with their actual `meaningContext` including broader words.
+Called `pairReaction` with the same `leads` relation throughout.
+Nine gave identical mood, cue and line, including clock reading
+(`oewn-15154879-n`), suitable moment (`oewn-15270326-n`) and prison term
+(`oewn-15249488-n`). Only the fourth-coordinate sense differed.
+This isolates sense handling in the reaction function. The pair is not
+a parse of the scanned sentence. Neither probe tests the proposed judge.
