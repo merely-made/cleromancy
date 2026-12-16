@@ -1,6 +1,7 @@
 # Soothsayer: a fortune-teller and a community of regulars
 
-**Status (2026-12-16): playable offline; separate word study available.
+**Status (2026-12-16): playable offline; separate word study and
+procedural biography reader available.
 Language craft and regulars in design.**
 The released booth has walk-ins, WordNet, the full deck and saved hands.
 Devvit playtest feasibility remains open. The original competition has closed.
@@ -294,6 +295,37 @@ actual wording. Syllables, prominence and pauses can share a representation;
 the pronunciation, segmentation, meter and acceptable performance need
 language-specific evidence. The English study does not establish
 cross-language coverage. See [lexical gaps](https://aclanthology.org/2024.acl-long.372/).
+
+### Procedural lives from the same draws (2026-12-16)
+
+**Landed separately from the booth.** Generate first-person accounts
+for the existing hundred
+draws without a language model, a requested plot, a draw-specific rule
+or manual selection of winners. Give the generator the entries, not the
+draw number. Use the source relations to select material, general rules
+to invent episodes and a small grammar to tell them.
+
+**Done when:** all accounts can be read together and individually.
+Expose the paths, selected meanings, invented circumstances and unused
+words. Check determinism, changes to the evidence, and awkward results.
+Distinguish structural checks from judgments of literary quality.
+
+**Result.** The [hundred lives](archive_docs/receipts/2026-11-11_fortune_teller_plan_receipts.md#a-hundred-lives)
+use the same input as the explorer. Two paths may meet at a shared
+reference. An opposite along a path can put two accounts in conflict.
+Two narrower categories that share a parent can become separate credits
+merged in a catalogue. Those are choices by the writer, not additional
+dictionary relations. The same spelling in a second sense is shown
+separately. The reader can withhold the chosen pair and compare lives
+without changing the seed.
+
+**Reading, not ruled.** The trails can change the visitor's question.
+The present English grammar makes a small, conspicuously work-centred
+world. It uses only two to four entries as concrete material per life.
+The other words can remain open for interpretation.
+The writer does not decide what the story means to the visitor or how
+to score an answer. A different account under changed evidence is an
+alternative, not a change of epoch.
 
 ### Personal community (2026-12-13)
 
@@ -1412,6 +1444,9 @@ Mark on the following two choices: "i like both recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-16. The offline hundred-lives reader and paired controls landed
+  in Soothsayer `ada597a`. See “Read a hundred lives” in its README.
 
 - 2026-12-16. D61–D62. The separate full-lexicon explorer reproduces
   the hundred draws and accepts custom inputs. No character generation

@@ -317,3 +317,51 @@ duplicates, unknown forms and a zero-step synonym. Initial wide and narrow
 captures showed lines crossing right labels; corrected the grid boundary
 and rechecked both visually. No simulator, biography, other language or
 live Reddit session is exercised here.
+
+### A hundred lives
+
+Soothsayer `ada597a`, Python 3.11.14, Windows. Ran `scripts/lives/build.py`
+on the same OEWN 2025 archive and unchanged `wordnet-100x12/draws.json`
+(seed 20261216, SHA256
+`283263315b77655c32ca2c0ff373decec36b85de21018d36cbd96cdd12b739c8`).
+Local outputs under `Code/testing/soothsayer/hundred-lives/`:
+`hundred-lives.html`, `.md`, `.json`. JSON SHA256
+`e12901bdada0489bcda951da3cf221fb98ce3a5b3457a53a9215446c2e8db05c`.
+See Soothsayer README for repeat commands.
+
+Compared 6,600 pairs. 1,182 had a meeting within the bounded search.
+The writer takes an unordered hand and its evidence. It receives
+neither a requested plot nor a draw number. It uses reusable English
+rules and deterministic choices, without a model call. It returned
+100 distinct names and accounts, 13 primary work types, 15 kinds of
+turn and 58 distinct closing questions. 23 accounts used another
+disjoint trail. Five used a second sense. Concrete entries per life:
+2 (one account), 3 (69), 4 (30). Including indirect cues:
+3 (42 accounts), 4 (56), 5 (2).
+All twelve spellings seed the choices.
+
+`scripts/lives/check.py` with PYTHONHASHSEED 425 reversed the hands
+and their entries. After restoring folio order all three files matched
+byte for byte. Checked retained arcs, source senses, references, unused
+entries and the empty-graph refusal. Withheld just the selected pair
+at fixed seed and costs: 99 changed accounts, 75 changed primary work
+types, 68 changed turns, 72 changed final questions. Draw 86 lost its
+only pair and produced no alternative. In 94 the two senses of sconce
+became a surveyor's misunderstanding. Removing the crenelation/sconce
+pair produced a photographer turned teacher. The willow detail in
+the original is a separate recollection, not evidence that a textile
+machine stood at that site.
+
+Early runs overused promises and treated antibiotics as model shop
+goods. Revised general selection and object rules and reran the full
+collection. The corpus informed these revisions; it is not held out.
+Work and collaboration still recur. Draw 3 uses the basketball sense
+of paint as a survey landmark without explaining it. Checks establish
+evidence dependence, not narrative coherence or player preference.
+
+Headless Chrome at 1280, 375 and 320 CSS pixels: all 100 primary
+accounts and comparisons checked for fit, folios, selection, tags,
+trails and questions. Exercised search, empty results, next, keyboard,
+index, mobile picker and a direct link. Inspected wide and narrow
+screenshots. No network requests or page errors. These are standalone
+reader results, not gameplay or consultation scoring evidence.
