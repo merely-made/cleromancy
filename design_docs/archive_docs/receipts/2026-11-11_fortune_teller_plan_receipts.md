@@ -196,3 +196,37 @@ ladder tests passed: read-only queries, quick-start replay with equal hash
 and readings, and settlement tiers. 859 filtered out. No knowing tests
 matched. This native binary is not pinned to the inspected commit. Not a
 Soothsayer integration test. Removed the copy after the run.
+
+## 2026-12-15
+
+### Offline booth and direction
+
+The M4 checkout and upstream main matched `booth-preview-v0.3.0`,
+`5b784301aa67808e365ae0e374b3e727ecdbe312`. The two earlier tags point
+to `9ac1fac` and `a877d68`. The Windows checkout had an untracked README
+and no history. Preserved it and brought main into the same checkout.
+M4 `dist/soothsayer.html` and the existing Windows copy under
+`Code/testing/soothsayer/design-review-2026-12-13/` share SHA-256
+`8483b73646c0d901ee4e7fb3da7b031363daafa6f2aa6083f434fc656aaa0ec9`.
+
+Playwright, headless Chrome, local file in a fresh browser context.
+Checked 78 distinct card IDs with different nonempty texts for upright
+and reversed. Shuffled and revealed Nell's pair and a seven-card walk-in
+(`?client=00000001`). The spread locked on reveal. Used each card's
+first available cloud word. Tried all five links on the pair; the chain
+disabled delivery until all six links were set. Delivered, opened the
+breakdown and reloaded each. The main reply and all breakdown entries
+matched, including the six chain replies. No page errors. The initial
+driver missed the required shuffle and then the collapsed breakdown;
+corrected both interactions for the passing run. Tested the existing
+offline artifact, not a rebuild or a live Reddit post.
+
+Two pair previews, “silence leads to fear” and “recovery leads to looking”,
+both advised asking about rent. In Node, called `nellPairReaction` with
+synthetic finds (phrase, definition) = (promise, a promise) and
+(silence, quiet), then reversed them. For each of `leads`, `shelter` and
+`transform`, everything after the quoted pair was identical. Control:
+replacing silence with (change, a change) gave two recognized concerns;
+reversing `leads` then changed the appended concern line but kept the
+rent suggestion. These are function inputs, not claims about which
+WordNet paths a particular hand offers.

@@ -373,9 +373,9 @@ Canonical plan and receipts:
 `mere/design_docs/mere_docs/implementation_strategy/2026-10-31_distillery_extraction_plan.md`.
 No new headed consultation or model acceptance is claimed by this source intake.
 
-- [Soothsayer](2026-11-11_fortune_teller_plan.md): playable offline booth;
-  three offers, a persuasion puzzle and regulars with connected lives
-  and differing accounts are in design. Shared Cosmograph generation and
-  separate worlds with guest copies are planned (D48–D58). Reddit playtest unverified.
+- [Soothsayer](2026-11-11_fortune_teller_plan.md): playable offline booth.
+  Tailor a fortune to a listener through language. Three offers, regulars
+  with connected lives, shared Cosmograph generation and separate worlds
+  with guest copies are in design (D48–D59). Reddit playtest unverified.
 
 - [Source splits, H7](2026-11-03_source_splits_plan.md): 9 responsibility and fixture-group splits landed; zero ceiling exceptions, scoped software gates and external evidence; product failures carry forward in divination O7.

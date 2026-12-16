@@ -1,11 +1,13 @@
 # Soothsayer: a fortune-teller and a community of regulars
 
-**Status (2026-12-13): local playtest; persistent community in design.**
+**Status (2026-12-15): playable offline; language craft and regulars in design.**
 The released booth has walk-ins, WordNet, the full deck and saved hands.
 Devvit playtest feasibility remains open. The original competition has closed.
 
-A player chooses whom to read for, interprets a draw and tries to persuade
-or delight that person. A good encounter can bring someone back. Who keeps
+A player chooses whom to read for and tailors a fortune to persuade or
+delight that person. Language is the fabric (D59). How you put the words
+together is part of what you have to say. A good encounter can bring
+someone back. Who keeps
 coming, what they remember and what changes in their lives give each player
 a different community. The daily puzzle remains part of that practice.
 Cleromancy's [atlas](2026-11-01_divination_mere_plan.md#o9-comparative-atlas-and-personal-practice)
@@ -67,6 +69,55 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
 - **Shared lives, separate worlds (D57–D58).** Cosmograph supplies the
   everyday-life generator. Each game supplies its setting and play. A
   fictional guest can be deliberately copied with selected history.
+
+### Tailoring a fortune (2026-12-15)
+
+In [Dressmaker](https://store.steampowered.com/app/4019220/Dressmaker/),
+where you lay the pattern on the fabric shows in the finished garment.
+The parallel for Soothsayer is that a listener can hear the particular
+choices you made. The finished reading is something you composed.
+
+**Reading, not ruled.** Take *promise* from The Lovers reversed and
+*silence* from the King of Cups reversed. Both appear in the booth's
+`web/tarot-deck.json`. Turn the connection around:
+
+> A promise becomes silence.
+>
+> Silence becomes a promise.
+
+For Nell, the first might mean that if she moves without telling her
+customer, he'll find an empty shoe counter. The second might mean that
+every day she says nothing about moving, he has more reason to expect
+her there. Same words, same relation. One asks how she'll keep her word.
+The other asks what she's already given her word to without knowing it.
+
+Possible moves at the table:
+
+- **Turn a phrase.** Keep the cards in place. Swap which find acts on
+  the other. Show the resulting line and let the listener react to the
+  change in meaning. A symmetric echo may sound just as apt either way.
+- **Try the line aloud.** Move emphasis in “I promised I'd be *there*”
+  and “I promised *I'd* be there.” Would a sign at the old counter do?
+  Could somebody else hand over the boots? Stress can change which part
+  of the promise is in doubt even when the meter fits both readings.
+- **Let the client alter it.** Keep the delivered line beside the version
+  the client brings back. Nell may remember “Silence is a promise.” Now
+  you can pick up the word she changed. Did she mean it always was one,
+  or did it become one while she waited?
+
+The proposed Performance record below would need the spoken order of
+the finds independent of draw order, the relation's two roles and the
+emphasized span. Keep the exact wording alongside the sense and card
+trail. A remembered version belongs to the listener's account, linked to
+that passage. It cannot replace the original or establish what happened.
+
+**Proposed checks.** With the hand, listener and situation fixed, change
+one choice. Can the listener name the difference it made to the dilemma?
+If they can't follow the image, let them say where they lost it. With
+the line fixed, change the promise that was actually made: “I'll be
+there” versus “The boots will be ready.” Substitution matters differently
+in those two cases. A remembered variation should still lead back to the
+verbatim reading after saving and reopening both visits.
 
 ### Personal community (2026-12-13)
 
@@ -503,6 +554,8 @@ Done when:
 
 Each is Mark's to rule.
 
+- How the player shapes the spoken line beyond choosing senses and links,
+  and which alterations the listener can offer in return.
 - Which parts of a fictional guest's history the player may select and
   how the preview shows omissions.
 - What advances the personal day, and which sky accompanies a consultation
@@ -839,7 +892,26 @@ Mark on the following two choices: "i like both recommendations!"
 
   Links: area game · amends fortune-teller D48 · draws on fortune-teller D55 · draws on fortune-teller D57 · summary separate worlds with deliberate one-way copies of fictional guests and selected history
 
+- **D59, tailoring a fortune.** (2026-12-15)
+  “i would like to do for fortune telling what dressmaker the game did for
+  tailoring.” “language instead of fabric, interpretations and linguistic
+  dynamics arranged into a sort of language game where you contour your
+  fortunes to your customers, and when you do good they can become long-term
+  clients...!” Outcome: refines D46, D48 and D52. D50 still distinguishes
+  an earned return from an invitation to stay. The editing moves above
+  remain proposals.
+
+  Links: area game · amends fortune-teller D46 · amends fortune-teller D48 · amends fortune-teller D52 · draws on fortune-teller D50 · summary shape the language of a fortune to fit a particular listener
+
 ## Findings
+
+- 2026-12-15. The booth in `soothsayer/web/booth.js` orders linked finds
+  by position. In `web/nell-reactions.js`, `nellPairReaction` quotes them
+  in order but gives each directional relation a fixed suggestion, then
+  uses the first recognized concern. When only one is recognized, swapping
+  the finds changes the quotation and leaves the advice intact. This is
+  the gap between connecting words and interpreting a direction (D59).
+  [Offline and reversal checks](archive_docs/receipts/2026-11-11_fortune_teller_plan_receipts.md#offline-booth-and-direction).
 
 - 2026-12-13. Isocosm `2e438b29`, paths under
   `isocosm/shared/cosmograph/src/`. `quickstart.rs` admits authored
@@ -1103,6 +1175,12 @@ Mark on the following two choices: "i like both recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-15. Confirmed the M4 source matches the latest of three booth
+  releases on upstream main.
+  Confirmed the offline pair and chain still play and reopen. D59 records
+  the language game. The released booth saves individual visits; earning
+  a return and keeping regulars remain in design.
 
 - 2026-12-13. D57 and D58 settle generation ownership and the one-way
   guest boundary. Adoption is planned, not implemented.
