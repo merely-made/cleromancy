@@ -374,9 +374,10 @@ Canonical plan and receipts:
 No new headed consultation or model acceptance is claimed by this source intake.
 
 - [Soothsayer](2026-11-11_fortune_teller_plan.md): playable offline booth.
+  Separate twelve-word explorer for arbitrary entries and sense changes.
   Tailor a fortune through prosody, meaning and the listener's concerns.
   A scorecard for qualified ambiguity, three offers, regulars
   with connected lives, shared Cosmograph generation and separate worlds
-  with guest copies are in design (D48–D60). Reddit playtest unverified.
+  with guest copies are in design (D48–D62). Reddit playtest unverified.
 
 - [Source splits, H7](2026-11-03_source_splits_plan.md): 9 responsibility and fixture-group splits landed; zero ceiling exceptions, scoped software gates and external evidence; product failures carry forward in divination O7.

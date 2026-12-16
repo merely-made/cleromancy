@@ -1,6 +1,7 @@
 # Soothsayer: a fortune-teller and a community of regulars
 
-**Status (2026-12-16): playable offline; language craft and regulars in design.**
+**Status (2026-12-16): playable offline; separate word study available.
+Language craft and regulars in design.**
 The released booth has walk-ins, WordNet, the full deck and saved hands.
 Devvit playtest feasibility remains open. The original competition has closed.
 
@@ -239,6 +240,60 @@ that hearing. The prison sense and a duplicate paraphrase earn zero extra
 points. A replay reproduces the explanation even if the reader inspected
 a different link last. Test across all five forms. An undisclosed fact
 cannot appear in the public explanation.
+
+### Reading twelve words (2026-12-16, D61–D62)
+
+**Landed separately from the booth.** See `soothsayer/README.md`,
+“Explore twelve words”. The study reads the relations already present
+in WordNet. It gives the player evidence to interpret, not a personality
+score. The scorecard above concerns a delivered fortune. Applying it to
+the client's seed words would answer a different question.
+
+**Done when:** sample 100 sets of twelve distinct written forms from
+the complete English WordNet. Show the directed relations behind each
+pair, how reach changes with depth, what makes the sets different and
+which paths depend on generic categories or changing senses. Compare
+controls on the same draws. Keep failures and unconnected words visible.
+Let a reader supply words, check meanings and follow alternative routes.
+Separate the experimental analysis from gameplay and from biography.
+
+**Why depth matters.** Near the surface, unrelated draws mostly look
+empty. Far enough out, almost anything can reach almost anything else.
+Between those extremes, different words connect at different depths
+through different kinds of references. Keep the trail. A shared spelling
+convention and a shared trade may both be two links away. The evidence
+for a reading is what those links say, not the fact that there are two.
+
+**Where the player comes in.** A word can lead into one scene in one
+sense and out into another in a different sense. Those are two paths
+worth seeing. Joining them as though the senses were identical invents
+a fact. Treat the gap as an invitation to interpret, not a reason to
+silently pick one meaning. The dictionary cannot decide which events
+happened to the speaker.
+
+**Reading, not ruled.** A visitor can be generated on demand. Give them
+a stable identity, initial entries, a record of later additions and losses,
+and references to episodes in which the words occurred. An epoch can be
+read as a comparison of two states of the same person. Distinguish a word
+newly important in their life from one the reader has only just discovered.
+Keep the person's history, what they say and the player's conjectures
+separate. A clue is a passage in context. A return can change what an
+earlier clue means. The reader still chooses whom to see again (D49–D50).
+
+A possible short life account could use the places, objects and acts
+in the draw as its material. Preserve the distinction between a quoted
+term, its dictionary references and any invented connective detail.
+There is no rule of the form “two adjectives imply a third trait”.
+Test that a single authored override can replace an individual detail
+without regenerating a shared event or another person's memories.
+
+**Localization.** Keep the edition, source word and synset, and the
+interlingual index (ILI) where present. A target lexicon can look up a
+concept, then check its local senses and links. Recheck ambiguity on the
+actual wording. Syllables, prominence and pauses can share a representation;
+the pronunciation, segmentation, meter and acceptable performance need
+language-specific evidence. The English study does not establish
+cross-language coverage. See [lexical gaps](https://aclanthology.org/2024.acl-long.372/).
 
 ### Personal community (2026-12-13)
 
@@ -516,6 +571,14 @@ return, and two superficially different offers with the same dilemma.
 The booth supplies its culture, occupations, visible dilemmas and ways
 of reading. Its community has its own clock. It does not require a
 running tabletop session. The interface and tests below are proposals.
+
+**D62, scope.** An individual can receive a distinctive value through
+seeding, generation or an authored replacement. Aggregation is an
+operation over entities; a lineage is one possible aggregate. Other
+games can use individual histories alongside aggregates. Soothsayer needs
+only the relevant shared subsystems for a small community. Generating
+terrain, regions, polities, ecology or a population in advance is not a
+prerequisite. The word study runs independently of the simulator.
 
 **What a word can do here.** A visitor can speak of borrowing a key that
 the gardener described as lending. Both accounts can point to the same
@@ -1040,7 +1103,36 @@ Mark on the following two choices: "i like both recommendations!"
 
   Links: area game · amends fortune-teller D2 · amends fortune-teller D47 · amends fortune-teller D59 · draws on fortune-teller D52 · summary judge prosody and bearing for this listener and reward qualified ambiguity
 
+- **D61, read the relations already there.** (2026-12-16)
+  “What you need is to read the existing semantic relations between
+  words” and “The inference should be The player inferring what this
+  person is about through understanding language.” Keep the breadth of
+  arbitrary inputs: “12 words drawn from WordNet, like 100 rounds each
+  time”. The wave analogy concerns how “all of these things matter to
+  what the total thing is”. It does not prescribe algebra over words
+  or authored combinations. Outcome: refines D26, D46 and D60.
+
+  Links: area game · amends fortune-teller D26 · amends fortune-teller D46 · amends fortune-teller D60 · summary read existing word relations and leave personal interpretation to the player
+
+- **D62, individuals and aggregates.** (2026-12-16)
+  “the individual and the lineage is not a dichotomy” and “think of
+  the lineage as, like, an aggregate step”. Individual values can come
+  “through seeding, through displacing with authored content, or, you
+  know, just essentially generating.” For Soothsayer, “Cosmograph doesn't
+  have to do world generation.” Outcome: refines D51, D53 and D57.
+
+  Links: area game · amends fortune-teller D51 · amends fortune-teller D53 · amends fortune-teller D57 · summary use individual histories and small aggregates independently of world generation
+
 ## Findings
+
+- 2026-12-16. `soothsayer/scripts/study/graph.mjs` follows directed
+  lexical and synset links without switching senses at an identical
+  spelling. `analyse.mjs` compares depth profiles and detects when
+  even the tied shortest routes into a word require incompatible senses.
+  In the [hundred draws](archive_docs/receipts/2026-11-11_fortune_teller_plan_receipts.md#twelve-words)
+  middle depths distinguished every draw. Broad hubs and usage examples
+  often made routes shorter. Connectedness by itself is weak evidence
+  for a narrative. The study does not identify an optimal game radius.
 
 - 2026-12-16. Soothsayer `src/lib.rs` scans the first dictionary
   pronunciation against iambs. `web/booth.js` reports rhythm on sentence
@@ -1320,6 +1412,10 @@ Mark on the following two choices: "i like both recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-16. D61–D62. The separate full-lexicon explorer reproduces
+  the hundred draws and accepts custom inputs. No character generation
+  or scoring rules were added to the booth.
 
 - 2026-12-16. D60 records the character of the challenge. Compared the
   released scanner and reaction rules with the proposed scorecard.

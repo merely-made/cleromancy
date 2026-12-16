@@ -255,3 +255,65 @@ Nine gave identical mood, cue and line, including clock reading
 (`oewn-15249488-n`). Only the fourth-coordinate sense differed.
 This isolates sense handling in the reaction function. The pair is not
 a parse of the scanned sentence. Neither probe tests the proposed judge.
+
+### Twelve words
+
+Windows, Python 3.11.14, Node 24.11.0. From `repos/soothsayer`:
+
+```text
+python scripts/word_study.py ../../testing/soothsayer/oewn-2025/english-wordnet-2025.xml.gz ../../testing/soothsayer/wordnet-100x12
+node --test scripts/study/graph.test.mjs
+```
+
+Local outputs in that directory: `twelve-words.html`, `draws.json`,
+`report.json` and `study.gz`. Repeat report SHA-256
+`a514073c3b4cc859b8484f06c0cf6c57ab50fbe4ebc5786a1b90bdf5e1a6d832`.
+OEWN 2025 gzip SHA-256
+`9ca6d1dcb75f822fdd66617f7d9da48142ace38dd544d6ad5e2feca1674ad3fe`.
+The first three arrays recoded as compact JSON matched all 15,343,280
+uncompressed bytes of the v0.3.0 booth graph. The additional arrays
+hold XML synset IDs and ILI references. 104,335 of 107,519 synsets
+have an ILI of the form i + digits. This measures identifiers only.
+
+Seed 20261216, Python Random.sample on the 128,009 unique written
+forms in source order. Twelve without replacement per draw, independent
+draws with repeats allowed. Of 1,200 positions, 502 contained whitespace,
+228 had multiple senses; 1,190 different forms appeared. Unweighted by
+frequency. Full graph: 234,810 synset arcs plus 120,254 lexical arcs,
+26 relation types. Treat synonyms in one synset as zero distance and
+retain specific lexical endpoints. No jump between homographs. For each
+of 13,200 ordered pairs, breadth-first search from all source senses to
+all target senses, counting tied shortest arc sequences. Collapse to
+6,600 pairs using the shorter reachable direction for the map.
+
+| Same draws | Reachable pairs | Median steps if reached | Ordered distances equal to reachable baseline |
+| --- | ---: | ---: | ---: |
+| All | 6,366 | 8 | 12,296 |
+| Remove exemplifies and inverse | 6,333 | 8 | 7,124 |
+| Block intermediate vertices with ≥22 outgoing arcs (1,141, top 1% with ties) | 3,754 | 12 | 185 |
+| Remove hypernyms and hyponyms | 1,182 | 8 | 680 |
+| Only the first synset in XML order at each endpoint | 6,269 | 8 | 10,130 |
+
+All links: shortest pair distances 2–15, 90th percentile 10. At two
+steps 90 draws had zero lines. At seven steps 2,904 pairs connected.
+At seven and eight steps all 100 sorted neighbor-count vectors were
+distinct. At fifteen, 76 complete graphs and four distinct vectors.
+Different vectors prove different shapes; identical vectors are not an
+isomorphism test. These depths describe this sample, not tuning targets.
+
+For 115 target positions in 74 draws, intersecting the sets of possible
+end senses of all reachable incoming shortest routes gave an empty set.
+Draw 94: crenelation → fort → sconce needs the small-fort sense; willow
+→ textile machine → machine → device → support → bracket → sconce uses
+a lighting sense. These are alternative readings. No shared life event
+was inferred. In draw 30 the two-step route between communalise and
+synthesize depends on orthography, including the synonym synthesise.
+
+Three Node tests passed (ties, cycles, lexical endpoints, filters, reverse
+direction, sense separation and unknown input). Headless Chrome: checked
+all 100 maps at 1280, 375 and 320 CSS pixels, endpoints, reverse, route
+paging, raw neighbor traversal and back, conflict inspection, custom input,
+duplicates, unknown forms and a zero-step synonym. Initial wide and narrow
+captures showed lines crossing right labels; corrected the grid boundary
+and rechecked both visually. No simulator, biography, other language or
+live Reddit session is exercised here.
