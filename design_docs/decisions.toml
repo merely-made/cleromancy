@@ -263,6 +263,30 @@ summary = "Trials aloud enter listener memory and can strain trust. Private revi
 draws_on = ["fortune-teller D55", "fortune-teller D63", "fortune-teller D64"]
 amends = ["fortune-teller D65"]
 
+[decisions."fortune-teller D68"]
+title = "availability follows real time"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "Real time sets availability and sky. Missing a window does not exhaust a visitor's story."
+draws_on = ["fortune-teller D49"]
+amends = ["fortune-teller D54"]
+
+[decisions."fortune-teller D69"]
+title = "the conversation and the continuing world"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "Preserve the accepted sitting while other events proceed. A reading cannot undo closed opportunities."
+draws_on = ["fortune-teller D63", "fortune-teller D67"]
+amends = ["fortune-teller D68"]
+
+[decisions."fortune-teller D70"]
+title = "suspend the deadlines at stake"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "Hold the consultation's own deadlines through resume until delivery or explicit end. Leave unrelated events running."
+draws_on = ["fortune-teller D43", "fortune-teller D64"]
+amends = ["fortune-teller D69"]
+
 [decisions."reading-table D1"]
 title = "scene direction"
 source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"

@@ -77,10 +77,12 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   choice can change another's prospects in a small connected community.
 - **Advice (D52).** Take a stance on a concrete possibility. Use the
   cards, words and delivery to make the case.
-- **Community and time (D53–D54).** Generate overlapping circles around
-  places, projects and households, with room for outsiders. Play advances
-  the personal world. Several consultations can share a day. The public
-  daily keeps the real calendar.
+- **Community and time (D53–D54, D68–D70).** Generate overlapping circles
+  around places, projects and households, with room for outsiders. Real
+  time sets visiting hours and the visiting sky. Missing someone's hours
+  does not use up their story. Several consultations can share a day.
+  The public daily keeps the real calendar. A sitting protects only its
+  own live deadlines until the player delivers or ends it.
 - **Accounts and writing (D55–D56).** People can misunderstand, keep
   confidences and pass on attributed gossip. Preserve what happened.
   Generate the situation and give it voice through reusable speech moves,
@@ -474,8 +476,24 @@ it. A portrait part must not encode the winning answer.
 **Giving someone a problem.** Find a choice in the visitor's life
 ([generating connected lives](#generating-connected-lives)). A situation
 can require a job but cannot assign one to a returning person. If a premise
-expires before selection, refresh the offer and explain the change. Once
-accepted, preserve the visit as seen.
+expires before selection for a reason in the story, refresh the offer
+and explain the change. A visitor going off duty is not such a reason.
+
+**Visiting hours and deadlines (D68–D70).** The door follows real time.
+At the next opening the customer can still bring an unanswered question.
+Neither the reader's absence nor the number or length of other readings
+spends a personal story. Genuine events can still change what is possible.
+Before seating the visitor distinguish an unavailable person, a live
+choice and an opportunity that has actually closed.
+
+Accepting a visit preserves its opening and sky. Keep the hand under
+D43's first-reveal rule. Pause deadlines directly at stake in that reading,
+including across a saved draft. Nell seated at 4:55 can still take advice
+on her five o'clock call after five. The baker's market does not wait
+for Nell. Delivering or explicitly ending releases the hold. A late
+reading can affect trust or future decisions but cannot undo an outcome
+already settled before the consultation. Ending a reading does not
+erase what the customer heard aloud (D67).
 
 **Making a case.** Give the player a way to point at a possibility and
 urge it, warn against it or attach a condition. Let the words do the
@@ -723,7 +741,7 @@ seeing a person save money does not disclose the private aim of that act.
 | Possessions and work | Item custody, stock ownership, project reservations and consent have concrete rules. | Distinguish possession, permission to use, authorship and sentimental attachment. A project to reconcile with a sibling is not a construction order. |
 | Intentions | `goal_threads` connects adoption, participation, causes and endings. | Generate motives and recognize competing stakes. A record of pursuing a goal cannot choose it for someone. |
 | Accounts | `Knowing` supports observations, claims, attributed reports and corrections. | Express richer readings of events and restrict who can repeat what to whom, including what bystanders and later reports can reveal. |
-| Time and history | `Session` advances, saves, replays and forks a world. | The booth sets how consultations advance a personal day. Its public calendar, sealed hands and archived performances are independent. |
+| Time and history | `Session` advances, saves, replays and forks a world. | The booth resolves real visiting hours and sky, keeps pending stories and holds only the accepted consultation's deadlines. Its public daily and archive remain independent. |
 
 **A shared question, different games.** Ask what this person can do next,
 why it matters and who could know. A proposed read-only result carries
@@ -814,7 +832,7 @@ voice and reply survive.
 
 **Current gameplay acceptance (2026-12-20).** F0–F3 describe the earlier
 booth and distribution targets. F1's two scores and a pleasing reply
-are insufficient for D47–D67. Use the whole-reading plan for gameplay:
+are insufficient for D47–D70. Use the whole-reading plan for gameplay:
 the selected sense, the direction of an argument, the performance and
 the listener's situation must survive delivery and later recollection.
 The daily remains one offer among the three under D49.
@@ -879,8 +897,6 @@ Each is Mark's to rule.
   and which alterations the listener can offer in return.
 - Which parts of a fictional guest's history the player may select and
   how the preview shows omissions.
-- What advances the personal day, and which sky accompanies a consultation
-  when the personal and public calendars differ.
 - Which patterns of evidence let a listener remember a reading and what
   they can infer from it.
 - What players can keep, annotate, export and carry between the two
@@ -1306,6 +1322,30 @@ Mark on the following two choices: "i like both recommendations!"
 
   Links: area game · amends fortune-teller D65 · draws on fortune-teller D55 · draws on fortune-teller D63 · draws on fortune-teller D64 · summary Trials aloud enter listener memory and can strain trust. Private revisions remain private.
 
+- **D68, availability follows real time.** (2026-12-20)
+  Mark: “I think animal crossing has the right idea here, of synchronized real time and selective availability. That or it’s time budget and resource economy hell”
+  Clarified: “Real time controls who’s available and the visiting sky. Personal stories wait for me, so I can miss a visitor’s hours without losing the chance to advise them.”
+  Outcome: refines D54. Keep the real public daily. Do not charge
+  appointments, shuffle counts or editing minutes against a personal day.
+
+  Links: area game · amends fortune-teller D54 · draws on fortune-teller D49 · summary Real time sets availability and sky. Missing a window does not exhaust a visitor's story.
+
+- **D69, the conversation and the continuing world.** (2026-12-20)
+  “Keep the conversation as it began, but let the world move on. The reading still earns its judgment and can affect trust or future choices, not an opportunity that already closed.”
+  Outcome: applies D63 and refines D68. Preserve the accepted visit and
+  its sky. D70 specifies the exception for deadlines directly at stake.
+
+  Links: area game · amends fortune-teller D68 · draws on fortune-teller D63 · draws on fortune-teller D67 · summary Preserve the accepted sitting while other events proceed. A reading cannot undo closed opportunities.
+
+- **D70, suspend the deadlines at stake.** (2026-12-20)
+  Mark: “Grace period for if you are in the middle of a session when a deadline passes, or the suspension of deadlines generally in session?”
+  Chosen: “Suspend deadlines directly at stake in this consultation until I deliver or end it. A saved, unfinished reading can resume. Unrelated events keep moving.”
+  Outcome: refines D69. A relevant open deadline cannot expire during
+  the sitting, including across save and resume. End or delivery releases
+  it. This replaces a hard cutoff for the consulted decision only.
+
+  Links: area game · amends fortune-teller D69 · draws on fortune-teller D43 · draws on fortune-teller D64 · summary Hold the consultation's own deadlines through resume until delivery or explicit end. Leave unrelated events running.
+
 ## Findings
 
 - 2026-12-20. In `soothsayer/web/customer.json` Nell's opening mentions
@@ -1600,6 +1640,9 @@ Mark on the following two choices: "i like both recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-20. D68–D70 separate visiting hours, personal stories and
+  deadlines protected by an accepted consultation. Scheduling remains in design.
 
 - 2026-12-20. D66–D67 distinguish a person's word graph from its
   telling and a spoken trial from a draft. Qualification remains open.
