@@ -52,8 +52,9 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   Prosody is central. The player marks stress, phrase boundaries and
   pauses on the page and revises at leisure (D64). The released forms
   are templates, pairs and chains.
-- **Reaction.** The customer reacts visibly while the player prepares the
-  reading, then responds in their own voice. Their concern, taste, delivery
+- **Reaction (D47, D65).** The player can judge the draft's craft and
+  relevance without having to read an expression. The customer responds
+  to the reading in their own voice. Their concern, taste, delivery
   and chance shape the response. An odd fortune can delight a customer
   who enjoys how it was told. Mora measures sound and the association graph
   describes card connections. The breakdown follows delivery.
@@ -147,8 +148,21 @@ Preserve the delivered marks independently of the dictionary stress.
 **Reading, not ruled.** Give the player two things to listen for: how
 this person speaks and where they hesitate over their question. Let the
 player hear their own line back, see its stresses and grouping, and try
-other wordings against the same draw. A client can pick up a beat or
-repeat a word while the player works. Save the numbers for delivery.
+other wordings against the same draw. Distinguish a good line from one
+that bears on this person's question. Save the numbers for delivery.
+
+**Information in a consultation (D65).** A reader can judge the words
+on the page without knowing what the customer thinks. Show which words
+address a disclosed choice, person or deadline. Distinguish that from
+what the listener will recognize or accept. An expression may add
+character, but it cannot be the only way to read the work.
+
+**Reading, not ruled.** Give each visitor a basic introduction rather
+than their entire history. Nell can ask about the lease and volunteer
+her five o'clock deadline without the About panel also giving away the
+promise about the boots. Different methods could draw out different
+information. A tarot spread and an astrological reading need not be
+different illustrations of the same set of prompts.
 
 #### A shared language for the hand and the visit
 
@@ -769,8 +783,8 @@ voice and reply survive.
    ideas. The player follows an interactive graph from those ideas to words
    and phrases. Card connections remain explainable without prescribing
    the content or message of the fortune.
-3. **Generated character reactions.** Expressions and motion cue what the
-   client is noticing while the player composes and prepares a delivery.
+3. **Generated character reactions (refined by D65).** Check that players
+   can assess craft and relevance even with the portrait hidden.
    The delivered reaction combines the situation, a character's taste and
    voice, the reading, and variation from a recorded seed. A coherent
    response to the predicament and a delightful bit of nonsense can both
@@ -780,7 +794,7 @@ voice and reply survive.
 
 **Current gameplay acceptance (2026-12-20).** F0–F3 describe the earlier
 booth and distribution targets. F1's two scores and a pleasing reply
-are insufficient for D47–D64. Use the whole-reading plan for gameplay:
+are insufficient for D47–D65. Use the whole-reading plan for gameplay:
 the selected sense, the direction of an argument, the performance and
 the listener's situation must survive delivery and later recollection.
 The daily remains one offer among the three under D49.
@@ -836,6 +850,8 @@ Done when:
 
 Each is Mark's to rule.
 
+- What the visitor volunteers, how methods differ in what they can
+  reveal, and whether the player can try a phrase aloud at a cost (D65).
 - How to calibrate craft, qualified ambiguity and interest under D63,
   including credit for meanings the listener does not recognize.
 - How the player shapes the spoken line beyond the marks in D64,
@@ -1241,7 +1257,22 @@ Mark on the following two choices: "i like both recommendations!"
 
   Links: area game · amends fortune-teller D59 · amends fortune-teller D60 · draws on fortune-teller D63 · summary compose stress, phrase boundaries and pauses on the page without a real-time requirement
 
+- **D65, reading the work without fishing for replies.** (2026-12-20)
+  On trying a line aloud versus showing expressive cues while drafting:
+  “1 would require a cost per try. The expressive cues of 2 aren’t necessary with good mechanics for communicating the quality and relevance of the reading. Probably each character should divulge some basic info… and perhaps different types of readings could yield different info… perhaps you could do an astro reading, a tarot reading, perhaps more”
+  Outcome: refines D47. Make quality and relevance legible independently
+  of the customer's expression. If the player can try a phrase on the
+  listener, each try must cost something. This does not by itself choose
+  that action, its cost or a catalogue of methods.
+
+  Links: area game · amends fortune-teller D47 · draws on fortune-teller D60 · draws on fortune-teller D63 · draws on fortune-teller D64 · summary Show craft and relevance without requiring expressive cues. An audible trial would need a cost.
+
 ## Findings
+
+- 2026-12-20. In `soothsayer/web/customer.json` Nell's opening mentions
+  five o'clock. Her background also discloses the promise. The booth
+  displays both and `web/booth.js::renderPair` writes a full reply
+  before delivery. A player can read several answers by changing links.
 
 - 2026-12-16. `soothsayer/scripts/study/graph.mjs` follows directed
   lexical and synset links without switching senses at an identical
@@ -1530,6 +1561,9 @@ Mark on the following two choices: "i like both recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-20. D65 separates feedback on writing from a customer reply.
+  The released pair editor still displays the reply.
 
 - 2026-12-20. D63–D64 replace the additive scoring proposal and leave
   later reactions distinct from delivery. On-page timing is ruled.

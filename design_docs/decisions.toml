@@ -242,6 +242,14 @@ summary = "compose stress, phrase boundaries and pauses on the page without a re
 draws_on = ["fortune-teller D63"]
 amends = ["fortune-teller D59", "fortune-teller D60"]
 
+[decisions."fortune-teller D65"]
+title = "reading the work without fishing for replies"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "Show craft and relevance without requiring expressive cues. An audible trial would need a cost."
+draws_on = ["fortune-teller D60", "fortune-teller D63", "fortune-teller D64"]
+amends = ["fortune-teller D47"]
+
 [decisions."reading-table D1"]
 title = "scene direction"
 source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"
