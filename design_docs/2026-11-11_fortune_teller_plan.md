@@ -2,7 +2,7 @@
 
 **Status (2026-12-20): playable offline; separate word study and
 procedural biography reader available.
-Language craft and regulars in design.**
+Language craft, learning the customer's associations, trials aloud and regulars in design.**
 The released booth has walk-ins, WordNet, the full deck and saved hands.
 Devvit playtest feasibility remains open. The original competition has closed.
 
@@ -52,6 +52,11 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   Prosody is central. The player marks stress, phrase boundaries and
   pauses on the page and revises at leisure (D64). The released forms
   are templates, pairs and chains.
+- **Consultation (D66–D67).** Learn which words and connections shape
+  this person's world and tendencies. Different methods open different
+  questions. The visitor chooses what to tell you. You can try a line
+  aloud; the listener remembers it even if you later cut it. Fishing for
+  answers and contradictions can strain trust.
 - **Reaction (D47, D65).** The player can judge the draft's craft and
   relevance without having to read an expression. The customer responds
   to the reading in their own voice. Their concern, taste, delivery
@@ -157,12 +162,27 @@ address a disclosed choice, person or deadline. Distinguish that from
 what the listener will recognize or accept. An expression may add
 character, but it cannot be the only way to read the work.
 
-**Reading, not ruled.** Give each visitor a basic introduction rather
-than their entire history. Nell can ask about the lease and volunteer
-her five o'clock deadline without the About panel also giving away the
-promise about the boots. Different methods could draw out different
-information. A tarot spread and an astrological reading need not be
-different illustrations of the same set of prompts.
+**What the reader discovers (D66).** The flash fiction is one telling
+of a life. A reader is trying to work out how this person connects
+words, experiences and choices. Start from what they volunteer. A
+method opens a line of questioning. The customer can decline, withhold,
+misremember or surprise the reader. A chart or a card supplies a way
+into the conversation, not proof of a private fact. Astrology and tarot
+are examples, not a complete list or fixed categories of information.
+
+**Reading, not ruled.** Nell can give the five o'clock deadline without
+the About panel also giving away the boots. Discovering the promise is
+only part of the work. Does she hear keeping her word as being there
+in person, or as making sure the boots get back to their owner? The
+same advice can free her to move or ask her to break her word. Judge
+whether the language gives her a credible way forward against what
+matters to her. The biography's wording is not an answer key.
+
+**Trying a line aloud (D67).** Edit freely in private. Mark the deliberate
+act of saying a phrase to the customer separately from playing it back
+to yourself. The spoken version joins the relationship's history.
+Cutting or rewriting it is not a retraction. The risk is social, not a
+flat fee for each experiment. Final judgment stays at delivery (D63).
 
 #### A shared language for the hand and the visit
 
@@ -794,7 +814,7 @@ voice and reply survive.
 
 **Current gameplay acceptance (2026-12-20).** F0–F3 describe the earlier
 booth and distribution targets. F1's two scores and a pleasing reply
-are insufficient for D47–D65. Use the whole-reading plan for gameplay:
+are insufficient for D47–D67. Use the whole-reading plan for gameplay:
 the selected sense, the direction of an argument, the performance and
 the listener's situation must survive delivery and later recollection.
 The daily remains one offer among the three under D49.
@@ -850,8 +870,9 @@ Done when:
 
 Each is Mark's to rule.
 
-- What the visitor volunteers, how methods differ in what they can
-  reveal, and whether the player can try a phrase aloud at a cost (D65).
+- Which methods to offer and what each can ask of the same word graph.
+  How to recognize advantageous guidance amid conflicting interests
+  and how a listener distinguishes exploration from fishing (D66–D67).
 - How to calibrate craft, qualified ambiguity and interest under D63,
   including credit for meanings the listener does not recognize.
 - How the player shapes the spoken line beyond the marks in D64,
@@ -1267,6 +1288,24 @@ Mark on the following two choices: "i like both recommendations!"
 
   Links: area game · amends fortune-teller D47 · draws on fortune-teller D60 · draws on fortune-teller D63 · draws on fortune-teller D64 · summary Show craft and relevance without requiring expressive cues. An audible trial would need a cost.
 
+- **D66, the structure of the customer's world.** (2026-12-20)
+  Mark chose different questions by method, with the visitor deciding
+  what to say and sometimes mistaken, and clarified: “1, but naw, you’re basically figuring out the structure of the words that make up their reality and their tendencies. The best fortunes guide the customer to develop in an advantageous way and are delivered with great linguistic skill/mysticism, but i guess we’re generating flash fiction biographies from their graphs so that would be pretty hard to qualify.”
+  Outcome: refines D52, D59, D60 and D65. Learn how words connect
+  in this life and how the customer tends to act. Aim at advantageous
+  development through skillful, mystical delivery. The qualification
+  of advantage is open; D63's two axes and time of judgment stand.
+
+  Links: area game · amends fortune-teller D52 · amends fortune-teller D59 · amends fortune-teller D60 · amends fortune-teller D65 · draws on fortune-teller D55 · draws on fortune-teller D63 · summary Different methods open questions about one person's associations and tendencies. A fine fortune helps them develop.
+
+- **D67, trying a phrase is a social act.** (2026-12-20)
+  “Let me try lines aloud at a social cost. Nell remembers them, and fishing or contradicting myself can strain trust.”
+  Outcome: refines D65. Private composition is free. The listener can
+  remember attempts apart from the final reading. Social consequences can
+  follow even a discarded phrase. Delivery alone judges the reading.
+
+  Links: area game · amends fortune-teller D65 · draws on fortune-teller D55 · draws on fortune-teller D63 · draws on fortune-teller D64 · summary Trials aloud enter listener memory and can strain trust. Private revisions remain private.
+
 ## Findings
 
 - 2026-12-20. In `soothsayer/web/customer.json` Nell's opening mentions
@@ -1561,6 +1600,9 @@ Mark on the following two choices: "i like both recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-20. D66–D67 distinguish a person's word graph from its
+  telling and a spoken trial from a draft. Qualification remains open.
 
 - 2026-12-20. D65 separates feedback on writing from a customer reply.
   The released pair editor still displays the reply.

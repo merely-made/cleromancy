@@ -379,7 +379,9 @@ No new headed consultation or model acceptance is claimed by this source intake.
   Separate twelve-word explorer for arbitrary entries and sense changes.
   Two offline writers compared on 100 draws, with paths and word omissions.
   Tailor a fortune through prosody, meaning and the listener's concerns.
-  On-page delivery, craft and relevance feedback and judgment at delivery (D63–D65),
+  On-page delivery, craft and relevance feedback, judgment at delivery,
+  discovering a visitor's associations and the social cost of trying a
+  line aloud (D63–D67),
   qualified ambiguity, three offers, regulars
   with connected lives, shared Cosmograph generation and separate worlds
   with guest copies are in design. See also

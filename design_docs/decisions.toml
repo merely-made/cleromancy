@@ -250,6 +250,22 @@ summary = "Show craft and relevance without requiring expressive cues. An audibl
 draws_on = ["fortune-teller D60", "fortune-teller D63", "fortune-teller D64"]
 amends = ["fortune-teller D47"]
 
+[decisions."fortune-teller D66"]
+title = "the structure of the customer's world"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "Different methods open questions about one person's associations and tendencies. A fine fortune helps them develop."
+draws_on = ["fortune-teller D55", "fortune-teller D63"]
+amends = ["fortune-teller D52", "fortune-teller D59", "fortune-teller D60", "fortune-teller D65"]
+
+[decisions."fortune-teller D67"]
+title = "trying a phrase is a social act"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "Trials aloud enter listener memory and can strain trust. Private revisions remain private."
+draws_on = ["fortune-teller D55", "fortune-teller D63", "fortune-teller D64"]
+amends = ["fortune-teller D65"]
+
 [decisions."reading-table D1"]
 title = "scene direction"
 source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"
