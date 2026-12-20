@@ -49,7 +49,9 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   can choose another spread to change how they answer. They can shuffle the
   face-down deck repeatedly and commit their personal draw by revealing the
   first card. The player builds a hand of words to deliver to this person.
-  Prosody is central. The released forms are templates, pairs and chains.
+  Prosody is central. The player marks stress, phrase boundaries and
+  pauses on the page and revises at leisure (D64). The released forms
+  are templates, pairs and chains.
 - **Reaction.** The customer reacts visibly while the player prepares the
   reading, then responds in their own voice. Their concern, taste, delivery
   and chance shape the response. An odd fortune can delight a customer
@@ -59,7 +61,11 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   a returning face when available. Keep the archive separate. A player's
   regular is distinct from a walk-in nominated for a public weekly. Shared
   visits should stand alone.
-- **Regulars (D50–D51).** A memorable performance earns a return. After
+- **Judgment (D63).** The game settles the reading's quality and value
+  at delivery. Skill in the craft of words multiplies customer interest.
+  Later recognition cannot change the score.
+- **Regulars (D50–D51, D63).** A memorable performance can earn a return
+  from an interested customer. Skill cannot substitute for interest. After
   meeting again, the player can invite that person onto the roster.
   Jobs, possessions, promises and relationships can change. One person's
   choice can change another's prospects in a small connected community.
@@ -133,6 +139,11 @@ be finely timed, bear on a real decision and admit a second reading.
 Those are three different achievements. The extra points for ambiguity
 depend on the quality of the performance and the readings it can sustain.
 
+**D64, delivery on the page.** The player's marks belong to the line,
+not to the speed of the player's hands. Allow them to move a stress,
+regroup words and place or remove a pause without having to keep time.
+Preserve the delivered marks independently of the dictionary stress.
+
 **Reading, not ruled.** Give the player two things to listen for: how
 this person speaks and where they hesitate over their question. Let the
 player hear their own line back, see its stresses and grouping, and try
@@ -198,7 +209,20 @@ because an author supplied a delighted reply.
 
 #### A score a player can reconstruct
 
-One candidate scorecard, with the weights and qualifying marks open:
+**D63 replaces the additive scorecard.** Judge craft and interest when
+the reading is delivered. The game's rules judge quality and value;
+the customer is not a mouthpiece for those rules. Skill multiplies
+interest. Showing great skill and leaving this person cold is possible.
+So is provoking an interested objection. Later vocabulary growth is
+a possible effect, not a ruling or a source of retroactive credit.
+
+**Reading, not ruled.** Keep three kinds of evidence distinct: what
+the performed line can support, what this listener recognizes and
+what they choose to say. Available meanings can bear on craft and
+recognized ones on interest. A customer may discuss several meanings,
+withhold one or say nothing. Public explanations respect confidences.
+The exact credit for an unrecognized meaning, qualification thresholds
+and multiplier are not set. Possible evidence for the two axes:
 
 - **Performance:** matched accent positions / requested accents, respected
   phrase boundaries / requested boundaries, and cadence at the close.
@@ -209,19 +233,14 @@ One candidate scorecard, with the weights and qualifying marks open:
   connects to the proposed action and reservations it answers. Show
   the words that did the work. Keep the path back to the draw separate.
 - **Double meaning:** require a qualifying performance and two distinct
-  supported conclusions. The weaker reading limits the bonus. Repeating
-  a concern, listing senses or imagining an incompatible delivery cannot
+  supported conclusions. Repeating a concern, listing senses or
+  imagining an incompatible delivery cannot
   increase it. A precise single reading can still meet the client's brief.
 
-For example, let each brief name its beat, phrasing and ending tests,
-and which of those must hold. Count one point per passed test. For each
-hearing count one per distinct stake addressed and reservation answered,
-with a trace back to the line. Take the better hearing for base points.
-If the required tests pass, add the weaker hearing's points once for a
-compatible pair. With three performance tests passed and hearings worth
-two and one, that is 3 + 2 + 1. A duplicate instead gives 3 + 2. With
-more candidates, compare pairs, never sum the dictionary. This arithmetic
-illustrates a possible rule, not a settled balance.
+Hold Baxter's delivered line fixed. Compare recognizing both readings
+and mentioning only one with recognizing only one. Then let him name
+both on his return. The first contrast tests recognition separately
+from disclosure. The last must not change the original judgment.
 
 Change the *requirements*, not just the passing total. A listener who
 wants a measured answer might attend to a recurring beat and a clear
@@ -385,7 +404,8 @@ Separate the things a seed currently bundles:
 | Person | Local person ID, origin, sign, resolved appearance kit, voice, habitual gesture, priorities. Two Baxters can be strangers. |
 | Life event | Event ID, actors, cause, before and after facts, witnesses. Project current jobs, ties, possessions and commitments from events. |
 | Visit | Visit ID, person ID, situation edition, bound people and objects, known events, open alternatives, sky, featured spread, offer and opening as shown. |
-| Performance | Visit ID, actual spread, sealed hand and edition, stance, ordered phrases, senses, card paths, links, delivery and any cited memory. |
+| Performance | Visit ID, actual spread, sealed hand and edition, stance, ordered phrases, senses, card paths, links, stresses, phrase groups, pauses and any cited memory. |
+| Judgment | Delivery, rule edition, craft and interest with separate reasons, value as judged then. |
 | Response | What caught their attention, what they took away, the actual reply, and any reason to return. Their eventual action is a separate event. |
 | Relationship | Reader and person IDs, visits, remembered passages with their source and interpretation, outstanding follow-ups and roster membership. |
 
@@ -453,7 +473,8 @@ At delivery, evaluate the whole reading once:
    different link cannot change the result.
 2. Independently find what was striking in the sound, construction and
    delivery for this listener. Missing pronunciation is unknown. An odd
-   reading can be memorable on performance alone. Use seeded variation
+   reading can engage them through the performance itself. An impressive
+   scan is not proof of interest. Use seeded variation
    among supported reactions. Show the reasons afterward.
 3. Keep the particular line or connection that landed, with the listener's
    interpretation. They can disagree, remember it and want another reading.
@@ -476,8 +497,9 @@ that cites it. For instance, bind a reservation about losing access to
 the condition "until Thursday" and a time sense, or match a taste for
 rhythm against a Mora scan of the completed line with a well-placed pause.
 Use the delivered record rather than trying to parse unrestricted prose.
-Let the visitor pick the most salient match. Either route can earn a
-return. With neither, end the visit normally and file the reading.
+Let the visitor pick up one or several matches. Either route can earn a
+return where the customer is interested. Without interest the reading
+still has a record, but does not earn a return (D63).
 
 For a match, save the passage and what could bring them back: a result
 to report, an objection, or an invitation to hear more in that style.
@@ -758,7 +780,7 @@ voice and reply survive.
 
 **Current gameplay acceptance (2026-12-20).** F0–F3 describe the earlier
 booth and distribution targets. F1's two scores and a pleasing reply
-are insufficient for D47–D62. Use the whole-reading plan for gameplay:
+are insufficient for D47–D64. Use the whole-reading plan for gameplay:
 the selected sense, the direction of an argument, the performance and
 the listener's situation must survive delivery and later recollection.
 The daily remains one offer among the three under D49.
@@ -814,10 +836,9 @@ Done when:
 
 Each is Mark's to rule.
 
-- Which aspects of timing come from the words, which the player marks
-  on the page and which, if any, they perform live.
-- Whose perspective and which visit can qualify a second hearing.
-- How the player shapes the spoken line beyond choosing senses and links,
+- How to calibrate craft, qualified ambiguity and interest under D63,
+  including credit for meanings the listener does not recognize.
+- How the player shapes the spoken line beyond the marks in D64,
   and which alterations the listener can offer in return.
 - Which parts of a fictional guest's history the player may select and
   how the preview shows omissions.
@@ -1199,6 +1220,27 @@ Mark on the following two choices: "i like both recommendations!"
 
   Links: area game · amends fortune-teller D51 · amends fortune-teller D53 · amends fortune-teller D57 · summary use individual histories and small aggregates independently of world generation
 
+- **D63, craft multiplies interest at delivery.** (2026-12-20)
+  “hmm. 3 sounds like you're betting long term on which way the customer's
+  word graph would grow. which is not a bad idea. but i do think that
+  the quality of the reading is judged at the delivery, and it matters
+  how the customer would take it (perhaps in terms of how well they'll
+  accept your fortune and grow their lexicon?), but it's judged by the
+  rules of the game in terms of quality and value. so there are two
+  axes: customer's interest and skill of the craft of words. plus if a
+  customer isn't interested, why would they come back? skill is a
+  multiplier of interest, really” Outcome: refines D47, D50 and D60.
+  Subsequent consequences are not a second scoring occasion.
+
+  Links: area game · amends fortune-teller D47 · amends fortune-teller D50 · amends fortune-teller D60 · summary judge wordcraft and customer interest at delivery with skill multiplying interest
+
+- **D64, compose delivery on the page.** (2026-12-20)
+  “Let me shape delivery on the page: stress, phrase boundaries and
+  pauses. I can read and revise it without playing in real time.”
+  Outcome: refines D59 and D60.
+
+  Links: area game · amends fortune-teller D59 · amends fortune-teller D60 · draws on fortune-teller D63 · summary compose stress, phrase boundaries and pauses on the page without a real-time requirement
+
 ## Findings
 
 - 2026-12-16. `soothsayer/scripts/study/graph.mjs` follows directed
@@ -1489,6 +1531,8 @@ Mark on the following two choices: "i like both recommendations!"
 
 ## Progress
 
+- 2026-12-20. D63–D64 replace the additive scoring proposal and leave
+  later reactions distinct from delivery. On-page timing is ruled.
 - 2026-12-20. Linked the game's whole-reading replacement plan. The
   released booth and the standalone word studies remain distinct.
 

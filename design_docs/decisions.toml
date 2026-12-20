@@ -227,6 +227,21 @@ area = "game"
 summary = "use individual histories and small aggregates independently of world generation"
 amends = ["fortune-teller D51", "fortune-teller D53", "fortune-teller D57"]
 
+[decisions."fortune-teller D63"]
+title = "craft multiplies interest at delivery"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "judge wordcraft and customer interest at delivery with skill multiplying interest"
+amends = ["fortune-teller D47", "fortune-teller D50", "fortune-teller D60"]
+
+[decisions."fortune-teller D64"]
+title = "compose delivery on the page"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "compose stress, phrase boundaries and pauses on the page without a real-time requirement"
+draws_on = ["fortune-teller D63"]
+amends = ["fortune-teller D59", "fortune-teller D60"]
+
 [decisions."reading-table D1"]
 title = "scene direction"
 source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"

@@ -379,7 +379,8 @@ No new headed consultation or model acceptance is claimed by this source intake.
   Separate twelve-word explorer for arbitrary entries and sense changes.
   Two offline writers compared on 100 draws, with paths and word omissions.
   Tailor a fortune through prosody, meaning and the listener's concerns.
-  A scorecard for qualified ambiguity, three offers, regulars
+  On-page delivery and a judgment of craft and interest (D63–D64),
+  qualified ambiguity, three offers, regulars
   with connected lives, shared Cosmograph generation and separate worlds
   with guest copies are in design. See also
   `soothsayer/design_docs/2026-12-20_whole_reading_plan.md` for the
