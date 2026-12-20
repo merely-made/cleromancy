@@ -197,6 +197,36 @@ summary = "separate worlds with deliberate one-way copies of fictional guests an
 draws_on = ["fortune-teller D55", "fortune-teller D57"]
 amends = ["fortune-teller D48"]
 
+[decisions."fortune-teller D59"]
+title = "tailoring a fortune"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "shape the language of a fortune to fit a particular listener"
+draws_on = ["fortune-teller D50"]
+amends = ["fortune-teller D46", "fortune-teller D48", "fortune-teller D52"]
+
+[decisions."fortune-teller D60"]
+title = "a different hand for each listener"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "judge prosody and bearing for this listener and reward qualified ambiguity"
+draws_on = ["fortune-teller D52"]
+amends = ["fortune-teller D2", "fortune-teller D47", "fortune-teller D59"]
+
+[decisions."fortune-teller D61"]
+title = "read the relations already there"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "read existing word relations and leave personal interpretation to the player"
+amends = ["fortune-teller D26", "fortune-teller D46", "fortune-teller D60"]
+
+[decisions."fortune-teller D62"]
+title = "individuals and aggregates"
+source = "design_docs/2026-11-11_fortune_teller_plan.md"
+area = "game"
+summary = "use individual histories and small aggregates independently of world generation"
+amends = ["fortune-teller D51", "fortune-teller D53", "fortune-teller D57"]
+
 [decisions."reading-table D1"]
 title = "scene direction"
 source = "design_docs/archive_docs/2026-12-13/2026-12-11_reading_table_plan.md"

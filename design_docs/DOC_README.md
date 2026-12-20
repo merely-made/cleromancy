@@ -195,7 +195,9 @@ Entries marked archived live in `archive_docs/2026-11-01/` (or `archive_docs/202
   failures found by the H7 source-maintenance baseline.
   O8 holds install-time approval of the divination guest.
   [O9](2026-11-01_divination_mere_plan.md#o9-comparative-atlas-and-personal-practice)
-  covers the comparative atlas, personal study and Soothsayer reference.
+  covers the comparative atlas, claim-level annotations and Soothsayer
+  reference. [O10](2026-11-01_divination_mere_plan.md#o10-bound-the-work-of-admitting-a-change)
+  specifies selective admission with whole-policy equivalence.
   - Published H/f7ec/N composes Cleromancy's product-owned validator into the
     resident. Ordinary Cleromancy attaches or embeds the resident; private
     snapshot/authority paths are retired from its default product. Historical
@@ -379,6 +381,9 @@ No new headed consultation or model acceptance is claimed by this source intake.
   Tailor a fortune through prosody, meaning and the listener's concerns.
   A scorecard for qualified ambiguity, three offers, regulars
   with connected lives, shared Cosmograph generation and separate worlds
-  with guest copies are in design (D48–D62). Reddit playtest unverified.
+  with guest copies are in design. See also
+  `soothsayer/design_docs/2026-12-20_whole_reading_plan.md` for the
+  replacement of pair judgments and mutable booth saves. Reddit playtest
+  unverified.
 
 - [Source splits, H7](2026-11-03_source_splits_plan.md): 9 responsibility and fixture-group splits landed; zero ceiling exceptions, scoped software gates and external evidence; product failures carry forward in divination O7.

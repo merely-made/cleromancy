@@ -3,8 +3,9 @@
 **Date:** 2026-11-01
 **Status (2026-11-01):** cut from [the divination plan](archive_docs/2026-11-01/2026-09-23_divination_mere_plan.md), archived whole with the history, rulings and receipts. C1 to C8 (first die) and the natal, aspects and packaging slices have bounded qualification; **no phase is accepted**, which is Mark's verdict to give. Open work follows.
 
-**Design update (2026-12-13):** comparative atlas and personal practice
-in design (D7, O9). Earlier acceptance status unchanged.
+**Design status (2026-12-20):** comparative atlas, claim-level annotations
+and selective admission in design (D7, O9–O10). Earlier acceptance
+status unchanged.
 
 ## Decisions
 
@@ -145,7 +146,129 @@ can follow a Soothsayer interpretation to its relevant source or identify it
 as game-authored, then resume the same hand. Looking up a term requires
 neither access to the private journal nor disclosure of a friend's reading.
 
+#### Record disagreement at the granularity of the claim
+
+**Proposal, 2026-12-20.** Keep the session as the occasion, not the
+smallest thing one can answer. Stop relying on the displayed text or
+a card name to recover the claim later. The atlas owns the edition and
+the passage; the private note owns the reader's response. Retain an
+immutable citation even if the edition is corrected or withdrawn.
+
+| Address | Required distinction |
+|---|---|
+| Atlas claim | Tradition, source, edition and immutable passage key; subject, relationship, target and axis, plus transcription evidence. A shared label on two axes is not one claim. A correction has a new identity and cites what it corrects. |
+| Occurrence in a consultation | Occasion kind and ID, ordered position and reading ID where applicable, source or generated account and rule/edition. A relation across two placements points to **both** occurrences in role order, with its method. The same sealed reading in two sessions has different occurrences. |
+| Personal annotation | Author, own identity, cited claim or occurrences, actual wording and optional reference to a prior annotation. A note can still concern an entire occasion. A claim studied without casting needs no fictional session. |
+
+Do not append an ignored optional field to the strict v1 reflection or
+reinterpret its ID. Specify a versioned shape with the target included
+in its canonical identity. Keep real v1 notes addressable, including
+the natal route. Reject a target whose position and reading disagree,
+a cross-session binding disguised as one occasion, or an invented
+edition. If material once available is not resident, show the stable
+citation and the absence, not the current edition in its place.
+Preserve the account as seen. Store reusable source material once
+under its edition, within the applicable rights.
+
+Keep source testimony, calculated facts, captured generated text,
+what the reader asserts and what the game does with it distinct.
+A Soothsayer lookup can supply an edition and a public passage.
+The journal, a friend's details and the fictional character's life
+are outside that reference. Any broader exchange remains the explicit
+open question in the [game record](2026-11-11_fortune_teller_plan.md).
+
+**Done when:** annotate one claim and one ordered relation, use the same
+reading twice, dissent again under a corrected edition, reopen each
+account offline and verify the exact references. Test the natal path,
+missing material, swapped endpoints, source silence, an absent axis,
+a forged target and a private note with no game-visible counterpart.
+Compare a standalone study and one reached from a session. Neither may
+change the other by replacing an old edition.
+
+### O10. Bound the work of admitting a change
+
+**Proposal, 2026-12-20.** Retire whole-graph transport, reconstruction
+and replay **per local edit**. Keep the full validator as the reference
+for admission policy (D6), independent audit and recovery. The target is
+the same verdict at a cost proportional to the change and the facts it
+can invalidate. A private reflection on one reading should not replay
+a lifetime of unrelated spreads. A global change really can require a
+full check.
+
+#### Change the boundary, not just the loop
+
+The resident owns the graph, transaction and authority invocation.
+Cleromancy owns the validity rules and domain dependency declarations.
+A resident-supplied delta must be derived from the actual candidate at
+the admitted base, never accepted as the writer's list of affected
+facts. The proposed call carries a format version, base and candidate
+identities, validator and policy editions, canonical changed nodes,
+facets, edges and deletions, and an authoritative way to examine the
+bounded dependencies. The resident must bind the material checked to
+the exact commit. A changed head requires rechecking.
+
+This requires agreement with the resident and a versioned guest contract
+beyond [the present interface](../authority-guest/wit/world.wit). Merely
+calling a quicker inner function after serializing two graphs leaves a
+linear path. Do not implement a parallel Cleromancy graph store, grant a
+guest vault access or trust an opaque client assertion of completeness.
+Until that capability exists, the full path is the honest baseline.
+
+#### Validate what can change meaning
+
+1. From a known admitted root, expand every edit to **old and new**
+   addresses. Inspect namespace, schema, canonical node ID, node/facet
+   cardinality and unreferenced records. A replacement can remove a
+   dependency as well as supply one. A deletion still has dependants.
+2. Maintain rebuildable reverse dependencies for actual reads and
+   negative lookups, plus affected membership and uniqueness checks.
+   A previously absent record arriving can change the answer. Follow
+   dependants to closure with a visited set; distinguish reading an
+   unchanged prerequisite from invalidating all of its other consumers.
+   A note needs its session. The session need not revalidate every
+   other note because a new one refers to it.
+3. Apply the same canonical decode, identity, links, replay and numerical
+   checks to the affected records. Reuse the existing natal v2 and timing
+   distinctions in [recompute](../src/recompute.rs) and the per-domain
+   budget in [astrology gaps D7](2026-12-08_astrology_gaps_plan.md).
+   An admitted result is reusable only under the policy and inputs that
+   justified it. Unknown domain versions remain refusals. A failed or
+   exhausted check cannot become an acceptance.
+4. Publish the new root and dependency state together. After a restore,
+   unknown base, incomplete dependency record, policy change or loss of
+   derived state, recover from a verified base or run the full required
+   admission checks. The guest's structural `validate` alone is **not**
+   proof that new numerical facts were admitted. Never advance the
+   trusted base on failure. A writer retry must not create a second note.
+
+**Done when:** native and installed authority agree with the whole policy
+on accept/refuse and responsible failure for original and edited graphs.
+Extend [the corpus](../tests/authority_corpus.rs) with mixed transactions,
+orphan or tampered sealed readings, deleted and reintroduced dependencies,
+a valid note on a different occasion, an unsupported facet, stale base,
+corrupted dependency state, simultaneous writers and interrupted
+publication. Confirm recovery after a cold reopen without trust in an
+imported cache. Compare bytes crossing the guest boundary, records
+decoded, readings replayed, numerical recomputations, fuel and wall time.
+Increase unrelated history by orders of magnitude with the same admitted
+base change: an isolated note must not transport either graph, scan every
+facet or replay unrelated readings. Then increase **actual** dependants;
+show they are all checked, including an invalid last one. A quicker
+successful save that admits one malformed candidate fails the target.
+
 ## Findings
+
+- 2026-12-20: [Session and reflection](../src/session.rs) use strict
+  v1 records. The hash of a reflection covers the occasion, timestamp,
+  nonce and body. [Natal notes](../src/host/natal.rs) also use that
+  `session_id` slot. Treating every note as a spread note would break them.
+- 2026-12-20: [The authority guest](../authority-guest/src/lib.rs)
+  restores both JSON snapshots and their facets on `admit`.
+  [Domain validation](../src/host/domain.rs) recognizes 26 facet kinds,
+  checks the entire candidate and replays sealed readings and spreads.
+  The admitted-ID shortcut for natal v2 and timing avoids some numerical
+  work, not that transport or traversal. This is a source finding,
+  not a measured edit latency.
 
 - 2026-12-13: `src/cards.rs` retains tradition, source and version on
   `Correspondence`. `src/ui/view/typed_card.rs` shows sources and cross-deck
@@ -158,6 +281,9 @@ neither access to the private journal nor disclosure of a friend's reading.
 - 2026-11-12: `core/`'s test targets do not compile under `cargo check --locked --all-targets` in the `core/` lock root: `tests/common/authority_pack.rs` names `eidetic`, `mere_resident` and `ostiary`, which `core/Cargo.toml` does not declare (its test targets point at `../tests`). Seen during the engine split's P4 relock (`617e005`); a lock cannot change a manifest, so it predates the relock, but it was read, not baselined at the earlier commit. The library check is clean.
 
 ## Progress
+
+- 2026-12-20: O9 targets and O10 replacement contract specified. The
+  product and guest still use the existing schemas and full-candidate path.
 
 - 2026-11-01: Plan cut from the divination plan; decisions D1 to D5 recorded. Receipts and old-hash mapping live in `archive_docs/receipts/2026-09-23_divination_mere_plan_receipts.md`.
 - 2026-11-08: Mere cycle breaks P3 steps 1 and 2 (the validator as a wasm guest; the plan and the measurements are in Mere's `2026-11-06_cycle_breaks_plan.md`, Findings, "P3 spike"). `core/Cargo.toml` no longer names `muniment`'s `redb` feature (only the receipt binary in the root package opens a redb store), which was the whole wasm blocker on `wasm32-wasip2`. `tests/authority_corpus.rs` is the corpus of the seven tests that move from Mere's `embedded_reservoir_validation`, with native verdicts; `spike/wasm-authority` is the throwaway component and its wasmtime harness (own lock root). Not the real guest, held for Mark's review (D15 (h)).

@@ -1,6 +1,6 @@
 # Soothsayer: a fortune-teller and a community of regulars
 
-**Status (2026-12-16): playable offline; separate word study and
+**Status (2026-12-20): playable offline; separate word study and
 procedural biography reader available.
 Language craft and regulars in design.**
 The released booth has walk-ins, WordNet, the full deck and saved hands.
@@ -14,6 +14,11 @@ their lives give each player a different community. The daily puzzle
 remains part of that practice.
 Cleromancy's [atlas](2026-11-01_divination_mere_plan.md#o9-comparative-atlas-and-personal-practice)
 is a reference for the player.
+
+This is the design and decision record. The game's replacement plan
+is `soothsayer/design_docs/2026-12-20_whole_reading_plan.md`. It covers
+the editing and performance model, how a listener interprets a whole
+reading, evidence, the saved practice and the checks across all forms.
 
 ## The original occasion (historical)
 
@@ -751,6 +756,13 @@ voice and reply survive.
 
 ## Phases
 
+**Current gameplay acceptance (2026-12-20).** F0–F3 describe the earlier
+booth and distribution targets. F1's two scores and a pleasing reply
+are insufficient for D47–D62. Use the whole-reading plan for gameplay:
+the selected sense, the direction of an argument, the performance and
+the listener's situation must survive delivery and later recollection.
+The daily remains one offer among the three under D49.
+
 ### F0. Feasibility and shape
 
 Done when:
@@ -1476,6 +1488,9 @@ Mark on the following two choices: "i like both recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-20. Linked the game's whole-reading replacement plan. The
+  released booth and the standalone word studies remain distinct.
 
 - 2026-12-16. Soothsayer `2cade7e` compares both accounts for all
   hundred draws and shows the effect of 1,200 individual omissions.
