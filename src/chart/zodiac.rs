@@ -1,11 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Tropical and sidereal zodiacs. A sidereal longitude is the apparent
-//! tropical longitude less a shift: the ayanamsa of date, and for a mean
-//! ayanamsa the nutation in longitude of date too. The shift is stored as
-//! integers in the chart's receipt and every sidereal value is the tropical
-//! integer less it, so aspects, which are differences, never change.
-
 use serde::{Deserialize, Serialize};
 use turquet::{
     ayanamsa::{Equinox, LinearAyanamsa, PrecessedAyanamsa},
@@ -28,7 +20,6 @@ const LINEAR_MODEL: &str = "sidereal: apparent longitude less the author's linea
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AyanamsaChoice {
-    /// A named definition's id, or `custom`.
     pub id: String,
     pub label: String,
     pub rule: AyanamsaRule,
@@ -38,14 +29,11 @@ pub struct AyanamsaChoice {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AyanamsaRule {
-    /// A value at an epoch, carried by IAU 2006 general precession.
     Precessed {
-        /// Decimal text, kept exact.
         reference_epoch_tt_jd: String,
         value_microarcseconds: i64,
         equinox: EquinoxChoice,
     },
-    /// An author's rule: zero in `zero_year`, growing by the rate.
     Linear {
         zero_year: i32,
         rate_microarcseconds: i64,
@@ -69,7 +57,6 @@ impl EquinoxChoice {
     }
 }
 
-/// The four named definitions (D4, D9, D10).
 pub fn named() -> [AyanamsaChoice; 4] {
     [
         AyanamsaChoice {
@@ -116,7 +103,6 @@ pub fn named() -> [AyanamsaChoice; 4] {
 }
 
 impl AyanamsaChoice {
-    /// A custom definition carried by precession from an epoch.
     pub fn custom(
         reference_epoch_tt_jd: String,
         value_microarcseconds: i64,
@@ -134,10 +120,6 @@ impl AyanamsaChoice {
         }
     }
 
-    /// # Errors
-    ///
-    /// A named id whose definition differs from the cited one, an unknown
-    /// id, unreadable epoch text, or a value or rate of a full circle or more.
     pub fn validate(&self) -> Result<(), String> {
         if self.id != CUSTOM {
             return match named().iter().find(|n| n.id == self.id) {
@@ -197,7 +179,6 @@ impl AyanamsaChoice {
     }
 }
 
-/// Decimal text only: digits with an optional fraction.
 fn epoch(text: &str) -> Result<JulianDate<TerrestrialTime>, String> {
     let (whole, fraction) = text.split_once('.').unwrap_or((text, "0"));
     let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
@@ -224,7 +205,6 @@ enum Evaluator {
 }
 
 impl Evaluator {
-    /// The ayanamsa of date and, for a mean one, the nutation of date.
     fn at(self, tt: JulianDate<TerrestrialTime>) -> (Angle, Option<Angle>) {
         match self {
             Self::Precessed(definition) => (
@@ -236,11 +216,6 @@ impl Evaluator {
     }
 }
 
-/// The zodiac's receipt at `tt`.
-///
-/// # Errors
-///
-/// An invalid ayanamsa choice.
 pub fn receipt(zodiac: &Zodiac, tt: JulianDate<TerrestrialTime>) -> Result<ZodiacReceipt, String> {
     let Zodiac::Sidereal { ayanamsa: choice } = zodiac else {
         return Ok(ZodiacReceipt {
@@ -271,8 +246,6 @@ pub fn receipt(zodiac: &Zodiac, tt: JulianDate<TerrestrialTime>) -> Result<Zodia
     })
 }
 
-/// The whole shift a receipt takes off tropical longitudes, in
-/// microdegrees: none in the tropical zodiac.
 pub fn shift(receipt: &ZodiacReceipt) -> Option<u32> {
     let ayanamsa = receipt.ayanamsa_microdegrees?;
     let nutation = receipt.nutation_in_longitude_microdegrees.unwrap_or(0);
@@ -287,7 +260,6 @@ pub fn more(longitude: u32, shift: u32) -> u32 {
     (i64::from(longitude) + i64::from(shift)).rem_euclid(i64::from(FULL_CIRCLE)) as u32
 }
 
-/// Move points into the receipt's zodiac, from their tropical integers.
 pub fn place_points(receipt: &ZodiacReceipt, points: &mut [PointPosition]) {
     let shift = shift(receipt).unwrap_or(0);
     for point in points {
@@ -296,9 +268,6 @@ pub fn place_points(receipt: &ZodiacReceipt, points: &mut [PointPosition]) {
     }
 }
 
-/// Move calculated houses into the receipt's zodiac. Quadrant and Equal
-/// cusps shift with the ascendant; Whole Sign cusps start again at the
-/// sidereal sign holding the shifted ascendant.
 pub fn place_houses(
     receipt: &ZodiacReceipt,
     used: Option<HouseSystemChoice>,
@@ -329,16 +298,12 @@ pub fn place_houses(
     }
 }
 
-/// A longitude source read in a sidereal zodiac, unrounded, for searches.
 pub struct InZodiac<'a, S> {
     pub source: &'a S,
     evaluator: Option<Evaluator>,
 }
 
 impl<'a, S> InZodiac<'a, S> {
-    /// # Errors
-    ///
-    /// An invalid ayanamsa choice.
     pub fn new(source: &'a S, zodiac: &Zodiac) -> Result<Self, String> {
         let evaluator = match zodiac {
             Zodiac::Tropical {} => None,
@@ -372,7 +337,6 @@ impl<S: LongitudeSource> LongitudeSource for InZodiac<'_, S> {
     }
 }
 
-/// One sentence on the zodiac a receipt records, for readings.
 pub fn describe(receipt: &ZodiacReceipt) -> String {
     let Zodiac::Sidereal { ayanamsa } = &receipt.zodiac else {
         return "Longitudes are tropical, from the true equinox of date.".into();

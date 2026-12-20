@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! View-local selection and projection of one stored chart aspect.
-//!
-//! The complete aspect grid remains the receipt surface. This module adds a
-//! second, read-only projection for the selected relation and keeps its
-//! geometry separate from the labels and provenance shown in the DOM.
-
 use cambium::{
     DimensionLineTraversal, SelectState, custom_leaf, el, map_action, map_state, select,
 };

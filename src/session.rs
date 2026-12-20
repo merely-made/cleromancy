@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
@@ -11,9 +8,6 @@ use crate::context::canonical_digest;
 pub const READING_SESSION_SCHEMA: &str = "cleromancy.reading-session/v1";
 pub const REFLECTION_SCHEMA: &str = "cleromancy.reflection/v1";
 
-/// One ordered result in a reading occasion. A7 uses one `focus` placement;
-/// the ordered form leaves a stable home for authored spreads without making a
-/// spread language part of this slice.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ReadingPlacement {
@@ -21,9 +15,6 @@ pub struct ReadingPlacement {
     pub reading_id: String,
 }
 
-/// A saved occasion on which one or more sealed results were consulted. This
-/// is deliberately distinct from [`crate::Reading`]: the same calculated
-/// reading can belong to more than one occasion.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ReadingSession {
@@ -38,9 +29,6 @@ pub struct ReadingSession {
     pub client_token: Option<String>,
 }
 
-/// A separately-addressed, immutable note about a reading occasion. Editing
-/// later creates another reflection rather than rewriting either the sealed
-/// result or the session that records it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Reflection {

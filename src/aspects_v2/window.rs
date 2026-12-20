@@ -1,11 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Aspects over a window of possible birth times: which hold at every
-//! sample and which at some, with the smallest and largest deviation seen.
-//! Samples are hourly from the window's start, plus its end, so the
-//! smallest deviation is an upper bound: an exact moment between two
-//! samples is not looked for. No phase is given.
-
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -19,9 +11,7 @@ pub const WINDOW_SAMPLE_SECONDS: u32 = 3_600;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AspectHold {
-    /// Within orb at every sample.
     Whole,
-    /// Within orb at some samples only.
     Part,
 }
 
@@ -96,12 +86,6 @@ impl Tally {
     }
 }
 
-/// Every aspect and parallel found at any sample, in lexical pair order then
-/// angle, with how much of the window it holds.
-///
-/// # Errors
-///
-/// No samples, invalid settings or a repeated point id.
 pub fn window_receipt(
     settings: &AspectSettings,
     chart_digest: String,
@@ -122,12 +106,6 @@ pub fn window_receipt(
     })
 }
 
-/// Every aspect and parallel from a point of `first` to a point of
-/// `second` at any pair of their samples, held at every pair or at some.
-///
-/// # Errors
-///
-/// A side without samples, or invalid settings.
 pub fn cross_samples(
     settings: &AspectSettings,
     first: &[Vec<AspectPoint>],
@@ -144,7 +122,6 @@ pub fn cross_samples(
     }))
 }
 
-/// Each sample's hits and parallels, gathered with how many samples held them.
 fn tally(
     found: impl Iterator<Item = Result<(Vec<AspectHit>, Vec<ParallelHit>), String>>,
 ) -> Result<(Vec<WindowAspectHit>, Vec<WindowParallelHit>), String> {

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Pure Cambium view construction over [`ConsultationUi`], one submodule per
-//! semantic region.
-
 use cambium::{
     AnyView, GenetCtx, GenetElement, SelectState, SelectionState, TabActivation, TextInput, el,
     map_action, map_state, tab_bar, text_field_typed, textarea_typed,
@@ -45,8 +39,6 @@ use trail::trail_region;
 
 pub type ConsultationView = Box<dyn AnyView<ConsultationUi, (), GenetCtx, GenetElement>>;
 
-/// Focused existing reading and reflection controls beside the shared mere.
-/// Authoring surfaces keep their ordinary geometry when the mere is closed.
 pub(crate) fn resident_reader_view(ui: &ConsultationUi) -> ConsultationView {
     let mut children: Vec<ConsultationView> = vec![Box::new(
         el::<_, ConsultationUi, ()>("p", ui.status.label()).attr("role", "status"),
@@ -96,10 +88,6 @@ pub fn consultation_view(ui: &ConsultationUi) -> ConsultationView {
                 .attr("data-key", "consultation-error"),
         ));
     }
-    // The tab bar is the only surface switch. It carries no
-    // `ConsultationAction`: Cambium mutates the `SelectionState` it is lensed
-    // onto and nothing else, so activating a tab never reaches the persistence
-    // worker.
     let items = screen::surface_tab_items();
     let tabs = map_action(
         tab_bar(&ui.surface_tabs, &items, TabActivation::Automatic),
@@ -137,9 +125,6 @@ pub fn consultation_view(ui: &ConsultationUi) -> ConsultationView {
             "div",
             vec![
                 Box::new(el::<_, ConsultationUi, ()>("div", chrome)) as ConsultationView,
-                // One `<main>` per surface is the tab panel: its id is what the
-                // active tab's `aria-controls` names, and it points back at the
-                // tab through `aria-labelledby`.
                 Box::new(
                     el::<_, ConsultationUi, ()>("main", regions)
                         .attr("class", regions_class(ui, screen, today))
@@ -155,8 +140,6 @@ pub fn consultation_view(ui: &ConsultationUi) -> ConsultationView {
     )
 }
 
-/// Ask is the form alone; Reading is the reading alone; Beside keeps the
-/// earlier two columns. Recent sessions and reflections fold in every state.
 fn today_regions(ui: &ConsultationUi, today: TodayLayout) -> Vec<ConsultationView> {
     let trail = || fold::fold(ui, Fold::Reflections, vec![trail_region(ui)]);
     match today {

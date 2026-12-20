@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use serde::{Deserialize, Serialize};
 
 use crate::context::canonical_digest;
@@ -10,9 +7,6 @@ pub const MAJOR_ARCANA_PACK_SCHEMA: &str = "cleromancy.tarot-pack/v1";
 pub const RWS_MAJOR_ARCANA_ID: &str = "cleromancy.tarot/rws-major-reflective-v1";
 pub const RWS_MAJOR_ARCANA_TITLE: &str = "Major Arcana: reflective prompts";
 
-/// The user-visible way a Tarot field is qualified. Uniform ignores context;
-/// contextual gives each matching context tag one additional base-weight
-/// share. Both choices remain explicit in the field and reading receipt.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TarotQualification {
@@ -29,10 +23,6 @@ impl TarotQualification {
     }
 }
 
-/// A bounded built-in data pack, not a general catalog or plug-in contract.
-/// It uses the familiar Rider-Waite-Smith major ordering and original
-/// Cleromancy prompts. It deliberately declares neither reversals nor
-/// astrology correspondences.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TarotPack {

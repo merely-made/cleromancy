@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! R3 receipt: the Sky surface only projects already-stored day facts.
-
 #![cfg(feature = "legacy-receipts")]
 
 #[path = "support/cleromancy_dom.rs"]
@@ -41,8 +36,6 @@ fn stored_dallas_events_are_sorted_and_render_without_a_view_time_calculation() 
         policy.clone(),
     )
     .unwrap();
-    // This second stored record gives the enumerator a civil-day sort receipt.
-    // Both calculations are fixture setup; the view receives only the catalog.
     let following_day =
         analytical_sky_day(UtcCivilDay::new(2024, 4, 9).unwrap(), dallas(), policy).unwrap();
     host.insert_sky_day_facts(&following_day).unwrap();

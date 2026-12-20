@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A closed-by-default section. The content stays in the tree while hidden,
-//! so every `data-key` inside it still exists; opening it makes it reachable.
-
 use cambium::{button, el};
 
 use super::ConsultationView;

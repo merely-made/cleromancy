@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Host configuration supplies a local artifact directory. Execution is ESP's;
-//! loading and generation never download weights or send reading data away.
 use super::*;
 use esp::infer::decoder::{DecoderDevice, DecoderProvider};
 use esp::infer::{GenerationRequest, InferenceProvider};
@@ -55,10 +51,7 @@ pub fn generate(
         loader: "esp-burn-ndarray".into(),
         artifacts,
     };
-    // Validate identity and request before invoking the shared runtime.
     GeneratedInference::model(inputs.clone(), model.clone(), "pending".into()).validate()?;
-    // ESP's CPU device is Burn's flex backend. The stored loader label keeps
-    // its old name: it is part of every saved record's validated identity.
     let provider = DecoderProvider::from_bytes(
         &buffers["config.json"],
         &buffers["tokenizer.json"],

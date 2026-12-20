@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Versioned physical-deck draws. A seed fixes one complete permutation and
-//! every orientation; spread length selects a prefix, never another shuffle.
-//! The method itself lives in `cleromancy-draw`; this module binds it to a
-//! context and field and seals the receipts.
 use super::{Reading, ReadingEngine, ReadingError, Receipt, SelectionMode};
 use crate::{ContextSnapshot, Field, moirai::clotho::EntropySource};
 use cleromancy_draw::DrawError;
@@ -18,7 +12,6 @@ pub const SHUFFLED_RECEIPT_SCHEMA: &str = "cleromancy.receipt/v5";
 #[serde(deny_unknown_fields)]
 pub struct DeckDraw {
     pub shuffle: DeckShuffle,
-    /// Zero-based index into the shuffled deck.
     pub index: usize,
     pub count: usize,
     pub orientation: Orientation,
@@ -41,13 +34,7 @@ impl From<DrawError> for ReadingError {
     }
 }
 
-/// Replays a shuffle against the context and field it was made for.
 pub trait ReplayDeck {
-    /// Reconstruct the entire deck, including undrawn cards and orientations.
-    ///
-    /// # Errors
-    /// The record is unsupported, or the field is not a tarot deck within
-    /// the method's bounds.
     fn replay(
         &self,
         context: &ContextSnapshot,
@@ -89,8 +76,6 @@ fn validate_field(
     {
         return Err(invalid("draw exceeds available deck or supported bounds"));
     }
-    // Validate the declared field and supported rule, but physical shuffling
-    // gives every card one place regardless of contextual qualification weight.
     crate::moirai::lachesis::qualify(context, field)?;
     Ok(())
 }

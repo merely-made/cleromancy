@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The zodiac picker through the retained DOM: a custom ayanamsa typed into
-//! the panel and a named one both reach the action, and a sidereal reading
-//! names its ayanamsa.
-
 use super::natal_v2_form_tests::{app, birth, click, has, state, text_at, type_into};
 use crate::chart::zodiac::{AyanamsaRule, EquinoxChoice, named};
 use crate::chart_settings::Zodiac;

@@ -1,100 +1,22 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
-//! The Earth's moon
-
 use angle;
 use coords;
 use time;
 
-/**
-Computes the equatorial horizontal parallax of the Moon
-
-# Returns
-
-* `eq_hz_parllx`: Equatorial horizontal parallax of the
-                  Moon *| in radians*
-
-# Arguments
-
-* `earth_moon_dist`: Earth-Moon distance *| in kilometers*
-**/
 #[inline]
 pub fn eq_hz_parllx(earth_moon_dist: f64) -> f64 {
     (6378.14 / earth_moon_dist).asin()
 }
 
-/**
-Computes the equatorial semidiameter of the Moon
-
-# Returns
-
-* `eq_semidiameter`: Geocentric equatorial semidiameter
-                     *| in radians per kilometers*
-
-# Arguments
-
-* `earth_moon_dist`: Earth-Moon distance *| in kilometers*
-**/
 #[inline]
 pub fn semidiameter(earth_moon_dist: f64) -> f64 {
     0.272481 * eq_hz_parllx(earth_moon_dist).sin()
 }
 
-/**
-Computes the inclination of the mean lunar equator with the
-ecliptic
-
-# Returns
-
-* `inc`: Inclination of the mean lunar equator with the
-         ecliptic *| in radians*
-**/
 #[inline]
 pub fn inc_of_mn_lunar_eq() -> f64 {
     angle::deg_frm_dms(1, 32, 32.7).to_radians()
 }
 
-/**
-Computes the geocentric ecliptic position of the Moon,
-referred to the mean equinox of the date
-
-# Returns
-
-`(moon_ecl_point, rad_vec)`
-
-* `moon_ecl_point`: Ecliptic point of the Moon *| in radians*
-* `rad_vec`: Moon-Earth distance *| in kilometers*
-
-This function uses the partial Chapront ELP-2000/82
-lunar theory, so the accruacy of:
-
-* `moon_ecl_point.long`: is `10` arcseconds
-* `moon_ecl_point.lat`: is `4` arcseconds
-
-# Arguments
-
-* `JD`: Julian (Ephemeris) day
-**/
 pub fn geocent_ecl_pos(JD: f64) -> (coords::EclPoint, f64) {
     let JC = time::julian_cent(JD);
     let (D, M, M1) = DMM1(JC);
@@ -296,18 +218,6 @@ pub fn geocent_ecl_pos(JD: f64) -> (coords::EclPoint, f64) {
     (ecl_point, rad_vec)
 }
 
-/**
-Computes the longitude of the mean ascending node of the Moon
-
-# Returns
-
-* `long_mn_ascend_node`: Longitude of the mean ascending
-                         node *| in radians*
-
-# Arguments
-
-* `JC`: Julian century
-**/
 pub fn mn_ascend_node(JC: f64) -> f64 {
     angle::limit_to_360(Horner_eval!(
         JC,
@@ -320,18 +230,6 @@ pub fn mn_ascend_node(JC: f64) -> f64 {
     .to_radians()
 }
 
-/**
-Computes the longitude of the true ascending node of the Moon
-
-# Returns
-
-* `long_true_ascend_node`: Longitude of the true ascending
-                           node *| in radians*
-
-# Arguments
-
-* `JC`: Julian century
-**/
 pub fn true_ascend_node(JC: f64) -> f64 {
     let (D, M, M1) = DMM1(JC);
     let F = F(JC);
@@ -343,18 +241,6 @@ pub fn true_ascend_node(JC: f64) -> f64 {
         .to_radians()
 }
 
-/**
-Computes the longitude of the mean perigee of the Moon
-
-# Returns
-
-* `long_mn_perigee`: Longitude of mean perigee
-                     *| in radians*
-
-# Arguments
-
-* `JC`: Julian century
-**/
 pub fn mn_perigee(JC: f64) -> f64 {
     angle::limit_to_360(Horner_eval!(
         JC,
@@ -367,20 +253,6 @@ pub fn mn_perigee(JC: f64) -> f64 {
     .to_radians()
 }
 
-/**
-Computes the position angle of the Moon's bright limb
-
-# Returns
-
-* `pos_angl_of_bright_limb` The position angle of the midpoint
-                            of the illuminated limb of the Moon
-                            *| in radians*
-
-# Arguments
-
-* `sun_eq_point`: Equatorial coordinate of the Sun *| in radians*
-* `moon_eq_point`: Equatorial coordinate of the Moon *| in radians*
-**/
 pub fn bright_limb(sun_eq_point: coords::EqPoint, moon_eq_point: coords::EqPoint) -> f64 {
     let a = sun_eq_point.dec.cos();
     let n = a * (sun_eq_point.asc - moon_eq_point.asc).sin();
@@ -390,19 +262,6 @@ pub fn bright_limb(sun_eq_point: coords::EqPoint, moon_eq_point: coords::EqPoint
     n.atan2(d)
 }
 
-/**
-Computes the illuminated fraction of the lunar disk, using equatorial
-coordinates
-
-# Arguments
-
-* `sun_eq_point`   : Equatorial coordinate of the Sun *| in radians*
-* `moon_eq_point`  : Equatorial coordinate of the Moon *| in radians*
-* `earth_moon_dist`: Earth-Moon distance (in any unit, but same as
-                     that of `earth_sun_dist`)
-* `earth_sun_dist` : Earth-Sun distance (in any unit, but same as
-                     that of `earth_moon_dist`)
-**/
 pub fn illum_frac_frm_eq_coords(
     sun_eq_point: &coords::EqPoint,
     moon_eq_point: &coords::EqPoint,
@@ -416,20 +275,6 @@ pub fn illum_frac_frm_eq_coords(
     )
 }
 
-/**
-Computes the illuminated fraction of the lunar disk, using eclipctic
-coordinates
-
-# Arguments
-
-* `moon_long`      : Eclipctic longitude of the Moon *| in radians*
-* `moon_lat`       : Eclipctic latitude of the Moon *| in radians*
-* `sun_long`       : Eclipctic longitude of the Sun *| in radians*
-* `earth_moon_dist`: Earth-Moon distance (in any unit, but same as
-                     that of `earth_sun_dist`)
-* `earth_sun_dist` : Earth-Sun distance (in any unit, but same as
-                     that of `earth_moon_dist`)
-**/
 pub fn illum_frac_frm_ecl_coords(
     moon_long: f64,
     moon_lat: f64,

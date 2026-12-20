@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
@@ -12,7 +9,6 @@ pub const EXTERNAL_TERM_WEIGHT_RULE: &str = "contextual-weight+external-term-sha
 pub const UNIFORM_RULE: &str = "uniform/v1";
 pub const UNIFORM_DIE_RULE: &str = "uniform-die/v1";
 
-/// One possible suggestion or interpretive focus.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Candidate {
@@ -49,14 +45,12 @@ impl Candidate {
     }
 }
 
-/// A system's candidate space and the declared qualification rule version.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Field {
     pub system: String,
     pub rules: String,
     pub candidates: Vec<Candidate>,
-    /// Complete typed content used by this field. Absent on historical fields.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tarot: Option<crate::cards::TarotDeck>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

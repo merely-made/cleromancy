@@ -1,13 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Cleromancy's adapter for a Graphshell session already admitted by its host.
-//!
-//! The surrounding Graphshell session loop retains the delegation chain and
-//! checks expiry and revocation. This adapter receives only the projected
-//! session name and subject, which it uses to scope Cleromancy's own endpoint
-//! and Servitor petitions. It does not authenticate a new caller.
-
 #[cfg(feature = "personal-sync")]
 use std::path::Path;
 use std::sync::{Arc, Mutex};
@@ -44,16 +34,12 @@ impl<B: Backend> BindAdmittedSession for CleromancyApp<B> {
     }
 }
 
-/// One durable Cleromancy graph and Servitor authority shared by resident
-/// endpoints. Each endpoint receives its own projection state at open time.
 pub struct CleromancySessionAuthority<B> {
     app: Arc<Mutex<CleromancyApp<B>>>,
     #[cfg(feature = "personal-sync")]
     sync_selection: Arc<Mutex<CleromancySyncSelection>>,
 }
 
-/// A failure while opening Cleromancy's resident graph with its local sync
-/// consent applied.
 #[cfg(feature = "personal-sync")]
 #[derive(Debug, Error)]
 pub enum CleromancyResidentOpenError {
@@ -82,10 +68,6 @@ impl<B: Backend + Send + 'static> CleromancySessionAuthority<B> {
         }
     }
 
-    /// Open Cleromancy's durable graph and apply its local sync consent before
-    /// the resident authority becomes available. The data root owns only the
-    /// product's consent file; Graphshell identity and transport stay outside
-    /// this constructor.
     #[cfg(feature = "personal-sync")]
     pub async fn open_with_local_sync_settings(
         backend: B,
@@ -111,8 +93,6 @@ impl<B: Backend + Send + 'static> CleromancySessionAuthority<B> {
         }
     }
 
-    /// Register a factory that gives every already-admitted session a fresh
-    /// endpoint over this authority's durable reading graph.
     pub fn register_catalog(
         &self,
         catalog: &mut ResidentEndpointCatalog,
@@ -123,11 +103,6 @@ impl<B: Backend + Send + 'static> CleromancySessionAuthority<B> {
         catalog.register_notifying(id, label, move |context| Ok(authority.endpoint(context)))
     }
 
-    /// Flush the durable reading graph after one or more resident writes.
-    ///
-    /// Persistence remains an explicit host policy. Holding the authority
-    /// lock across the store operation makes the saved graph one coherent
-    /// point in the same mutation order the admitted endpoints observe.
     pub async fn persist(&self, saved_at_secs: u64) -> Result<(), HostError> {
         let mut app = self
             .app
@@ -136,9 +111,6 @@ impl<B: Backend + Send + 'static> CleromancySessionAuthority<B> {
         app.host.persist(saved_at_secs).await
     }
 
-    /// Export only the user-selected local truth through Cleromancy's
-    /// existing personal-sync mapping. This does not author, sign, or send an
-    /// operation.
     #[cfg(feature = "personal-sync")]
     pub fn export_sync_batch(
         &self,
@@ -151,8 +123,6 @@ impl<B: Backend + Send + 'static> CleromancySessionAuthority<B> {
         crate::sync::export_sync_batch(&app.host, selection)
     }
 
-    /// The selection presently applied to this resident authority. It starts
-    /// at `Off`, even when Graphshell's personal-sync transport is available.
     #[cfg(feature = "personal-sync")]
     pub fn sync_selection(&self) -> CleromancySyncSelection {
         *self
@@ -161,8 +131,6 @@ impl<B: Backend + Send + 'static> CleromancySessionAuthority<B> {
             .expect("Cleromancy resident sync selection lock poisoned")
     }
 
-    /// Apply product-owned local consent to the live resident authority.
-    /// Persistence stays with [`CleromancySyncSettings`].
     #[cfg(feature = "personal-sync")]
     pub fn apply_sync_settings(
         &self,
@@ -176,15 +144,11 @@ impl<B: Backend + Send + 'static> CleromancySessionAuthority<B> {
         Ok(())
     }
 
-    /// Export through the selection currently applied to this authority.
     #[cfg(feature = "personal-sync")]
     pub fn export_selected_sync_batch(&self) -> Result<CleromancySyncBatch, CleromancySyncError> {
         self.export_sync_batch(self.sync_selection())
     }
 
-    /// Materialize selected, already-admitted personal graph truth into this
-    /// authority. The existing importer validates the complete projection
-    /// before it mutates the local reading graph.
     #[cfg(feature = "personal-sync")]
     pub fn import_sync_projection(
         &self,
@@ -198,8 +162,6 @@ impl<B: Backend + Send + 'static> CleromancySessionAuthority<B> {
         crate::sync::import_sync_projection(&mut app.host, projection, selection)
     }
 
-    /// Materialize a projection through the selection currently applied to
-    /// this authority.
     #[cfg(feature = "personal-sync")]
     pub fn import_selected_sync_projection(
         &self,
@@ -209,10 +171,6 @@ impl<B: Backend + Send + 'static> CleromancySessionAuthority<B> {
     }
 }
 
-/// The session-local endpoint selected by a Graphshell resident catalog.
-///
-/// Its state owns only projection ephemera and the Servitor subject. The
-/// shared authority serializes mutations of Cleromancy's durable graph.
 pub struct CleromancySessionEndpoint<B> {
     authority: CleromancySessionAuthority<B>,
     state: Mutex<ResidentSessionState>,

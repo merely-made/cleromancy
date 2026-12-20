@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! R0 of the legible reader plan: session summaries are a faithful, cheap
-//! projection of the same graph truth `detail()` replays.
-
 #![cfg(feature = "legacy-receipts")]
 
 use std::collections::VecDeque;
@@ -61,8 +55,6 @@ fn summaries_are_faithful_cheap_and_ordered_like_sessions() {
 
     let catalog = consultation.catalog().expect("read catalog");
 
-    // The summary catalog has no replaying session list. Its ordering is the
-    // host's canonical session order, verified through the explicit host API.
     let sessions = consultation
         .host()
         .sessions()
@@ -81,11 +73,9 @@ fn summaries_are_faithful_cheap_and_ordered_like_sessions() {
         "summary ordering must match sessions() exactly"
     );
 
-    // Newest first: the single reading was saved at 2_000, the cast at 1_000.
     assert_eq!(catalog.session_summaries[0].session_id, single.session.id);
     assert_eq!(catalog.session_summaries[1].session_id, three_card_id);
 
-    // Every value a legible row shows must equal the replayed truth.
     for summary in &catalog.session_summaries {
         let detail = consultation
             .detail(&summary.session_id)
@@ -166,18 +156,12 @@ fn summaries_are_faithful_cheap_and_ordered_like_sessions() {
     assert_eq!(calculated.placement_count(), 1);
     assert_eq!(calculated.modes(), vec![SelectionMode::Calculated]);
 
-    // The projection is reachable without a field and without the engine: the
-    // caller supplies only the session, its context, and its readings. This is
-    // what makes the summary path structurally incapable of replaying a
-    // receipt, and therefore cheap on an archive that grows without bound.
     let detail = consultation
         .detail(&three_card_id)
         .expect("replay the cast");
     let rebuilt = summarize(&detail.session, &detail.context, &detail.readings);
     assert_eq!(&rebuilt, cast);
 
-    // Summaries survive a close and reopen unchanged, because they are
-    // recomputed from graph truth rather than stored.
     let expected = serde_json::to_vec(&catalog.session_summaries).expect("serialize summaries");
     drop(consultation);
     let reopened_host = pollster::block_on(CleromancyHost::open(backend)).expect("reopen host");
@@ -196,10 +180,6 @@ fn summaries_are_faithful_cheap_and_ordered_like_sessions() {
 
 #[test]
 fn summarize_skips_a_placement_whose_reading_is_absent() {
-    // `summarize` is a total function over what it is handed: it never
-    // fabricates a row for a reading it was not given. The host path resolves
-    // every placement before calling it, so an absent reading surfaces there
-    // as a missing-dependency error rather than as a short summary.
     let temporary = tempfile::tempdir().expect("temporary local store");
     let path = temporary.path().join("cleromancy.redb");
     let backend = RedbBackend::open(&path).expect("open local store");

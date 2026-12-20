@@ -1,41 +1,8 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
-//! Mars
-
 use angle;
 use coords;
 use planet;
 use time;
 
-/**
-Returns the equatorial coordinates of Mars's north pole for the epoch
-J1950.0
-
-# Returns
-
-* `eq_coords`: Equatorial coordinates of Mars's north pole for the
-               epoch J1950.0 *| in radians*
-**/
 #[inline(always)]
 pub fn north_pol_eq_coords_J1950() -> coords::EqPoint {
     coords::EqPoint {
@@ -44,15 +11,6 @@ pub fn north_pol_eq_coords_J1950() -> coords::EqPoint {
     }
 }
 
-/**
-Returns the equatorial coordinates of Mars's north pole for the epoch
-J2000.0
-
-# Returns
-
-* `eq_coords`: Equatorial coordinates of Mars's north pole for the
-               epoch J2000.0 *| in radians*
-**/
 #[inline(always)]
 pub fn north_pol_eq_coords_J2000() -> coords::EqPoint {
     coords::EqPoint {
@@ -61,19 +19,6 @@ pub fn north_pol_eq_coords_J2000() -> coords::EqPoint {
     }
 }
 
-/**
-Computes the ecliptic coordinates of Mars's north pole, referred to
-the mean equinox of the date
-
-# Returns
-
-* `ecl_coords`: Ecliptic coordinates of Mars's north pole
-                *| in radians*
-
-# Arguments
-
-* `JC`: Julian (Ephemeris) century
-**/
 #[inline(always)]
 pub fn north_pol_ecl_coords(JC: f64) -> coords::EclPoint {
     coords::EclPoint {
@@ -82,44 +27,16 @@ pub fn north_pol_ecl_coords(JC: f64) -> coords::EclPoint {
     }
 }
 
-/// Holds Mar's ephemeris values for physical observations
 #[derive(Debug)]
 pub struct Ephemeris {
-    /// Mars-centric declination of the Earth
     pub De: f64,
-    /// Mars-centric declination of the Sun
     pub Ds: f64,
-    /// Geocentric position angle of Mars's northern rotation pole,
-    /// or also called the position angle of the axis
     pub P: f64,
-    /// Angular amount of the greatest defect of illumination
     pub q: f64,
-    /// Longitude of the central meridian, as seen from the Earth
     pub w: f64,
-    /// Apparent diameter of Mars
     pub d: f64,
 }
 
-/**
-Computes quantites used in the ephemeris for physical observations of
-Mars
-
-# Returns
-
-* `ephemeris`: Mar's ephemeris. *All angles are in radians*
-
-# Arguments
-
-* `JD`                   : Julian (Ephemeris) day
-* `north_pole_ecl_coords`: Ecliptic coordinates of Mars's north pole
-                           on `JD` *| in radians*
-* `mn_oblq`              : Mean obliquity of the ecliptic on `JD`
-                           *| in radians*
-* `nut_in_long`          : Nutation in ecliptic longitude on `JD`
-                           *| in radians*
-* `nut_in_oblq`          : Nutation in obliquity of the ecliptic on
-                           `JD` *| in radians*
-**/
 pub fn ephemeris(
     JD: f64,
     north_pole_ecl_coords: &coords::EclPoint,

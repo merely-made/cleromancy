@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The civil time group of the natal form and the button that seals a
-//! second-edition reading.
-
 use cambium::{button, el};
 
 use super::super::settings::{choice, row};
@@ -42,7 +36,6 @@ fn basis_label(basis: &CivilTimeBasis) -> String {
     }
 }
 
-/// What the form would resolve to now, or why it would be refused.
 fn preview(ui: &ConsultationUi) -> String {
     let Some(birth) = ui.natal.selected_birth() else {
         return "Choose a saved birth revision to see its universal time.".into();
@@ -74,7 +67,6 @@ fn preview(ui: &ConsultationUi) -> String {
     }
 }
 
-/// An unknown or approximate time previews the window it would be read over.
 fn window_preview(ui: &ConsultationUi, birth: &personal_facts::BirthResource) -> String {
     let resolved = ui.natal.civil_time_basis().and_then(|basis| {
         let fold = fold_choice(ui.natal.fold.text())?;

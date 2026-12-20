@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Explicit network opt-in, using the shared bounded fetch handle.
 use crate::situation::{
     SituationError, SituationPreferences, WEATHER_BODY_LIMIT, WeatherObservation, weather_url,
 };
@@ -13,8 +10,6 @@ pub(super) fn collect(
         return Ok(None);
     }
     let place = preferences.place.clone().expect("validated weather place");
-    // The resident command is executing inside its runtime. NetFetch's
-    // blocking handle belongs on a plain worker thread, never that runtime.
     std::thread::spawn(move || {
         use fetch::Fetch;
         let stores=fetch::Stores::in_memory();

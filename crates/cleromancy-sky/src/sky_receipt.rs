@@ -1,18 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Stable, serializable derivation manifests for the daily Sky projection.
-//!
-//! The live timeline keeps Turquet's typed values. This module projects those
-//! values into a Turnstone-owned V1 schema so Turquet does not need a serde
-//! dependency or a product-specific wire format. A V1 receipt preserves the
-//! inputs, source identities, typed-result details, and exact DTO bytes needed
-//! to inspect a derivation. It does not claim that a future engine can replay
-//! the calculation bit-for-bit.
-
 use std::{
     collections::HashSet,
     f64::consts::{FRAC_PI_2, PI, TAU},
@@ -45,12 +30,10 @@ mod engine_identity_tests;
 pub const SKY_RECEIPT_VERSION: u16 = 1;
 pub const TURQUET_PACKAGE: &str = "turquet";
 pub const TURQUET_VERSION: &str = "0.17.0";
-/// Canonical Turquet source imported into this repository, before relocation.
 pub const TURQUET_SOURCE_REVISION: &str = "98190539e2406ec8b1d2eb24051c0b7dc5e78ab4";
 pub const HISTORICAL_TURQUET_VERSION: &str = "0.13.0";
 pub const HISTORICAL_TURQUET_SOURCE_REVISION: &str = "bc3c454f755d0bfd70ab48bd9556a1cda2213d41";
 
-/// Turnstone's stable V1 projection of one Sky derivation receipt.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkyReceiptV1 {
@@ -67,7 +50,6 @@ pub struct SkyReceiptV1 {
     pub facts: Vec<SkyFactV1>,
 }
 
-/// Exact package identity of the calculation engine used by this schema.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkyEngineV1 {
@@ -87,7 +69,6 @@ pub struct SkyDayV1 {
     pub end_tt: TtJulianDateV1,
 }
 
-/// A two-part Julian Date explicitly named as Terrestrial Time by its field.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TtJulianDateV1 {
@@ -234,8 +215,6 @@ pub struct SkyFactV1 {
     pub detail: SkyFactDetailV1,
 }
 
-/// Calculation-shaped values retained for inspection without pretending that
-/// the manifest contains every transient needed to recompute the event.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum SkyFactDetailV1 {

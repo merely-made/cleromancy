@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 #[allow(dead_code)]
 #[path = "common/fixture_wallet.rs"]
 mod fixture_wallet;
@@ -26,7 +24,6 @@ use std::{
     time::{Duration, SystemTime},
 };
 
-// pandect's graph-generic types over this crate's graph, one alias each (engine split D244).
 pub(crate) type MereSessions<B> = pandect::MereSessions<B, kernel::graph::Graph>;
 
 #[tokio::test(flavor = "multi_thread")]

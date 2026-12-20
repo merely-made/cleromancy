@@ -1,17 +1,9 @@
 #![no_std]
 
-//! Small, policy-free geometry for an embedded solar tracker.
-//!
-//! This crate computes a desired Sun direction and the panel's signed
-//! incidence cosine. It deliberately does not select actuator targets,
-//! enforce travel limits, or operate hardware.
-
-/// A finite, normalized three-dimensional direction.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct UnitVector([f64; 3]);
 
 impl UnitVector {
-    /// Validates and normalizes the supplied Cartesian direction.
     pub fn new(components: [f64; 3]) -> Result<Self, VectorError> {
         if !components.iter().all(|component| component.is_finite()) {
             return Err(VectorError::NonFinite);
@@ -39,24 +31,18 @@ impl UnitVector {
         ]))
     }
 
-    /// Returns the normalized Cartesian components.
     pub fn components(self) -> [f64; 3] {
         self.0
     }
 }
 
-/// Why a [`UnitVector`] could not be made.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum VectorError {
-    /// At least one Cartesian component was infinite or NaN.
     NonFinite,
-    /// The direction had zero length.
     ZeroLength,
 }
 
 fn square_root(value: f64) -> f64 {
-    // `new` scales the largest component to one, so this is always in [1, 3].
-    // Twelve Newton iterations are comfortably converged over that bounded range.
     let mut estimate = value;
     for _ in 0..12 {
         estimate = (estimate + value / estimate) * 0.5;
@@ -64,16 +50,12 @@ fn square_root(value: f64) -> f64 {
     estimate
 }
 
-/// Pure geometric input to an actuator or control layer.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SolarTrackerOutput {
-    /// The normalized direction from the tracker toward the Sun.
     pub desired_sun_direction: UnitVector,
-    /// The panel-normal dot Sun-direction, clamped to `[-1.0, 1.0]`.
     pub signed_incidence_cosine: f64,
 }
 
-/// Computes solar-tracker geometry without choosing how hardware should move.
 pub fn solve(sun_direction: UnitVector, panel_normal: UnitVector) -> SolarTrackerOutput {
     let sun = sun_direction.components();
     let panel = panel_normal.components();

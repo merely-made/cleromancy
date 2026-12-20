@@ -1,11 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! The fitted minor-body tables against NASA/JPL Horizons: heliocentric
-//! vectors the fit never saw, and apparent geocentric positions at 149-day
-//! steps across 1885 to 2099. Both files come from
-//! `scripts/fit_minor_bodies.py`; their headers name the solutions.
-
 extern crate turquet;
 
 use std::collections::BTreeMap;
@@ -18,10 +10,7 @@ use turquet::minor_body::{named, MinorBodyError, MinorBodyLongitude, CHIRON, MIN
 const HELD_OUT: &str = include_str!("vectors/minor_bodies_held_out.tsv");
 const COHORT: &str = include_str!("vectors/minor_bodies_horizons.tsv");
 
-/// Held-out ceiling in AU: the fit's measured worst is 1.7e-6 AU, on Juno.
 const HELD_OUT_AU: f64 = 2e-6;
-/// The plan's ceiling for a fitted table is 0.005 degrees; the measured
-/// worst is recorded below and held instead.
 const COHORT_DEGREES: f64 = 0.001;
 
 fn rows(text: &str) -> impl Iterator<Item = Vec<&str>> {
@@ -112,9 +101,6 @@ fn a_minor_body_is_a_longitude_source() {
 
 #[test]
 fn speed_follows_the_longitude() {
-    // The rate at an instant against the longitude a half day either side;
-    // every body stays under a degree a day (Vesta near conjunction runs
-    // about half a degree).
     let epoch = tt(2_451_545.0);
     let longitude = |day: f64| {
         CHIRON

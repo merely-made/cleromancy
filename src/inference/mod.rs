@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Generation is separate from the sealed draw. Formula replay is exact;
-//! model replay verifies stored inputs and returns the saved output.
 use crate::context::canonical_digest;
 use serde::{Deserialize, Serialize};
 
@@ -29,10 +25,7 @@ pub(crate) fn require(ok: bool, reason: &str) -> Result<(), InferenceError> {
 #[serde(deny_unknown_fields)]
 pub struct InferenceInputs {
     pub session_id: String,
-    /// Explicit immutable source selection, at most eight earlier occasions.
     pub history_session_ids: Vec<String>,
-    /// Snapshot of up to sixteen reflection records. Later reflections do not
-    /// change an already generated prompt.
     pub reflection_ids: Vec<String>,
     pub context_text: String,
     pub repeated_cards: Vec<String>,
@@ -98,8 +91,6 @@ pub struct GeneratedInference {
     pub inputs: InferenceInputs,
     pub generation: Generation,
     pub output: String,
-    /// Alembic owns actual keeping. This records the model/purpose policy at
-    /// creation; only a separate explicit owner action may promote the item.
     pub initial_keeping: String,
 }
 impl GeneratedInference {

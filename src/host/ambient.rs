@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Ambient records use the existing candidate and resident journal. Keeping is
-//! Alembic's tag-based promotion; view roles never supply a tag.
 use super::*;
 use crate::Consultation;
 use crate::ambient::*;
@@ -15,8 +11,6 @@ impl<B: Backend> CleromancyHost<B> {
         session_id: &str,
         position: &str,
     ) -> Result<CardNeighborhood, HostError> {
-        // Construct a read-only domain decoder over the admitted graph. This
-        // opens no persistence backend and performs no recursive admission.
         let mut reader = CleromancyHost::empty(muniment::MemoryBackend::new());
         reader.graph = self.graph.clone();
         let consultation = Consultation::new(reader);
@@ -178,8 +172,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(())
     }
     pub(super) fn validate_ambient_records(&self) -> Result<(), HostError> {
-        // One exact source computation per occasion/position for this candidate.
-        // This cache is discarded after validation; it is not a store or owner.
         let mut neighborhoods = std::collections::BTreeMap::new();
         for view in self.ambient_views()? {
             let key = (view.session_id.clone(), view.position.clone());

@@ -1,6 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 extern crate sofars;
 extern crate turquet;
 
@@ -39,8 +36,6 @@ fn separation(left: [f64; 3], right: [f64; 3]) -> f64 {
         .atan2(dot)
 }
 
-/// SOFA's own route: true ecliptic of date back to the mean equinox with
-/// `nut06a`, to ICRS with `eceq06`, then to the true equator with `pnm06a`.
 fn sofa_true_equator(day2: f64, longitude: f64, latitude: f64) -> [f64; 3] {
     let (nutation_in_longitude, _) = sofars::pnp::nut06a(J2000, day2);
     let (right_ascension, declination) =

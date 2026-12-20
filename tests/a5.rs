@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cleromancy::{Candidate, CleromancyHost, ContextSnapshot, Field, HostError, ReadingEngine};
 use mere::profile::core::ids as core_ids;
 use muniment::MemoryBackend;

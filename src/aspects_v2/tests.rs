@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 const DEG: u32 = 1_000_000;
@@ -128,9 +125,7 @@ fn combine_modes_use_integer_floor_arithmetic() {
     assert_eq!(rules.allowed_microdegrees(&rule, "sun", "moon"), 7_998_000);
     assert_eq!(rules.allowed_microdegrees(&rule, "mars", "venus"), 6 * DEG);
     rules.combine = OrbCombine::Moiety;
-    // (15 + 12) / 2 = 13.5 degrees, times 750 per mille.
     assert_eq!(rules.allowed_microdegrees(&rule, "sun", "moon"), 10_125_000);
-    // (7.000001 + 7.000001) / 2 floors to 7.000001, times 0.75 floors.
     assert_eq!(
         rules.allowed_microdegrees(&rule, "mars", "venus"),
         5_250_000
@@ -146,7 +141,6 @@ fn combine_modes_use_integer_floor_arithmetic() {
 
 #[test]
 fn phase_follows_the_unfolded_difference_at_both_ends() {
-    // Conjunction: a behind b and faster, closing.
     assert_eq!(
         phase(-2 * DEG as i64, 0, Some(13 * DEG as i64), Some(DEG as i64)),
         AspectPhase::Applying
@@ -155,7 +149,6 @@ fn phase_follows_the_unfolded_difference_at_both_ends() {
         phase(2 * DEG as i64, 0, Some(13 * DEG as i64), Some(DEG as i64)),
         AspectPhase::Separating
     );
-    // Direct and retrograde: b moving back toward a.
     assert_eq!(
         phase(2 * DEG as i64, 0, Some(DEG as i64), Some(-500_000)),
         AspectPhase::Separating
@@ -164,7 +157,6 @@ fn phase_follows_the_unfolded_difference_at_both_ends() {
         phase(-2 * DEG as i64, 0, Some(DEG as i64), Some(-500_000)),
         AspectPhase::Applying
     );
-    // Opposition approached from either side of 180.
     assert_eq!(
         phase(
             178 * DEG as i64,
@@ -191,7 +183,6 @@ fn phase_follows_the_unfolded_difference_at_both_ends() {
         phase(0, 2 * DEG, Some(-(DEG as i64)), Some(0)),
         AspectPhase::Applying
     );
-    // Exact, stationary and fixed points.
     assert_eq!(
         phase(60 * DEG as i64, 60 * DEG, Some(DEG as i64), Some(0)),
         AspectPhase::Exact
@@ -313,8 +304,6 @@ fn window_aspects_hold_whole_or_in_part_with_their_range() {
     let mut settings = settings(trine);
     settings.parallels.enabled = true;
     settings.parallels.orb_microdegrees = DEG;
-    // The Moon runs past an exact trine with Mars and leaves its orb; the
-    // Sun keeps a wide trine with Mars throughout.
     let sample = |moon: u32| {
         vec![
             point("mars", 0, None),
@@ -333,7 +322,6 @@ fn window_aspects_hold_whole_or_in_part_with_their_range() {
     assert_eq!(sun.holds, AspectHold::Whole);
     assert_eq!(sun.least_deviation_microdegrees, DEG);
     assert_eq!(sun.greatest_deviation_microdegrees, DEG);
-    // Pairs in lexical order, every point at zero declination: all parallel.
     assert_eq!(receipt.parallels.len(), 6);
     assert!(
         receipt

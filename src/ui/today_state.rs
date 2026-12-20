@@ -1,12 +1,5 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Today's two states, Ask and Reading, and the folded sections they share.
-//! View-local presentation state only; nothing here reaches the worker.
-
 use std::collections::BTreeSet;
 
-/// A section that starts closed and opens in place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Fold {
     MoreOptions,
@@ -17,7 +10,6 @@ pub(crate) enum Fold {
 }
 
 impl Fold {
-    /// The trigger's `data-key`.
     pub(crate) fn key(self) -> &'static str {
         match self {
             Self::MoreOptions => "fold:more-options",
@@ -43,14 +35,10 @@ impl Fold {
     }
 }
 
-/// How Today arranges itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum TodayLayout {
-    /// The casting form, centred, with advanced controls folded.
     Ask,
-    /// The current reading at full width.
     Reading,
-    /// The casting form beside the reading (the user setting).
     Beside,
 }
 
@@ -66,9 +54,7 @@ impl TodayLayout {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TodayState {
-    /// The person chose New reading or Edit while a reading is open.
     pub(crate) editing: bool,
-    /// User setting: keep the casting form beside the reading.
     pub(crate) keep_form_beside: bool,
     pub(crate) table: super::table::TableState,
     open: BTreeSet<Fold>,
@@ -114,8 +100,6 @@ impl super::ConsultationUi {
         self.today.layout(self.detail.is_some())
     }
 
-    /// Ask again with the same deck, mode and spread, a blank question and
-    /// a new context.
     pub(crate) fn begin_new_reading(&mut self) {
         self.today.editing = true;
         self.question = cambium::TextInput::default();
@@ -123,7 +107,6 @@ impl super::ConsultationUi {
         self.error = None;
     }
 
-    /// Ask again from the open reading's own question and choices.
     pub(crate) fn edit_reading(&mut self) {
         self.today.editing = true;
     }

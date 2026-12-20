@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Read-only pre-C5 compatibility vector emitter; no store or UI.
 use cleromancy::{Candidate, DerivedSelection, Field, ReadingEngine, UNIFORM_DIE_RULE, a0_fixture};
 fn main() {
     let (context, field) = a0_fixture();

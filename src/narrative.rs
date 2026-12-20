@@ -1,15 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A saved reading told in plain words: which computation ran on which data,
-//! which deck it drew from, which card it placed in which orientation and
-//! position, and where that card falls in the draw.
-//!
-//! Every sentence is derived from the sealed receipts, the stored field and
-//! context, and the authored layout bound to the session. Nothing here
-//! recomputes a draw or claims more than those records support. The receipt
-//! remains inspectable; this narration is the reading's audit.
-
 use crate::field::{
     CONTEXTUAL_WEIGHT_RULE, EXTERNAL_TERM_WEIGHT_RULE, UNIFORM_DIE_RULE, UNIFORM_RULE,
 };
@@ -17,44 +5,31 @@ use crate::reading_scene::position_label;
 use crate::tarot::{RWS_MAJOR_ARCANA_ID, RWS_MAJOR_ARCANA_TITLE};
 use crate::{ConsultationDetail, Field, Reading, SelectionMode, SpreadTemplate};
 
-/// Built-in layouts identify themselves by their exact ordered position
-/// names. An authored template bound to the session always takes precedence,
-/// even when it reuses one of these names.
 const THREE_CARD_POSITIONS: [&str; 3] = ["foundation", "tension", "next_step"];
 
-/// Where a position's label and meaning came from.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MeaningSource {
-    /// The saved template bound to this session.
     Authored { template_id: String },
-    /// Cleromancy's own built-in layout for these position names.
     BuiltIn,
-    /// No saved layout and no built-in meaning for this position name.
     Unnamed,
 }
 
-/// One position resolved for presentation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PositionMeaning {
-    /// The stable position name stored in the session.
     pub name: String,
     pub label: String,
     pub meaning: String,
     pub source: MeaningSource,
 }
 
-/// The layout a session was read through.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReadingLayout {
-    /// A phrase that fits after "in": "the three-card layout", "“Crossroads”".
     pub name: String,
     pub positions: Vec<PositionMeaning>,
 }
 
-/// One card's narration.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CardNarration {
-    /// One-based place in the draw.
     pub ordinal: usize,
     pub count: usize,
     pub position: PositionMeaning,
@@ -62,14 +37,12 @@ pub struct CardNarration {
     pub text: String,
 }
 
-/// The whole reading's narration.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReadingNarrative {
     pub overview: String,
     pub cards: Vec<CardNarration>,
 }
 
-/// Resolve every placement's label and meaning, preferring the saved template.
 pub fn reading_layout(detail: &ConsultationDetail) -> ReadingLayout {
     let names = detail
         .session
@@ -113,7 +86,6 @@ pub fn reading_layout(detail: &ConsultationDetail) -> ReadingLayout {
     }
 }
 
-/// Narrate every card in draw order.
 pub fn narrate(detail: &ConsultationDetail) -> ReadingNarrative {
     let layout = reading_layout(detail);
     let deck = Deck::of(&detail.field);
@@ -155,7 +127,6 @@ pub fn narrate(detail: &ConsultationDetail) -> ReadingNarrative {
     }
 }
 
-/// The position meaning for one stored position name in this detail.
 pub fn position_meaning(detail: &ConsultationDetail, name: &str) -> PositionMeaning {
     reading_layout(detail)
         .positions
@@ -173,10 +144,6 @@ pub fn position_meaning(detail: &ConsultationDetail, name: &str) -> PositionMean
         })
 }
 
-/// Starting points for a reflection, taken from the reading itself: the
-/// focused card in its position, and how two neighbouring positions meet.
-/// They are prompts to edit, not interpretations, and are never saved unless
-/// the person adds them.
 pub fn reflection_examples(detail: &ConsultationDetail, focused: &str) -> Vec<String> {
     let narrative = narrate(detail);
     let Some(index) = narrative
@@ -225,8 +192,6 @@ fn authored_position(template: &SpreadTemplate, name: &str) -> PositionMeaning {
     let label = label_of(name);
     let mut sentences = Vec::new();
     for relation in &template.relations {
-        // A validated template's relations resolve; an old `next_step` reads
-        // in its predicate's direction (declared-lens D42).
         let Some((from, to, predicate)) = relation.reading() else {
             continue;
         };
@@ -286,13 +251,11 @@ fn built_in_position(name: &str, pack: &crate::content::PositionPack) -> Positio
     }
 }
 
-/// What the stored field says about the collection drawn from.
 struct Deck {
     name: String,
     size: usize,
     noun: &'static str,
     singular: &'static str,
-    /// Whether the collection is a tarot deck, where orientation is meaningful.
     tarot: bool,
 }
 

@@ -1,10 +1,5 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! The built-in aspect angles. Sevenths round to the nearest microdegree.
-
 use super::AspectRule;
 
-/// Id and exact angle in microdegrees, sorted by angle.
 pub const BUILT_IN_ASPECTS: [(&str, u32); 18] = [
     ("conjunction", 0),
     ("semisextile", 30_000_000),
@@ -26,7 +21,6 @@ pub const BUILT_IN_ASPECTS: [(&str, u32); 18] = [
     ("opposition", 180_000_000),
 ];
 
-/// A built-in aspect with an orb, enabled, at full moiety scale.
 pub fn built_in_rule(id: &str, orb_microdegrees: u32) -> Option<AspectRule> {
     BUILT_IN_ASPECTS
         .iter()
@@ -40,7 +34,6 @@ pub fn built_in_rule(id: &str, orb_microdegrees: u32) -> Option<AspectRule> {
         })
 }
 
-/// The five aspects the first editions name, with their v1 kind.
 pub fn major_kind(id: &str) -> Option<crate::AspectKind> {
     Some(match id {
         "conjunction" => crate::AspectKind::Conjunction,

@@ -1,13 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Read-only domain validation for a resident's complete candidate graph.
-//!
-//! Validation uses the same record decoders and replay rules as Cleromancy's
-//! reader. Situation replay uses its pinned offline numerical contract; it
-//! never opens a store, contacts weather services or draws again.
-//! The resident must call it before installing a candidate or writing its log.
-
 use std::collections::BTreeSet;
 
 use super::*;
@@ -45,14 +35,7 @@ const DOMAIN_FACETS: [&str; 26] = [
     SKY_INTERPRETATION_FACET,
 ];
 
-/// Validate every Cleromancy record and its dependencies in `graph`.
-///
-/// Empty graphs and unrelated facet namespaces are allowed. Unknown versions
-/// in Cleromancy's namespace are refused instead of being accepted without
-/// validation. This is the product-owned validator prepared for C1; the
-/// resident's transaction boundary remains responsible for invoking it.
 pub fn validate_divination_graph(graph: &Graph) -> Result<(), HostError> {
-    // Build the replay reader without opening or writing a private backend.
     let mut reader = CleromancyHost::empty(muniment::MemoryBackend::new());
     #[cfg(feature = "legacy-receipts")]
     {
@@ -62,13 +45,6 @@ pub fn validate_divination_graph(graph: &Graph) -> Result<(), HostError> {
     reader.validate_domain()
 }
 
-/// The sandboxed checker's before/after pass: the candidate is checked whole,
-/// and only natal v2 and timing records the admitted graph did not
-/// hold are recomputed ([`crate::recompute`]).
-///
-/// # Errors
-///
-/// As [`validate_divination_graph`].
 pub fn admit_divination_graph(before: &Graph, after: &Graph) -> Result<(), HostError> {
     let mut reader = CleromancyHost::empty(muniment::MemoryBackend::new());
     #[cfg(feature = "legacy-receipts")]
@@ -124,8 +100,6 @@ impl<B: Backend> CleromancyHost<B> {
             }
         }
 
-        // Canonical enumeration decodes every value and verifies its address,
-        // including records not referenced by a current reading session.
         self.natal_readings()?;
         self.natal_v2_readings()?;
         self.chart_settings_profiles()?;

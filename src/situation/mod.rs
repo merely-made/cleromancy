@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Recorded draw-time facts. Replaying this module never performs network I/O.
 mod sky;
 mod weather;
 pub use sky::{LocalSky, PlanetaryHour, RecordedSky, SolarEvent, SolarEventKind, utc_label};

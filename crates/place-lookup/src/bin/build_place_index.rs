@@ -1,13 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Maintainer tool: GeoNames dump files in, `data/places.bin` out.
-//!
-//! ```text
-//! cargo run --release --bin build_place_index -- \
-//!     <cities5000.txt> <admin1CodesASCII.txt> <countryInfo.txt> <dump date> <out>
-//! ```
-
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
 
@@ -102,9 +92,6 @@ fn build(cities: &str, admin1: &str, countries: &str, dump_date: &str) -> IndexD
             population: f[14].parse().unwrap_or(0),
             zone,
         });
-        // Every word of the name and ASCII name starts a key, marked as a
-        // word inside; alternate names are keys whole, which keeps the index
-        // near half the size. A key that is also a whole name stays whole.
         let mut own: BTreeMap<String, bool> = BTreeMap::new();
         for text in [f[1], f[2]] {
             let folded = fold(text);
@@ -152,7 +139,6 @@ fn build(cities: &str, admin1: &str, countries: &str, dump_date: &str) -> IndexD
     }
 }
 
-/// Bytes two keys share, at a character boundary and at most 255.
 fn shared_prefix(a: &str, b: &str) -> usize {
     let mut shared = a
         .bytes()

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use std::collections::BTreeSet;
 
 use graphshell_client::{
@@ -22,11 +19,6 @@ pub const REPORT_SCHEMA: &str = "cleromancy.enrichment-report/v2";
 
 #[derive(Debug, Error)]
 pub enum EnrichmentError {
-    /// Carries the carrier's own error rather than flattening it to a
-    /// message, so a caller can tell an endpoint that declined from one that
-    /// is no longer there. Enrichment is a fetch against someone else's
-    /// endpoint, and those two want different responses: the first is an
-    /// answer, the second means stop asking.
     #[error("external Graphshell carrier: {0}")]
     Carrier(CarrierError),
     #[error("external endpoint advertised no projection")]
@@ -47,8 +39,6 @@ pub enum EnrichmentError {
     InvalidEvidence(String),
 }
 
-/// One mounted endpoint projection. Presentations are resolved copies of
-/// disclosed resources; the source graph remains endpoint-side.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ExternalProjection {
     pub endpoint_label: String,
@@ -58,9 +48,6 @@ pub struct ExternalProjection {
 }
 
 impl ExternalProjection {
-    /// Copy exactly the portable-card strings inspected by the correlation
-    /// rule. The resulting value is sufficient to replay correlation without
-    /// reopening the endpoint.
     pub fn seal(&self, context: &ContextSnapshot) -> Result<SealedEnrichment, EnrichmentError> {
         let mut sources = self
             .presentations
@@ -90,9 +77,6 @@ impl ExternalProjection {
     }
 }
 
-/// One portable card reduced to the exact fields read by the correlation
-/// algorithm. `digest` binds those fields but does not attest who supplied
-/// them.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnrichmentSource {
@@ -153,8 +137,6 @@ pub struct EnrichmentValue {
     pub value: String,
 }
 
-/// A binding snapshot of the disclosed vocabulary used by qualification.
-/// This is replay evidence, not a signature or an assertion of source trust.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SealedEnrichment {
@@ -239,8 +221,6 @@ pub struct EnrichmentMatch {
     pub terms: Vec<String>,
 }
 
-/// Presentation-side evidence. It is serializable for audit receipts but A1
-/// never inserts it into the local Mere graph or a reading receipt.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnrichmentReport {

@@ -1,15 +1,8 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Layouts stored before L7 still validate and read (declared-lens D40, D42).
-
 use serde::Serialize;
 use serde_json::json;
 
 use super::*;
 
-/// A relation as the pre-L7 identity serialized it: the kind by its old
-/// name, in the struct's field order.
 #[derive(Serialize)]
 struct OldRelation<'a, P> {
     from: P,
@@ -37,9 +30,6 @@ struct OldThreeCardIdentity<'a> {
 const SESSION: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const READING: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
-/// A pre-L7 template as its JSON stored it: kinds by old name, in the old
-/// enum's canonical order (supports before questions for one pair), and the
-/// id the old code took over that JSON.
 fn stored_template() -> serde_json::Value {
     let positions = [
         SpreadPosition::new("east", "East"),
@@ -90,7 +80,6 @@ fn a_template_stored_before_l7_validates_and_reads_its_old_names() {
         [
             ("east", "north", ids::REL_SUPPORTS),
             ("east", "north", ids::REL_QUESTIONS),
-            // An old next_step ran from the later card to the earlier (D42).
             ("east", "south", ids::REL_NEXT_STEP),
         ]
     );

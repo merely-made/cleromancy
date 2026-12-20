@@ -1,5 +1,3 @@
-# Preserves two existing kept items; qualifies the opt-in ordered grid and keeps a third source item.
-# Public calculated fixture; actual resident handoff, no fabricated random source.
 wait
 assert snap product-busy == false
 advance

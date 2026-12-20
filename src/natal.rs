@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Sealed natal occasions retain the exact shared birth revision they used.
 use crate::{AstrologyChart, AstrologyFacts, AstrologyMoment, AstrologyPosition};
 use chrono::{Datelike, LocalResult, Offset, TimeZone};
 use dramatis::birth::BirthTime;
@@ -103,14 +100,12 @@ impl NatalReading {
         value.validate()?;
         Ok(value)
     }
-    /// Add a versioned house receipt without rewriting any existing natal v1.
     pub fn with_houses(mut self, system: crate::natal_houses::HouseSystem) -> Result<Self, String> {
         self.houses = Some(crate::natal_houses::calculate(&self, system)?);
         self.id = self.identity();
         self.validate()?;
         Ok(self)
     }
-    /// New numerical facts are sealed separately from the original natal edition.
     pub fn with_supplement(
         mut self,
         houses: Option<crate::natal_cap::HouseChoice>,
@@ -121,7 +116,6 @@ impl NatalReading {
         self.validate()?;
         Ok(self)
     }
-    /// Explicitly opt in to saved per-aspect rules and geometric results.
     pub fn with_aspects(mut self, rules: crate::natal_aspects::AspectRules) -> Result<Self, String> {
         self.aspects = Some(crate::natal_aspects::calculate(&self, rules)?);
         self.id = self.identity();
@@ -180,8 +174,6 @@ impl NatalReading {
         Ok(())
     }
 }
-/// A zone-database update relabels a resolution without changing it. The
-/// stored label stands; any other difference, the offset included, refuses.
 fn tzdb_relabel_only(stored: &NatalOutcome, fresh: &NatalOutcome) -> bool {
     let (NatalOutcome::Calculated { resolution: a, .. }, NatalOutcome::Calculated { .. }) =
         (stored, fresh)

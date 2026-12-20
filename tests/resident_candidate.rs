@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The product transforms a resident candidate; its recorder emits journal
-//! edits without opening a private store or drawing during validation.
 use std::sync::{Arc, Mutex};
 
 use cleromancy::{CleromancyHost, Consultation, ContextDraft, SelectionMode};
@@ -151,8 +146,6 @@ fn typed_decks_survive_journal_replay_and_forged_metadata_is_refused() {
     });
 }
 
-// to_snapshot stamps a new serialization time; compare the graph's durable
-// contents, not the wall clock at which each inspection was performed.
 fn graph_state(graph: &Graph) -> serde_json::Value {
     let mut value = serde_json::to_value(graph.to_snapshot()).unwrap();
     value.as_object_mut().unwrap().remove("timestamp_secs");

@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 use super::{ReadingPlace, SituationError, UnavailableFact, error, require};
 use crate::{AstrologyPlacement, AstrologyPosition};
 use serde::{Deserialize, Serialize};
@@ -77,11 +75,6 @@ pub(super) fn calculate(
     ms: u64,
     place: Option<&ReadingPlace>,
 ) -> Result<Calculation, SituationError> {
-    // Resident validation and detail decoding can inspect the same immutable
-    // draw repeatedly. Cache only results computed here, never supplied
-    // record data or a successful validation decision. Every caller still
-    // compares all recorded fields against the computed result. This cache
-    // is bounded, process-local, and absent on a fresh process reopen.
     type Entry = (u64, Option<ReadingPlace>, Calculation);
     static CACHE: std::sync::OnceLock<std::sync::Mutex<std::collections::VecDeque<Entry>>> =
         std::sync::OnceLock::new();
@@ -281,8 +274,6 @@ mod tests {
     use super::*;
     #[test]
     fn unequal_hours_cover_each_boundary_and_keep_the_previous_day_before_sunrise() {
-        // 2026-10-16 is Friday. Give the daylight span an indivisible
-        // millisecond remainder to exercise all rounded boundary instants.
         let rise = ScaleAwareEpoch::from_gregorian_utc(2026, 10, 16, 6, 0, 0, 0).to_unix_seconds()
             as u64
             * 1000;

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Synastry: the aspects from every point of one natal reading to every point
-//! of another, with parallels, and where each chart's points fall in the
-//! other's houses. A reading over a birth window takes part at hourly
-//! samples, and its aspects hold throughout or in part as in its own chart.
-//! Validation recomputes the facts from the two references.
-
 use serde::{Deserialize, Serialize};
 
 use super::sources::work_per_evaluation;
@@ -25,14 +17,11 @@ const FULL_CIRCLE: u32 = 360_000_000;
 #[serde(deny_unknown_fields)]
 pub struct SynastrySettings {
     pub aspects: AspectSettings,
-    /// The ascendant and midheaven take part as points where a chart has them.
     pub angles: bool,
-    /// Each chart's points in the other's houses.
     pub overlays: bool,
 }
 
 impl SynastrySettings {
-    /// The chart settings' aspects, with angles and overlays.
     pub fn new(chart: &ChartSettings) -> Self {
         Self {
             aspects: chart.aspects.clone(),
@@ -53,24 +42,19 @@ pub enum Side {
 #[serde(deny_unknown_fields)]
 pub struct HouseOverlay {
     pub point: String,
-    /// The chart the point belongs to; the other chart's houses hold it.
     pub of: Side,
-    /// Each house the point is seen in, in time order; one for an exact chart.
     pub houses: Vec<u8>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum SynastryAspects {
-    /// Both charts at an exact or stated time.
     Exact {
         hits: Vec<AspectHit>,
         parallels: Vec<ParallelHit>,
     },
-    /// At least one chart over a birth window.
     Window {
         sample_seconds: u32,
-        /// Samples of the first and second chart; 1 for an exact chart.
         samples: [u32; 2],
         hits: Vec<WindowAspectHit>,
         parallels: Vec<WindowParallelHit>,
@@ -100,10 +84,6 @@ pub struct SynastryReading {
 }
 
 impl SynastryReading {
-    /// # Errors
-    ///
-    /// A reference or setting that does not validate, two references to one
-    /// reading or to two personas, or work over the limit.
     pub fn seal(
         first: NatalReference,
         second: NatalReference,
@@ -131,9 +111,6 @@ impl SynastryReading {
         <Self as TimingRecord>::address(self)
     }
 
-    /// # Errors
-    ///
-    /// A broken seal or facts that differ from their recomputation.
     pub fn validate(&self) -> Result<(), String> {
         if self.schema != SYNASTRY_FACET || !sealed(&self.nonce, &self.id, self) {
             return Err("The synastry reading's seal is broken".into());
@@ -171,11 +148,6 @@ impl TimingRecord for SynastryReading {
     }
 }
 
-/// Two references a comparison may join: valid, distinct and of one persona.
-///
-/// # Errors
-///
-/// As [`SynastryReading::seal`].
 pub fn pair(first: &NatalReference, second: &NatalReference) -> Result<(), String> {
     first.validate()?;
     second.validate()?;
@@ -188,8 +160,6 @@ pub fn pair(first: &NatalReference, second: &NatalReference) -> Result<(), Strin
     Ok(())
 }
 
-/// The house of `cusps` holding a longitude: the one whose cusp it has
-/// passed and whose next cusp it has not.
 pub fn house_of(longitude: u32, cusps: &[u32; 12]) -> Option<u8> {
     (0..12).find_map(|index| {
         let start = cusps[index];
@@ -199,7 +169,6 @@ pub fn house_of(longitude: u32, cusps: &[u32; 12]) -> Option<u8> {
     })
 }
 
-/// One chart's points at each of its samples: one for an exact chart.
 fn samples(natal: &NatalReference, angles: bool) -> Result<Vec<Vec<AspectPoint>>, String> {
     if let Some(window) = &natal.window {
         return crate::chart::window::samples_between(
@@ -225,7 +194,6 @@ fn samples(natal: &NatalReference, angles: bool) -> Result<Vec<Vec<AspectPoint>>
     Ok(vec![points])
 }
 
-/// The ephemeris work of resampling a window chart; none for an exact one.
 fn sampling_work(natal: &NatalReference) -> u64 {
     natal.window.as_ref().map_or(0, |window| {
         let span = (window.end_unix_milliseconds - window.start_unix_milliseconds).max(0);
@@ -269,7 +237,6 @@ fn overlays(of: Side, points: &[Vec<AspectPoint>], other: &NatalReference) -> Ve
         .collect()
 }
 
-/// The facts and the ephemeris work they took.
 fn compute(
     first: &NatalReference,
     second: &NatalReference,

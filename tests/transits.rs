@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Transits (astrology gaps plan, P10): a retrograde loop's three passes,
-//! the 2024 March equinox, an orb open at the window's start, a station
-//! short of its target, a Saturn return, snapshots of either natal edition,
-//! the range and length refusals, and storage against the natal reading.
-
 use chrono::{TimeZone, Utc};
 use cleromancy::aspects_v2::AspectSettings;
 use cleromancy::chart_settings::modern_western;
@@ -34,7 +27,6 @@ fn ms(y: i32, mo: u32, d: u32, h: u32, mi: u32) -> i64 {
         .timestamp_millis()
 }
 
-/// A reference with fixed points, for searches that need no stored reading.
 fn reference(points: &[(&str, i64)]) -> NatalReference {
     let mut points: Vec<NatalPoint> = points
         .iter()
@@ -51,7 +43,6 @@ fn reference(points: &[(&str, i64)]) -> NatalReference {
         persona: "acting-persona".into(),
         subject_label: "Synthetic subject".into(),
         points,
-        // A synthetic birth: these searches read only the points.
         birth: Some(NatalBirth {
             unix_milliseconds: 0,
             latitude_microdegrees: None,
@@ -81,7 +72,6 @@ fn search(
         transiting: transiting.iter().map(|id| (*id).into()).collect(),
         aspects,
         longest_window_days: 800,
-        // These cases check times to the second.
         tolerance_seconds: 1,
         ..TransitSettings::default()
     };
@@ -105,7 +95,6 @@ fn of_kind(events: &[TransitEvent], kind: TransitEventKind) -> Vec<&TransitEvent
     events.iter().filter(|e| e.kind == kind).collect()
 }
 
-/// The body's longitude at the middle of an event, in degrees.
 fn longitude_at(body: ApparentBody, event: &TransitEvent) -> f64 {
     let middle = (event.earliest_unix_milliseconds + event.latest_unix_milliseconds) / 2;
     let tt = timescale::scales_at(middle, None).unwrap().tt();
@@ -159,7 +148,6 @@ fn the_sun_reaches_zero_aries_at_the_2024_equinox() {
     );
     let exact = of_kind(&events, TransitEventKind::Exact);
     assert_eq!(exact.len(), 1);
-    // Published as 2024-03-20 03:06 UTC, to the nearest minute.
     let published = ms(2024, 3, 20, 3, 6);
     assert!(
         (exact[0].earliest_unix_milliseconds - published).abs() <= 60_000,
@@ -171,7 +159,6 @@ fn the_sun_reaches_zero_aries_at_the_2024_equinox() {
     assert_eq!((enters.len(), leaves.len()), (1, 1));
     let before = exact[0].earliest_unix_milliseconds - enters[0].earliest_unix_milliseconds;
     let after = leaves[0].earliest_unix_milliseconds - exact[0].earliest_unix_milliseconds;
-    // About a degree a day either side; the Sun runs a little slower in spring.
     let days = allowed as f64 / 1e6;
     for span in [before, after] {
         let span_days = span as f64 / 86_400_000.0;

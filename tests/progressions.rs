@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Progressions and solar arc (astrology gaps plan, P11): the age arithmetic
-//! at exact birthdays under both year lengths, a birth shortly before a
-//! Mercury station, both angle methods against the textbook formulas, a
-//! solar arc of zero at birth, and storage against the natal reading.
-
 use chrono::{TimeZone, Utc};
 use cleromancy::chart_settings::modern_western;
 use cleromancy::natal::FoldChoice;
@@ -27,7 +20,6 @@ fn ms(y: i32, mo: u32, d: u32, h: u32, mi: u32) -> i64 {
         .timestamp_millis()
 }
 
-/// The Unix millisecond `days` of TT after `from`.
 fn after_tt(from: i64, days: f64) -> i64 {
     let start = timescale::scales_at(from, None).unwrap().tt();
     let target = turquet::foundation::JulianDate::from_julian_day(start.day() + days).unwrap();
@@ -113,7 +105,6 @@ fn a_birth_before_a_mercury_station_shows_it_at_the_right_age() {
         .collect();
     assert_eq!(mercury.len(), 1, "{:?}", reading.facts.stations);
     assert_eq!(mercury[0].turns, "retrograde");
-    // Mercury stationed retrograde on 2024-04-01 near 22:14 UTC.
     let published = ms(2024, 4, 1, 22, 14);
     assert!(
         (mercury[0].progressed_unix_milliseconds - published).abs() < 30 * 60_000,
@@ -125,8 +116,6 @@ fn a_birth_before_a_mercury_station_shows_it_at_the_right_age() {
     assert!((mercury[0].life_unix_milliseconds - life).abs() < 60_000);
 }
 
-/// The ascendant for a right ascension of the midheaven, by the textbook
-/// formula, independent of Turquet's horizon intersection.
 fn ascendant(ramc: f64, obliquity: f64, latitude: f64) -> f64 {
     let (r, e, p) = (
         ramc.to_radians(),

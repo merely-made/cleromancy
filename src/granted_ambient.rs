@@ -1,14 +1,7 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Read-only neighboring context through the resident's per-app, per-mere
-//! ambient grant. No shared-root files, complete graph, media, or write door.
 use chirograph::{PortableCardV1, PresentationCodec, ProjectionRequest};
 use ostiary::app_admission::{AppId, AppRouteId};
 use graphshell_door::projection::AppBrokerClient;
 
-/// What Cleromancy declares on every hello to Djinn (Mere's capability door
-/// D22): the reservoir, the identity route and its meres, explicit and
-/// ambient. The owner's grant decides which it receives.
 pub fn declaration() -> ostiary::declaration::AppDeclaration {
     mere_resident::resident_reservoir::mere_client_declaration()
 }
@@ -68,8 +61,6 @@ impl GrantedAmbient {
         }
     }
     async fn read(&mut self) -> Result<Vec<GrantedCard>, String> {
-        // Every refresh and resource read crosses the live resident guard. A
-        // revoked grant never leaves the previous cards in this read model.
         let snapshot = self
             .client
             .snapshot(self.request.clone())
@@ -100,7 +91,7 @@ impl GrantedAmbient {
                 }
                 let mut card: PortableCardV1 =
                     serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-                card.media.clear(); // this product does not request neighboring media
+                card.media.clear();
                 cards.push(GrantedCard {
                     domain: self.domain.clone(),
                     resource: offer.resource.to_string(),

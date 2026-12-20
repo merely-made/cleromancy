@@ -1,14 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Observer-relative, atmosphere-free solar-eclipse circumstances.
-//!
-//! This module solves local disk contacts after the geocentric phase search.
-//! It does not select refraction, terrain, obstructions, weather, civil time,
-//! or an optical or human visibility policy. The retained visibility state is
-//! the physical upper solar limb against the airless WGS84 horizon at greatest
-//! eclipse only; a general visible-window search remains a separate slice.
-
 use apparent::ApparentBody;
 use foundation::{Angle, Distance, JulianDate, Observer, TerrestrialTime};
 use observer::{ObserverTransform, AIRLESS_TOPOCENTRIC_TRANSFORM};
@@ -49,13 +38,6 @@ impl ContactBoundary {
     }
 }
 
-/// Find local solar-eclipse contacts around every new moon in a TT window.
-///
-/// A result establishes strict topocentric disk overlap at the selected
-/// observer. A local grazing tangency has no nonzero-duration overlap and is
-/// omitted. Contacts and greatest eclipse are bounded TT intervals. The
-/// atmosphere-free visibility classification is intentionally limited to the
-/// solar upper limb at greatest eclipse; it is not a visible-window result.
 pub fn local_solar_eclipse_circumstances<P, E>(
     positions: &P,
     earth_orientation: &E,

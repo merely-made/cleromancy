@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Layout and leaf painting for the optional Mere workspace.
 use super::{ConsultationCtx, appearance_view};
 
 pub(super) fn sync(ctx: &mut ConsultationCtx<'_>) {

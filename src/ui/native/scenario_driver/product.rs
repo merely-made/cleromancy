@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 impl mandrake::Product for Product {
@@ -380,8 +377,6 @@ impl mandrake::Product for Product {
         snapshot
     }
     fn viewport(&self, ctx: &ConsultationCtx<'_>) -> Option<mandrake::Viewport> {
-        // Shared workspace captures need both the mere and its focused reading.
-        // The ordinary consultation crop would discard the owner controls.
         if ctx.runner.state().appearance.editor_open || ctx.runner.state().mere.open {
             return None;
         }

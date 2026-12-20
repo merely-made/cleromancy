@@ -1,13 +1,7 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 use super::*;
 
 #[test]
 fn usno_standard_sun_and_moon_circumstances_use_topocentric_limbs() {
-    // USNO Astronomical Applications API v4.0.1, captured 2026-08-25:
-    // https://aa.usno.navy.mil/api/rstt/oneday?date=2024-04-08&coords=42.3601,-71.0589&tz=0&dst=false
-    // https://aa.usno.navy.mil/api/rstt/oneday?date=2024-04-08&coords=-33.8688,151.2093&tz=0&dst=false
     let fixture = HorizonsAltitudeFixture::parse();
     for &(case, body, longitude, latitude, radius_km, limb_model, expected) in &[
         (

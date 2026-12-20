@@ -1,23 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Chiron and the four largest main-belt asteroids from fitted tables.
-//!
-//! Each body's heliocentric ICRF position is a Chebyshev series per segment,
-//! fitted by `scripts/fit_minor_bodies.py` to NASA/JPL Horizons state vectors
-//! (positions and velocities at 64-day nodes) and stored as f32. The
-//! vectors between the nodes were never fitted; `tests/minor_body.rs` holds
-//! the table to them, and to Horizons apparent positions at 149-day steps
-//! across 1885 to 2099.
-//!
-//! The position is rotated to the mean ecliptic and equinox of date (IAU
-//! 2006, sofars `ecm06`) once per epoch, at the observation time rather than
-//! the light-time-retarded one: under 0.02 arcseconds for Chiron's light
-//! time. The rest are the apparent stages of the ten chart bodies, in their
-//! order: light-time, solar deflection, annual aberration and nutation.
-//! The tables are in TDB and are read at TT; the two differ by under two
-//! milliseconds.
-
 use apparent::{apparent_from, ApparentSky};
 use foundation::{
     Accuracy, AccuracyEvidence, Angle, Direction, JulianDate, Latitude, Longitude, Model,
@@ -33,17 +13,13 @@ mod pallas;
 mod vesta;
 
 const J2000_JD: f64 = 2_451_545.0;
-/// The supported range, in Julian years; the tables cover it with margin.
 const RANGE_YEARS: (f64, f64) = (1885.0, 2100.0);
 
-/// The fitted tables composed with the apparent stages.
 pub const FITTED_MINOR_BODY: Model = Model::new(
     "Turquet minor bodies, Chebyshev fits to JPL Horizons vectors",
     "1",
 );
 
-/// Per-segment Chebyshev coefficients, laid out segment by segment, then x,
-/// y and z, then degree.
 pub struct ChebyshevTable {
     pub start_jd_tdb: f64,
     pub segment_days: f64,
@@ -72,7 +48,6 @@ impl ChebyshevTable {
     }
 }
 
-/// The sum of `c[k] T_k(x)` by Clenshaw's recurrence.
 fn clenshaw(coefficients: &[f32], x: f64) -> f64 {
     let (mut next, mut after) = (0.0_f64, 0.0_f64);
     for &c in coefficients.iter().skip(1).rev() {
@@ -83,12 +58,9 @@ fn clenshaw(coefficients: &[f32], x: f64) -> f64 {
     x * next - after + f64::from(coefficients[0])
 }
 
-/// A minor body with a fitted table.
 pub struct MinorBody {
-    /// The point id a chart uses, such as `chiron`.
     pub id: &'static str,
     pub name: &'static str,
-    /// The minor planet number Horizons was asked for.
     pub designation: &'static str,
     table: &'static ChebyshevTable,
 }
@@ -124,15 +96,12 @@ pub static VESTA: MinorBody = MinorBody {
     table: &vesta::TABLE,
 };
 
-/// Every minor body, Chiron first.
 pub static MINOR_BODIES: [&MinorBody; 5] = [&CHIRON, &CERES, &PALLAS, &JUNO, &VESTA];
 
-/// The minor body with this point id.
 pub fn named(id: &str) -> Option<&'static MinorBody> {
     MINOR_BODIES.iter().copied().find(|body| body.id == id)
 }
 
-/// An epoch outside a table.
 #[derive(Clone, Debug, PartialEq)]
 pub enum MinorBodyError {
     OutsideTable {
@@ -155,7 +124,6 @@ impl fmt::Display for MinorBodyError {
 
 impl ::std::error::Error for MinorBodyError {}
 
-/// The measured angular ceiling against the Horizons cohort.
 pub fn fitted_accuracy() -> Accuracy {
     Accuracy::new(
         Angle::from_degrees(0.001).expect("positive finite tolerance"),
@@ -167,11 +135,6 @@ pub fn fitted_accuracy() -> Accuracy {
 }
 
 impl MinorBody {
-    /// Heliocentric position in AU on the ICRF axes.
-    ///
-    /// # Errors
-    ///
-    /// An epoch outside 1885 to 2099.
     pub fn heliocentric_icrf(&self, jd: f64) -> Result<[f64; 3], MinorBodyError> {
         let julian_year = 2000.0 + (jd - J2000_JD) / 365.25;
         if julian_year < RANGE_YEARS.0 || julian_year > RANGE_YEARS.1 {
@@ -180,19 +143,12 @@ impl MinorBody {
                 julian_year,
             });
         }
-        // Light-time looks back at most a day past the range; the table
-        // covers it.
         Ok(self
             .table
             .position(jd)
             .expect("the table covers the supported range with margin"))
     }
 
-    /// Apparent geocentric state on the true ecliptic and equinox of date.
-    ///
-    /// # Errors
-    ///
-    /// An epoch outside 1885 to 2099.
     pub fn position(
         &self,
         sky: ApparentSky,
@@ -226,13 +182,6 @@ impl MinorBody {
 }
 
 impl MinorBody {
-    /// Longitude speed in degrees a day, by the central difference over
-    /// [`::motion::SAMPLE_HALF_INTERVAL_DAYS`] that `motion` uses for the
-    /// ten bodies.
-    ///
-    /// # Errors
-    ///
-    /// An epoch, or one of its two samples, outside 1885 to 2099.
     pub fn longitude_rate(
         &self,
         epoch: JulianDate<TerrestrialTime>,
@@ -260,7 +209,6 @@ fn rotate(matrix: &[[f64; 3]; 3], vector: [f64; 3]) -> [f64; 3] {
     out
 }
 
-/// A minor body's apparent longitude, for event searches.
 #[derive(Clone, Copy)]
 pub struct MinorBodyLongitude(pub &'static MinorBody);
 

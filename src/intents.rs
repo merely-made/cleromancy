@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use chirograph::{
     ActionFormChoiceV1, ActionFormFieldV1, ActionFormV1, AdvertisedAction, IntentEffect,
     IntentReference,
@@ -54,8 +51,6 @@ pub struct ReadingIntentPayload {
     pub field: Field,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub enrichment: Option<SealedEnrichment>,
-    /// Opaque caller correlation carried onto the saved session. An accepted
-    /// intent still requires resnapshot before the caller can inspect it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub client_token: Option<String>,
 }
@@ -134,13 +129,6 @@ pub struct ThreeCardSpreadIntentPayload {
     pub client_token: Option<String>,
 }
 
-/// The product-neutral composition selected by a headed field composer.
-///
-/// The field is always explicit and retained by the host after acceptance.
-/// Layout and selection mode are separate so a caller can use the same
-/// composer for a deterministic consultation, a single cast, or the authored
-/// three-card cast. Unsupported combinations are rejected by the app rather
-/// than silently changing the requested reading.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CompositionLayout {
@@ -180,9 +168,6 @@ pub struct ReadingCompositionIntentPayload {
     pub client_token: Option<String>,
 }
 
-/// One explicit pairing selected from saved graph truth. The target card must
-/// name either the supplied facts digest or reading session ID, so a caller
-/// cannot present an unrelated card as the selected occasion member.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AstrologyReadingConcurrenceIntentPayload {
@@ -326,9 +311,6 @@ pub fn advertised_actions() -> Vec<AdvertisedAction> {
     ]
 }
 
-/// Advertise the saved, replayed values an endpoint will accept for an A16
-/// pattern occasion. Values are exact graph identities; labels only help a
-/// host present the choices without reconstructing application truth.
 pub fn concurrence_actions(
     astrology_facts: &[ActionFormChoiceV1],
     reading_sessions: &[ActionFormChoiceV1],

@@ -1,9 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-//! Tropical house geometry. TT supplies true obliquity; UT1 supplies Earth
-//! rotation. Geographic longitude is east-positive. No civil-time resolution,
-//! Earth-orientation observations, refraction or symbolic interpretation is
-//! inferred here. Callers must disclose any UT1 approximation they supply.
 use foundation::{
     Angle, EastLongitude, JulianDate, Latitude, Longitude, Model, TerrestrialTime, UniversalTime1,
 };
@@ -14,67 +8,33 @@ use std::{f64::consts::PI, fmt};
 mod divisions;
 
 pub const HOUSE_GEOMETRY: Model = Model::new("Turquet tropical horizon / IAU 2006/2000A", "1");
-/// Semi-arc Placidus geometry using the legacy uncorrected horizon.
 pub const PLACIDUS_HOUSE_GEOMETRY: Model =
     Model::new("Turquet tropical Placidus semi-arcs / IAU 2006/2000A", "2");
-/// Porphyry, Koch, Regiomontanus, Campanus, Alcabitius, Morinus, Topocentric
-/// and Meridian, each from its geometric definition (`houses/divisions.rs`).
 pub const DIVISION_HOUSE_GEOMETRY: Model =
     Model::new("Turquet tropical house divisions / IAU 2006/2000A", "1");
-/// Caller-EOP geometry using the inverse-pom00 geodetic zenith horizon.
-/// The selected house division remains explicit in [`Houses::system`].
 pub const OBSERVED_HOUSE_GEOMETRY: Model = Model::new(
     "Turquet observed tropical geodetic horizon / IAU 2006/2000A",
     "2",
 );
-/// Whole Sign starts at the rising sign's zero degree. Equal starts at the
-/// ascendant itself. Both progress in twelve equal 30-degree longitude spans.
-/// Placidus divides diurnal/nocturnal semi-arcs and has unequal spans; it is
-/// unavailable at or beyond the polar circle and never falls back.
-///
-/// The other eight systems open on the ascendant and midheaven, except
-/// Meridian and Morinus, whose first cusp is not the horizon ascendant;
-/// [`Houses::ascendant`] is still the horizon ascendant for every system.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HouseSystem {
     WholeSign,
     Equal,
     Placidus,
-    /// The ecliptic arcs between the angles, each in thirds.
     Porphyry,
-    /// Ascendants at the times the midheaven's degree had covered and will
-    /// cover thirds of its diurnal semi-arc; refused when that degree is
-    /// circumpolar.
     Koch,
-    /// Circles through the horizon's north and south points and equator
-    /// points every 30 degrees from the meridian.
     Regiomontanus,
-    /// Circles through the horizon's north and south points and prime-vertical
-    /// points every 30 degrees from the zenith.
     Campanus,
-    /// The ascendant's semi-arcs in right ascension, each in thirds.
     Alcabitius,
-    /// Equator points every 30 degrees carried to the ecliptic along circles
-    /// through the ecliptic poles.
     Morinus,
-    /// Oblique horizons with pole heights in thirds of the latitude's tangent
-    /// (Polich and Page).
     Topocentric,
-    /// Hour circles every 30 degrees of right ascension from the meridian;
-    /// cusp 1 is the equatorial ascendant.
     Meridian,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HouseError {
     UndefinedAscendant,
-    /// Circumpolar geometry, a degenerate horizon, or an unsolved cusp prevents
-    /// a complete, ordered Placidus result. No substitute cusps are returned.
     PlacidusUnavailable,
-    /// The midheaven's degree never rises or sets here, so it has no
-    /// semi-arc to divide.
     KochUnavailable,
-    /// Inside the polar circles the cusps fall out of zodiacal order. The
-    /// ascendant and midheaven are never flipped to restore it.
     UnorderedCusps,
 }
 impl fmt::Display for HouseError {
@@ -120,8 +80,6 @@ impl Houses {
     pub fn model(&self) -> Model {
         self.model
     }
-    /// House number 1..=12, including its leading cusp and excluding the next.
-    /// This longitude-only assignment deliberately ignores ecliptic latitude.
     pub fn house_of(&self, longitude: Longitude) -> u8 {
         let delta = (longitude.radians() - self.cusps[0].radians()).rem_euclid(2.0 * PI);
         self.cusps
@@ -133,16 +91,6 @@ impl Houses {
             + 1
     }
 }
-/// Calculate airless tropical geometry using geodetic latitude and the local
-/// apparent sidereal meridian, without polar-motion corrections. Epochs are
-/// typed separately so TT can never silently stand in for UT1.
-///
-/// ```compile_fail
-/// use turquet::{houses, foundation::*};
-/// let tt = JulianDate::<TerrestrialTime>::from_julian_day(2451545.0).unwrap();
-/// houses::calculate(tt, tt, Latitude::from_degrees(40.0).unwrap(),
-///     EastLongitude::from_degrees(-74.0).unwrap(), houses::HouseSystem::Equal);
-/// ```
 pub fn calculate(
     tt: JulianDate<TerrestrialTime>,
     ut1: JulianDate<UniversalTime1>,
@@ -160,13 +108,6 @@ pub fn calculate(
         system,
     )
 }
-/// Calculate airless houses with an immutable, caller-supplied EOP snapshot.
-/// UT1 and polar motion come only from `earth_orientation`; no observations
-/// are fetched. Inverse SOFA `pom00` rotates the ITRS geodetic zenith into
-/// TIRS, defining both the corrected horizon latitude and meridian longitude.
-/// This uses the geodetic surface normal, not the geocentric site position;
-/// height and refraction do not enter this directional horizon geometry.
-/// The legacy [`calculate`] path retains its exact uncorrected behavior.
 pub fn calculate_observed(
     tt: JulianDate<TerrestrialTime>,
     earth_orientation: &EarthOrientation,
@@ -184,7 +125,6 @@ pub fn calculate_observed(
     let (sp, cp) = latitude.radians().sin_cos();
     let (sl, cl) = longitude.radians().sin_cos();
     let itrs = [cp * cl, cp * sl, sp];
-    // pom maps TIRS to ITRS, so its transpose maps the zenith back to TIRS.
     let zenith: [f64; 3] =
         std::array::from_fn(|i| pom[0][i] * itrs[0] + pom[1][i] * itrs[1] + pom[2][i] * itrs[2]);
     let mut houses = geometry(
@@ -232,8 +172,6 @@ fn geometry(theta: f64, epsilon: f64, phi: f64, system: HouseSystem) -> Result<H
     };
     let mut cusps =
         std::array::from_fn(|i| Longitude::from_degrees(first + i as f64 * 30.0).unwrap());
-    // Retain the exact angular value at the defining Equal cusp. A degrees
-    // round trip can otherwise put the ascendant infinitesimally before cusp 1.
     if system == HouseSystem::Equal {
         cusps[0] = ascendant;
     }
@@ -246,27 +184,17 @@ fn geometry(theta: f64, epsilon: f64, phi: f64, system: HouseSystem) -> Result<H
     })
 }
 
-/// The local sidereal angle (right ascension of the upper meridian) whose
-/// meridian meets the ecliptic at `midheaven`.
 pub fn sidereal_angle_of_midheaven(midheaven: Longitude, obliquity: Angle) -> Angle {
     let (sl, cl) = midheaven.radians().sin_cos();
     Angle::from_radians((sl * obliquity.radians().cos()).atan2(cl).rem_euclid(2.0 * PI))
         .expect("a finite angle")
 }
 
-/// The midheaven at a local sidereal angle.
 pub fn midheaven_at(sidereal: Angle, obliquity: Angle) -> Longitude {
     let (st, ct) = sidereal.radians().sin_cos();
     Longitude::from_radians(st.atan2(ct * obliquity.radians().cos())).expect("a finite longitude")
 }
 
-/// The ascendant at a local sidereal angle and geodetic latitude, as the
-/// house systems find it.
-///
-/// # Errors
-///
-/// `UndefinedAscendant` where the ecliptic does not cross the horizon at a
-/// single rising point.
 pub fn ascendant_at(
     sidereal: Angle,
     obliquity: Angle,
@@ -277,22 +205,16 @@ pub fn ascendant_at(
         .ok_or(HouseError::UndefinedAscendant)
 }
 
-/// The rising intersection of the ecliptic with the horizon of pole height
-/// `phi` at sidereal angle `theta`, in radians; `None` when it is not unique.
 fn rising(theta: f64, epsilon: f64, phi: f64) -> Option<f64> {
     let (st, ct) = theta.sin_cos();
     let (se, ce) = epsilon.sin_cos();
     let (sp, cp) = phi.sin_cos();
-    // For an ecliptic direction (cos λ, sin λ cos ε, sin λ sin ε),
-    // the zenith dot product is A cos λ + B sin λ. Its roots are opposite.
     let a = cp * ct;
     let b = cp * st * ce + sp * se;
     if cp.abs() < 1e-12 || a.hypot(b) < 1e-12 {
         return None;
     }
     let mut asc = a.atan2(-b);
-    // Choose the root whose altitude increases as Earth rotates: rising,
-    // rather than the opposite (setting) intersection, including south/polar latitudes.
     let rate = cp * (-st * asc.cos() + ct * asc.sin() * ce);
     if rate.abs() < 1e-12 {
         return None;
@@ -303,8 +225,6 @@ fn rising(theta: f64, epsilon: f64, phi: f64) -> Option<f64> {
     Some(asc)
 }
 
-/// Solve the semi-arc definition directly, without Swiss source or runtime.
-/// See https://www.astro.com/swisseph/swisseph.htm, section 6.2.1.
 fn placidus_cusps(
     theta: f64,
     epsilon: f64,
@@ -315,9 +235,6 @@ fn placidus_cusps(
     let theta = theta.rem_euclid(2.0 * PI);
     let (se, ce) = epsilon.sin_cos();
     let tp = phi.tan();
-    // x = right ascension east of the upper meridian, in [0, pi].
-    // For declination delta the rising hour angle has magnitude
-    // H0 = acos(-tan(phi) tan(delta)); the nocturnal semi-arc is pi-H0.
     let solve = |fraction: f64, nocturnal: bool| -> Result<Longitude, HouseError> {
         let residual = |x: f64| -> Result<f64, HouseError> {
             let alpha = theta + x;
@@ -338,8 +255,6 @@ fn placidus_cusps(
         if residual(lo)? >= 0.0 || residual(hi)? <= 0.0 {
             return Err(HouseError::PlacidusUnavailable);
         }
-        // Bisection remains bounded even near the polar circle, where a
-        // fixed-point iteration can converge very slowly or fail altogether.
         for _ in 0..64 {
             let x = (lo + hi) / 2.0;
             let r = residual(x)?;
@@ -414,8 +329,6 @@ mod tests {
                 Err(HouseError::PlacidusUnavailable)
             );
         }
-        // Exercise the solver's own rejection path, independent of the public
-        // polar-circle guard (a circumpolar trial direction has no semi-arc).
         assert_eq!(
             placidus_cusps(
                 0.0,

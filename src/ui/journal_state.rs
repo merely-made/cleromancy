@@ -1,16 +1,9 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! View-local controls for the journal reader.
-
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use cambium::{SelectState, TextInput};
 
 use crate::JournalDateRange;
 
-/// Filter and paging state. It is deliberately outside `state.rs`: archive
-/// policy is local UI state, never a product action or a graph mutation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct JournalState {
     pub(super) tag_filter: TextInput,

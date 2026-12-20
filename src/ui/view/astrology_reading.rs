@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Product-authored symbolic prompts over saved chart facts. This view never
-//! changes the ephemeris output or presents an interpretation as a sky fact.
 use super::ConsultationView;
 use crate::AstrologyFacts;
 use crate::ui::{

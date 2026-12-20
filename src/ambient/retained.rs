@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 use super::*;
 use scenograph::relationship::{RelationshipSnapshot, relationship_recipe};
 use scenograph::{DynamicsSlot, ProjectionInputBinding, SourceBinding};
@@ -11,8 +9,6 @@ use seiche::{
 pub const AMBIENT_VIEW_SCHEMA: &str = "cleromancy.ambient-view/v1";
 pub const AMBIENT_MEMORY_SCHEMA: &str = "cleromancy.ambient-memory/v1";
 
-/// The host exposes these two shared recipes in this bounded consumer. A
-/// complete portable DynamicsSpec is stored, not a private force definition.
 pub fn supported_motion(id: &str) -> Result<DynamicsSlot, String> {
     if !["spring.rapier", "flock.boids"].contains(&id) {
         return Err(format!("unsupported dynamics preset {id}"));
@@ -43,10 +39,8 @@ pub struct AmbientView {
     pub position: String,
     pub snapshot: RelationshipSnapshot,
     pub families: BTreeSet<RelationFamily>,
-    /// World coordinates in thousandths of a scene unit, bounded at admission.
     pub positions: BTreeMap<String, [i32; 2]>,
     pub roles: BTreeMap<String, Role>,
-    /// Foreground emphasis is separate from roles and durable memory.
     pub foreground: BTreeSet<String>,
     pub pan_milli: [i32; 2],
     pub zoom_milli: u32,
@@ -154,9 +148,6 @@ impl AmbientView {
         {
             return Err("ambient view names another authority/resource".into());
         }
-        // This consumer admits the common recipe with its supported scene and
-        // dynamics choices. Extra sources or changed semantic channels require
-        // another product contract, rather than silently bypassing compilation.
         let mut expected = relationship_recipe(
             "cleromancy.card-neighborhood/v1",
             "Card neighborhood",
@@ -175,8 +166,6 @@ impl AmbientView {
         }
         Ok(())
     }
-    /// Rebinding is explicit: a saved recipe addresses this exact occasion;
-    /// its current disclosure revision comes from the current admitted source.
     pub fn rebind(&mut self, data: &CardNeighborhood) {
         if let Some(binding) = self
             .snapshot

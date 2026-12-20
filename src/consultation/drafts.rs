@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Bounded, line-oriented product forms parsed into immutable domain values.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
@@ -23,16 +18,11 @@ const MAX_ADDITIONAL_FACTS: usize = 64;
 const MAX_FACT_NAME_BYTES: usize = 64;
 const MAX_FACT_VALUE_BYTES: usize = 4 * 1024;
 
-/// A small, line-oriented authored-layout form. It is intentionally a
-/// bounded editor for reusable named positions, not a programmable spread
-/// language.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SpreadTemplateDraft {
     pub label: String,
-    /// `position_name | Visible position label`, one position per line.
     pub positions: String,
-    /// `from | relationship | to | Visible relationship label`, one per line.
     #[serde(default)]
     pub relations: String,
 }
@@ -86,8 +76,6 @@ fn parse_spread_relation(line: &str) -> Result<SpreadRelation, ConsultationError
             "each relationship must use from | relationship | to | label",
         ));
     };
-    // A CURIE (`rel:supports`) or a full IRI naming a core semantic predicate,
-    // stored as its CURIE (declared-lens D36, D41).
     let Some(predicate) = crate::spread_relation::authored(kind) else {
         return Err(ConsultationError::InvalidSpread(
             "relationship is a semantic relation's CURIE, such as rel:supports, or its full IRI",
@@ -101,7 +89,6 @@ fn parse_spread_relation(line: &str) -> Result<SpreadRelation, ConsultationError
     ))
 }
 
-/// Inputs for the local ephemeris calculator.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AstrologyCalculationDraft {
@@ -124,8 +111,6 @@ impl AstrologyCalculationDraft {
     }
 }
 
-/// A source-qualified manual chart import form. Positions are copied from an
-/// identified calculation source when a local ephemeris is not used.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AstrologyChartDraft {
@@ -138,8 +123,6 @@ pub struct AstrologyChartDraft {
     #[serde(default)]
     pub longitude_microdegrees: String,
     pub orb_millidegrees: String,
-    /// `body | longitude millidegrees | latitude millidegrees | retrograde`,
-    /// one body per line. Retrograde is `true`, `false`, or empty.
     pub positions: String,
 }
 
@@ -239,8 +222,6 @@ fn parse_astrology_position(line: &str) -> Result<AstrologyPosition, Consultatio
     }
 }
 
-/// A headed context form. `additional_facts` is a deliberately small,
-/// line-oriented editor for disclosed values rather than a mutable store.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ContextDraft {

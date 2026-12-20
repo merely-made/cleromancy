@@ -1,38 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Apparent geocentric ecliptic positions for the ten classical chart bodies.
-//!
-//! This is the geocentric half of Turquet's T3 analytical ephemeris: one pipeline
-//! that composes the inherited VSOP87D planetary theory, the partial
-//! ELP-2000/82 lunar solution, the analytical Pluto series, and IAU 2006/2000A
-//! orientation into apparent positions on the true equinox of date. No runtime
-//! data file is involved.
-//!
-//! Validation authority: NASA/JPL Horizons observer-table quantity 31
-//! (`tests/apparent.rs`), at J2000, the 2024-04-08 total solar eclipse, and
-//! 2026-08-13. Measured residuals: the Sun, Moon, and eight planets agree
-//! with Horizons at millidegree rounding (worst 2 millidegrees). A committed
-//! 5,277-vector DE440s cohort spanning 1885 through 2099 is held below a
-//! 10-millidegree gate (measured worst 3 millidegrees).
-//!
-//! Explicit stages, per the roadmap: heliocentric position of date
-//! (ELP-2000/82 is directly geocentric; Pluto is precessed from its J2000
-//! frame with IAU 2006), light-time iteration, solar gravitational
-//! deflection, annual aberration from a numerically differentiated Earth
-//! velocity, and IAU 2000A nutation.
-//!
-//! Supported range: the Pluto series is stated for 1885 to 2099. Typed TT
-//! inputs can represent earlier epochs directly. The compatibility UTC-field
-//! conversion is defined from 1972, when UTC gained leap seconds and stopped
-//! using rubber seconds. Requests outside a defined range are errors.
-//!
-//! Time scales come from `hifitime`, which owns the UTC-to-TT conversion and
-//! the leap-second table. That delegates the table's maintenance to a crate
-//! that tracks IERS bulletins; it does not make the table immortal, so a
-//! result's disclosure should still name the engine revision it was computed
-//! with.
-
 use angle;
 use foundation::{
     Accuracy, AccuracyEvidence, Angle, Direction, Distance, JulianDate, Latitude, Longitude, Model,
@@ -44,23 +9,15 @@ use planet;
 use pluto;
 use std::fmt;
 
-/// Astronomical units travelled by light in one day.
 const LIGHT_SPEED_AU_PER_DAY: f64 = 173.144_632_674_24;
-/// Central-difference step for Earth's velocity, in days.
 const VELOCITY_STEP_DAYS: f64 = 0.01;
-/// Central-difference step for the retrograde test, in days.
 const RETROGRADE_STEP_DAYS: f64 = 0.5;
 const J2000_JD: f64 = 2_451_545.0;
-/// The Pluto series' stated validity, in Julian years.
 const PLUTO_RANGE_YEARS: (f64, f64) = (1885.0, 2099.0);
-/// UTC gained leap seconds on this date; earlier UTC used rubber seconds and
-/// is not the same time scale.
 const UTC_LEAP_ERA_START: (i32, u32, u32) = (1972, 1, 1);
 
-/// The composed analytical model used by [`position`].
 pub const ANALYTICAL_APPARENT: Model = Model::new("Turquet analytical apparent ecliptic", "3");
 
-/// A correction stage in the analytical apparent pipeline.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ApparentStage {
     Precession,
@@ -70,11 +27,6 @@ pub enum ApparentStage {
     Nutation,
 }
 
-/// The ordered correction stages disclosed by the analytical model.
-///
-/// A stage can be an identity for a particular source: the VSOP87D and lunar
-/// series are already referred to the equinox of date, and the Sun is not
-/// deflected by its own gravity.
 pub const APPARENT_STAGES: [ApparentStage; 5] = [
     ApparentStage::Precession,
     ApparentStage::LightTime,
@@ -83,11 +35,6 @@ pub const APPARENT_STAGES: [ApparentStage; 5] = [
     ApparentStage::Nutation,
 ];
 
-/// Epoch-scoped apparent calculation context.
-///
-/// The full IAU 2000A nutation series is evaluated once and reused for every
-/// body requested at this epoch. A chart or sky view should construct one of
-/// these rather than call [`position`] repeatedly.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ApparentSky {
     epoch: JulianDate<TerrestrialTime>,
@@ -106,7 +53,6 @@ impl ApparentSky {
         self.epoch
     }
 
-    /// IAU 2000A nutation in longitude at this epoch.
     pub fn nutation_longitude(self) -> Angle {
         self.nutation_longitude
     }
@@ -129,7 +75,6 @@ impl ApparentSky {
     }
 }
 
-/// The ten bodies of the apparent pipeline, in conventional chart order.
 pub const APPARENT_BODIES: [ApparentBody; 10] = [
     ApparentBody::Sun,
     ApparentBody::Moon,
@@ -173,9 +118,6 @@ impl ApparentBody {
         }
     }
 
-    /// Heliocentric rectangular coordinates on the mean ecliptic of date, in
-    /// AU. The Sun sits at the origin by construction; the Moon is geocentric
-    /// and never enters this path.
     fn heliocent_rect(&self, jde_tt: f64) -> [f64; 3] {
         match *self {
             ApparentBody::Sun => [0.0, 0.0, 0.0],
@@ -194,14 +136,10 @@ impl ApparentBody {
     }
 }
 
-/// An epoch outside a model's stated validity.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ApparentError {
-    /// The UTC instant precedes the 1972 leap-second era.
     BeforeLeapSecondEra,
-    /// The calendar fields do not form a valid UTC instant.
     InvalidCivilTime,
-    /// The requested epoch is outside the named body's series validity.
     OutsideSeriesRange {
         body: &'static str,
         julian_year: f64,
@@ -226,11 +164,6 @@ impl fmt::Display for ApparentError {
 
 impl ::std::error::Error for ApparentError {}
 
-/// Apparent geocentric state on the true ecliptic and equinox of date.
-///
-/// The epoch type requires TT and the state type records the output frame.
-/// Distances are geocentric. Accuracy metadata reports the measured angular
-/// ceiling of the existing Horizons cohort; it is not a distance claim.
 pub fn position(
     body: ApparentBody,
     epoch: JulianDate<TerrestrialTime>,
@@ -238,8 +171,6 @@ pub fn position(
     ApparentSky::at(epoch).position(body)
 }
 
-/// Whether apparent ecliptic longitude is decreasing across a one-day
-/// central-difference interval.
 pub fn is_retrograde(
     body: ApparentBody,
     epoch: JulianDate<TerrestrialTime>,
@@ -272,11 +203,6 @@ pub(crate) fn legacy_jde_tt_frm_epoch(epoch: hifitime::Epoch) -> f64 {
     JulianDate::<TerrestrialTime>::from_epoch(epoch).day()
 }
 
-/// Compatibility conversion from Gregorian UTC fields to TT Julian day.
-///
-/// Defined from 1972: earlier instants are refused rather than converted,
-/// because pre-1972 UTC is a different time scale rather than the same one
-/// with a smaller offset.
 pub(crate) fn legacy_jde_tt_frm_utc(
     year: i32,
     month: u32,
@@ -354,10 +280,6 @@ fn calculate(
     ))
 }
 
-/// The apparent stages for a body given by its heliocentric position on the
-/// mean ecliptic and equinox of date: light-time, solar deflection when
-/// `deflect`, annual aberration and nutation in longitude. Shared by the ten
-/// chart bodies and the minor bodies, in one operation order.
 pub(crate) fn apparent_from<F: Fn(f64) -> [f64; 3]>(
     heliocentric: F,
     deflect: bool,
@@ -366,7 +288,6 @@ pub(crate) fn apparent_from<F: Fn(f64) -> [f64; 3]>(
 ) -> (f64, f64, Distance) {
     let earth = planet_rect(&planet::Planet::Earth, jde_tt);
 
-    // Light-time: the body is seen where it was when the light left it.
     let mut target = [0.0_f64; 3];
     let mut offset = [0.0_f64; 3];
     let mut light_time_days = 0.0;
@@ -380,9 +301,6 @@ pub(crate) fn apparent_from<F: Fn(f64) -> [f64; 3]>(
         light_time_days = norm(&offset) / LIGHT_SPEED_AU_PER_DAY;
     }
 
-    // Annual aberration displaces the apparent direction toward the
-    // observer's motion. Earth's velocity comes from a central difference
-    // rather than a memorised orbit constant.
     let velocity = earth_velocity(jde_tt);
     let direction = normalize(&offset);
     let deflected = if deflect {
@@ -396,7 +314,6 @@ pub(crate) fn apparent_from<F: Fn(f64) -> [f64; 3]>(
         deflected[2] + velocity[2] / LIGHT_SPEED_AU_PER_DAY,
     ]);
 
-    // Mean equinox of date to true equinox of date.
     let nut_in_long = nutation_longitude.radians();
     let longitude = angle::limit_to_two_PI(aberrated[1].atan2(aberrated[0]) + nut_in_long);
     let latitude = aberrated[2].asin();
@@ -405,9 +322,6 @@ pub(crate) fn apparent_from<F: Fn(f64) -> [f64; 3]>(
     (longitude, latitude, distance)
 }
 
-/// The Moon from the inherited partial ELP-2000/82: already geocentric on the
-/// mean equinox of date, so no light-time loop or aberration term is added;
-/// apparent position is the series value plus nutation.
 fn moon_apparent(
     epoch: JulianDate<TerrestrialTime>,
     nutation_longitude: Angle,
@@ -431,10 +345,6 @@ fn moon_apparent(
     )
 }
 
-/// Measured angular accuracy of the analytical apparent-position model.
-///
-/// This bound is angular only and applies to the stated external-comparison
-/// cohort. It is not a distance-error claim or a bound outside that scope.
 pub fn analytical_accuracy() -> Accuracy {
     Accuracy::new(
         Angle::from_degrees(0.010).expect("positive finite tolerance"),
@@ -463,10 +373,6 @@ fn planet_rect(planet: &planet::Planet, jde: f64) -> [f64; 3] {
     spherical_to_rect(longitude, latitude, radius)
 }
 
-/// The inherited Pluto series is referred to the standard equinox of J2000.0;
-/// the rest of the pipeline is referred to the equinox of date. Transforming
-/// through ICRS applies IAU 2006 frame bias and precession before the frames
-/// are mixed.
 fn pluto_rect_of_date(jde: f64) -> [f64; 3] {
     let (longitude_j2000, latitude_j2000, radius) = pluto::heliocent_pos(jde);
     let (right_ascension, declination) =

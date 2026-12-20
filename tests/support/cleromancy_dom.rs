@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Shared semantic harness helpers for Cleromancy's retained DOM receipts.
-
 #![allow(dead_code)]
 
 use cambium_genet_winit_host::{Harness, HostHooks, Init, KeyPress, NamedKey, inert_hooks};
@@ -14,7 +9,6 @@ use taproot::Selector;
 pub type Logic = fn(&ConsultationUi) -> ConsultationView;
 pub type App = Harness<ConsultationUi, Logic, ConsultationView>;
 
-/// Exercise the same stylesheet as the native window.
 pub const SHEET: &str = include_str!("../../src/ui/consultation.css");
 
 pub fn harness(catalog: cleromancy::ConsultationCatalog) -> App {
@@ -31,15 +25,11 @@ pub fn harness_with_state(state: ConsultationUi) -> App {
             state,
             logic: consultation_view as Logic,
             sheet: SHEET.to_string(),
-            // Added in mere 1009f02d; empty keeps the harness on system
-            // faces and no host images, as before.
             fonts: Vec::new(),
             images: Vec::new(),
         },
         hooks,
     );
-    // The full consultation form is intentionally tall. Keeping it in one
-    // laid-out frame makes every semantic selector hit a real painted box.
     harness.layout_at(1600.0, 4000.0);
     harness
 }
@@ -66,9 +56,6 @@ pub fn select(harness: &mut App, label: &str, option: &str) {
         "missing option {option} for {label}"
     );
     harness.with_dom(|dom| {
-        // Name the combobox by role as well: Cambium (mere e668d28be) labels each radio row
-        // with its option text, so the "Authored layout" radio shares its aria-label with the
-        // "Authored layout" combobox and the label alone finds the radio first.
         let selected = find_role_attr(dom, dom.document(), "combobox", "aria-label", label)
             .unwrap_or_else(|| panic!("missing combobox {label}"));
         assert_eq!(
@@ -84,10 +71,6 @@ pub fn select(harness: &mut App, label: &str, option: &str) {
     });
 }
 
-/// Activate a surface tab by its visible label, and prove it took.
-///
-/// Surface choice is view-local, so the helper also proves that it did not
-/// emit a `ConsultationAction`.
 pub fn switch_surface(harness: &mut App, label: &str) {
     let id = format!("cleromancy-surfaces-item-{}", label.to_ascii_lowercase());
     assert!(
@@ -105,10 +88,6 @@ pub fn switch_surface(harness: &mut App, label: &str) {
     );
 }
 
-/// Move between surface tabs by the tab list's roving-focus keyboard contract.
-///
-/// Cambium skips disabled items and, with automatic activation, selects the
-/// focused enabled tab. As with pointer activation, this is view-local.
 pub fn next_surface(harness: &mut App) {
     harness.press_key(&KeyPress::named(NamedKey::ArrowRight));
     assert!(
@@ -141,7 +120,6 @@ pub fn type_into(harness: &mut App, label: &str, value: &str) {
         cleromancy::ui::native::consultation_focused_text(harness.runner()).is_some(),
         "text field {label} did not acquire the production text slot"
     );
-    // Replace a prefilled value through the same keyboard path a person uses.
     harness.press_key(&KeyPress::character("a").with_modifiers(
         cambium_genet_winit_host::Modifiers {
             meta: true,

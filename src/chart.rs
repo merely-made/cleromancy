@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Facts for one instant from Turquet's apparent pipeline: positions,
-//! declination, motion and houses. Angles are stored as integer
-//! microdegrees; signs, houses and aspects are read from the stored integers.
-
 use serde::{Deserialize, Serialize};
 use turquet::{
     apparent::ApparentSky,
@@ -34,7 +28,6 @@ pub const POINT_FRAME: &str = "geocentric apparent, true ecliptic and equinox of
 pub const TROPICAL_MODEL: &str = "tropical: longitude from the true equinox of date";
 pub const BEFORE_UTC: &str =
     "UT1 taken as civil universal time; no leap-second UTC existed; no polar-motion correction";
-/// A rate at or under this many microdegrees per TT day is near a station.
 pub const NEAR_STATION_MICRODEGREES_PER_DAY: i64 = 1_000;
 const FULL_CIRCLE: u32 = 360_000_000;
 
@@ -51,8 +44,6 @@ pub struct ChartReceipt {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ChartOutcome {
     Exact(ExactChart),
-    /// An unknown or approximate birth time: the span it allows, never an
-    /// instant chosen inside it.
     Window(window::WindowChart),
     Unavailable {
         reason: String,
@@ -65,7 +56,6 @@ pub struct ExactChart {
     pub instant: ResolvedInstant,
     pub scales: TimeScaleReceipt,
     pub zodiac: ZodiacReceipt,
-    /// Sorted by id.
     pub points: Vec<PointPosition>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub omitted: Vec<OmittedPoint>,
@@ -98,8 +88,6 @@ pub struct ZodiacReceipt {
     pub ayanamsa_microdegrees: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nutation_in_longitude_microdegrees: Option<i32>,
-    /// The reference epoch's nutation, taken off a value published from
-    /// the true equinox.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reference_nutation_microdegrees: Option<i32>,
     pub model: String,
@@ -109,7 +97,6 @@ pub struct ZodiacReceipt {
 #[serde(deny_unknown_fields)]
 pub struct PointPosition {
     pub id: String,
-    /// In the chart's zodiac.
     pub longitude_microdegrees: u32,
     pub tropical_longitude_microdegrees: u32,
     pub latitude_microdegrees: i32,
@@ -132,7 +119,6 @@ pub struct OmittedPoint {
     pub reason: String,
 }
 
-/// Recorded birthplace coordinates, east-positive.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ChartPlace {
     pub latitude_microdegrees: i32,
@@ -150,8 +136,6 @@ impl ChartPlace {
 }
 
 impl ExactChart {
-    /// The values aspects read: tropical longitudes, since an aspect is a
-    /// difference and the same in either zodiac.
     pub fn aspect_points(&self) -> Vec<AspectPoint> {
         self.points
             .iter()
@@ -181,7 +165,6 @@ impl ChartReceipt {
 }
 
 impl ChartOutcome {
-    /// The zone database label the chart's instants were resolved under.
     pub fn tzdb(&self) -> Option<&str> {
         match self {
             Self::Exact(exact) => exact.instant.tzdb(),
@@ -191,7 +174,6 @@ impl ChartOutcome {
     }
 }
 
-/// A longitude in `0..360_000_000` microdegrees.
 pub fn microdegrees(degrees: f64) -> u32 {
     ((degrees.rem_euclid(360.0) * 1e6).round() as u32) % FULL_CIRCLE
 }
@@ -208,13 +190,6 @@ pub(crate) fn model_label(model: Model) -> String {
     format!("{}, revision {}", model.name(), model.revision())
 }
 
-/// The Unix millisecond of a TT epoch near a known instant: the TT offset
-/// from that instant, then one correction through the time scale; rounded
-/// outward (`up` rounds toward later).
-///
-/// # Errors
-///
-/// An instant outside the time scale's range.
 pub fn unix_from_tt(
     epoch: JulianDate<TerrestrialTime>,
     anchor_tt: JulianDate<TerrestrialTime>,
@@ -238,13 +213,6 @@ pub fn motion_class(rate_microdegrees_per_day: i64) -> MotionClass {
     }
 }
 
-/// One chart at a resolved instant. An instant outside 1885 to 2098 is an
-/// `Unavailable` outcome; a refused input is an error.
-///
-/// # Errors
-///
-/// Invalid settings, an orientation snapshot without a house system or
-/// before 1972, an unreadable snapshot, or one that does not cover the instant.
 pub fn exact(
     instant: &ResolvedInstant,
     place: Option<ChartPlace>,
@@ -340,14 +308,6 @@ fn build(
     })
 }
 
-/// A chart over the window an inexact birth time allows. A window not wholly
-/// inside 1885 to 2098 is an `Unavailable` outcome. With the stated-time
-/// setting, an approximate birth also gets a chart at its stated time and
-/// the angles at both ends.
-///
-/// # Errors
-///
-/// Invalid settings, or an engine refusal inside the range.
 pub fn windowed(
     window: &crate::civil_time::window::TimeWindow,
     stated: Option<&ResolvedInstant>,
@@ -400,8 +360,6 @@ fn ut1_basis(scales: &Scales, orientation: Option<&OrientationSnapshot>) -> Stri
     }
 }
 
-/// Positions of the chosen bodies. A body whose series refuses the epoch is
-/// omitted with the engine's reason; the others stand.
 pub(crate) fn bodies(
     tt: JulianDate<TerrestrialTime>,
     ids: &[String],

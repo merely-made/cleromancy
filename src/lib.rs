@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Context-qualified deterministic and cleromantic readings over a Mere graph.
-
 #[cfg(all(
     not(feature = "portable-core"),
     feature = "legacy-receipts",
@@ -185,7 +180,6 @@ pub use ui::{
     ConsultationStatus, ConsultationUi, ConsultationView, consultation_view,
 };
 
-// pandect's graph-generic types over this crate's graph, one alias each (engine split D244).
 #[cfg(all(
     not(feature = "portable-core"),
     any(
@@ -196,7 +190,6 @@ pub use ui::{
 ))]
 pub(crate) type SyncProjection = pandect::personal_sync::SyncProjection<kernel::graph::Graph>;
 
-/// Stable fixture used by the A0 executable and integration receipts.
 pub fn a0_fixture() -> (ContextSnapshot, Field) {
     let context = ContextSnapshot::new("A threshold", "cleromancy.fixture-context/v1")
         .with_fact("question", "What deserves attention at this threshold?")
@@ -232,9 +225,6 @@ pub fn a0_fixture() -> (ContextSnapshot, Field) {
     (context, field)
 }
 
-/// A0's context plus explicit browsing terms used by the cross-process A1
-/// Turnstone receipt. They remain ordinary disclosed context, not hidden
-/// personalization.
 pub fn a1_fixture() -> (ContextSnapshot, Field) {
     let (context, field) = a0_fixture();
     (
@@ -246,8 +236,6 @@ pub fn a1_fixture() -> (ContextSnapshot, Field) {
     )
 }
 
-/// A1's disclosed browsing context plus candidate tags which explicitly opt
-/// into the A2 external-term qualifier.
 pub fn a2_fixture() -> (ContextSnapshot, Field) {
     let (context, mut field) = a1_fixture();
     field.rules = EXTERNAL_TERM_WEIGHT_RULE.to_string();

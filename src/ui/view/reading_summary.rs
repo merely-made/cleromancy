@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! One line on how the open reading was cast, with the ways back to Ask.
-
 use cambium::{button, el};
 
 use super::{ConsultationView, mode_label};
@@ -37,7 +32,6 @@ pub(super) fn summary(detail: &ConsultationDetail) -> ConsultationView {
     )
 }
 
-/// Spread · mode · deck, from the saved reading rather than the form.
 pub(super) fn cast_summary(detail: &ConsultationDetail) -> String {
     let count = detail.session.placements.len();
     let spread = match &detail.spread_template {

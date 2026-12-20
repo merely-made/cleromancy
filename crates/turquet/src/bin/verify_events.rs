@@ -1,9 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Execute every landed provider-neutral event family through a live JPL SPK
-//! verifier and compare the results with Turquet's analytical provider.
-
 extern crate turquet;
 
 use std::process;
@@ -417,7 +411,6 @@ fn verify_crossings(verifier: &JplVerifier, metrics: &mut Metrics) -> Result<(),
         delta
     );
 
-    // Mercury turns direct short of 15 degrees: an approach, not a crossing.
     let window = SearchWindow::new(
         tt_from_utc(2024, 4, 25, 0, 0, 0.0),
         tt_from_utc(2024, 4, 26, 0, 0, 0.0),

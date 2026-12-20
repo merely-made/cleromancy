@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Cleromancy's divination graph transformations, replay and projection.
-//!
-//! The submodules split one `CleromancyHost` impl by concern: typed catalog
-//! queries, graph-truth replay, record insertion, spread insertion, snapshot
-//! projection, and portable-card rendering.
-
 use std::collections::{BTreeMap, HashMap};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -79,12 +70,6 @@ pub const CONCURRENCE_FACET: &str = "cleromancy.concurrence/v1";
 pub const SKY_DAY_FACTS_FACET: &str = "cleromancy.sky-day-facts/v1";
 pub const SKY_INTERPRETATION_FACET: &str = "cleromancy.sky-interpretation/v1";
 
-/// State that belongs to one projection connection rather than Cleromancy's
-/// saved reading graph.
-///
-/// A resident authority keeps one durable [`CleromancyHost`] and gives every
-/// admitted endpoint one of these states. Resources and scene instances must
-/// not leak from one peer into another peer's session.
 #[cfg(all(
     feature = "legacy-receipts",
     feature = "graphshell-admission",
@@ -158,17 +143,12 @@ struct PersistedHost {
     projection_revision: u64,
 }
 
-/// A transient divination graph reader and transformer. The ordinary app uses
-/// resident-disclosed candidates; retired private slots exist only under the
-/// explicit `legacy-receipts` harness feature.
 pub struct CleromancyHost<B> {
     _backend: std::marker::PhantomData<B>,
     #[cfg(feature = "legacy-receipts")]
     slots: Option<JsonSlots<B>>,
     projection_session: ProjectionSession,
     pub(crate) graph: Graph,
-    // Transient layout facts belong to this graph owner. This is neither a
-    // persisted record nor projection-session/custody authority.
     #[cfg(not(feature = "portable-core"))]
     projection_channels: std::sync::Mutex<cartography::canvas::ChannelRegistry>,
     pub(crate) projection_epoch: u64,
@@ -182,8 +162,6 @@ pub struct CleromancyHost<B> {
 }
 
 impl CleromancyHost<muniment::MemoryBackend> {
-    /// A transient product reader/transformer over a resident's complete graph.
-    /// This constructor opens no backend and owns no durable snapshot slot.
     pub fn candidate(graph: Graph) -> Result<Self, HostError> {
         validate_divination_graph(&graph)?;
         Ok(Self {
@@ -223,8 +201,6 @@ fn unix_time_ms() -> Result<u64, HostError> {
     u64::try_from(duration.as_millis()).map_err(|_| HostError::Clock)
 }
 
-/// A relation's family name (`semantic`); an open predicate counts as
-/// semantic.
 fn relation_kind_label(kind: &RelationTerm) -> &'static str {
     kernel::workspace::family_name(kind.family())
 }

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! The second natal edition: a birth from 1885 to 2098 on a recorded civil
-//! time basis, sealed with a full copy of the chart settings it used.
-//! Inputs, numerical facts and interpretation are separate fields, and
-//! validation recomputes every fact from the inputs. An unknown or
-//! approximate birth time is read over the window it allows.
-
 use dramatis::birth::BirthTime;
 use personal_facts::BirthResource;
 use serde::{Deserialize, Serialize};
@@ -42,10 +34,8 @@ pub struct NatalReadingV2 {
     pub chart: ChartReceipt,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aspects: Option<AspectReceiptV2>,
-    /// Aspects over the window an unknown or approximate time allows.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub window_aspects: Option<WindowAspectReceipt>,
-    /// Fixed stars and their contacts, for an exact chart with stars on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stars: Option<StarReceipt>,
     pub prompts: PromptReceipt,
@@ -59,7 +49,6 @@ pub struct PromptReceipt {
     pub prompts: Vec<NatalPrompt>,
 }
 
-/// Everything a person chooses before a reading is sealed.
 #[derive(Clone, Debug)]
 pub struct NatalDraft {
     pub persona: String,
@@ -83,12 +72,6 @@ struct Facts {
 }
 
 impl NatalReadingV2 {
-    /// Compute and seal a reading.
-    ///
-    /// # Errors
-    ///
-    /// Any refused input: a changed birth snapshot, an unknown birth time, a
-    /// civil time the basis cannot resolve, or invalid settings.
     pub fn seal(draft: NatalDraft) -> Result<Self, String> {
         let facts = compute(
             &draft.birth,
@@ -128,12 +111,10 @@ impl NatalReadingV2 {
         crate::context::canonical_digest(&value)
     }
 
-    /// The node this reading is stored at.
     pub fn address(&self) -> String {
         format!("cleromancy://natal-v2/{}", self.id)
     }
 
-    /// The exact chart, when there is one.
     pub fn exact(&self) -> Option<&chart::ExactChart> {
         match &self.chart.outcome {
             ChartOutcome::Exact(exact) => Some(exact),
@@ -141,15 +122,6 @@ impl NatalReadingV2 {
         }
     }
 
-    /// Check identity and scope, then recompute every fact from the inputs,
-    /// once per process for each identity ([`crate::recompute`]).
-    /// A zone database update that only relabels the resolution is accepted
-    /// and the stored label kept; a changed offset is refused naming both.
-    ///
-    /// # Errors
-    ///
-    /// A broken identity, a contact from another persona, or any fact that
-    /// differs from its recomputation.
     pub fn validate(&self) -> Result<(), String> {
         if self.schema != NATAL_V2_FACET
             || self.persona.trim().is_empty()
@@ -169,8 +141,6 @@ impl NatalReadingV2 {
         crate::recompute::verified_once(&self.id, || self.recomputes_equal())
     }
 
-    /// The facts recompute equal under the stored tzdb label, or the
-    /// refusal names the difference.
     fn recomputes_equal(&self) -> Result<(), String> {
         let stored_label = self.chart.outcome.tzdb();
         let fresh = self.recompute(stored_label)?;
@@ -292,7 +262,6 @@ fn compute(
     })
 }
 
-/// The second-edition pack's prompts for the chart's bodies and its five major aspects.
 fn prompts(
     chart: &ChartReceipt,
     aspects: Option<&AspectReceiptV2>,
@@ -301,7 +270,6 @@ fn prompts(
     let pack = crate::content::natal_v2_pack();
     let prompts = match &chart.outcome {
         ChartOutcome::Unavailable { .. } => Vec::new(),
-        // Only a sign or aspect that holds across the whole window gets a prompt.
         ChartOutcome::Window(window) => {
             let placements: Vec<AstrologyPlacement> = window
                 .points

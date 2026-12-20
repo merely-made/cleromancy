@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Cleromancy's retained local consultation surface.
-//!
-//! This module owns view state and Cambium rendering only. The worker sends
-//! product transformations and shared lifecycle actions through the admitted
-//! resident transaction boundary away from the window thread.
-
 mod action;
 mod ambient_state;
 mod card_art;

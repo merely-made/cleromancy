@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! What a chart computes and how. A saved profile is a content-addressed
-//! record; every receipt keeps a full copy, so editing or deleting a profile
-//! never changes a reading.
-
 use serde::{Deserialize, Serialize};
 
 use crate::aspects_v2::AspectSettings;
@@ -14,14 +8,10 @@ mod presets;
 pub use presets::{first_edition_match, modern_western, presets, traditional};
 
 pub const CHART_SETTINGS_SCHEMA: &str = "cleromancy.chart-settings/v1";
-/// A saved profile: [`SavedChartSettings`] at `cleromancy://chart-settings/<digest>`.
 pub const CHART_SETTINGS_FACET: &str = "cleromancy.chart-settings/v1";
-/// The ten bodies of Turquet's apparent pipeline, in chart order.
 pub const APPARENT_POINTS: [&str; 10] = [
     "sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto",
 ];
-/// Every chart body in chart order: the ten, then Chiron and the four
-/// largest main-belt asteroids from Turquet's fitted tables.
 pub const BODY_POINTS: [&str; 15] = [
     "sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto",
     "chiron", "ceres", "pallas", "juno", "vesta",
@@ -37,23 +27,17 @@ pub struct ChartSettings {
     pub houses: HouseSettings,
     pub points: PointSettings,
     pub aspects: AspectSettings,
-    /// Left out of the record at its default, so earlier records keep their bytes.
     #[serde(default, skip_serializing_if = "ApproximateTime::is_window_only")]
     pub approximate_time: ApproximateTime,
-    /// Fixed stars from Turquet's bundled catalogue; left out while off.
     #[serde(default, skip_serializing_if = "StarSettings::is_default")]
     pub stars: StarSettings,
 }
 
-/// How an approximate birth time is read.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ApproximateTime {
-    /// The window alone.
     #[default]
     WindowOnly,
-    /// The window, plus a chart at the stated time marked approximate and
-    /// the angles at both ends of the window.
     StatedTimeWithWindow,
 }
 
@@ -75,9 +59,7 @@ impl ApproximateTime {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Zodiac {
-    /// Struct variants throughout: strict decoding then refuses a stray field.
     Tropical {},
-    /// A sidereal zodiac: every longitude less the ayanamsa (P7).
     Sidereal { ayanamsa: AyanamsaChoice },
 }
 
@@ -158,12 +140,10 @@ impl HouseSystemChoice {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct HouseSettings {
-    /// `None` computes no houses.
     pub system: Option<HouseSystemChoice>,
     pub polar_fallback: PolarFallback,
 }
 
-/// What to do when the requested system has no answer at this latitude.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum PolarFallback {
@@ -174,10 +154,7 @@ pub enum PolarFallback {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PointSettings {
-    /// Bodies in chart order.
     pub bodies: Vec<String>,
-    // Each point option is left out of the record when off, so earlier
-    // records keep their bytes.
     #[serde(default, skip_serializing_if = "is_default")]
     pub node: NodeChoice,
     #[serde(default, skip_serializing_if = "is_default")]
@@ -196,7 +173,6 @@ fn is_default<T: Default + PartialEq>(value: &T) -> bool {
     *value == T::default()
 }
 
-/// Which lunar node: the mean node, the true (osculating) node, or both.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum NodeChoice {
@@ -207,7 +183,6 @@ pub enum NodeChoice {
     Both,
 }
 
-/// Which Black Moon Lilith: the mean apogee, the osculating apogee, or both.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LilithChoice {
@@ -218,7 +193,6 @@ pub enum LilithChoice {
     Both,
 }
 
-/// How the mean apogee's longitude is read; published tables differ.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MeanLilithLongitude {
@@ -227,13 +201,11 @@ pub enum MeanLilithLongitude {
     ProjectedOnEcliptic,
 }
 
-/// Whether the Part of Fortune is drawn, and with which formula at night.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FortuneChoice {
     #[default]
     Off,
-    /// Day: ascendant + Moon - Sun; night: ascendant + Sun - Moon.
     BySect,
     DayFormulaAlways,
 }
@@ -301,11 +273,6 @@ impl ChartSettings {
         crate::context::canonical_digest(self)
     }
 
-    /// # Errors
-    ///
-    /// An unknown schema, an empty or overlong name, unknown or unordered
-    /// bodies or stars, a star orb over its ceiling, or invalid aspect
-    /// settings.
     pub fn validate(&self) -> Result<(), String> {
         if self.schema != CHART_SETTINGS_SCHEMA {
             return Err("Unknown chart settings schema".into());
@@ -332,8 +299,6 @@ impl ChartSettings {
     }
 }
 
-/// A profile the person saved. Its address is the digest of its settings, so
-/// saving the same settings again only moves its time.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SavedChartSettings {

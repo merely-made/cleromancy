@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The stable A0 HTML receipt writer.
-//!
-//! This binary is intentionally separate from the ordinary native launch. It
-//! keeps fixture creation and receipt generation named, repeatable, and out of
-//! a person's private local consultation store.
-
 use std::path::PathBuf;
 
 use cleromancy::{CleromancyApp, CleromancyHost, ReadingEngine, a0_fixture};

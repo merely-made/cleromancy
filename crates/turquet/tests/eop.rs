@@ -1,6 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 extern crate turquet;
 
 use turquet::eop::{self, EopError, EopFormalErrors, EopSample, EopSeries};
@@ -41,7 +38,6 @@ fn retains_source_final_b_values_units_and_identity() {
     assert_eq!(sample.xp_arcseconds(), 0.084589);
     assert_eq!(sample.yp_arcseconds(), 0.264175);
     assert_eq!(sample.dut1_seconds(), -0.4060935);
-    // Compare B fields directly against the retained primary-source row.
     let row = SOURCE.lines().next().unwrap();
     assert_eq!(
         sample.xp_arcseconds(),
@@ -121,7 +117,6 @@ fn interpolates_daily_observations_and_implements_existing_provider() {
         series.authority()
     );
     assert_eq!(series.data_snapshot(), series.snapshot());
-    // UT1 advances at the requested TT, including the observed DUT1 slope.
     let (ta, tb) = tt.parts();
     let (ua, ub) = result.earth_orientation.ut1().parts();
     close(
@@ -220,7 +215,6 @@ fn rejects_predictions_missing_b_and_bad_fixed_columns() {
             Err(EopError::Parse { line: 1, .. })
         ));
     }
-    // A's independent nutation classification must not reclassify B's EOP.
     assert!(EopSeries::parse_finals2000a(&alter(95, 96, "P"), "IERS", "x").is_ok());
 }
 

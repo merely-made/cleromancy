@@ -1,9 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Published IAU SOFA validation vectors from issue 2023-10-11. These values
-//! are fixtures rather than calls back into a second implementation.
-
 extern crate turquet;
 
 use turquet::foundation::{AccuracyEvidence, Gcrs, JulianDate, TerrestrialTime, UnitVector};

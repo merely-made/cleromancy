@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Cleromancy's native Cambium host glue.
-//!
-//! The shared host owns winit, retained layout, paint, input, scrolling, and
-//! accessibility. This module keeps Cleromancy's worker, command drain, and
-//! headed scenario policy.
-
 use std::cell::RefCell;
 use std::path::Path;
 use std::rc::Rc;
@@ -43,7 +34,6 @@ type ApplicationLogic = Box<dyn FnMut(&ApplicationUi) -> Child>;
 type ConsultationRunner = Runner<ApplicationUi, ApplicationLogic, Child>;
 type ConsultationCtx<'a> = AppCtx<'a, ApplicationUi, ApplicationLogic, Child>;
 
-/// Start the ordinary local consultation window.
 pub fn run(data_root: &Path) -> Result<(), String> {
     std::fs::create_dir_all(data_root)
         .map_err(|error| format!("create {}: {error}", data_root.display()))?;
@@ -110,9 +100,6 @@ pub fn run(data_root: &Path) -> Result<(), String> {
     .map_err(|error| format!("run Cleromancy native host: {error}"))
 }
 
-/// The consultation state, built here so its by-value temporaries live in a
-/// frame that returns before the host starts; `run`'s frame lasts the whole
-/// session under the event loop and holds only the box.
 #[inline(never)]
 fn boxed_consultation(directory: Option<&Path>) -> Result<Box<ConsultationUi>, String> {
     ConsultationUi::with_ontology_directory(empty_catalog(), directory)
@@ -197,8 +184,6 @@ fn hooks(
     hooks.after_frame = Box::new(move |ctx| {
         if let Some(lane) = &mut lane {
             scenario_driver::drive(lane, ctx);
-            // Scripted controls dispatch directly into the runner, outside
-            // the host input hook. Exercise the same persistence path.
             on_scenario
                 .borrow_mut()
                 .sync(&ctx.runner.state().consultation);
@@ -225,9 +210,6 @@ fn sync_chart_angle_strip(ctx: &mut ConsultationCtx<'_>) {
                 );
             }
         },
-        // Keep the clean retained leaf across surface switches. The Chart DOM
-        // element is absent elsewhere, so it cannot paint; retaining the
-        // payload also avoids leaving a stale rendered-leaf cache entry behind.
         None => {},
     }
 }
@@ -235,8 +217,6 @@ fn sync_chart_angle_strip(ctx: &mut ConsultationCtx<'_>) {
 fn sync_chart_aspect_dimension(ctx: &mut ConsultationCtx<'_>) {
     let dimension = super::view::chart::selected_aspect_dimension(&ctx.runner.state().consultation);
     let Some(dimension) = dimension else {
-        // Keep the clean retained leaf across surface switches and empty
-        // charts, as with the ecliptic strip. The DOM leaf is absent then.
         return;
     };
     if let Some(line) = ctx
@@ -283,8 +263,6 @@ fn drain_worker(ctx: &mut ConsultationCtx<'_>, state: &Rc<RefCell<NativeState>>)
     }
 }
 
-// A refresh is not an acknowledgement: publish model, catalog and selection in
-// one retained-state transition, and release only the command response's wait.
 fn apply_mere_publication(
     state: &mut ApplicationUi,
     model: mere_view::MereViewModel,
@@ -414,10 +392,6 @@ fn dispatch_action(ctx: &mut ConsultationCtx<'_>, state: &Rc<RefCell<NativeState
     submit_mere_pending(ctx.runner, state.worker.as_ref());
 }
 
-/// Resolve the focused retained text control to its Cleromancy state slot.
-///
-/// This is public so windowless acceptance tests can exercise the same caret,
-/// keyboard, and IME boundary as the native host.
 pub fn consultation_focused_text(
     runner: &Runner<ConsultationUi, fn(&ConsultationUi) -> ConsultationView, ConsultationView>,
 ) -> Option<FocusedTextSlot<ConsultationUi>> {

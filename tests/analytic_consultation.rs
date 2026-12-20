@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 #![cfg(feature = "legacy-receipts")]
 
 #![cfg(feature = "analytic-ephemeris")]
@@ -11,8 +8,6 @@ use cleromancy::{
 };
 use muniment::RedbBackend;
 
-/// The calculated-chart path needs no kernel, so this runs in the ordinary
-/// suite rather than as an ignored test.
 #[test]
 fn calculated_chart_becomes_durable_consultation_truth() {
     let adapter = AnalyticEphemerisAdapter::new();

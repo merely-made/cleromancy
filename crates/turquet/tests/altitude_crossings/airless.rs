@@ -1,6 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 use super::*;
 
 #[test]

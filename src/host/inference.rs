@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 use super::*;
 use crate::inference::*;
 use kernel::graph::RelationClaim;
@@ -16,8 +14,6 @@ fn excerpt(s: &str, limit: usize) -> String {
     s.chars().take(limit).collect()
 }
 impl<B: Backend> CleromancyHost<B> {
-    /// Select the most recent eight earlier occasions. The explicit selection
-    /// is sealed in the inference, so later history never rewrites its inputs.
     pub fn inference_inputs(&self, session_id: &str) -> Result<InferenceInputs, HostError> {
         let session = self.reading_session_for_id(session_id)?;
         let mut history = self.sessions()?;
@@ -90,7 +86,6 @@ impl<B: Backend> CleromancyHost<B> {
                     .iter()
                     .find(|r| r.id == placement.reading_id)
                     .ok_or_else(|| invalid("missing placement reading"))?;
-                // Resolve the saved authored position label, never the built-in id label.
                 let meaning = template
                     .as_ref()
                     .and_then(|t| t.positions.iter().find(|p| p.name == placement.position))
@@ -184,7 +179,7 @@ impl<B: Backend> CleromancyHost<B> {
         &mut self,
         record: &GeneratedInference,
     ) -> Result<(), HostError> {
-        self.verify_inference(record)?; // Refusal before any candidate mutation.
+        self.verify_inference(record)?;
         let url = format!("cleromancy://inference/{}", record.digest());
         if self.graph.get_node_by_url(&url).is_some() {
             return Ok(());

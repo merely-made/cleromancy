@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! A chart over the span an inexact birth time allows: each body at both
-//! ends, every sign change inside with the interval that holds it, and
-//! whether a station falls inside. Houses and angles need an instant, so a
-//! window has none.
-
 use serde::{Deserialize, Serialize};
 use turquet::{
     events::{CrossingDirection, SearchWindow, longitude_crossings},
@@ -25,7 +18,6 @@ use crate::civil_time::ResolvedInstant;
 use crate::civil_time::window::TimeWindow;
 use crate::natal_houses::HouseOutcome;
 
-/// What a window never has.
 pub const WINDOW_UNAVAILABLE: [&str; 3] = ["houses", "ascendant", "midheaven"];
 pub const SIGN_CHANGE_SEARCH: &str = "Turquet sampled longitude crossings of each sign boundary: one-hour samples, intervals of at most one second; stations from sampled speed, six-hour samples";
 const STEP_DAYS: f64 = 1.0 / 24.0;
@@ -40,16 +32,13 @@ pub struct WindowChart {
     pub window: TimeWindow,
     pub scales_at_start: TimeScaleReceipt,
     pub zodiac: ZodiacReceipt,
-    /// The zodiac at the window's end, which a sidereal shift needs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zodiac_at_end: Option<ZodiacReceipt>,
     pub search: String,
-    /// Sorted by id.
     pub points: Vec<WindowedPoint>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub omitted: Vec<OmittedPoint>,
     pub unavailable: Vec<String>,
-    /// The stated time of an approximate birth, when the settings ask for it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stated: Option<Box<StatedTime>>,
 }
@@ -60,7 +49,6 @@ pub struct WindowedPoint {
     pub id: String,
     pub at_start: PointPosition,
     pub at_end: PointPosition,
-    /// In time order; empty when the sign is certain.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sign_changes: Vec<SignChange>,
     pub station_inside: bool,
@@ -75,7 +63,6 @@ pub struct SignChange {
     pub latest_unix_milliseconds: i64,
 }
 
-/// An approximate time read as stated, beside its window, never instead of it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StatedTime {
@@ -95,7 +82,6 @@ pub struct Angles {
 }
 
 impl WindowedPoint {
-    /// The one sign the point holds throughout, when it does.
     pub fn certain_sign(&self) -> Option<ZodiacSign> {
         (self.sign_changes.is_empty() && self.at_start.sign == self.at_end.sign)
             .then_some(self.at_start.sign)
@@ -118,7 +104,6 @@ impl Angles {
     }
 }
 
-/// The bodies over a window that lies in the charted range.
 pub(super) fn build(window: &TimeWindow, settings: &ChartSettings) -> Result<WindowChart, String> {
     let start =
         timescale::scales_at(window.start.unix_milliseconds, None).map_err(|e| e.to_string())?;
@@ -202,7 +187,6 @@ pub(super) fn build(window: &TimeWindow, settings: &ChartSettings) -> Result<Win
     })
 }
 
-/// What a window cannot have, the requested points needing an ascendant included.
 fn unavailable(settings: &ChartSettings) -> Vec<String> {
     let mut out: Vec<String> = WINDOW_UNAVAILABLE.iter().map(|s| s.to_string()).collect();
     if settings.points.angles_as_points {
@@ -214,7 +198,6 @@ fn unavailable(settings: &ChartSettings) -> Vec<String> {
     out
 }
 
-/// A lunar point stations when its sampled speed changes sign.
 fn lunar_station(
     point: super::points::Tracked,
     (start, end): (JulianDate<TerrestrialTime>, JulianDate<TerrestrialTime>),
@@ -236,8 +219,6 @@ fn lunar_station(
     Ok(signs.windows(2).any(|pair| pair[0] != pair[1]))
 }
 
-/// Sample the body hourly, then run the crossing search on each sign
-/// boundary the samples pass.
 fn sign_changes<S>(
     source: &S,
     (start, end): (JulianDate<TerrestrialTime>, JulianDate<TerrestrialTime>),
@@ -332,7 +313,6 @@ fn sign(index: u8) -> ZodiacSign {
     super::sign_of(u32::from(index) * 30_000_000)
 }
 
-/// The Unix millisecond of a TT epoch inside the window; rounded outward.
 fn unix_at(
     epoch: JulianDate<TerrestrialTime>,
     start_tt: JulianDate<TerrestrialTime>,
@@ -342,7 +322,6 @@ fn unix_at(
     super::unix_from_tt(epoch, start_tt, window.start.unix_milliseconds, up)
 }
 
-/// The angles at an instant, when houses are chosen and a place recorded.
 pub(super) fn angles_at(
     instant: &ResolvedInstant,
     place: Option<super::ChartPlace>,
@@ -364,13 +343,6 @@ pub(super) fn angles_at(
     Ok(Angles::of(&houses))
 }
 
-/// The chart's points at each hourly sample from the window's start and at
-/// its end, for aspects over the window. Speeds are left out: no phase is
-/// given over a window.
-///
-/// # Errors
-///
-/// An instant outside the time scale's range.
 pub fn aspect_samples(
     chart: &WindowChart,
     settings: &ChartSettings,
@@ -384,12 +356,6 @@ pub fn aspect_samples(
     )
 }
 
-/// The points named by `ids` at each hourly sample from `start` and at
-/// `end`, as [`aspect_samples`] takes them.
-///
-/// # Errors
-///
-/// An instant outside the time scale's range.
 pub fn samples_between(
     start: i64,
     end: i64,

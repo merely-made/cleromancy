@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The chart settings panel: presets, saved profiles, and the working settings
-//! a new second-edition natal reading is sealed with.
-
 use cambium::{button, el};
 
 use super::super::{ConsultationView, labelled_text, short_digest};
@@ -19,7 +13,6 @@ use crate::ui::state::ConsultationUi;
 mod stars;
 mod zodiac;
 
-/// The point options beyond the bodies.
 fn point_options(ui: &ConsultationUi) -> Vec<ConsultationView> {
     let options = &ui.chart_settings.point_options;
     let mut views = vec![note(
@@ -109,7 +102,6 @@ fn point_options(ui: &ConsultationUi) -> Vec<ConsultationView> {
     views
 }
 
-/// `true_node` as "True node".
 pub(super) fn point_name(id: &str) -> String {
     let named = match id {
         "mean_lilith" => Some("Mean Lilith"),
@@ -255,7 +247,6 @@ pub(super) fn panel(ui: &ConsultationUi) -> Vec<ConsultationView> {
     )]
 }
 
-/// The house system and the polar fallback.
 fn house_rows(ui: &ConsultationUi) -> Vec<ConsultationView> {
     let state = &ui.chart_settings;
     let mut views = Vec::new();
@@ -298,7 +289,6 @@ fn house_rows(ui: &ConsultationUi) -> Vec<ConsultationView> {
     views
 }
 
-/// The aspect table, the orb rule and parallels.
 fn aspect_rows(ui: &ConsultationUi) -> Vec<ConsultationView> {
     let state = &ui.chart_settings;
     let mut views = Vec::new();
@@ -352,7 +342,6 @@ fn aspect_rows(ui: &ConsultationUi) -> Vec<ConsultationView> {
     views
 }
 
-/// The person's own aspects.
 fn custom_aspect_rows(ui: &ConsultationUi) -> Vec<ConsultationView> {
     let state = &ui.chart_settings;
     let mut views = Vec::new();

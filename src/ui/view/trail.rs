@@ -1,20 +1,9 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! `Today`'s bounded recent trail.
-//!
-//! This is the reflection editor plus the last few occasions, and deliberately
-//! nothing more: the full archive — every session, its context, and receipt
-//! comparison — is the `Journal` surface's job. The bound is a product policy
-//! stated in one constant rather than a scroll that silently grows for years.
-
 use cambium::el;
 
 use super::ConsultationView;
 use super::shared::{reflection_editor, saved_reflections, session_row};
 use crate::ui::state::ConsultationUi;
 
-/// How many occasions `Today` shows before deferring to the `Journal`.
 pub(super) const TRAIL_LIMIT: usize = 5;
 
 pub(super) fn trail_region(ui: &ConsultationUi) -> ConsultationView {
@@ -33,8 +22,6 @@ pub(super) fn trail_region(ui: &ConsultationUi) -> ConsultationView {
             "No saved sessions yet.",
         )));
     } else {
-        // The catalog is already newest first, so taking a prefix bounds the
-        // column without reordering anything.
         for summary in ui.catalog.session_summaries.iter().take(TRAIL_LIMIT) {
             children.push(session_row(summary, ui.journal.now_ms, ui));
         }

@@ -1,13 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Semantic acceptance of the complete consultation/read/reflection flow.
-//!
-//! This is deliberately driven through the extracted host `Harness`, so the
-//! receipt exercises the same layout-backed pointer and keyboard routing as
-//! the headed host. Domain actions remain typed `ConsultationAction`s, but
-//! Cambium's retained view action is unit and records them in `ConsultationUi`.
-
 #[path = "support/cleromancy_dom.rs"]
 mod support;
 
@@ -111,7 +101,6 @@ fn four_surface_tabs_are_local_accessible_and_bounded() {
     );
     assert!(take_action(&mut h).is_none());
 
-    // Ask: the form, and the trail folded beneath it.
     assert_surface(&h, "today", &["consultation", "trail"]);
     for session_id in session_ids.iter().take(5) {
         assert!(has_key(&h, &format!("session:{session_id}")));
@@ -178,9 +167,6 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
     let catalog = consultation.catalog().unwrap();
     let mut invalid = harness(catalog.clone());
 
-    // Today opens on Ask: the consultation form and the bounded recent trail,
-    // folded. The reading replaces the form once there is one. The full
-    // journal is one tab away.
     assert_eq!(count_attr(&invalid, "role", "region"), 2);
     assert!(has_attr(&invalid, "data-today", "ask"));
     assert!(!has_key(&invalid, "region:reading"));
@@ -218,8 +204,6 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
 
     let mut h = harness(catalog);
 
-    // The surface tab bar sits above the form, so it takes the first stop in
-    // the tab order; only the active tab is focusable.
     h.tab(true);
     assert_eq!(
         h.focus().and_then(|node| accessible_label(&h, node)),
@@ -276,7 +260,6 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
     let expected_prompt = detail.readings[0].interpretation.clone();
     let expected_tension = detail.readings[1].interpretation.clone();
     let unchanged_session = detail.session.clone();
-    // Repeated source results remain distinct scene occurrences.
     let mut repeated = detail.clone();
     repeated.session.placements[1].reading_id = repeated.session.placements[0].reading_id.clone();
     let scene = cleromancy::reading_scene::reading_scene(&repeated);
@@ -372,7 +355,6 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
     }
     assert!(previous > 100.0, "the page must actually scroll");
     h.wheel(0.0, -100000.0);
-    // The setting restores the casting form beside the reading.
     h.update(|ui| ui.set_keep_form_beside(true));
     let (form_x, _, form_width, _) = support::rect_at_key(&h, "region:consultation");
     let (beside_x, _, _, _) = support::rect_at_key(&h, "region:reading");
@@ -499,8 +481,6 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
     let current_detail = consultation.detail(&session_id).unwrap();
     let catalog = consultation.catalog().unwrap();
     h.update(move |ui| ui.present_session(catalog, current_detail));
-    // Receipt comparison lives on the Journal surface. Presenting a session did
-    // not move the surface, so the switch is explicit.
     assert!(has_key(&h, "region:trail"));
     switch_surface(&mut h, "Journal");
     assert!(take_action(&mut h).is_none());
@@ -534,7 +514,6 @@ fn retained_consultation_dispatches_a_complete_reading_and_reflection() {
     let catalog = consultation.catalog().unwrap();
     h.update(move |ui| ui.present_session(catalog, selected));
     assert_eq!(h.state().detail().unwrap().session.id, session_id);
-    // Reopening from the Journal lands on Reading; Edit returns to the form.
     assert!(click_key(&mut h, "journal-open-today").is_none());
     assert!(has_attr(&h, "data-screen", "today"));
     assert!(has_attr(&h, "data-today", "reading"));

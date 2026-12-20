@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 impl ScenarioDriver<'_, '_> {
@@ -457,8 +454,6 @@ impl ScenarioDriver<'_, '_> {
                     .scroll_into_view(node, cambium_genet_winit_host::ScrollAlign::Start);
                 Ok(())
             },
-            // Acceptance-only: deliver the mounted view's own hover handler,
-            // as the host does when its hit target enters or leaves.
             _ if line.starts_with("hover key ") || line.starts_with("unhover key ") => {
                 let (phase, key) = match line.strip_prefix("hover key ") {
                     Some(key) => (cambium::HoverPhase::Enter, key),
@@ -514,9 +509,6 @@ impl ScenarioDriver<'_, '_> {
                 let event = format!(
                     "visible mere-control {step}: painted={painted:?}, visible={visible:?}, viewport={width}x{height}"
                 );
-                // Acceptance-only: retain the exact observed bounds in native.log
-                // as well as the event stream, whose successful payloads Taproot
-                // does not currently include in its saved Outcome.
                 eprintln!("cleromancy: {event}");
                 self.state.probe_events.push(event);
                 Ok(())

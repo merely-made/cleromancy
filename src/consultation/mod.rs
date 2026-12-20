@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Product transformations over a complete divination graph candidate.
-//!
-//! The ordinary window reads the candidate from the resident and records the
-//! resulting stable-id edits through its admitted journal transaction. This
-//! controller owns divination meaning and validation, never the resident store.
-
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use muniment::Backend;
@@ -36,7 +27,6 @@ pub use journal_policy::{
     format_relative_date, journal_page,
 };
 
-/// Stable picker/history values derived from graph truth.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConsultationCatalog {
@@ -44,13 +34,11 @@ pub struct ConsultationCatalog {
     pub natal_readings: Vec<crate::natal::NatalReading>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub natal_v2_readings: Vec<crate::natal_v2::NatalReadingV2>,
-    /// Readings that look from a natal chart to another time.
     #[serde(
         default,
         skip_serializing_if = "crate::timing::TimingCatalog::is_empty"
     )]
     pub timing: crate::timing::TimingCatalog,
-    /// Saved chart settings profiles, most recently saved first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub chart_settings: Vec<crate::chart_settings::SavedChartSettings>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -63,20 +51,11 @@ pub struct ConsultationCatalog {
     pub fields: Vec<Field>,
     pub spread_templates: Vec<SpreadTemplate>,
     pub astrology_facts: Vec<AstrologyFacts>,
-    /// A replay-verified facts receipt paired with the exact stored chart it
-    /// describes. The legacy facts picker remains separate for authoring.
     pub astrology_charts: Vec<StoredAstrologyChart>,
-    /// Stored sky timelines. Storage/query stay available without compiling
-    /// the optional numerical adapter; only the Sky surface is feature-gated.
     pub sky_day_facts: Vec<SkyDayFacts>,
-    /// Saved occasions projected for list surfaces, newest first. Anything
-    /// needing replayed truth crosses the explicit [`Consultation::detail`]
-    /// boundary instead of keeping every full session in a picker catalog.
     pub session_summaries: Vec<SessionSummary>,
 }
 
-/// A chart surface row. `facts` is replay-verified before this projection is
-/// made, while `chart` is the original stored source receipt.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StoredAstrologyChart {
@@ -84,8 +63,6 @@ pub struct StoredAstrologyChart {
     pub chart: AstrologyChart,
 }
 
-/// One saved occasion with every value required by the first reading and
-/// journal surfaces.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConsultationDetail {
@@ -95,9 +72,6 @@ pub struct ConsultationDetail {
     pub readings: Vec<Reading>,
     pub reflections: Vec<Reflection>,
     pub concurrences: Vec<Concurrence>,
-    /// The authored layout bound to this session, when it was read through
-    /// one. Its labels and relations are the positions' meaning; a built-in
-    /// position name never overrides them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spread_template: Option<SpreadTemplate>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -108,8 +82,6 @@ pub struct ConsultationDetail {
     pub kept_inferences: Vec<String>,
 }
 
-/// A replay-derived comparison of two sealed session receipts. It never writes
-/// graph truth and is intentionally silent about a card's interpretation.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ReceiptComparison {
@@ -121,7 +93,6 @@ pub struct ReceiptComparison {
     pub entries: Vec<ReceiptComparisonEntry>,
 }
 
-/// Comparison values for one explicitly named placement in a session.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ReceiptComparisonEntry {
@@ -167,7 +138,6 @@ pub enum ConsultationError {
     Clock,
 }
 
-/// Product transactions over one Cleromancy graph authority.
 pub struct Consultation<B> {
     host: CleromancyHost<B>,
     faulted: bool,

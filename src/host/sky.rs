@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Durable graph records for factual sky timelines and their interpretations.
-//!
-//! Facts and interpretations are deliberately separate records. An
-//! interpretation points back to its facts by digest and carries its own rule
-//! pack provenance; the host does not invent a rule-pack graph node.
-
 use kernel::graph::RelationClaim;
 use kernel::graph::apply::assert_relation;
 use mere::profile::core::ids as core_ids;
@@ -15,11 +6,6 @@ use super::*;
 use crate::sky::{SkyDayFacts, SkyInterpretation};
 
 impl<B: Backend> CleromancyHost<B> {
-    /// Every stored daily sky record, sorted by UTC civil day then digest.
-    ///
-    /// This is an enumerator over persisted facts only. It verifies each
-    /// canonical digest address and structural payload, but never calls a sky
-    /// adapter or recalculates an event for a list surface.
     pub fn sky_day_facts(&self) -> Result<Vec<SkyDayFacts>, HostError> {
         let mut facts =
             self.canonical_facet_values(SKY_DAY_FACTS_FACET, SkyDayFacts::digest, |digest| {
@@ -44,7 +30,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(facts)
     }
 
-    /// Store one validated, immutable daily sky fact record.
     pub fn insert_sky_day_facts(&mut self, facts: &SkyDayFacts) -> Result<NodeKey, HostError> {
         facts
             .validate()
@@ -67,8 +52,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(key)
     }
 
-    /// Store an interpretation after checking its declared facts dependency.
-    /// The rule-pack identity remains in the interpretation payload itself.
     pub fn insert_sky_interpretation(
         &mut self,
         interpretation: &SkyInterpretation,

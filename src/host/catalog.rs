@@ -1,17 +1,7 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Typed catalog queries and canonical-address resolvers over graph truth.
-
 use super::*;
 use crate::{AstrologyChart, AstrologyFacts, Concurrence, Reflection, Spread, SpreadTemplate};
 
 impl<B: Backend> CleromancyHost<B> {
-    /// Every stored context, decoded from its canonical digest address.
-    ///
-    /// Product surfaces use this typed catalog instead of walking raw graph
-    /// facets. A malformed or misplaced context is an error rather than a row
-    /// that silently disappears from the picker.
     pub fn contexts(&self) -> Result<Vec<ContextSnapshot>, HostError> {
         let mut contexts =
             self.canonical_facet_values(CONTEXT_FACET, ContextSnapshot::digest, |digest| {
@@ -21,7 +11,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(contexts)
     }
 
-    /// Every stored candidate field, ordered for a stable product picker.
     pub fn fields(&self) -> Result<Vec<Field>, HostError> {
         let mut fields = self.canonical_facet_values(FIELD_FACET, Field::digest, |digest| {
             format!("cleromancy://field/{digest}")
@@ -39,7 +28,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(fields)
     }
 
-    /// Every immutable authored layout, ordered for a stable local picker.
     pub fn spread_templates(&self) -> Result<Vec<SpreadTemplate>, HostError> {
         let mut templates = self.canonical_facet_values(
             SPREAD_TEMPLATE_FACET,
@@ -53,8 +41,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(templates)
     }
 
-    /// Every stored and replay-verified astrology facts record, ordered by its
-    /// immutable digest for a stable local selector.
     pub fn astrology_facts(&self) -> Result<Vec<AstrologyFacts>, HostError> {
         let mut facts =
             self.canonical_facet_values(ASTROLOGY_FACTS_FACET, AstrologyFacts::digest, |digest| {
@@ -67,8 +53,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(facts)
     }
 
-    /// Every saved reading occasion, newest first. Each row must replay from
-    /// its graph-resident context, field, and readings before it is returned.
     pub fn sessions(&self) -> Result<Vec<ReadingSession>, HostError> {
         let mut sessions = self.canonical_facet_values(
             SESSION_FACET,
@@ -88,8 +72,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(sessions)
     }
 
-    /// Resolve one context from its content digest and verify that the stored
-    /// value still has that digest.
     pub fn context_for_digest(&self, digest: &str) -> Result<ContextSnapshot, HostError> {
         let context: ContextSnapshot = self.stored_facet(
             &format!("cleromancy://context/{digest}"),
@@ -106,7 +88,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(context)
     }
 
-    /// Immutable reflections attached to one saved occasion, newest first.
     pub fn reflections_for_session(&self, id: &str) -> Result<Vec<Reflection>, HostError> {
         self.reading_session_for_id(id)?;
         let mut reflections = self.canonical_facet_values(
@@ -127,8 +108,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(reflections)
     }
 
-    /// Every saved grouping that explicitly contains one session. The group
-    /// remains an association, not evidence that any member caused another.
     pub fn concurrences_for_session(&self, id: &str) -> Result<Vec<Concurrence>, HostError> {
         self.reading_session_for_id(id)?;
         let address = format!("cleromancy://session/{id}");
@@ -187,8 +166,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(facts)
     }
 
-    /// Resolve one stored reading session and verify all of its replay
-    /// dependencies before returning its exact saved identity.
     pub fn reading_session_for_id(&self, id: &str) -> Result<ReadingSession, HostError> {
         let session: ReadingSession = self.stored_facet(
             &format!("cleromancy://session/{id}"),
@@ -261,8 +238,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(spread)
     }
 
-    /// The authored template bound to one session, if any. A session has at
-    /// most one authored spread; a second binding is stored inconsistency.
     pub fn spread_template_for_session(
         &self,
         session_id: &str,

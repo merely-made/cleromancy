@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The development guest approval exists only in `dev-guest` builds. Run with `--release`
-//! as well, so the binary checked is the one that ships.
-
 use std::path::Path;
 use std::process::{Command, Output};
 
@@ -46,7 +40,6 @@ fn a_fresh_profile_takes_the_guest_only_once_it_has_a_persona() {
     assert!(!approve(root.path()).status.success());
     assert_eq!(domains(), ["personal-facts"]);
 
-    // The persona index reads only which wallets exist.
     let wallet = sporran::wallet_store::persona_wallet_path(root.path(), persona);
     std::fs::create_dir_all(wallet.parent().unwrap()).unwrap();
     std::fs::write(wallet, b"{}").unwrap();

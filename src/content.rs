@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Authored presentation content, versioned independently of numerical facts.
 use crate::{AspectKind, AstrologyFacts, ZodiacSign};
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
@@ -117,7 +113,6 @@ impl AstrologyPromptPack {
     pub fn prompts(&self, facts: &AstrologyFacts) -> Vec<AstrologyPrompt> {
         self.prompts_for(&facts.placements, &facts.aspects)
     }
-    /// Prompts for placements and the five major aspects among them.
     pub fn prompts_for(
         &self,
         placements: &[crate::AstrologyPlacement],
@@ -218,7 +213,6 @@ mod tests {
     }
 }
 
-/// Authored natal interpretation, distinct from the preserved moment-reading edition.
 pub fn natal_pack() -> &'static AstrologyPromptPack {
     static PACK: OnceLock<AstrologyPromptPack> = OnceLock::new();
     PACK.get_or_init(|| {
@@ -227,8 +221,6 @@ pub fn natal_pack() -> &'static AstrologyPromptPack {
     })
 }
 
-/// The second natal edition's prompts: the first natal pack's themes under an
-/// intro that names no zodiac, since a second-edition chart may be sidereal.
 pub fn natal_v2_pack() -> &'static AstrologyPromptPack {
     static PACK: OnceLock<AstrologyPromptPack> = OnceLock::new();
     PACK.get_or_init(|| {

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl SkyTimelineItem {
@@ -13,11 +10,6 @@ impl SkyTimelineItem {
         }
     }
 
-    /// The raw Turquet interval for an event row.
-    ///
-    /// A sampled position is an instant rather than a Turquet event, so it has
-    /// no event interval. The derivation receipt represents it with a
-    /// Turnstone-owned zero-width [`SkyFactSpan`] instead.
     pub fn event_interval(&self) -> Option<EventInterval> {
         match self {
             Self::Position(_) => None,

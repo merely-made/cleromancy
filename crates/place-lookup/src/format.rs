@@ -1,46 +1,26 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The stored index: an eight-byte magic, a little-endian format version,
-//! then raw DEFLATE over Postcard. Keys are folded names, sorted bytewise,
-//! each pointing at one place, and front-coded: each stores how many bytes
-//! it shares with the key before it and the rest of its text.
-
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
 pub const MAGIC: &[u8; 8] = b"PLACEIDX";
 pub const FORMAT_VERSION: u16 = 1;
-/// A place with no first-level division.
 pub const NO_REGION: u32 = u32::MAX;
-/// Set in a key's place number when the key starts at a word inside a name
-/// rather than at the name's start.
 pub const WORD_INSIDE: u32 = 1 << 31;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct IndexData {
-    /// Source, dump date and licence, as the builder recorded them.
     pub source: String,
     pub countries: Vec<Country>,
     pub regions: Vec<String>,
     pub zones: Vec<String>,
-    /// In source order.
     pub places: Vec<StoredPlace>,
-    /// Each key's text after the bytes it shares with the key before it,
-    /// concatenated in sorted order.
     pub key_tails: String,
-    /// Bytes each key shares with the key before it.
     pub key_shared: Vec<u8>,
-    /// Each tail's length in bytes.
     pub key_tail_lengths: Vec<u16>,
-    /// The place each key names, as an index into `places`, with
-    /// [`WORD_INSIDE`] set for a key that starts inside a name.
     pub key_places: Vec<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Country {
-    /// ISO 3166-1 alpha-2.
     pub code: String,
     pub name: String,
 }
@@ -49,7 +29,6 @@ pub struct Country {
 pub struct StoredPlace {
     pub source_id: u32,
     pub name: String,
-    /// Empty when it equals `name`.
     pub ascii_name: String,
     pub region: u32,
     pub country: u16,
@@ -82,9 +61,6 @@ impl fmt::Display for DecodeError {
 
 impl std::error::Error for DecodeError {}
 
-/// # Panics
-///
-/// Never: every field serializes.
 pub fn encode(data: &IndexData) -> Vec<u8> {
     let payload = postcard::to_allocvec(data).expect("index data serializes");
     let mut out = Vec::with_capacity(payload.len() / 2);
@@ -94,10 +70,6 @@ pub fn encode(data: &IndexData) -> Vec<u8> {
     out
 }
 
-/// # Errors
-///
-/// A missing magic, another format version, a payload that does not inflate
-/// or decode, or tables that disagree with one another.
 pub fn decode(bytes: &[u8]) -> Result<IndexData, DecodeError> {
     let rest = bytes.strip_prefix(MAGIC).ok_or(DecodeError::NotAnIndex)?;
     let (version, body) = rest.split_at_checked(2).ok_or(DecodeError::NotAnIndex)?;

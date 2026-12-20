@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Moving points as longitude sources: the chart bodies and the lunar points,
-//! each remembering the longitudes it has given, so every search over one
-//! window samples a point once per step however many targets it is tried
-//! against.
-
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -15,12 +8,6 @@ use turquet::lunar_points::{ApogeeLongitude, ApogeeModel, LunarPoint, NodeModel}
 use crate::chart::bodies::{BodySource, ChartBody};
 use crate::chart::points::Tracked;
 
-/// Lunar points a timing search can move: the nodes and both Liliths.
-/// Work for one model evaluation of a point, in units of about 7e5 fuel
-/// in the sandboxed checker, measured per point by
-/// `tests/timing_guest_cost.rs`: the Moon 1.4e6, the Sun 3.4e6, Mercury
-/// 7.3e6 and the other planets 3.9e6 on average. Chiron and the asteroids,
-/// timed natively, cost about what the Sun does; they count as a planet.
 pub fn work_per_evaluation(id: &str) -> u64 {
     match id {
         "sun" => 5,
@@ -31,8 +18,6 @@ pub fn work_per_evaluation(id: &str) -> u64 {
     }
 }
 
-/// Points sampled at the fast step: the Moon and the lunar points whose
-/// osculating models swing by degrees within days.
 pub const FAST_POINTS: [&str; 3] = ["moon", "true_node", "osculating_lilith"];
 
 pub const MOVING_LUNAR_POINTS: [&str; 4] =
@@ -43,7 +28,6 @@ enum Inner {
     Lunar(Tracked),
 }
 
-/// A moving point with a cache of the longitudes it has given.
 pub struct MovingPoint {
     id: String,
     inner: Inner,
@@ -52,9 +36,6 @@ pub struct MovingPoint {
 }
 
 impl MovingPoint {
-    /// # Errors
-    ///
-    /// An id that is neither a body nor a moving lunar point.
     pub fn new(id: &str) -> Result<Self, String> {
         let inner = if let Some(body) = ChartBody::of(id) {
             Inner::Body(body.source())
@@ -85,17 +66,10 @@ impl MovingPoint {
         &self.id
     }
 
-    /// How many times the model has been evaluated, cached or not.
     pub fn evaluations(&self) -> u64 {
         self.evaluations.get()
     }
 
-    /// Microdegrees a day from a central difference of a quarter hour each
-    /// way, outside the cache.
-    ///
-    /// # Errors
-    ///
-    /// An epoch the model refuses.
     pub fn speed(&self, tt: JulianDate<TerrestrialTime>) -> Result<i64, String> {
         const HALF: f64 = 1.0 / 96.0;
         let at = |offset: f64| {

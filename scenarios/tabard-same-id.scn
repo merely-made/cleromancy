@@ -1,5 +1,3 @@
-# The phase comes from CLEROMANCY_SCENARIO_PHASE. `advance` is Cleromancy's
-# semantic form/session action; waits observe the worker's own quiescence.
 wait
 advance
 wait

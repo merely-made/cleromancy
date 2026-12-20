@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
@@ -342,8 +339,6 @@ pub(in super::super) fn region(ui: &ConsultationUi) -> Vec<ConsultationView> {
                     )
                     .attr("data-key", "natal-details"),
                 ));
-                // Keep one receipt slot mounted so toggling cannot shift the
-                // retained prompt nodes into a different semantic role.
                 let receipt = if ui.natal.details {
                     format!(
                         "Birth resource {} at revision {}; timezone database {}; selected UTC offset {} seconds; repeated-time choice {:?}; numerical method {}. {}",

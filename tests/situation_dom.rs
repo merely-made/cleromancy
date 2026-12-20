@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 #[path = "support/cleromancy_dom.rs"]
 mod dom;
 use cleromancy::situation::{ReadingPlace, ReadingSituation, SituationPreferences};
@@ -36,10 +34,8 @@ fn consent_is_explicit_and_saved_situation_does_not_enable_future_place_or_weath
     let completed_catalog = c.catalog().unwrap();
     let completed_detail = saved.clone();
     h.update(move |ui| ui.present_reading(completed_catalog, completed_detail));
-    // Consent sits under More options on Ask.
     assert!(dom::click_key(&mut h, "edit-reading").is_none());
     assert!(dom::click_key(&mut h, "fold:more-options").is_none());
-    // Merely choosing weather must not silently enable or infer a place.
     dom::choose(&mut h, "Open-Meteo current weather");
     assert!(dom::click_key(&mut h, "read").is_none());
     dom::choose(&mut h, "Use a place");

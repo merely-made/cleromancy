@@ -1,123 +1,52 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
-//! Time for astronomy
-
 use angle;
 
-/// Represents a calendar type
 #[derive(Debug)]
 pub enum CalType {
-    /// Gregorian calendar
     Gregorian,
-    /// Julian calendar
     Julian,
 }
 
-/// Represents a month in the Gregorian and Julian calendars
 #[derive(Copy, Clone, Debug)]
 pub enum Month {
-    /// January
     Jan = 1,
-    /// February
     Feb = 2,
-    /// March
     Mar = 3,
-    /// April
     Apr = 4,
-    /// May
     May = 5,
-    /// June
     June = 6,
-    /// July
     July = 7,
-    /// August
     Aug = 8,
-    /// September
     Sept = 9,
-    /// October
     Oct = 10,
-    /// November
     Nov = 11,
-    /// December
     Dec = 12,
 }
 
-/// Represents a date with year, month, decimal day and calendar type
 #[derive(Debug)]
 pub struct Date {
-    /// Year
     pub year: i16,
-    /// Month
     pub month: Month,
-    /// Decimal day
-    ///
-    /// range: *1.0 - 31.0*
     pub decimal_day: f64,
-    /// Calendar type
     pub cal_type: CalType,
 }
 
-/// Represents a day of a month with hours, minutes and seconds
 #[derive(Debug)]
 pub struct DayOfMonth {
-    /// Day of month
-    ///
-    /// range: *1 - 31*
     pub day: u8,
-    /// Hour of day
-    ///
-    /// range: *0 - 60*
     pub hr: u8,
-    /// Minute of hour
-    ///
-    /// range: *0 - 60*
     pub min: u8,
-    /// Second of minute
-    ///
-    /// range: *0.0 - 60.0*
     pub sec: f64,
-    /// Time zone *| in decimal hours*
-    ///
-    /// Example: Pacific Time Zone is -8.0
     pub time_zone: f64,
 }
 
-/// Represents a day of the week
 #[derive(Debug)]
 pub enum Weekday {
-    /// Sunday
     Sunday,
-    /// Monday
     Monday,
-    /// Tuesday
     Tuesday,
-    /// Wednesday
     Wednesday,
-    /// Thursday
     Thursday,
-    /// Friday
     Friday,
-    /// Saturday
     Saturday,
 }
 
@@ -143,11 +72,6 @@ pub fn weekday_frm_date(date: &Date) -> Weekday {
     }
 }
 
-/**
-Computes decimal day for a `DayOfMonth`
-
-* `day_of_month`: A `DayOfMonth` struct
-**/
 pub fn decimal_day(day: &DayOfMonth) -> f64 {
     (day.day as f64)
         + (day.hr as f64) / 24.0
@@ -156,11 +80,6 @@ pub fn decimal_day(day: &DayOfMonth) -> f64 {
         - day.time_zone / 24.0
 }
 
-/**
-Computes decimal year for a `Date`
-
-* `date`: A `Date` struct
-**/
 pub fn decimal_year(date: &Date) -> f64 {
     let mut y = 0;
     let mut days = 365.0;
@@ -207,14 +126,6 @@ pub fn decimal_year(date: &Date) -> f64 {
     (date.year as f64) + ((y as f64) + date.decimal_day) / days
 }
 
-/**
-Checks if a year is a leap year
-
-# Arguments
-
-* `year`    : Year
-* `cal_type`: `CalType` enum
-**/
 pub fn is_leap_year(year: i16, cal_type: &CalType) -> (bool) {
     match cal_type {
         &CalType::Julian => year % 4 == 0,
@@ -228,37 +139,16 @@ pub fn is_leap_year(year: i16, cal_type: &CalType) -> (bool) {
     }
 }
 
-/**
-Computes Julian century for a Julian day
-
-# Arguments
-
-* `JD`: Julian (Ephemeris) day
-**/
 #[inline]
 pub fn julian_cent(JD: f64) -> f64 {
     (JD - 2451545.0) / 36525.0
 }
 
-/**
-Computes Julian millennium for a Julian day
-
-# Arguments
-
-* `JD`: Julian (Ephemeris) day
-**/
 #[inline]
 pub fn julian_mill(JD: f64) -> f64 {
     (JD - 2451545.0) / 365250.0
 }
 
-/**
-Computes Julian day from a `Date`
-
-# Arguments
-
-`date`: A `Date`
-**/
 pub fn julian_day(date: &Date) -> f64 {
     let month = date.month as u8;
     let (y, m) = if month == 1 || month == 2 {
@@ -276,34 +166,11 @@ pub fn julian_day(date: &Date) -> f64 {
     (365.25 * (y + 4716.0)).floor() + (30.6001 * (m + 1.0)).floor() + date.decimal_day + b - 1524.5
 }
 
-/**
-Computes the Julian Ephemeris day
-
-# Arguments
-
-* `JD`     : Julian day
-* `delta_t`: Delta T
-**/
 #[inline]
 pub fn julian_ephemeris_day(JD: f64, delta_t: f64) -> f64 {
     delta_t / 86400.0 + JD
 }
 
-/**
-Computes a year, month and decimal day equivalent to a given Julian day
-
-# Returns
-
-`(year, month, decimal_day)`
-
-* `year`       : Year
-* `month`      : Month
-* `decimal_day`: Decimal day
-
-# Arguments
-
-`JD`: Julian Day. **Can't be a negative value.**
-**/
 pub fn date_frm_julian_day<'a>(mut JD: f64) -> Result<(i16, u8, f64), &'a str> {
     if JD < 0.0 {
         return Err("A negative value for JD was passed to time::date_frm_julian_day()");
@@ -346,37 +213,10 @@ pub fn date_frm_julian_day<'a>(mut JD: f64) -> Result<(i16, u8, f64), &'a str> {
     Ok((year as i16, month as u8, day))
 }
 
-/**
-Computes apparent sidereal time from the mean sidereal time
-
-# Returns
-
-* `apprnt_sidr`: Apparent sidereal time *| in radians*
-
-# Arguments
-
-* `mn_sidr`    : Mean sidereal time *| in radians*
-* `nut_in_long`: Nutatation in longitude *| in radians*
-* `true_oblq`  : True obliquity of the ecliptic *| in radians*
-**/
 pub fn apprnt_sidr(mn_sidr: f64, nut_in_long: f64, true_oblq: f64) -> f64 {
     mn_sidr + nut_in_long * true_oblq.cos()
 }
 
-/**
-Computes apparent sidereal time for a Julian day
-
-This functions uses internally J. Laskar's formula for
-computing the obliquity of the ecliptic.
-
-# Returns
-
-* `apprnt_sidr`: Apparent sidereal time *| in radians*
-
-# Arguments
-
-* `$JD`: Julian day
-**/
 #[macro_export]
 macro_rules! apprnt_sidr {
     ($JD: expr) => {{
@@ -390,17 +230,6 @@ macro_rules! apprnt_sidr {
     }};
 }
 
-/**
-Computes mean sidereal time for a Julian day
-
-# Returns
-
-* `mn_sidr`: Mean sidereal time *| in radians*
-
-# Arguments
-
-* `JD`: Julian day
-**/
 pub fn mn_sidr(JD: f64) -> f64 {
     let JC = julian_cent(JD);
 
@@ -412,19 +241,6 @@ pub fn mn_sidr(JD: f64) -> f64 {
     .to_radians()
 }
 
-/**
-Computes an approximate value of ΔT for a given year and month
-
-This function approximates ΔT from polynomial expressions using a
-method different from that given in the *Meeus* book. The method
-used is given [here](http://eclipse.gsfc.nasa.gov/SEcat5/deltatpoly.html);
-it covers a far wider time range, and is more accurate.
-
-# Arguments
-
-* `year` : Year
-* `month`: Month *range: 1 - 12*
-**/
 pub fn delta_t(year: i32, month: u8) -> f64 {
     let y = (year as f64) + ((month as f64) - 0.5) / 12.0;
 

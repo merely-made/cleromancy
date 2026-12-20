@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
@@ -21,8 +18,6 @@ const MAX_SPREAD_RELATIONS: usize = 24;
 const MAX_POSITION_NAME_BYTES: usize = 64;
 const MAX_LABEL_BYTES: usize = 256;
 
-/// The one authored layout in A8. These names are deliberately concrete: the
-/// crate exposes a useful spread, not a general spread language.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ThreeCardPosition {
@@ -55,15 +50,10 @@ pub struct ThreeCardPlacement {
 pub struct ThreeCardRelation {
     pub from: ThreeCardPosition,
     pub to: ThreeCardPosition,
-    /// The relation's kind as written: a CURIE, or a name stored before L7
-    /// (declared-lens D36, D40). [`spread_relation::resolve`] reads it.
     pub kind: String,
     pub label: String,
 }
 
-/// An authored three-card interpretation frame attached to a saved session.
-/// The session remains the reusable ordered record; this node adds the
-/// position names and the two explicit relationships shown in the graph.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ThreeCardSpread {
@@ -80,7 +70,6 @@ pub enum SpreadError {
     InvalidSpread(String),
 }
 
-/// One named, ordered place in a reusable authored spread layout.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SpreadPosition {
@@ -88,11 +77,6 @@ pub struct SpreadPosition {
     pub label: String,
 }
 
-/// One authored relationship between two named positions in a layout. It
-/// describes the layout, never a discovered card meaning. Its kind is the
-/// text it was written with, a core semantic predicate's CURIE
-/// (`rel:supports`) or a name stored before L7; identity and canonical order
-/// are computed over that text (declared-lens D36, D40, D41).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SpreadRelation {
@@ -103,13 +87,10 @@ pub struct SpreadRelation {
 }
 
 impl SpreadRelation {
-    /// The predicate the kind text names, with its stored direction.
     pub fn resolved(&self) -> Option<LayoutRelation> {
         spread_relation::resolve(&self.kind)
     }
 
-    /// The relation as its predicate reads it: from, to and predicate, the
-    /// stored direction undone for an old `next_step` (D42).
     pub fn reading(&self) -> Option<(&str, &str, TermId)> {
         let kind = self.resolved()?;
         Some(if kind.reversed {
@@ -141,8 +122,6 @@ impl PartialOrd for SpreadRelation {
     }
 }
 
-/// A reusable, content-addressed layout. It contains only explicit authorial
-/// structure, so a later session can replay without a live editor or pack.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SpreadTemplate {
@@ -153,8 +132,6 @@ pub struct SpreadTemplate {
     pub relations: Vec<SpreadRelation>,
 }
 
-/// The immutable attachment of one authored template to one saved cast
-/// session. Position-to-reading bindings remain in the session itself.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Spread {
@@ -164,9 +141,6 @@ pub struct Spread {
     pub session_id: String,
 }
 
-/// The fixed layout's two relations, each stated from the earlier card to
-/// the later (declared-lens D42): the tension questions the foundation, and
-/// leads to the next step.
 pub(crate) const THREE_CARD_RELATIONS: [(ThreeCardPosition, ThreeCardPosition, TermId, &str); 2] = [
     (
         ThreeCardPosition::Tension,
@@ -183,8 +157,6 @@ pub(crate) const THREE_CARD_RELATIONS: [(ThreeCardPosition, ThreeCardPosition, T
 ];
 
 impl ThreeCardRelation {
-    /// The relation as its predicate reads it: from, to and predicate, the
-    /// stored direction undone for an old `next_step` (D42).
     pub fn resolved(&self) -> Option<(ThreeCardPosition, ThreeCardPosition, TermId)> {
         let kind = spread_relation::resolve(&self.kind)?;
         Some(if kind.reversed {
@@ -259,7 +231,6 @@ impl ThreeCardSpread {
                 ));
             }
         }
-        // Old spreads keep their stored names and direction (D40, D42).
         let resolved = self
             .relations
             .iter()

@@ -1,16 +1,8 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Pure archive policy over cheap session summaries.
-
 use crate::SessionSummary;
 
-/// The archive's fixed DOM and interaction bound. It is product policy, not a
-/// layout accident: one page is rendered at a time even for a large journal.
 pub const JOURNAL_PAGE_SIZE: usize = 20;
 const DAY_MS: u64 = 24 * 60 * 60 * 1_000;
 
-/// The journal's selectable UTC-duration date ranges.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum JournalDateRange {
     #[default]
@@ -38,8 +30,6 @@ impl JournalDateRange {
     }
 }
 
-/// Format a created instant with elapsed UTC-duration buckets. This takes its
-/// clock explicitly so rendering and tests never depend on local time zones.
 pub fn format_relative_date(created_at_ms: u64, now_ms: u64) -> String {
     if created_at_ms > now_ms {
         return "in the future".to_string();
@@ -54,8 +44,6 @@ pub fn format_relative_date(created_at_ms: u64, now_ms: u64) -> String {
     }
 }
 
-/// Filter summaries without graph access. A non-empty tag filter matches one
-/// stored tag case-insensitively; date cutoffs include their exact boundary.
 pub fn filter_journal_summaries<'a>(
     summaries: &'a [SessionSummary],
     tag_filter: &str,
@@ -76,7 +64,6 @@ pub fn filter_journal_summaries<'a>(
         .collect()
 }
 
-/// One bounded archive page plus enough metadata to state the bound.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct JournalPage<'a> {
     pub summaries: Vec<&'a SessionSummary>,
@@ -99,8 +86,6 @@ impl JournalPage<'_> {
     }
 }
 
-/// Apply filtering then take one archive page. Out-of-range page requests
-/// clamp to the final page, which keeps a narrowed filter legible.
 pub fn journal_page<'a>(
     summaries: &'a [SessionSummary],
     tag_filter: &str,

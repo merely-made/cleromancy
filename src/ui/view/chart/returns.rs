@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Solar and lunar returns from a natal reading: the form and the sealed
-//! returns.
-
 use cambium::{button, el};
 
 use super::settings::{choice, degrees, row};
@@ -56,7 +50,6 @@ fn search_label(search: ReturnSearch) -> &'static str {
     }
 }
 
-/// A chart's points and angles.
 pub(super) fn chart_lines(exact: &crate::chart::ExactChart) -> Vec<ConsultationView> {
     let mut views: Vec<ConsultationView> = Vec::new();
     for point in &exact.points {
@@ -294,7 +287,6 @@ fn form(ui: &ConsultationUi, facet: &'static str, id: &str) -> Vec<ConsultationV
     views
 }
 
-/// The returns form and the sealed returns of one natal reading.
 pub(super) fn returns_block(
     ui: &ConsultationUi,
     facet: &'static str,

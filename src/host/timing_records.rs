@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Storage for readings that look from a natal chart to another time. Each
-//! record's natal references must match the natal readings they name.
-
 use super::*;
 use crate::natal::NATAL_FACET;
 use crate::natal_v2::NATAL_V2_FACET;
@@ -21,11 +16,6 @@ fn invalid(facet: &'static str, reason: impl std::fmt::Display) -> HostError {
 }
 
 impl<B: Backend> CleromancyHost<B> {
-    /// The reference a stored natal reading gives, to compare with a record's.
-    ///
-    /// # Errors
-    ///
-    /// No stored reading of that facet and id, or one without a timed chart.
     pub fn natal_reference(&self, facet: &str, id: &str) -> Result<NatalReference, String> {
         let found = match facet {
             NATAL_V2_FACET => self
@@ -54,9 +44,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(())
     }
 
-    /// # Errors
-    ///
-    /// A record that does not validate or names no stored natal reading.
     pub fn insert_timing<R: TimingRecord>(&mut self, record: &R) -> Result<NodeKey, HostError> {
         record.validate().map_err(|e| invalid(R::FACET, e))?;
         self.check_references(record)
@@ -67,13 +54,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(key)
     }
 
-    /// Every record of one kind, validated against its natal readings,
-    /// newest first.
-    ///
-    /// # Errors
-    ///
-    /// A record at the wrong address, one that no longer validates, or one
-    /// whose natal reading is gone or differs.
     pub fn timing_readings<R: TimingRecord>(&self) -> Result<Vec<R>, HostError> {
         let mut records = self.canonical_facet_values(
             R::FACET,
@@ -89,22 +69,14 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(records)
     }
 
-    /// # Errors
-    ///
-    /// As [`Self::insert_timing`].
     pub fn insert_transits(&mut self, reading: &TransitReading) -> Result<NodeKey, HostError> {
         self.insert_timing(reading)
     }
 
-    /// # Errors
-    ///
-    /// As [`Self::timing_readings`].
     pub fn transit_readings(&self) -> Result<Vec<TransitReading>, HostError> {
         self.timing_readings()
     }
 
-    /// The identities of every record whose facts are recomputed through
-    /// [`crate::recompute`], read without validating them.
     pub fn recomputed_record_ids(&self) -> Vec<String> {
         let mut ids = Vec::new();
         for (_, facets) in self.graph.facets().iter() {
@@ -120,11 +92,6 @@ impl<B: Backend> CleromancyHost<B> {
         ids
     }
 
-    /// Every timing record, by kind, for the catalog.
-    ///
-    /// # Errors
-    ///
-    /// As [`Self::timing_readings`].
     pub fn timing_catalog(&self) -> Result<crate::timing::TimingCatalog, HostError> {
         Ok(crate::timing::TimingCatalog {
             transits: self.timing_readings()?,
@@ -135,7 +102,6 @@ impl<B: Backend> CleromancyHost<B> {
         })
     }
 
-    /// Every kind of timing record, for the resident's domain check.
     pub(super) fn validate_timing_records(&self) -> Result<(), HostError> {
         self.timing_readings::<TransitReading>()?;
         self.timing_readings::<ProgressionReading>()?;

@@ -1,19 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The authority corpus (cycle breaks P3, spike): the graphs of the seven
-//! tests that move from Mere's `embedded_reservoir_validation`, as captured
-//! delta batches, each with its native verdict, plus single-leaf tampers of
-//! every batch with theirs.
-//!
-//! The conformance test runs the same cases through the wasm guest (`authority-guest/`),
-//! installed as the owner approves it into Mere's guest store, and demands the same verdict
-//! and the same refusal text from the guest as from the native validator. Set
-//! `CLEROMANCY_AUTHORITY_CORPUS` to a directory to write the cases as files; without it the
-//! first test writes nothing and checks only that the untampered fixtures are admitted and
-//! that tampering is refused. `CLEROMANCY_AUTHORITY_TAMPERS` is the tampers per fixture
-//! (3 for the first test, 150 for the conformance run).
-
 use std::sync::{Arc, Mutex};
 
 mod common {
@@ -36,10 +20,6 @@ impl cleromancy::moirai::clotho::EntropySource for PublicEntropy {
     }
 }
 
-// The historical published package exposes graph() but not graph_mut().
-// Use the existing thread-local observer only around this synchronous,
-// memory-only product fixture. RAII clears it before any owner I/O or replay.
-// This uses public APIs supported by both 2851 and the later portable C.
 struct ClearCapture;
 impl Drop for ClearCapture {
     fn drop(&mut self) {
@@ -61,8 +41,6 @@ fn product_fixture(
     })));
     let clear = ClearCapture;
     let (graph, reading) = pollster::block_on(async {
-        // Historical 2851 persists only to this transient MemoryBackend.
-        // No snapshot is installed in the resident: only captured edits cross its door.
         let mut consultation = Consultation::new(CleromancyHost::empty(MemoryBackend::new()));
         let field = if typed_decks {
             let fields = consultation.install_typed_tarot_at(1).await.unwrap();
@@ -139,8 +117,6 @@ fn product_fixture(
             if situation {
                 use cleromancy::situation::*;
                 let place = ReadingPlace::new(51_476_900, 0).unwrap();
-                // Public synthetic response; live network provenance has
-                // a separate product-native receipt.
                 let body = r#"{"latitude":51.472404,"longitude":0.011566162,"utc_offset_seconds":0,"current_units":{"time":"unixtime","interval":"seconds","temperature_2m":"°C","relative_humidity_2m":"%","precipitation":"mm","weather_code":"wmo code","wind_speed_10m":"m/s"},"current":{"time":1792149300,"interval":900,"temperature_2m":12.8,"relative_humidity_2m":70,"precipitation":0,"weather_code":3,"wind_speed_10m":4.1}}"#;
                 let weather = WeatherObservation::from_response(
                     &place,
@@ -175,8 +151,6 @@ fn product_fixture(
             let inputs = host.inference_inputs(&session.id).unwrap();
             host.insert_generated_inference(&GeneratedInference::formula(inputs.clone()))
                 .unwrap();
-            // Deliberately synthetic: this fixture qualifies stored model
-            // records and receiving authority, not model execution.
             let model = ModelIdentity {
                 model_id: "fixture-only/receiving-record".into(),
                 revision: "contract-v1".into(),
@@ -207,8 +181,6 @@ fn product_fixture(
         serde_json::to_value(graph.facets()).unwrap(),
         "the captured batch retains every product facet"
     );
-    // A control for the fixture, not the owner assertion: the real admitted
-    // transaction below independently invokes this same published supplier.
     cleromancy::host::validate_divination_graph(&replay).unwrap();
     (
         edits,
@@ -217,14 +189,11 @@ fn product_fixture(
     )
 }
 
-/// The native verdict the resident's validator reaches over a batch: replay it
-/// into a graph, then validate the complete candidate.
 fn verdict(edits: Vec<CapturedDelta>) -> Result<(), String> {
     let graph = kernel::graph::replay_captured_deltas(edits);
     cleromancy::host::validate_divination_graph(&graph).map_err(|error| error.to_string())
 }
 
-/// Every leaf (string or number) of a JSON value, by path, in order.
 fn leaves(value: &Value, path: &mut Vec<String>, out: &mut Vec<Vec<String>>) {
     match value {
         Value::Object(map) => {
@@ -267,20 +236,12 @@ fn tamper(leaf: &mut Value) {
     }
 }
 
-/// One corpus case: a captured batch (as JSON, so a tamper is a changed leaf) and the
-/// native verdict over it.
 struct Case {
     name: String,
     deltas: Value,
     native: Result<(), String>,
 }
 
-/// The six product graphs of the seven moving tests and `per_fixture` single-leaf tampers of
-/// each, with their native verdicts, and how many tampers the strict reader refused. A
-/// tamper that no longer parses as a batch is refused at the trust boundary (declared-lens
-/// D28: a tampered predicate UUID is refused there) and counted, but it cannot reach the
-/// validator over the resident's wire, so it is not a case. One whose stable id no longer
-/// parses panics inside the kernel's replay before any validator runs and is skipped.
 fn corpus(per_fixture: usize) -> (Vec<Case>, usize) {
     let fixtures = [
         ("published-reading", [false, false, false, false, false]),
@@ -300,7 +261,6 @@ fn corpus(per_fixture: usize) -> (Vec<Case>, usize) {
         let whole = serde_json::to_value(&edits).unwrap();
         let mut all = Vec::new();
         leaves(&whole, &mut Vec::new(), &mut all);
-        // Spread the sampled leaves evenly over the batch.
         let step = (all.len() / per_fixture.max(1)).max(1);
         let mut variants = vec![(name.to_string(), whole.clone())];
         for (n, path) in all.iter().step_by(step).take(per_fixture).enumerate() {
@@ -335,7 +295,6 @@ fn the_seven_tests_graphs_and_their_tampers_have_native_verdicts() {
     if let Some(dir) = &out {
         std::fs::create_dir_all(dir).unwrap();
     }
-    // A written corpus wants breadth; the ordinary run only needs the controls.
     let (cases, unreadable) = corpus(tampers_per_fixture(if out.is_some() { 40 } else { 3 }));
     let refused = unreadable + cases.iter().filter(|case| case.native.is_err()).count();
     if let Some(dir) = &out {
@@ -361,8 +320,6 @@ fn the_seven_tests_graphs_and_their_tampers_have_native_verdicts() {
     );
 }
 
-/// A fresh profile has no divination authority until its owner approves the guest, and a
-/// registry built before the approval keeps refusing: approve first, then start the resident.
 #[test]
 fn a_fresh_profile_registers_divination_once_its_guest_is_approved() {
     use mere_resident::authority_guest::GuestStore;
@@ -380,8 +337,6 @@ fn a_fresh_profile_registers_divination_once_its_guest_is_approved() {
     assert_eq!(after.domains(), ["divination", "personal-facts"]);
 }
 
-/// The guest, installed as the owner approves it, gives the native validator's verdict and
-/// its refusal text on every case; none traps. Prints the measurements the plan records.
 #[test]
 fn the_guest_agrees_with_the_native_validator_on_every_case() {
     use mere_resident::authority_guest::GuestStore;
@@ -466,16 +421,10 @@ fn the_guest_agrees_with_the_native_validator_on_every_case() {
     assert!(refused > 0 && admitted > 0);
 }
 
-/// The component's size ceiling: half the 16 MiB pack cap (D12), so growth is noticed long
-/// before the cap. The component built at 5.15 MiB (the spike's, with more dependencies, 7.45).
 fn authority_cap() -> usize {
     8 * 1024 * 1024
 }
 
-/// What the resident could send a guest as "the complete candidate": the
-/// kernel's `GraphSnapshot` (`Graph::to_snapshot_at`) is the serde form of a
-/// whole graph. This records whether it carries the product's facets, which
-/// the validator reads. See the spike's findings.
 #[test]
 fn the_graph_snapshot_wire_and_the_facets() {
     let (edits, facets, _) = product_fixture(true, false, true, false, false);
@@ -486,7 +435,6 @@ fn the_graph_snapshot_wire_and_the_facets() {
     let restored = kernel::graph::Graph::try_from_snapshot(&back).unwrap();
     let kept = serde_json::to_value(restored.facets()).unwrap() == facets;
     let verdict = cleromancy::host::validate_divination_graph(&restored).map_err(|e| e.to_string());
-    // The facet store serialises on its own and installs onto a restored graph.
     let facet_bytes = serde_json::to_vec(graph.facets()).unwrap();
     let mut with_facets = kernel::graph::Graph::try_from_snapshot(&back).unwrap();
     with_facets

@@ -1,12 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Sampled, bracketed extrema of a provider's geocentric apparent range.
-//!
-//! This module works only with the apparent Earth-body distance in a
-//! [`GeocentricPositionProvider`]'s typed state. It does not establish an
-//! orbital, barycentric, topocentric, or visibility distance.
-
 use std::fmt;
 
 use apparent::ApparentBody;
@@ -15,20 +6,13 @@ use provider::GeocentricPositionProvider;
 
 use super::{EventInterval, SearchWindow};
 
-/// Revisioned model for sampled extrema of apparent geocentric range.
 pub const GEOCENTRIC_APPARENT_DISTANCE_EXTREMA: Model = Model::new(
     "sampled central-difference geocentric apparent range extrema",
     "1",
 );
 
-/// Largest full central-difference interval accepted for a distance extremum.
 pub const MAX_GEOCENTRIC_DISTANCE_EXTREMUM_DERIVATIVE_SPAN_DAYS: f64 = 1.0;
 
-/// Numerical controls for sampled geocentric apparent-range extrema.
-///
-/// `derivative_span_days` is the full interval between the two position
-/// samples used at each derivative evaluation. Requests may therefore extend
-/// half that span beyond either end of the contained search window.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GeocentricDistanceExtremumSearch {
     window: SearchWindow,
@@ -90,14 +74,12 @@ impl fmt::Display for GeocentricDistanceExtremumSearchError {
 
 impl ::std::error::Error for GeocentricDistanceExtremumSearchError {}
 
-/// Direction of a sampled geocentric apparent-range reversal.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GeocentricDistanceExtremumKind {
     Minimum,
     Maximum,
 }
 
-/// One bounded TT interval containing a sampled geocentric range extremum.
 #[derive(Clone, Debug, PartialEq)]
 pub struct GeocentricDistanceExtremum {
     body: ApparentBody,
@@ -123,9 +105,6 @@ impl GeocentricDistanceExtremum {
         self.interval
     }
 
-    /// Evaluated geocentric apparent range at the interval midpoint.
-    ///
-    /// This is not a bound on the continuous extremum distance.
     pub fn midpoint_distance(&self) -> Distance {
         self.midpoint_distance
     }
@@ -147,7 +126,6 @@ impl GeocentricDistanceExtremum {
     }
 }
 
-/// A failure while finding a geocentric apparent-range extremum.
 #[derive(Debug)]
 pub enum GeocentricDistanceExtremumError<P> {
     Position {
@@ -209,11 +187,6 @@ struct DistanceSample {
     difference: f64,
 }
 
-/// Find sampled, bracketed extrema of one body's geocentric apparent range.
-///
-/// A result is a sign reversal of the caller-selected central range difference,
-/// not proof that the full window contains no unsampled extrema. An empty result
-/// establishes only that no sampled, bracketed reversal was found.
 pub fn geocentric_distance_extrema<P>(
     positions: &P,
     body: ApparentBody,

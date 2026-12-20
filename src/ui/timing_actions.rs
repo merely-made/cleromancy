@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Sealing timing records from a stored natal reading.
-
 use super::action::ConsultationAction;
 use super::worker::WorkerUpdate;
 use crate::consultation::{Consultation, ConsultationError};
@@ -25,8 +21,6 @@ fn now_ms() -> u64 {
         .as_millis() as u64
 }
 
-/// Seal against the stored natal reading and store; a refused input is the
-/// form's to fix.
 fn seal_and_store<B: muniment::Backend, R: TimingRecord>(
     consultation: &mut Consultation<B>,
     (facet, id): (&str, &str),
@@ -48,7 +42,6 @@ fn seal_and_store<B: muniment::Backend, R: TimingRecord>(
     }
 }
 
-/// As [`seal_and_store`], for a record that joins two natal readings.
 fn seal_pair_and_store<B: muniment::Backend, R: TimingRecord>(
     consultation: &mut Consultation<B>,
     (first, second): (&(String, String), &(String, String)),

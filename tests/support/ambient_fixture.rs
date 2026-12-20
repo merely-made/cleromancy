@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 use cleromancy::{
     AstrologyChartDraft, CleromancyHost, Consultation, ContextDraft, SelectionMode,
     SpreadTemplateDraft,
@@ -53,8 +51,6 @@ pub fn fixture_on(
     ))
     .unwrap();
     let template=pollster::block_on(c.save_spread_template_at(SpreadTemplateDraft::new("Three concerns","foundation | What I must release\nattention | What needs attention\nnext | A next step").with_relations("foundation | rel:questions | attention | release and attention\nattention | rel:next-step | next | a possible next step"),3)).unwrap();
-    // An explicit synthetic arrangement of replayable calculated readings.
-    // No fixture entropy is represented as an operating-system random draw.
     let mut host = c.into_host();
     let context = host.context_for_digest(&context).unwrap();
     let field = host.field_for_digest(&fields[0]).unwrap();

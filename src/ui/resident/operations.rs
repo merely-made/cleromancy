@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 impl ResidentConsultation {
@@ -44,8 +41,6 @@ impl ResidentConsultation {
 
     pub async fn refresh(&mut self) -> Result<(), String> {
         self.unavailable = true;
-        // A failed read clears transient material too. Publish it again only
-        // after the complete graph proves the same read-only attachment.
         let transient_view = self.transient_view.take();
         let reading = materialization::read(
             self.attachment.client_mut(),
@@ -395,8 +390,6 @@ impl ResidentConsultation {
             return Err("this view action is not available".into());
         }
         self.refresh().await?;
-        // Only an explicit successful mint initializes a new session. Browsing
-        // an archive or switching an existing session never forks to add data.
         if minted {
             let id = newly_minted_session(&before_sessions, &self.model)?;
             let switch = mere_route::intent(

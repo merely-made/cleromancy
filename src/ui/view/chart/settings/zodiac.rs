@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The zodiac in the settings panel: tropical, a named ayanamsa, or a
-//! custom one entered as a value at an epoch from the mean or true equinox.
-
 use super::{choice, note, row, text};
 use crate::chart::zodiac::{CUSTOM, EquinoxChoice, named};
 use crate::chart_settings::Zodiac;

@@ -1,14 +1,7 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Versioned deck shuffles. A seed fixes one complete permutation and every
-//! orientation; a spread takes a prefix, never another shuffle. Nothing here
-//! knows what a deck holds: callers pass the digests that bind a shuffle to
-//! its context and deck.
 use serde::{Deserialize, Serialize};
 
 pub const SHUFFLE_ALGORITHM: &str = "cleromancy.shuffle/blake3-fisher-yates-u64-rejection/v1";
 pub const SHUFFLE_SCHEMA: &str = "cleromancy.deck-shuffle/v1";
-/// Largest deck the method accepts.
 pub const MAX_DECK: usize = 4096;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -29,7 +22,6 @@ impl Orientation {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ShuffleSource {
-    /// Recorded random seed, not the operating system's internal RNG state.
     OperatingSystem {
         seed_hex: String,
     },
@@ -47,15 +39,12 @@ pub struct DeckShuffle {
     pub source: ShuffleSource,
 }
 
-/// One place in the shuffled deck: which card of the original order, and how
-/// it lies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Placed {
     pub index: usize,
     pub orientation: Orientation,
 }
 
-/// Why a shuffle record or deck size was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DrawError(pub &'static str);
 impl core::fmt::Display for DrawError {
@@ -104,9 +93,6 @@ impl DeckShuffle {
         }
         Ok(())
     }
-    /// The entire deck of `len` cards in shuffled order, undrawn cards and
-    /// orientations included. All integers, input encoding and stream order
-    /// are fixed by the method.
     pub fn order(
         &self,
         context_digest: &str,
@@ -145,13 +131,11 @@ impl DeckShuffle {
     }
 }
 
-/// BLAKE3 over the value's compact JSON, as lowercase hex.
 pub fn canonical_digest(value: &impl Serialize) -> String {
     let bytes = serde_json::to_vec(value).expect("versioned Cleromancy values always serialize");
     blake3::hash(&bytes).to_hex().to_string()
 }
 
-// The accepted interval has exactly a multiple of upper elements in 2^64.
 fn below(next: &mut impl FnMut() -> u64, upper: u64) -> u64 {
     let threshold = upper.wrapping_neg() % upper;
     loop {

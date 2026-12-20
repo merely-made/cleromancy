@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Selected personal-sync mapping between the local graph and Graphshell H7.
-//!
-//! `collect`/`export` project local truth into H7 events; `decode`/`import`
-//! validate a materialized projection before local mutation. `shared` holds
-//! the node wrapper and identity helpers both directions use.
-
 use std::fmt;
 use std::str::FromStr;
 
@@ -38,24 +29,16 @@ fn no_situations(v: &usize) -> bool {
 }
 pub const SYNC_BATCH_SCHEMA: &str = "cleromancy.sync-batch/v6";
 
-/// The explicit local setting controlling which Cleromancy truth may enter
-/// Graphshell's personal graph. Reading sync includes its contexts and exact
-/// candidate fields because a receipt without either dependency cannot be
-/// independently replayed.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CleromancySyncSelection {
     #[default]
     Off,
     Contexts,
-    /// Context, field, sealed result, saved occasions, astrology facts, and
-    /// pattern occasions. It does not export reflective notes.
     ContextsAndReadings,
-    /// The full reading history, including separately attached reflections.
     ContextsReadingsAndReflections,
 }
 
-/// The supplied local-consent name did not identify a supported selection.
 #[derive(Clone, Debug, Error, PartialEq, Eq)]
 #[error("unknown Cleromancy sync selection {value:?}")]
 pub struct CleromancySyncSelectionParseError {
@@ -63,7 +46,6 @@ pub struct CleromancySyncSelectionParseError {
 }
 
 impl CleromancySyncSelection {
-    /// Stable, human-entered name for the local consent command.
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Off => "off",
@@ -100,7 +82,6 @@ impl CleromancySyncSelection {
         matches!(self, Self::ContextsReadingsAndReflections)
     }
 
-    /// Configure H7 to materialize only the named facets Cleromancy selected.
     pub fn personal_graph_selection(self) -> PersonalSyncSelection {
         let mut facets = Vec::new();
         if self.includes_contexts() {
@@ -148,8 +129,6 @@ impl FromStr for CleromancySyncSelection {
     }
 }
 
-/// A deterministic, bounded set of H7 events ready for an admitted personal
-/// replica or resident `PersonalSyncHost` to author.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct CleromancySyncBatch {
     #[serde(skip_serializing_if = "no_situations")]

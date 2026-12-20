@@ -1,21 +1,9 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-//! House divisions beyond Whole Sign, Equal and Placidus, from their
-//! geometric definitions (Holden, *The Elements of House Division*, 1977;
-//! Munkasey, *An Astrological House Formulary*).
-//!
-//! Inputs are the local apparent sidereal angle `theta`, true obliquity
-//! `epsilon` and geodetic latitude `phi`, all in radians. The ascendant and
-//! midheaven are never flipped to force order; a result whose cusps fall out
-//! of zodiacal order is refused with [`HouseError::UnorderedCusps`].
 use super::{rising, HouseError, HouseSystem, Houses, DIVISION_HOUSE_GEOMETRY};
 use foundation::Longitude;
 use std::f64::consts::{FRAC_PI_2, PI};
 
 const STEP: f64 = PI / 6.0;
-/// Right-ascension offsets from the upper meridian of cusps 11, 12, 2 and 3.
 const OFFSETS: [f64; 4] = [STEP, 2.0 * STEP, 4.0 * STEP, 5.0 * STEP];
-/// Indexes of cusps 11, 12, 2 and 3.
 const INTERMEDIATE: [usize; 4] = [10, 11, 1, 2];
 
 pub(super) fn houses(
@@ -42,8 +30,6 @@ pub(super) fn houses(
         },
         HouseSystem::Campanus => {
             let (sp, cp) = phi.sin_cos();
-            // Circles through the horizon's north and south points and the
-            // prime vertical at 30, 60, 120 and 150 degrees from the zenith.
             let circles = OFFSETS.map(|z| {
                 let (sz, cz) = z.sin_cos();
                 ((cp * sz).atan2(cz), (sp * sz).asin())
@@ -74,7 +60,6 @@ pub(super) fn houses(
     for (slot, cusp) in longitudes.iter_mut().zip(cusps) {
         *slot = Longitude::from_radians(cusp).map_err(|_| HouseError::UnorderedCusps)?;
     }
-    // The defining angles keep their exact values.
     if !matches!(system, HouseSystem::Meridian | HouseSystem::Morinus) {
         longitudes[0] = ascendant;
         longitudes[9] = midheaven;
@@ -88,7 +73,6 @@ pub(super) fn houses(
     })
 }
 
-/// Twelve cusps from the angles and cusps 11, 12, 2 and 3; the rest are opposite.
 fn quadrants(asc: f64, mc: f64, intermediate: [f64; 4]) -> [f64; 12] {
     let mut cusps = [asc; 12];
     cusps[9] = mc;
@@ -101,8 +85,6 @@ fn quadrants(asc: f64, mc: f64, intermediate: [f64; 4]) -> [f64; 12] {
     cusps
 }
 
-/// Ecliptic arcs from the midheaven to the ascendant and on to the lower
-/// meridian, each in thirds.
 fn porphyry(asc: f64, mc: f64) -> [f64; 4] {
     let upper = (asc - mc).rem_euclid(2.0 * PI);
     let lower = PI - upper;
@@ -114,13 +96,9 @@ fn porphyry(asc: f64, mc: f64) -> [f64; 4] {
     ]
 }
 
-/// The ascendant's diurnal and nocturnal semi-arcs, in right ascension, each
-/// in thirds; cusps are the ecliptic points with those right ascensions.
 fn alcabitius(theta: f64, epsilon: f64, asc: f64) -> [f64; 4] {
     let ce = epsilon.cos();
     let ascension = (asc.sin() * ce).atan2(asc.cos());
-    // The rising root puts the ascendant's right ascension within half a
-    // turn east of the meridian.
     let diurnal = (ascension - theta).rem_euclid(2.0 * PI);
     let nocturnal = PI - diurnal;
     [
@@ -132,20 +110,15 @@ fn alcabitius(theta: f64, epsilon: f64, asc: f64) -> [f64; 4] {
     .map(|alpha| on_ecliptic(alpha, ce))
 }
 
-/// The ecliptic longitude whose right ascension is `alpha`.
 fn on_ecliptic(alpha: f64, ce: f64) -> f64 {
     alpha.sin().atan2(alpha.cos() * ce)
 }
 
-/// Hour circles every 30 degrees of right ascension from the upper meridian.
-/// Cusp 1 is the equatorial ascendant, not the horizon ascendant.
 fn meridian(theta: f64, epsilon: f64) -> [f64; 12] {
     let ce = epsilon.cos();
     std::array::from_fn(|i| on_ecliptic(theta + ((i + 3) % 12) as f64 * STEP, ce))
 }
 
-/// Equator points every 30 degrees from the upper meridian, carried to the
-/// ecliptic along circles through the ecliptic poles.
 fn morinus(theta: f64, epsilon: f64) -> [f64; 12] {
     let ce = epsilon.cos();
     std::array::from_fn(|i| {
@@ -154,9 +127,6 @@ fn morinus(theta: f64, epsilon: f64) -> [f64; 12] {
     })
 }
 
-/// Cusps 11, 12, 2 and 3 as ascendants of oblique horizons, each given by the
-/// right ascension of its east point, as an offset from the meridian, and its
-/// pole height.
 fn oblique(theta: f64, epsilon: f64, circles: [(f64, f64); 4]) -> Result<[f64; 4], HouseError> {
     let mut cusps = [0.0; 4];
     for (cusp, (offset, pole)) in cusps.iter_mut().zip(circles) {
@@ -166,8 +136,6 @@ fn oblique(theta: f64, epsilon: f64, circles: [(f64, f64); 4]) -> Result<[f64; 4
     Ok(cusps)
 }
 
-/// Ascendants at the times the midheaven's degree had covered and will
-/// cover a third and two thirds of its diurnal semi-arc.
 fn koch(theta: f64, epsilon: f64, phi: f64, mc: f64) -> Result<[f64; 4], HouseError> {
     let declination = (epsilon.sin() * mc.sin()).asin();
     let ratio = phi.tan() * declination.tan();

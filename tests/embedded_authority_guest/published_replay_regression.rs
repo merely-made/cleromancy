@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The published-replay regression: the same three real owner processes, driven by a fixture built with the published product APIs.
-
 use super::*;
 
 mod fixture;

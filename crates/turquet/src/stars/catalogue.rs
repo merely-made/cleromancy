@@ -1,48 +1,23 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! A star catalogue read from text.
-//!
-//! The format is tab-separated, one star a row, under a header of
-//! `# key: value` lines and one column line, [`COLUMNS`]. The header must
-//! name the catalogue (`catalogue`, the short id used in point ids), its
-//! epoch as a Julian year (`epoch`) and its frame (`frame`, `ICRS` or
-//! `FK5 J2000`; FK5 is read as ICRS, a difference of tens of
-//! milliarcseconds). Every other header line is kept for provenance.
-//!
-//! Positions are carried to J2000.0 once, when the catalogue is read, with
-//! SOFA `pmsafe` (space motion, radial velocity and parallax included);
-//! `atci13` then takes them to any date.
-
 use std::collections::BTreeSet;
 use std::f64::consts::PI;
 use std::fmt;
 
-/// The column line every catalogue file carries, in this order.
 pub const COLUMNS: &str = "number\tname\tra_deg\tdec_deg\tpm_ra_cosdec_mas_yr\tpm_dec_mas_yr\tparallax_mas\tradial_velocity_km_s\tmagnitude";
 
 const J2000_JD: f64 = 2_451_545.0;
 const DAYS_PER_JULIAN_YEAR: f64 = 365.25;
 const MAS_TO_RADIANS: f64 = PI / (180.0 * 3600.0 * 1000.0);
 
-/// Catalogue values carried to J2000.0, in the units SOFA takes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Astrometry {
-    /// Right ascension, radians.
     pub right_ascension: f64,
-    /// Declination, radians.
     pub declination: f64,
-    /// Rate of change of right ascension (coordinate angle), radians a Julian year.
     pub right_ascension_rate: f64,
-    /// Rate of change of declination, radians a Julian year.
     pub declination_rate: f64,
-    /// Parallax, arcseconds.
     pub parallax: f64,
-    /// Radial velocity, km/s, positive receding.
     pub radial_velocity: f64,
 }
 
-/// One catalogue star.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Star {
     number: u32,
@@ -56,7 +31,6 @@ impl Star {
         self.number
     }
 
-    /// The proper name the catalogue gives, if any.
     pub fn name(&self) -> Option<&str> {
         self.name.as_deref()
     }
@@ -65,13 +39,11 @@ impl Star {
         self.magnitude
     }
 
-    /// Position and motion at J2000.0 on the catalogue's axes.
     pub fn j2000(&self) -> Astrometry {
         self.j2000
     }
 }
 
-/// A parsed catalogue.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Catalogue {
     id: String,
@@ -79,7 +51,6 @@ pub struct Catalogue {
     stars: Vec<Star>,
 }
 
-/// Why a catalogue file was refused.
 #[derive(Clone, Debug, PartialEq)]
 pub enum CatalogueError {
     MissingHeader(&'static str),
@@ -109,12 +80,6 @@ impl fmt::Display for CatalogueError {
 }
 
 impl Catalogue {
-    /// Read a catalogue file.
-    ///
-    /// # Errors
-    ///
-    /// A missing or unusable header, a missing column line, a row that does
-    /// not parse, a number out of order, or space motion SOFA refuses.
     pub fn parse(text: &str) -> Result<Self, CatalogueError> {
         let mut header = Vec::new();
         let mut lines = text.lines().enumerate();
@@ -194,12 +159,10 @@ impl Catalogue {
         Ok(Self { id, header, stars })
     }
 
-    /// The short catalogue id, as in `star:<id>:<number>`.
     pub fn id(&self) -> &str {
         &self.id
     }
 
-    /// A header value, such as `source` or `licence`.
     pub fn header(&self, key: &str) -> Option<&str> {
         self.header
             .iter()
@@ -207,7 +170,6 @@ impl Catalogue {
             .map(|(_, v)| v.as_str())
     }
 
-    /// Stars in ascending catalogue number.
     pub fn stars(&self) -> &[Star] {
         &self.stars
     }
@@ -219,7 +181,6 @@ impl Catalogue {
             .map(|index| &self.stars[index])
     }
 
-    /// The star with this proper name, ignoring case.
     pub fn named(&self, name: &str) -> Option<&Star> {
         self.stars.iter().find(|star| {
             star.name
@@ -228,12 +189,10 @@ impl Catalogue {
         })
     }
 
-    /// The point id of a star: `star:<catalogue>:<number>`.
     pub fn point_id(&self, star: &Star) -> String {
         format!("star:{}:{}", self.id, star.number)
     }
 
-    /// The star a point id names, if it names one in this catalogue.
     pub fn by_point_id(&self, id: &str) -> Option<&Star> {
         let rest = id.strip_prefix("star:")?.strip_prefix(self.id.as_str())?;
         let number = rest.strip_prefix(':')?;
@@ -299,7 +258,6 @@ fn row(line: &str, epoch: f64) -> Result<Star, String> {
     })
 }
 
-/// Space motion from the catalogue epoch to J2000.0.
 fn to_j2000(at: Astrometry, epoch: f64) -> Result<Astrometry, String> {
     if epoch == 2000.0 {
         return Ok(at);

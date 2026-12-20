@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Recording and insertion of the fixed three-card layout and authored
-//! spread templates with their session-bound instances.
-
 use kernel::graph::RelationClaim;
 use kernel::graph::apply::{assert_relation, assert_semantic_relation_in_scope};
 use mere::model::GraphScope;
@@ -12,8 +6,6 @@ use super::*;
 use crate::{Spread, SpreadTemplate, ThreeCardPosition, ThreeCardSpread};
 
 impl<B: Backend> CleromancyHost<B> {
-    /// Cast the fixed authored three-card layout and save its ordered session
-    /// plus graph-visible position and relationship metadata.
     pub fn record_three_card_spread_at_with_entropy(
         &mut self,
         context: &ContextSnapshot,
@@ -113,8 +105,6 @@ impl<B: Backend> CleromancyHost<B> {
         )
     }
 
-    /// Cast one independently sealed reading for each position in a stored
-    /// authored layout, then persist its session-bound spread record.
     pub fn record_spread_at_with_entropy(
         &mut self,
         context: &ContextSnapshot,
@@ -302,8 +292,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(key)
     }
 
-    /// Store a reusable authored layout independently of every session that
-    /// later uses it.
     pub fn insert_spread_template(
         &mut self,
         template: &SpreadTemplate,
@@ -323,8 +311,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(key)
     }
 
-    /// Bind one stored template to one stored session and project the authored
-    /// position relationships onto that session's sealed readings.
     pub fn insert_spread(
         &mut self,
         session: &ReadingSession,

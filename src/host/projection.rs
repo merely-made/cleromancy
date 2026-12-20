@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Graphshell projection: advertised intents, bounded action choices, and
-//! snapshot construction over the phyllotaxis canvas layout.
-
 use chirograph::{
     ActionFormChoiceV1, BoundsRelationship, CachePolicy, PresentationBinding,
     PresentationCapability, PresentationCodec, PresentationKey, PresentationManifest,
@@ -38,9 +32,6 @@ impl<B: Backend> CleromancyHost<B> {
         self.facet_value(key, CONTEXT_FACET).is_some()
     }
 
-    /// Offer only exact saved values that replay against graph truth. The
-    /// action form does not encode a correspondence or choose a counterpart:
-    /// it makes both member identities an explicit, bounded host selection.
     fn concurrence_form_choices(
         &self,
     ) -> Result<(Vec<ActionFormChoiceV1>, Vec<ActionFormChoiceV1>), HostError> {
@@ -164,9 +155,6 @@ impl<B: Backend> CleromancyHost<B> {
             .iter()
             .map(|(key, _)| *key)
             .collect::<Vec<_>>();
-        // Phyllotaxis supplies a stable point set but currently emits it
-        // through a hash map. Pair canonical graph identities with a
-        // canonical point order before assigning Graphshell instances.
         projection_keys.sort_by_key(|key| {
             self.graph
                 .get_node(*key)
@@ -261,8 +249,6 @@ impl<B: Backend> CleromancyHost<B> {
         }
 
         let mut routed_relations = Vec::new();
-        // Content assertions stay in their owning resource store; project
-        // them onto the displayed cards beside surface-owned relations.
         for relation in self
             .graph
             .projected_relations()

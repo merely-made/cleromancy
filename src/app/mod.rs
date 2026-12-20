@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The composed Graphshell product endpoint: Cleromancy owns readings,
-//! Graphshell owns the portable presentation client, and Servitor stays
-//! reachable at an explicit authority seam. `invoke` holds intent dispatch.
-
 use chirograph::{
     CapabilityProfile, CarrierNotice, IntentInvocation, IntentResult, PresentationCapability,
 };
@@ -44,9 +37,6 @@ pub enum AppError {
     Intent(String),
 }
 
-/// A small product composition: Cleromancy owns readings, Graphshell owns the
-/// portable presentation client, and Servitor stays reachable at an explicit
-/// authority seam.
 pub struct CleromancyApp<B> {
     pub host: CleromancyHost<B>,
     client: ClientState,
@@ -56,11 +46,6 @@ pub struct CleromancyApp<B> {
     pending_notice: bool,
 }
 
-/// The connection-local half of a [`CleromancyApp`].
-///
-/// A resident authority owns the reading graph, Servitor table, and intent
-/// limits once. Every admitted endpoint carries one of these instead, so its
-/// session, action targets, and revision bell cannot overwrite another peer's.
 #[cfg(all(
     feature = "legacy-receipts",
     feature = "graphshell-admission",
@@ -99,10 +84,6 @@ impl<B: Backend> CleromancyApp<B> {
         }
     }
 
-    /// Run one resident endpoint operation with that endpoint's local state.
-    ///
-    /// The swaps keep the existing local-app API intact while the resident
-    /// authority serializes access to the shared graph and Servitor audit.
     #[cfg(all(
         feature = "legacy-receipts",
         feature = "graphshell-admission",
@@ -135,8 +116,6 @@ impl<B: Backend> CleromancyApp<B> {
         &mut self.servitors
     }
 
-    /// Bind the peer identity proved by the containing transport. Intent
-    /// payloads never get to assert their own subject.
     pub fn bind_intent_subject(&mut self, subject: Subject) {
         self.intent_subject = Some(subject);
     }
@@ -173,8 +152,6 @@ impl<B: Backend> CleromancyApp<B> {
         self.invoke_with_entropy(intent, &mut OsEntropy)
     }
 
-    /// Mount the local endpoint through the same snapshot/resource split a
-    /// remote Graphshell endpoint uses.
     pub fn mount_local(&mut self) -> Result<Vec<ResolvedPresentation>, AppError> {
         let session = self.host.session();
         let snapshot = self
@@ -244,8 +221,6 @@ impl<B: Backend> CleromancyApp<B> {
         }))
     }
 
-    /// Mount a source-owned projection in the same Graphshell client as the
-    /// local reading graph. No external node or facet enters `self.host`.
     pub fn mount_external(
         &mut self,
         carrier: &mut impl chirograph::Carrier,

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Saved natal v1 editions keep validating and keep their bytes (astrology
-//! gaps plan, rule R1). `edition-shapes-v1.json` was generated from the tree
-//! before that plan changed any source; regenerate it only under a ruling:
-//! `CLEROMANCY_WRITE_NATAL_SHAPES=1 cargo test --test natal_replay`.
 use cleromancy::natal::*;
 use cleromancy::natal_aspects::AspectRules;
 use cleromancy::natal_cap::HouseChoice;
@@ -26,7 +20,6 @@ fn stored() -> Vec<serde_json::Value> {
     all
 }
 
-/// Validate, compare with the stored value, and check stable reserialization.
 fn replay(select: impl Fn(&NatalReading) -> bool) -> usize {
     let mut count = 0;
     for value in stored() {
@@ -104,7 +97,6 @@ fn known(hour: u8, minute: u8, second: u8) -> BirthTime {
 const NEW_YORK: (i32, i32) = (40_712_800, -74_006_000);
 const TROMSO: (i32, i32) = (69_649_200, 18_955_300);
 
-/// Edition shapes the native fixtures do not cover, built by v1 code alone.
 fn shapes() -> Vec<NatalReading> {
     let mut nonce = 0x0a_u32;
     let mut read = |birth, fold| {
@@ -223,7 +215,6 @@ fn a_zone_database_update_relabels_without_refusing() {
     let relabelled: NatalReading = serde_json::from_value(value.clone()).unwrap();
     relabelled.validate().unwrap();
     assert_eq!(serde_json::to_value(&relabelled).unwrap(), value);
-    // A changed offset under another label refuses and names both labels.
     value["outcome"]["resolution"]["offset_seconds"] = 3600.into();
     reseal(&mut value);
     let moved: NatalReading = serde_json::from_value(value).unwrap();

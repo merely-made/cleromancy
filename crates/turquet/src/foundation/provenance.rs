@@ -1,9 +1,5 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 use super::*;
 
-/// The named algorithm and revision that produced a value.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Model {
     name: &'static str,
@@ -24,16 +20,12 @@ impl Model {
     }
 }
 
-/// How an error ceiling was established.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AccuracyEvidence {
-    /// Agreement with a canonical implementation's published vectors.
     Conformance,
-    /// Comparison with an independent external calculation.
     ExternalComparison,
 }
 
-/// A bounded angular error and the scope in which it was established.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Accuracy {
     max_angular_error: Angle,
@@ -77,7 +69,6 @@ impl Accuracy {
     }
 }
 
-/// A value accompanied by its model and measured or conformance accuracy.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Modelled<T> {
     value: T,

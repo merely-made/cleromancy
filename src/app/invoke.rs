@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Lowering advertised Graphshell commands through the bound Servitor subject.
-
 use chirograph::{IntentInvocation, IntentResult};
 use muniment::Backend;
 
@@ -19,9 +14,6 @@ use crate::moirai::clotho::EntropySource;
 use crate::{HostError, ReadingEngine, ReadingError};
 
 impl<B: Backend> CleromancyApp<B> {
-    /// Lower an advertised Graphshell command through the bound Servitor
-    /// subject. Production dispatch supplies OS entropy; tests may inject a
-    /// deterministic source without creating a second command path.
     pub fn invoke_with_entropy(
         &mut self,
         intent: IntentInvocation,

@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 use cleromancy::inference::*;
 use cleromancy::{
     CleromancyHost, ContextSnapshot, ReadingEngine, ReadingSession, TarotQualification,
@@ -86,7 +84,6 @@ fn formula_tamper_and_fabricated_sources_are_refused_before_any_change() {
 }
 #[test]
 fn stored_model_output_round_trips_without_model_execution_and_requires_disclosures() {
-    // Synthetic output tests the record contract only, not real model execution.
     let (mut host, session) = fixture();
     let record = GeneratedInference::model(
         host.inference_inputs(&session.id).unwrap(),

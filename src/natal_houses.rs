@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Versioned optional extension: absent on all original natal v1 receipts.
 use crate::natal::{NatalOutcome, NatalReading};
 use serde::{Deserialize, Serialize};
 use turquet::{
@@ -71,8 +68,6 @@ pub fn calculate(reading: &NatalReading, system: HouseSystem) -> Result<HouseRec
                         Ok(g)=>{
                             let angle=|v:Longitude|((v.degrees()*1e6).round() as u32)%360_000_000;
                             let cusps=g.cusps().map(angle);
-                            // Turquet assigns the retained planetary longitude to its full-precision
-                            // computed intervals. Planetary latitude is explicitly excluded.
                             let placements=chart.positions.iter().map(|p|HousePlacement{body:p.body.clone(),house:g.house_of(Longitude::from_degrees(p.longitude_millidegrees as f64/1000.0).unwrap())}).collect();
                             HouseOutcome::Calculated{ascendant_microdegrees:angle(g.ascendant()),midheaven_microdegrees:angle(g.midheaven()),cusps_microdegrees:cusps,placements}
                         }

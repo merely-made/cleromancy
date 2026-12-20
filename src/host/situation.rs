@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 use super::*;
 use crate::situation::{ReadingSituation, SITUATION_FACET};
 use kernel::graph::RelationClaim;
@@ -90,8 +88,6 @@ impl<B: Backend> CleromancyHost<B> {
 }
 
 impl<B: Backend> crate::Consultation<B> {
-    /// The ordinary resident worker stages this beside the draw in one
-    /// revision-checked candidate. No second persistence owner is introduced.
     pub fn record_situation(
         &mut self,
         record: &ReadingSituation,

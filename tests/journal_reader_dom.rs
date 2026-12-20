@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! R2's archive-reader receipt: list semantics stay summary-only, while a
-//! selected occasion crosses the explicit replay boundary for its detail.
-
 #[path = "support/cleromancy_dom.rs"]
 mod support;
 

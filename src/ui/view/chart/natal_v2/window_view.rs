@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A reading over the span an inexact birth time allows.
-
 use cambium::{button, el};
 
 use super::super::settings::{degrees, point_name};
@@ -34,7 +29,6 @@ fn hours(window: &TimeWindow) -> String {
     }
 }
 
-/// One sentence on the window and where its ends came from.
 pub(super) fn window_sentence(window: &TimeWindow) -> String {
     let span = format!(
         "{} to {} ({})",
@@ -175,7 +169,6 @@ pub(super) fn window_view(chart: &WindowChart) -> Vec<ConsultationView> {
     out
 }
 
-/// The narration, details toggle, receipt and placements of a window reading.
 pub(super) fn window_reading(
     reading: &NatalReadingV2,
     chart: &WindowChart,
@@ -245,7 +238,6 @@ fn hold_label(holds: AspectHold) -> &'static str {
     }
 }
 
-/// Aspects and parallels over the window, with how much of it each holds.
 fn window_aspects(receipt: &WindowAspectReceipt) -> Vec<ConsultationView> {
     let mut views: Vec<ConsultationView> = vec![Box::new(el("h3", "Aspects over the window"))];
     views.push(p(format!(

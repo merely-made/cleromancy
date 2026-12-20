@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Durable, source-qualified sky facts and authored interpretations.
-//!
-//! This module stores astronomical facts without making a visibility, causal,
-//! or astrological claim. Numerical adapters normalize their output here;
-//! authored rule packs remain independently inspectable and replaceable.
-
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
@@ -18,7 +9,6 @@ use crate::context::canonical_digest;
 #[cfg(feature = "sky-timeline")]
 pub mod turquet;
 
-/// Shared named-zone timeline and receipt capability; interpretations stay here.
 #[cfg(feature = "sky-timeline")]
 pub use cleromancy_sky as daily;
 
@@ -60,7 +50,6 @@ pub enum SkyError {
     PackMismatch(&'static str),
 }
 
-/// A calendar day explicitly identified as UTC, without a local timezone.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct UtcCivilDay {
@@ -91,7 +80,6 @@ impl UtcCivilDay {
     }
 }
 
-/// A WGS84 geodetic observer; longitude is east-positive.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Wgs84Observer {
@@ -126,7 +114,6 @@ impl Wgs84Observer {
     }
 }
 
-/// Validated sampling controls, expressed without an implicit default.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkySearchControls {
@@ -157,15 +144,12 @@ impl SkySearchControls {
     }
 }
 
-/// The only twilight measurement this model recognizes: an airless solar
-/// center-altitude crossing. It conveys no human visibility meaning.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SkyTwilightMeasurement {
     AirlessSolarCenter,
 }
 
-/// Caller-selected controls for the T4l twilight solver.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkyTwilightPolicy {
@@ -189,16 +173,12 @@ impl SkyTwilightPolicy {
     }
 }
 
-/// Disclosed EOP approximation retained as part of the effective policy.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SkyEarthOrientationApproximation {
-    /// A fixed UT1-minus-UTC offset with zero polar motion. This is an
-    /// explicit bounded approximation, not an observation-free default.
     ConstantUt1MinusUtcZeroPolarMotion { ut1_minus_utc_milliseconds: i32 },
 }
 
-/// Disclosed EOP approximation retained as part of the effective policy.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkyEarthOrientationPolicy {
@@ -215,7 +195,6 @@ impl SkyEarthOrientationPolicy {
     }
 }
 
-/// All numerical controls effective for one daily timeline calculation.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkyNumericalPolicy {
@@ -232,7 +211,6 @@ impl SkyNumericalPolicy {
     }
 }
 
-/// A TT interval containing a fact. It is intentionally not a UTC timestamp.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkyTtInterval {
@@ -261,8 +239,6 @@ impl SkyTtInterval {
     }
 }
 
-/// Source identity carried by one normalized fact. These values are strings so
-/// persisted Cleromancy data never embeds a Turquet Rust type.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkyProvenance {
@@ -270,11 +246,7 @@ pub struct SkyProvenance {
     pub provider: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider_snapshot: Option<String>,
-    /// Transform identity, or a disclosed `not applicable` reason for a
-    /// geocentric event that has no observer transform.
     pub transform: String,
-    /// EOP identity, or a disclosed `not applicable` reason for an event that
-    /// does not use Earth rotation.
     pub earth_orientation: String,
 }
 
@@ -296,8 +268,6 @@ pub enum SkyFactKind {
     Dusk,
 }
 
-/// One numerical fact. The interval and provenance remain facts; an authored
-/// prompt is deliberately not stored here.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkyFact {
@@ -313,7 +283,6 @@ impl SkyFact {
     }
 }
 
-/// The canonical, persisted factual record for one UTC day and observer.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkyDayFacts {
@@ -368,7 +337,6 @@ impl SkyDayFacts {
     }
 }
 
-/// One authored matching rule. Prompts are authored text, not generated prose.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkyRule {
@@ -384,7 +352,6 @@ impl SkyRule {
     }
 }
 
-/// Independently versioned authored interpretation rules.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkyRulePack {
@@ -450,7 +417,6 @@ impl SkyRulePack {
     }
 }
 
-/// A disclosed application of one authored rule to one durable sky fact.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SkyInterpretation {
@@ -525,7 +491,6 @@ impl SkyInterpretation {
     }
 }
 
-/// Apply a pack exactly. This never changes, infers, or explains sky facts.
 pub fn interpret_sky_day(
     facts: &SkyDayFacts,
     pack: &SkyRulePack,

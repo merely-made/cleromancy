@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use periplus::{Container, EditSpec, GraphLog, Relation};
 use servitor::{
     AuthorityProvider, Cap, CapError, Gate, Grant, GrantTable, Mode, ScopePath, Subject,
@@ -15,9 +12,6 @@ pub enum ServitorAccessError {
     Gate(String),
 }
 
-/// The explicit application seam into Servitor. A0 exposes the real gate and
-/// authority table without claiming that its nested-graph mutation path is a
-/// Cleromancy reading operation.
 pub struct ServitorAccess {
     gate: Gate,
     authority: GrantTable,
@@ -63,9 +57,6 @@ impl ServitorAccess {
         self.authority.covers(subject, needed, mode)
     }
 
-    /// Authorize and attribute one bound-session request through Servitor's
-    /// real petition path. The audit graph records authorization, while the
-    /// Cleromancy reading graph records the resulting domain receipt.
     pub fn petition_write(
         &mut self,
         subject: Subject,

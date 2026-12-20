@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! The chosen house system, its polar fallback, and placements read from the
-//! stored integer cusps.
-
 use serde::{Deserialize, Serialize};
 use turquet::{
     foundation::{EastLongitude, JulianDate, Latitude, Longitude, TerrestrialTime, UniversalTime1},
@@ -26,7 +21,6 @@ pub struct HouseReceiptV2 {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub used: Option<HouseSystemChoice>,
     pub fallback_applied: bool,
-    /// The requested system's error when the fallback ran.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fallback_reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -36,7 +30,6 @@ pub struct HouseReceiptV2 {
     pub outcome: HouseOutcome,
 }
 
-/// The Earth's rotation as the house geometry sees it.
 pub(super) enum Rotation<'a> {
     Modelled {
         tt: JulianDate<TerrestrialTime>,
@@ -127,8 +120,6 @@ pub(super) fn calculate(
     Ok(receipt)
 }
 
-/// House number 1 to 12 from integer cusps, including a house's leading cusp
-/// and excluding the next, by longitude alone.
 pub fn house_of(cusps: &[u32; 12], longitude_microdegrees: u32) -> u8 {
     let from_first = |value: u32| (i64::from(value) - i64::from(cusps[0])).rem_euclid(FULL_CIRCLE);
     let delta = from_first(longitude_microdegrees);
@@ -139,7 +130,6 @@ pub fn house_of(cusps: &[u32; 12], longitude_microdegrees: u32) -> u8 {
         + 1
 }
 
-/// Write each point's house into the point and the receipt.
 pub(super) fn place(receipt: &mut HouseReceiptV2, points: &mut [PointPosition]) {
     if let HouseOutcome::Calculated {
         cusps_microdegrees,

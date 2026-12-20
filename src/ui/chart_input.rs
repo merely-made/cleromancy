@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Human chart entry converted once at the calculation boundary.
-
 pub(super) fn instant(value: &str) -> String {
     let value = value.trim();
     if value.contains('T') {
@@ -16,7 +11,6 @@ pub(super) fn instant(value: &str) -> String {
     }
 }
 
-/// Exact decimal conversion: no floating-point rounding at the input seam.
 pub(super) fn degrees(value: &str, places: usize) -> Result<String, String> {
     let value = value.trim();
     if value.is_empty() {

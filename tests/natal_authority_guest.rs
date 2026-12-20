@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The natal authority through the wasm guest (cycle breaks P3). These four tests moved here
-//! from Mere's `resident_mere` unit tests, where the resident linked Cleromancy's validator;
-//! the resident now links none. Each serves a `divination` mere on an in-process route with the
-//! owner-approved guest installed, and checks that two applications share admitted natal
-//! readings and that a tampered record, a re-sealed result or a changed rule is refused.
-
 #[allow(dead_code)]
 #[path = "common/fixture_wallet.rs"]
 mod fixture_wallet;
@@ -332,8 +323,6 @@ async fn natal_aspects_authority_admits_cross_app_and_refuses_resealed_results_a
                 .unwrap()
             },
         }
-        // Forge a valid content seal and matching canonical node identity.
-        // Refusal must come from replay, rather than an old id or URL.
         value.as_object_mut().unwrap().remove("id");
         let id = blake3::hash(&serde_json::to_vec(&value).unwrap())
             .to_hex()

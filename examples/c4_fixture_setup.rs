@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Public C4 acceptance fixture. Domain edits use the ordinary admitted route;
-//! this helper owns no graph files and refuses an unmarked or nonempty profile.
 #[allow(dead_code)]
 #[path = "../tests/support/ambient_fixture.rs"]
 mod fixture;
@@ -44,8 +40,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             session_duration: Duration::from_secs(3600),
         },
         &mut prompt,
-        // Mere 022560ff1 moved registration into the domain registry; cycle-breaks P3
-        // moves divination's registration into Cleromancy later.
         |routes| async { routes.with_resident_defaults().map_err(|e| e.to_string()) },
     )
     .await?;
@@ -91,8 +85,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         host.record_edits(edits.clone());
         let (_c, detail) = fixture::fixture_on(host);
         let edits = std::mem::take(&mut *edits.lock().unwrap());
-        // Bound the carrier message without weakening domain validation. Each
-        // prefix admitted below is itself a complete replay-valid candidate.
         let mut offset = 0;
         let mut batches = Vec::new();
         eprintln!("fixture: {} captured edits", edits.len());

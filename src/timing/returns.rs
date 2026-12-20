@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Solar and lunar returns: when the Sun or the Moon comes back to its natal
-//! degree, and the chart at that instant. The natal degree is recomputed at
-//! full precision from the birth instant, never read from the rounded
-//! stored chart. A precession-corrected return follows a degree held fixed
-//! against the stars, so its target moves forward by the general precession
-//! accumulated since birth. Validation recomputes the facts from the inputs.
-
 use std::convert::Infallible;
 
 use serde::{Deserialize, Serialize};
@@ -31,8 +22,6 @@ use crate::recompute::verified_once;
 
 pub const RETURNS_FACET: &str = "cleromancy.return/v1";
 pub const RETURNS_METHOD: &str = "Turquet sampled longitude crossing of the natal degree, increasing only, narrowed by bracketed secant; the natal degree recomputed from the birth instant; the return at the midpoint of the final interval";
-/// Turquet's measured worst apparent-position residual against the DE440s
-/// cohort, 1885 to 2099 (`turquet::apparent`).
 pub const POSITION_ACCURACY_MICRODEGREES: u32 = 3_000;
 const MICRO: f64 = 1e6;
 const DAY_MILLISECONDS: f64 = 86_400_000.0;
@@ -53,7 +42,6 @@ impl ReturnBody {
         }
     }
 
-    /// A window that holds at least one return.
     fn window_days(self) -> f64 {
         match self {
             Self::Sun => 370.0,
@@ -72,10 +60,7 @@ impl ReturnBody {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ReturnTarget {
-    /// The natal tropical degree.
     Tropical,
-    /// The natal degree carried forward by the general precession since
-    /// birth: a degree fixed against the stars.
     PrecessionCorrected,
 }
 
@@ -90,7 +75,6 @@ pub enum ReturnSearch {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ReturnPlace {
-    /// The birthplace, when the natal reading has one.
     Natal,
     Other {
         place: TransitPlace,
@@ -104,13 +88,11 @@ pub struct ReturnSettings {
     pub target: ReturnTarget,
     pub search: ReturnSearch,
     pub place: ReturnPlace,
-    /// Width of the final interval, from a second to ten minutes.
     pub tolerance_seconds: u32,
     pub chart: ChartSettings,
 }
 
 impl ReturnSettings {
-    /// The next tropical return at the birthplace, to the second.
     pub fn new(body: ReturnBody, chart: &ChartSettings) -> Self {
         Self {
             body,
@@ -122,9 +104,6 @@ impl ReturnSettings {
         }
     }
 
-    /// # Errors
-    ///
-    /// Invalid chart settings or a tolerance out of range.
     pub fn validate(&self) -> Result<(), String> {
         self.chart.validate()?;
         if !(1..=600).contains(&self.tolerance_seconds) {
@@ -133,7 +112,6 @@ impl ReturnSettings {
         Ok(())
     }
 
-    /// The searched span around a date, cut at the chart range.
     fn span(&self, around: i64) -> (i64, i64) {
         let width = (self.body.window_days() * DAY_MILLISECONDS) as i64;
         let (from, to) = match self.search {
@@ -148,14 +126,10 @@ impl ReturnSettings {
     }
 }
 
-/// How far the return time can be trusted.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ReturnUncertainty {
-    /// The width of the final search interval.
     pub interval_milliseconds: u32,
-    /// The time the body takes to cover the position model's measured worst
-    /// residual at its speed.
     pub model_seconds: u32,
     pub note: String,
 }
@@ -165,22 +139,17 @@ pub struct ReturnUncertainty {
 pub enum ReturnOutcome {
     Found {
         natal_longitude_microdegrees: u32,
-        /// Accumulated from birth to the return; precession-corrected only.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         precession_microdegrees: Option<i64>,
         earliest_unix_milliseconds: i64,
         latest_unix_milliseconds: i64,
         return_unix_milliseconds: i64,
         time_scale: String,
-        /// Found from the stated time of an approximate birth.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         approximate: bool,
         uncertainty: ReturnUncertainty,
         chart: Box<ChartReceipt>,
     },
-    /// A solar return over an unknown birth time: from the return to the
-    /// Sun's degree at the window's start to the return to its degree at the
-    /// end. No chart.
     Interval {
         natal_from_microdegrees: u32,
         natal_to_microdegrees: u32,
@@ -209,18 +178,11 @@ pub struct ReturnReading {
     pub nonce: String,
     pub natal: NatalReference,
     pub settings: ReturnSettings,
-    /// The date the search runs from, back from or around.
     pub around_unix_milliseconds: i64,
     pub facts: ReturnFacts,
 }
 
 impl ReturnReading {
-    /// Compute and seal a return.
-    ///
-    /// # Errors
-    ///
-    /// Invalid settings, a date outside 1885 to 2098, or a search too large
-    /// for one record.
     pub fn seal(
         natal: NatalReference,
         settings: ReturnSettings,
@@ -249,11 +211,6 @@ impl ReturnReading {
         TimingRecord::address(self)
     }
 
-    /// Recomputes the facts once per process for each identity.
-    ///
-    /// # Errors
-    ///
-    /// A broken identity or any fact that differs from its recomputation.
     pub fn validate(&self) -> Result<(), String> {
         if self.schema != RETURNS_FACET || !sealed(&self.nonce, &self.id, self) {
             return Err("invalid return reading identity".into());
@@ -293,7 +250,6 @@ impl TimingRecord for ReturnReading {
     }
 }
 
-/// A natal degree carried forward by the general precession since birth.
 struct Precessing {
     natal: f64,
     birth: Epoch,
@@ -322,8 +278,6 @@ fn micro(degrees: f64) -> u32 {
     ((degrees * MICRO).round() as i64).rem_euclid(360_000_000) as u32
 }
 
-/// Increasing crossings of the body over the target in a span, as TT
-/// intervals.
 fn crossings<T>(
     moving: &MovingPoint,
     target: &T,
@@ -356,8 +310,6 @@ where
     .collect())
 }
 
-/// Increasing crossings of a natal degree, held or carried forward by the
-/// precession since `birth`.
 fn crossings_of(
     moving: &MovingPoint,
     (degrees, birth): (f64, Epoch),
@@ -383,8 +335,6 @@ fn crossings_of(
     }
 }
 
-/// The crossing the search asks for: the first after, the last before, or
-/// the one nearest the date.
 fn chosen(found: &[(Epoch, Epoch)], search: ReturnSearch, around: Epoch) -> Option<(Epoch, Epoch)> {
     match search {
         ReturnSearch::NextAfter => found.first().copied(),
@@ -397,7 +347,6 @@ fn chosen(found: &[(Epoch, Epoch)], search: ReturnSearch, around: Epoch) -> Opti
     }
 }
 
-/// The facts and the work they took.
 fn compute(
     natal: &NatalReference,
     settings: &ReturnSettings,
@@ -493,9 +442,6 @@ fn found(
     })
 }
 
-/// A solar return over an unknown birth time spans the returns to the Sun's
-/// degree at both ends of the birth window; the Moon's degree moves too far
-/// in a day for a lunar return to mean anything.
 fn over_window(
     window: &NatalWindow,
     moving: &MovingPoint,
@@ -522,7 +468,6 @@ fn over_window(
     };
     let unix = |epoch, up| chart::unix_from_tt(epoch, start, window.start_unix_milliseconds, up);
     let earliest = unix(first, false)?;
-    // The Sun covers the window's degrees again within a few days.
     let after = (
         earliest,
         (earliest + (3.0 * DAY_MILLISECONDS) as i64).min(END_CHART_UNIX_MILLISECONDS - 1),

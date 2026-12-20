@@ -1,23 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! When one longitude source reaches another plus a fixed offset.
-//!
-//! A crossing is a root of `g(t) = lambda_S(t) - lambda_T(t) - offset`,
-//! followed continuously across samples exactly as the conjunction search
-//! follows its relative longitude. A closest approach is a root of the
-//! central difference of `g`: the two sources stop closing on the offset and
-//! turn back. Together they cover exact passes and passes that turn back
-//! before becoming exact.
-//!
-//! Limits, as for the other searches: consecutive samples must move `g` by
-//! less than half a turn, which [`MAX_EVENT_STEP_DAYS`](super::MAX_EVENT_STEP_DAYS)
-//! keeps true for the ten chart bodies; a faster source needs a smaller step.
-//! A tangent root with no sign change is not a crossing and is found only as
-//! a closest approach. An empty result means only that no sampled bracket was
-//! found. A source and target that always coincide report a crossing at
-//! every sample.
-
 use std::fmt;
 
 use super::{
@@ -30,26 +10,22 @@ use longitude::LongitudeSource;
 mod refine;
 use self::refine::{refine_difference, refine_rate, refine_secant};
 
-/// The sampled crossing and closest-approach search of this module.
 pub const LONGITUDE_CROSSING_SEARCH: Model = Model::new(
     "sampled longitude-difference crossing and closest approach",
     "1",
 );
 
-/// The same search with [`CrossingRefinement::BracketedSecant`].
 pub const LONGITUDE_CROSSING_SECANT_SEARCH: Model = Model::new(
     "sampled longitude-difference crossing by bracketed secant, and closest approach",
     "1",
 );
 
-/// Which way `lambda_S - lambda_T - offset` passed through zero.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CrossingDirection {
     Increasing,
     Decreasing,
 }
 
-/// The two sources' longitudes and models at an event's midpoint.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LongitudePair {
     source: Longitude,
@@ -86,21 +62,12 @@ impl LongitudePair {
     }
 }
 
-/// How a crossing's bracket is narrowed to the tolerance.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CrossingRefinement {
-    /// Halve the bracket each step: the conjunction search's method, bit for
-    /// bit.
     Bisection,
-    /// A secant step, then a probe just under a tolerance beyond it toward
-    /// the root; a pass that does not halve the bracket ends with a
-    /// bisection. A smooth difference closes in two to four evaluations
-    /// instead of one per halving. The crossing's longitudes are those at
-    /// the interval start.
     BracketedSecant,
 }
 
-/// One sampled, sign-changing pass of the source through target plus offset.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LongitudeCrossing {
     interval: EventInterval,
@@ -123,25 +90,15 @@ impl LongitudeCrossing {
         self.offset
     }
 
-    /// Both longitudes with their models: at the interval midpoint after
-    /// bisection, at its start (an epoch already evaluated, which a caching
-    /// source answers without a new evaluation) after the secant.
     pub fn longitudes(&self) -> &LongitudePair {
         &self.longitudes
     }
 
-    /// How fast `lambda_S - lambda_T` changed across the final bracket, in
-    /// degrees a day: the source's speed when the target is fixed.
     pub fn rate_degrees_per_day(&self) -> f64 {
         self.rate.to_degrees()
     }
 }
 
-/// Numerical controls for a closest-approach search.
-///
-/// `derivative_span_days` is the full width of the central difference of
-/// `g`. It is retained in each event because changing it can move the root
-/// slightly.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ApproachSearch {
     window: SearchWindow,
@@ -149,9 +106,6 @@ pub struct ApproachSearch {
 }
 
 impl ApproachSearch {
-    /// # Errors
-    ///
-    /// A span that is not finite, not positive, or over one TT day.
     pub fn new(
         window: SearchWindow,
         derivative_span_days: f64,
@@ -199,7 +153,6 @@ impl fmt::Display for ApproachSearchError {
 
 impl ::std::error::Error for ApproachSearchError {}
 
-/// A turn of `g`: the sources stop closing on, or opening from, the offset.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LongitudeApproach {
     interval: EventInterval,
@@ -220,12 +173,10 @@ impl LongitudeApproach {
         self.offset
     }
 
-    /// `g` at the interval midpoint, wrapped to half a turn either way.
     pub fn remaining(&self) -> Angle {
         self.remaining
     }
 
-    /// Direction of `g`'s change before the turn.
     pub fn motion_before(&self) -> LongitudeMotion {
         self.motion_before
     }
@@ -243,7 +194,6 @@ impl LongitudeApproach {
     }
 }
 
-/// A source or target refused an epoch the search needed.
 #[derive(Debug)]
 pub enum CrossingError<S, T> {
     Source {
@@ -291,13 +241,6 @@ where
 type SearchResult<V, S, T> =
     Result<V, CrossingError<<S as LongitudeSource>::Error, <T as LongitudeSource>::Error>>;
 
-/// Every sampled time in the window when `lambda_S - lambda_T` passes `offset`.
-///
-/// The interval width is bounded by `window.tolerance_days()`.
-///
-/// # Errors
-///
-/// The first source or target failure at any sampled or bisected epoch.
 pub fn longitude_crossings<S, T>(
     source: &S,
     target: &T,
@@ -317,11 +260,6 @@ where
     )
 }
 
-/// As [`longitude_crossings`], narrowing each bracket by `refinement`.
-///
-/// # Errors
-///
-/// The first source or target failure at any sampled or refined epoch.
 pub fn longitude_crossings_with<S, T>(
     source: &S,
     target: &T,
@@ -383,19 +321,6 @@ where
     Ok(events)
 }
 
-/// Every sampled turn of `lambda_S - lambda_T - offset` in the search window.
-///
-/// Requests extend half the derivative span beyond each evaluated epoch, and
-/// any resulting failure is returned. Every turn is reported with its
-/// remaining angle; the caller decides which are close enough to matter.
-///
-/// # Errors
-///
-/// The first source or target failure at any sampled or bisected epoch.
-///
-/// # Panics
-///
-/// Never: the remaining angle is a wrapped difference of finite longitudes.
 pub fn longitude_closest_approaches<S, T>(
     source: &S,
     target: &T,
@@ -457,7 +382,6 @@ fn overlaps_last(last: Option<EventInterval>, interval: EventInterval) -> bool {
         .unwrap_or(false)
 }
 
-/// `g` wrapped to half a turn either way, in radians.
 fn difference<S, T>(
     source: &S,
     target: &T,
@@ -474,7 +398,6 @@ where
     ))
 }
 
-/// Change of `g` per TT day across a central difference of `span` days.
 fn rate<S, T>(
     source: &S,
     target: &T,

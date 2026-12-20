@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Regenerate retained independent motion facts with pyswisseph; no Turquet input."""
 import hashlib
 import importlib.metadata
 from pathlib import Path
@@ -11,13 +10,12 @@ FLAGS = swe.FLG_MOSEPH | swe.FLG_SPEED
 
 
 def state(jd, body):
-    values, flags = swe.calc(jd, body, FLAGS)  # ET/TT, not UT
+    values, flags = swe.calc(jd, body, FLAGS)
     assert flags == FLAGS, (jd, body, flags)
     return values
 
 
 def jd(year, month, day, hour=0):
-    # Calendar fields here are TT, deliberately avoiding a Delta-T/UTC conversion.
     return swe.julday(year, month, day, hour, swe.GREG_CAL)
 
 
@@ -46,21 +44,15 @@ def retain(label, body, at):
     center = state(at, body)
     after = state(at + HALF_INTERVAL, body)[0]
     rate = ((after - before + 180) % 360 - 180) / (2 * HALF_INTERVAL)
-    # Both the independent Swiss speed and the independently sampled rate must
-    # agree on the class of every retained row.
     assert classification(rate) == classification(center[3]), label
     rows.append((label, swe.get_planet_name(body).lower(), at, before, center[0], after,
                  rate, center[3], classification(center[3]), FLAGS))
 
 
-# All ten bodies at two independent epochs: direct Mercury in August 2026,
-# retrograde Mercury during the April 2024 eclipse, and outer retrogrades.
 for label, at in [("eclipse_2024", jd(2024, 4, 8, 18)), ("august_2026", jd(2026, 8, 13, 12))]:
     for body in range(swe.SUN, swe.PLUTO + 1):
         retain(label, body, at)
 
-# Independently solve Swiss speed zeros only to select the fixture epochs.
-# These are oracle station neighborhoods, not asserted exact Turquet stations.
 for label, body, left, right, flank in [
     ("mercury_april_retro_station", swe.MERCURY, jd(2024, 4, 1), jd(2024, 4, 3), 0.25),
     ("mercury_april_direct_station", swe.MERCURY, jd(2024, 4, 25), jd(2024, 4, 26), 0.25),
@@ -70,8 +62,6 @@ for label, body, left, right, flank in [
     for suffix, offset in [("before", -flank), ("near", 0), ("after", flank)]:
         retain(label + "_" + suffix, body, at + offset)
 
-# Locate real direct and retrograde Mercury crossings of 0 degrees during
-# 2025, then sample within a 0.02-day window straddling the crossing.
 start = jd(2025, 1, 1)
 wraps = set()
 for day in range(365):

@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! The sidereal zodiac in a natal reading (astrology gaps plan, P7): every
-//! longitude less the stored shift, aspects unchanged, Whole Sign cusps on
-//! sidereal sign boundaries, replay, forged values refused, sidereal sign
-//! changes over a window, and tropical angles for timing.
-
 use cleromancy::ZodiacSign;
 use cleromancy::chart::zodiac::{self, AyanamsaChoice, EquinoxChoice, named};
 use cleromancy::chart::{ChartOutcome, ExactChart};
@@ -66,7 +59,6 @@ fn a_sidereal_reading_shifts_every_longitude_and_keeps_every_aspect() {
     let (t, s) = (exact(&tropical), exact(&sidereal));
     assert_eq!(s.zodiac.zodiac, lahiri());
     let shift = zodiac::shift(&s.zodiac).unwrap();
-    // Lahiri in 2000: 23 degrees 51 minutes, give or take.
     assert!((23_840_000..23_870_000).contains(&shift), "{shift}");
     assert!(s.zodiac.nutation_in_longitude_microdegrees.is_some());
     assert!(s.zodiac.reference_nutation_microdegrees.is_some());

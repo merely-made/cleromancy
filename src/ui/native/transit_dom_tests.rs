@@ -1,11 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Transits and progressions through the retained DOM (astrology gaps plan,
-//! P10 and P11): what is typed into each form becomes an action, the
-//! executor seals and stores it against the natal reading, and the sealed
-//! list renders.
-
 use super::natal_v2_form_tests::{App, app, birth, click, has, state, text_at, type_into};
 use crate::civil_time::CivilTimeBasis;
 use crate::timing::transits::{TransitFacts, TransitForm};
@@ -69,7 +61,6 @@ fn a_typed_snapshot_and_search_are_sealed_and_listed() {
     assert_eq!(instant.unix_milliseconds, 1_712_599_200_000);
     assert!(place.as_ref().unwrap().label.contains("New York"));
 
-    // The worker's answer would end the saving state.
     h.update(|ui| ui.status = crate::ui::state::ConsultationStatus::Ready);
     assert!(click(&mut h, "transits-moving-moon").is_none());
     type_into(&mut h, "cleromancy-transit-start", "2024-03-15");
@@ -225,7 +216,6 @@ fn a_progression_past_150_years_reaches_the_form_as_an_error() {
         settings: crate::timing::progressions::ProgressionSettings::secondary(
             &crate::chart_settings::modern_western(),
         ),
-        // 2098-01-01: 168 years after the 1930 birth.
         target_unix_milliseconds: 4_039_372_800_000,
     };
     let WorkerUpdate::Error { message, .. } = execute(&mut consultation, action).unwrap() else {

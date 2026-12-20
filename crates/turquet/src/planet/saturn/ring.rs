@@ -1,27 +1,3 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
-//! The ring system of Saturn
-
 use angle;
 use coords;
 use planet;
@@ -37,40 +13,16 @@ pub fn ascend_node(JC: f64) -> f64 {
     (169.50847 + JC * (1.394681 + JC * 0.000412)).to_radians()
 }
 
-/// Holds the elements for the ring system of Saturn
 #[derive(Debug)]
 pub struct Elements {
-    /// Saturnicentric latitude of the Earth, referred to the plane
-    /// of the ring
     pub B: f64,
-    /// Saturnicentric latitude of the Sun, referred to the plane of
-    /// the ring
     pub B1: f64,
-    /// Geocentric position angle of the northern semiminor axis of
-    /// the apparent ellipse of the ring of the axis
     pub P: f64,
-    /// Difference between Saturnicentric longitudes of the Sun and
-    /// the Earth, measured in the plane of the ring
     pub deltaU: f64,
-    /// Major axis of the outer edge of the outer ring
     pub a: f64,
-    /// Minor axis of the outer edge of the outer ring
     pub b: f64,
 }
 
-/**
-Computes the elements for the ring system of Saturn
-
-# Returns
-
-`elements`: Elements for the ring system. *All angles are in radians*
-
-# Arguments
-
-* `JD`         : Julian (Ephemeris) day
-* `nut_in_long`: Nutation in longitude on `JD` *| in radians*
-* `true_oblq`  : True obliquity of the ecliptic on `JD` *| in radians*
-**/
 pub fn elements(JD: f64, nut_in_long: f64, true_oblq: f64) -> Elements {
     let (l0, b0, R) = planet::heliocent_coords(&planet::Planet::Earth, JD);
 

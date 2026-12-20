@@ -1,7 +1,3 @@
-# Second-edition natal readings against the public synthetic fixture: place
-# search, chart settings (Lahiri, Placidus, points, stars), timing records,
-# an unknown-time window, a comparison, then a first-edition reading and a
-# reflection for the natal completion check. No real birth data.
 wait 1800
 assert snap catalog-ready == true
 assert snap mere-unavailable == false

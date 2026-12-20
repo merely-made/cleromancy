@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The persisted Today layout setting, written by the program as JSON beside
-//! the window placement.
-
 use super::{ApplicationUi, Child, ConsultationCtx};
 use crate::{ConsultationUi, ui::table::*};
 use cambium::{PointerClick, button, el, text};

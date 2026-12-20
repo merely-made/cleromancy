@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use std::collections::BTreeSet;
 
 use crate::context::ContextSnapshot;
@@ -10,15 +7,12 @@ use crate::field::{
 };
 use crate::reading::ReadingError;
 
-/// The field after declared context qualification.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct QualifiedField {
     pub weights: Vec<u64>,
     pub total: u64,
 }
 
-/// The externally qualified field plus the exact transparent additions used
-/// to obtain it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EnrichedField {
     pub qualified: QualifiedField,
@@ -26,8 +20,6 @@ pub struct EnrichedField {
     pub weight_additions: Vec<u64>,
 }
 
-/// Apply exactly the qualification rule declared by the field. Rule names are
-/// executable contracts rather than labels carried only for display.
 pub fn qualify(context: &ContextSnapshot, field: &Field) -> Result<QualifiedField, ReadingError> {
     match field.rules.as_str() {
         CONTEXTUAL_WEIGHT_RULE => qualify_contextual(context, field),
@@ -39,7 +31,6 @@ pub fn qualify(context: &ContextSnapshot, field: &Field) -> Result<QualifiedFiel
     }
 }
 
-/// Each matching context tag adds one base-weight share.
 fn qualify_contextual(
     context: &ContextSnapshot,
     field: &Field,
@@ -61,9 +52,6 @@ fn qualify_contextual(
     Ok(QualifiedField { weights, total })
 }
 
-/// Ignore context and give every candidate one share. Requiring stored base
-/// weights to be one prevents a field from displaying weights the rule does
-/// not actually use.
 fn qualify_uniform(field: &Field) -> Result<QualifiedField, ReadingError> {
     validate_candidates(field, true)?;
     Ok(QualifiedField {
@@ -95,8 +83,6 @@ fn validate_candidates(field: &Field, require_unit_weight: bool) -> Result<(), R
     Ok(())
 }
 
-/// Each distinct correlated external term declared by a candidate adds one
-/// base-weight share. Repeated cards do not multiply the same term.
 pub fn qualify_enriched(
     context: &ContextSnapshot,
     field: &Field,

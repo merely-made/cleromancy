@@ -1,10 +1,6 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl SkyReceiptV1 {
-    /// Project a live typed timeline into the stable V1 receipt schema.
     pub fn from_timeline(timeline: &SkyTimeline) -> Self {
         let receipt = timeline.receipt();
         assert_eq!(
@@ -61,22 +57,16 @@ impl SkyReceiptV1 {
         }
     }
 
-    /// Serialize using Turnstone's deterministic V1 field and vector order.
-    ///
-    /// This is the exact byte sequence used by [`Self::blake3_hex_digest`].
-    /// It is a Turnstone schema guarantee, not an RFC 8785 claim.
     pub fn to_pretty_json(&self) -> Result<Vec<u8>, serde_json::Error> {
         serde_json::to_vec_pretty(self)
     }
 
-    /// Deserialize and validate a V1 receipt.
     pub fn from_json(bytes: &[u8]) -> Result<Self, SkyReceiptJsonError> {
         let receipt: Self = serde_json::from_slice(bytes).map_err(SkyReceiptJsonError::Json)?;
         receipt.validate()?;
         Ok(receipt)
     }
 
-    /// BLAKE3 digest of the exact bytes returned by [`Self::to_pretty_json`].
     pub fn blake3_hex_digest(&self) -> Result<String, serde_json::Error> {
         let bytes = self.to_pretty_json()?;
         Ok(blake3::hash(&bytes).to_hex().to_string())

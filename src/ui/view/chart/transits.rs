@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Transits from a natal reading: the form and the sealed transit readings.
-
 use cambium::{button, el};
 
 use super::natal_v2::phase_label;
@@ -273,7 +268,6 @@ fn form(
     views
 }
 
-/// A birth's recorded place, for a snapshot's houses.
 pub(super) fn birthplace(facts: &dramatis::birth::BirthFacts) -> Option<TransitPlace> {
     let place = facts.place.as_ref()?;
     Some(TransitPlace {
@@ -283,7 +277,6 @@ pub(super) fn birthplace(facts: &dramatis::birth::BirthFacts) -> Option<TransitP
     })
 }
 
-/// The transit form and the sealed transit readings of one natal reading.
 pub(super) fn transits_block(
     ui: &ConsultationUi,
     facet: &'static str,

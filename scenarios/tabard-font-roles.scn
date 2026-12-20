@@ -1,5 +1,3 @@
-# Private first-process consultation, with the accepted brown authored choice
-# supplied by the qualification fixture before launch.
 wait
 advance
 wait
@@ -14,7 +12,6 @@ assert snap readings >= 3
 assert snap reflections >= 1
 assert snap appearance-id == theme:copy-1
 assert snap appearance-mode == dark
-# Native shared picker: choosing is a draft until Apply.
 click role:button @data-action=toggle-appearance
 click role:button @data-font-choose=reading
 click role:textbox @data-font-search=true
@@ -36,7 +33,6 @@ click role:button @data-action=toggle-appearance
 settle 2
 capture authored-font-roles
 
-# The same actual consultation controls under all four canonical modes.
 click role:button @data-action=toggle-appearance
 click role:button @data-appearance-theme=cleromancy:default
 click role:button @data-appearance-mode=light
@@ -59,7 +55,6 @@ click role:button @data-action=toggle-appearance
 settle 2
 capture canonical-hc-dark-font-roles
 
-# Restore the authored choice for the ordinary fresh-process reopen fixture.
 click role:button @data-action=toggle-appearance
 click role:button @data-appearance-theme=theme:copy-1
 click role:button @data-appearance-mode=dark

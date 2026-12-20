@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Sealed readings: selection modes, receipts, and the reading engine.
-
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -26,8 +21,6 @@ pub const DERIVED_SELECTION_ALGORITHM: &str =
 const MAX_DERIVATION_SEED_BYTES: usize = 4 * 1024;
 const MAX_DERIVATION_DOMAIN_BYTES: usize = 256;
 
-/// Whether a reading follows the declared qualifier to its maximum, casts
-/// within the same qualified field, or derives a public replayable selection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SelectionMode {
@@ -36,8 +29,6 @@ pub enum SelectionMode {
     Derived,
 }
 
-/// Public inputs to a deterministic selection. They are disclosed in the
-/// receipt so another host can reproduce the same bounded sample.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DerivedSelection {
@@ -84,8 +75,6 @@ impl DerivedSelection {
     }
 }
 
-/// The sealed source snapshot and every derived addition used to qualify the
-/// candidate field. Replay recomputes these fields from `evidence`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnrichmentQualification {
@@ -97,7 +86,6 @@ pub struct EnrichmentQualification {
     pub weight_additions: Vec<u64>,
 }
 
-/// The complete, replayable calculation disclosed beside a reading.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Receipt {
@@ -122,7 +110,6 @@ pub struct Receipt {
     pub selected_candidate: String,
 }
 
-/// A sealed result plus the evidence needed to audit it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Reading {

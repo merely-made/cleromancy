@@ -1,16 +1,3 @@
-"""Write Turquet's star catalogue from the Yale Bright Star Catalogue.
-
-Usage: python -I build_bsc5.py <catalog.gz> <IAU-CSN.txt> <fetched date> data/stars/bsc5.tsv
-
-<catalog.gz> is https://vizier.cfa.harvard.edu/ftp/cats/V/50/catalog.gz (the
-CDS host answered 404 on 2026-12-09); <IAU-CSN.txt> is the WGSN table of
-2022-04-04.
-
-Reads VizieR V/50 `catalog` (fixed width, ReadMe byte layout) and the IAU
-Catalog of Star Names, keeps stars to visual magnitude 5.00 (D5), and
-names each by its IAU name where the IAU table gives an HR number.
-"""
-
 import gzip
 import sys
 
@@ -19,7 +6,6 @@ COLUMNS = "number\tname\tra_deg\tdec_deg\tpm_ra_cosdec_mas_yr\tpm_dec_mas_yr\tpa
 
 
 def field(line, first, last):
-    """Bytes first..last, 1-based inclusive, as in the ReadMe."""
     return line[first - 1:last].strip()
 
 
@@ -31,8 +17,6 @@ def iau_names(path):
             if not line or line[0] in "#$":
                 continue
             cells = line.split()
-            # Name/ASCII may hold spaces ("Deneb Algedi"); the designation
-            # follows the repeated name.  Find "HR <n>" among the cells.
             for at in range(len(cells) - 1):
                 if cells[at] == "HR" and cells[at + 1].isdigit():
                     width = at // 2
@@ -51,7 +35,7 @@ def rows(path, names):
             line = raw.rstrip("\r\n").ljust(197)
             number = int(field(line, 1, 4))
             if not field(line, 76, 77) or not field(line, 103, 107):
-                continue  # removed objects have no J2000 place or V
+                continue
             vmag = float(field(line, 103, 107))
             if vmag > MAG_LIMIT:
                 continue
@@ -65,7 +49,7 @@ def rows(path, names):
             pm_dec = field(line, 155, 160)
             parallax = field(line, 162, 166)
             if field(line, 161, 161) == "D" or not parallax or float(parallax) <= 0:
-                parallax = ""  # trigonometric and positive only
+                parallax = ""
             else:
                 parallax = f"{float(parallax) * 1000:.0f}"
             velocity = field(line, 167, 170)

@@ -1,6 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 extern crate turquet;
 
 use std::cell::RefCell;
@@ -73,7 +70,6 @@ fn retained_swiss_motion_cohort() {
         let got = analytical_longitude_motion(body, at).unwrap();
         let rate = got.rate().degrees_per_day();
         let label = format!("{} {}", fields[0], fields[1]);
-        // A cohort comparison gate, not a universal derivative accuracy claim.
         assert!(
             (rate - sampled).abs() < 0.001,
             "{}: sampled {} got {}",
@@ -108,8 +104,6 @@ fn retained_swiss_motion_cohort() {
             assert!((after - before).abs() > 359.0);
             wraps += 1;
         }
-        // Preserve the existing sign-only behavior on its original interval.
-        // Near-station rows deliberately have no equivalence assertion.
         if expected != MotionClass::NearStation {
             assert_eq!(
                 apparent::is_retrograde(body, at).unwrap(),

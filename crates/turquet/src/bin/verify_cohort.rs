@@ -1,22 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Sweeps the analytical engine against the JPL verifier across a date
-//! cohort and reports the worst residual per body.
-//!
-//! This is the tool behind roadmap T3's evidence gate. It is maintainer
-//! tooling: it needs a kernel the maintainer supplies, and its output is
-//! committed as vectors so ordinary builds and CI never touch a kernel.
-//!
-//! ```text
-//! cargo run --release --features verify --bin verify_cohort -- \
-//!     <kernel.bsp> [step_days] [--emit <path>] [--emit-step <days>]
-//! ```
-//!
-//! `--emit` writes a committed vector file holding the **oracle's** values,
-//! not the analytical engine's, so the test that reads it back is a
-//! comparison against JPL rather than the engine agreeing with itself.
-
 extern crate hifitime;
 extern crate sha2;
 extern crate turquet;
@@ -29,14 +10,9 @@ use turquet::apparent::{ApparentError, ApparentSky, APPARENT_BODIES};
 use turquet::foundation::{JulianDate, TerrestrialTime};
 use turquet::verify::JplVerifier;
 
-/// The cohort's bounds, chosen as the intersection of the Pluto series'
-/// stated validity and the DE440s kernel's coverage.
 const FIRST_YEAR: i32 = 1885;
 const LAST_YEAR: i32 = 2099;
 const DEFAULT_STEP_DAYS: f64 = 90.0;
-/// Emit step. A prime number of days keeps the sampled epochs from aliasing
-/// with the year, the synodic month, or the sidereal month, so a modest file
-/// still covers a wide spread of solar and lunar phase.
 const DEFAULT_EMIT_STEP_DAYS: f64 = 149.0;
 const ANISE_REVISION: &str = "71e973a245e6701e14a5d4c88a3c4e7dedbf7702";
 
@@ -86,12 +62,8 @@ fn run() {
     let start = Epoch::from_gregorian_utc(FIRST_YEAR, 1, 1, 12, 0, 0, 0);
     let end = Epoch::from_gregorian_utc(LAST_YEAR, 12, 31, 12, 0, 0, 0);
 
-    // Worst longitude and latitude residual per body, in millidegrees, with
-    // the epoch that produced it.
     let mut worst = vec![(0_i64, 0_i64, String::new()); APPARENT_BODIES.len()];
     let mut samples = 0_u32;
-    // Skips are accounted by reason. A sweep that silently drops samples
-    // cannot distinguish a working range guard from a broken calculation.
     let mut skipped_out_of_range = 0_u32;
     let mut skipped_analytical = 0_u32;
     let mut skipped_reference = 0_u32;
@@ -192,8 +164,6 @@ fn run() {
     }
 }
 
-/// Why a sample was skipped, so the summary distinguishes a working range
-/// guard from a broken calculation.
 fn describe(error: &ApparentError) -> String {
     match *error {
         ApparentError::OutsideSeriesRange { body, julian_year } => format!(
@@ -221,8 +191,6 @@ fn flag_value(arguments: &[String], flag: &str) -> Option<String> {
         .cloned()
 }
 
-/// Write the oracle's own positions, with the provenance needed to regenerate
-/// them, as a plain text table that stays diffable in Git.
 fn emit_vectors(
     verifier: &JplVerifier,
     kernel: &str,
@@ -270,8 +238,6 @@ fn emit_vectors(
         let (year, month, day, hour, minute, second, _) = epoch.to_gregorian_utc();
         let sky = ApparentSky::at(JulianDate::<TerrestrialTime>::from_epoch(epoch));
         for body in APPARENT_BODIES.iter() {
-            // Only emit where the analytical engine declares support. A
-            // vector outside its stated range is a contradiction, not a test.
             if sky.position(*body).is_err() {
                 declined += 1;
                 continue;

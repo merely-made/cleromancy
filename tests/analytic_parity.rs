@@ -1,20 +1,7 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 #![cfg(feature = "analytic-ephemeris")]
-
-//! Measures the adapter against NASA/JPL Horizons observer-table quantity 31.
-//! Turquet holds the same vectors in its own suite; this copy proves the chart
-//! contract preserves them through millidegree rounding. No kernel is
-//! involved, so it runs in the ordinary suite.
 
 use cleromancy::{AnalyticEphemerisAdapter, AstrologyMoment, calculate_with_adapter};
 
-/// The worst residual the analytic engine is allowed against Horizons. It is
-/// a measured ceiling, not an accuracy claim: through Turquet, every body
-/// lands on the Horizons value exactly or within 2 millidegrees. Turquet
-/// carries the same vectors in its own suite; this copy proves the adapter
-/// preserves them through the chart contract.
 const MAX_ERROR_MILLIDEGREES: i32 = 5;
 
 const J2000: &[(&str, i32, i32)] = &[
@@ -118,7 +105,6 @@ fn analytic_residuals_against_nasa_horizons() {
     );
 }
 
-/// The chart covers all ten classical bodies.
 #[test]
 fn the_analytic_chart_carries_all_ten_classical_bodies() {
     let adapter = AnalyticEphemerisAdapter::new();

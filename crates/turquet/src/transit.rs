@@ -1,76 +1,19 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
-//! Time of rise, transit and set for a celestial body
-
 use angle;
 use coords;
 use interpol;
 
-/// Represents a celestial body in transit
 pub enum TransitBody {
-    /// A star or a planet
     StarOrPlanet,
-    /// The Sun
     Sun,
-    /// The Moon
     Moon,
 }
 
-/// Represents a transit type
 pub enum TransitType {
-    /// Rise
     Rise,
-    /// Transit at zenith
     Transit,
-    /// Set
     Set,
 }
 
-/**
-Computes the time of transit for a celestial body
-
-# Returns
-
-* `(hour, min, sec)`: Time of transit on the day of interest, in UTC
-
-# Arguments
-
-* `transit_type`  : A `TransitType`
-* `transit_body`  : The `TransitBody`
-* `geograph_point`: Geographic point of the observer *| in radians*
-
-Let `JD` be the Julian (Ephemeris) day of interest,
-
-* `eq_point1`: Equatorial point of the transit body on `JD - 1` *| in radians*
-* `eq_point2`: Equatorial point of the transit body on `JD` *| in radians*
-* `eq_point3`: Equatorial point of the transit body on `JD + 1` *| in radians*
-* `apprnt_greenwhich_sidr`: Apparent sidereal time at Greenwhich on `JD` *| in radians*
-* `delta_t`: ΔT for `JD` (Julian day)
-* `moon_eq_hz_parallax`: Equatorial horizontal parallax of the Moon on `JD`
-                             *| in radians*. *Pass a meaningfull value here only when*
-                             `TransitBody::Moon` *is passed for* `transit_body`.
-
-**/
 pub fn time(
     transit_type: &TransitType,
     transit_body: &TransitBody,
@@ -150,8 +93,6 @@ pub fn time(
 
 #[inline]
 fn m(transit_type: &TransitType, H0: f64, asc: f64, L: f64, Theta0: f64) -> f64 {
-    // Meeus writes this relation with west-positive longitude. Turquet's
-    // GeographPoint is east-positive, so the longitude term changes sign.
     let mut m = (asc - L - Theta0) / angle::TWO_PI;
     let p = H0 / angle::TWO_PI;
 

@@ -1,75 +1,10 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
-//! The four Galilean moons
-
-/*
-
-Meeus referrs to the moons as Satellites I, II, III and IV.
-Wikipedia says satellite I is Io, II is Europa, III is Ganymede
-and IV is Callisto. That mapping is used.
-
-*/
-
-/// Represents a Galilean moon
 pub enum Moon {
-    /// Io
     Io,
-    /// Europa
     Europa,
-    /// Ganymede
     Ganymede,
-    /// Callisto
     Callisto,
 }
 
-/**
-Computes the apparent rectangular coordinates for a Galilean moon
-
-This function implements the low accuracy method described in Meeus's
-book, that is *"sufficient for identifying the satellites at the
-telescope, or drawing a wavy-line diagram showing their positions with
-respect to Jupiter"*
-
-# Returns
-
-`(X, Y)`
-
-The rectangular coordinates returned give the apparent position of a moon,
-with respect to Jupiter, as seen from Earth. The `X` and `Y`
-coordinates are measured from the center of the disk of Jupiter, in units
-of Jupiter's equatorial radius.
-
-`X` is measured positively to the west of Jupiter, and negatively to the
-east. The x-axis coincides with Jupiter's equator.
-
-`Y` is measured positively to the north of Jupiter, and negatively to
-the south. The y-axis coincides with Jupiter's axis of rotation.
-
-# Arguments
-
-* `JD`  : Julian (Ephemeris) day
-* `moon`: The [Moon](./enum.Moon.html)
-**/
 pub fn apprnt_rect_coords(JD: f64, moon: &Moon) -> (f64, f64) {
     let d = JD - 2451545.0;
     let V = (172.74 + 0.00111588 * d).to_radians();

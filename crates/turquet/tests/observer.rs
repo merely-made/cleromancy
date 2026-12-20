@@ -1,10 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Airless topocentric comparison with NASA/JPL Horizons. The fixture is
-//! quantity 2 (apparent RA/Dec), quantity 4 (azimuth/elevation), quantity 20
-//! (range), and quantity 49 (DUT1) for a user-defined WGS84 site.
-
 extern crate turquet;
 
 use std::collections::BTreeMap;

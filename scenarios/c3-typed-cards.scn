@@ -1,4 +1,3 @@
-# C3 complete decks and non-writing cross-deck inspection.
 wait
 assert snap fields == 1
 reveal key install-decks install-typed-decks

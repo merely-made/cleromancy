@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 #![cfg(all(feature = "personal-sync", not(target_arch = "wasm32")))]
 
 use cleromancy::{
@@ -29,8 +26,6 @@ fn signed_personal_replicas_rematerialize_a_replayable_reading() {
         let batch = export_sync_batch(&source, selection).unwrap();
         assert_eq!((batch.contexts, batch.fields, batch.readings), (1, 1, 1));
 
-        // Older signed batches omit assertion basis. The new optional field
-        // must neither invent evidence nor change this wire representation.
         let mut relations = 0;
         for event in &batch.events {
             if let PersonalGraphEvent::AssertRelation { basis, .. } = event {
@@ -44,9 +39,6 @@ fn signed_personal_replicas_rematerialize_a_replayable_reading() {
         }
         assert_eq!(relations, 2);
 
-        // A batch signed before L7 named each relation by family and
-        // sub-kind (`{"assertion": {"Provenance": {"sub_kind": "GeneratedFrom"}}}`).
-        // It still reads, as the same predicates (declared-lens D17).
         for event in &batch.events {
             if let PersonalGraphEvent::AssertRelation { relation, .. } = event {
                 let mut wire = serde_json::to_value(event).unwrap();
@@ -238,7 +230,6 @@ fn readings(host: &CleromancyHost<MemoryBackend>) -> Vec<Reading> {
         .collect()
 }
 
-/// The family and sub-kind name a pre-L7 event gave a core predicate.
 fn old_name(predicate: &str) -> (&'static str, &'static str) {
     use mere::profile::core::{ids, iri};
     if predicate == iri(ids::REL_PROVENANCE_GENERATED_FROM) {

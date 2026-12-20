@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Shared workshop hooks over the ordinary consultation host.
-
 use super::appearance_view::ApplicationUi;
 use super::{ConsultationCtx, ConsultationRunner};
 use cambium_genet_winit_host::{FocusedTextSlot, choose_save_path};

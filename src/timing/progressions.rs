@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Secondary progressions, a day after birth for each year of life, and solar
-//! arc directions, every natal point advanced by one arc. Validation
-//! recomputes the facts from the natal reference, the settings and the
-//! target date.
-
 use serde::{Deserialize, Serialize};
 use turquet::apparent::ApparentBody;
 use turquet::events::{LongitudeMotion, SearchWindow};
@@ -26,15 +19,10 @@ pub const PROGRESSIONS_FACET: &str = "cleromancy.progressions/v1";
 pub const PROGRESSIONS_METHOD: &str = "Cleromancy secondary progressions and solar arc directions over Turquet apparent positions; progressed angles from the natal midheaven";
 pub const TROPICAL_YEAR_DAYS: f64 = 365.242_19;
 pub const JULIAN_YEAR_DAYS: f64 = 365.25;
-/// The Sun's mean motion, degrees a year: Naibod's key.
 pub const NAIBOD_DEGREES_PER_YEAR: f64 = 0.985_647_3;
 const MICRO: f64 = 1e6;
 const FULL_CIRCLE: i64 = 360_000_000;
 const STATION_SPAN_DAYS: f64 = 1.0 / 24.0;
-/// The oldest age a progression reaches. Its station search grows with age:
-/// the sandboxed checker spends 2.5e9 fuel at 25 years and 6.7e9 at 80
-/// (`tests/timing_guest_cost.rs`), so 150 years stays inside one record's
-/// work limit.
 pub const MAX_YEARS: f64 = 150.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -60,15 +48,10 @@ impl YearLength {
     }
 }
 
-/// How a secondary progression moves the angles. Solar arc directions
-/// always move them by the arc.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ProgressedAngles {
-    /// The natal midheaven plus the progressed Sun's arc in longitude, the
-    /// ascendant from it at the birth latitude.
     SolarArcInLongitude,
-    /// The natal sidereal angle plus Naibod's rate in right ascension.
     NaibodInRightAscension,
     None,
 }
@@ -76,9 +59,7 @@ pub enum ProgressedAngles {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SolarArcKind {
-    /// The progressed Sun's longitude less the natal Sun's.
     TrueSun,
-    /// Naibod's rate times age.
     NaibodMean,
 }
 
@@ -89,13 +70,11 @@ pub struct ProgressionSettings {
     pub year: YearLength,
     pub angles: ProgressedAngles,
     pub solar_arc: SolarArcKind,
-    /// The points a secondary progression computes.
     pub points: PointSettings,
     pub aspects: AspectSettings,
 }
 
 impl ProgressionSettings {
-    /// Secondary progressions under a chart's points and aspects.
     pub fn secondary(chart: &ChartSettings) -> Self {
         Self {
             method: ProgressionMethod::SecondaryDayForYear,
@@ -127,7 +106,6 @@ impl ProgressionSettings {
     }
 }
 
-/// A progressed or directed point.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MovedPoint {
@@ -135,7 +113,6 @@ pub struct MovedPoint {
     pub longitude_microdegrees: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub declination_microdegrees: Option<i32>,
-    /// A day of progressed time is a year of life.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub speed_microdegrees_per_day: Option<i64>,
 }
@@ -144,9 +121,7 @@ pub struct MovedPoint {
 #[serde(deny_unknown_fields)]
 pub struct ProgressedStation {
     pub body: String,
-    /// The ephemeris instant of the station.
     pub progressed_unix_milliseconds: i64,
-    /// The day of life it stands for.
     pub life_unix_milliseconds: i64,
     pub turns: String,
 }
@@ -155,9 +130,7 @@ pub struct ProgressedStation {
 #[serde(deny_unknown_fields)]
 pub struct ProgressionFacts {
     pub method: String,
-    /// Age in millionths of a year.
     pub age_microyears: i64,
-    /// The ephemeris instant a secondary progression reads.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub progressed_unix_milliseconds: Option<i64>,
     pub arc_microdegrees: i64,
@@ -166,7 +139,6 @@ pub struct ProgressionFacts {
     pub points: Vec<MovedPoint>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub unavailable: Vec<String>,
-    /// From the stated time of an approximate birth.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub approximate: bool,
     pub to_natal: Vec<AspectHit>,
@@ -194,10 +166,6 @@ pub struct ProgressionReading {
 }
 
 impl ProgressionReading {
-    /// # Errors
-    ///
-    /// A natal reading without a birth time, a target before the birth or
-    /// out of range, or invalid settings.
     pub fn seal(
         natal: NatalReference,
         settings: ProgressionSettings,
@@ -225,11 +193,6 @@ impl ProgressionReading {
         TimingRecord::address(self)
     }
 
-    /// Recomputes the facts once per process for each identity.
-    ///
-    /// # Errors
-    ///
-    /// A broken identity or any fact that differs from its recomputation.
     pub fn validate(&self) -> Result<(), String> {
         if self.schema != PROGRESSIONS_FACET || !sealed(&self.nonce, &self.id, self) {
             return Err("invalid progression reading identity".into());
@@ -393,7 +356,6 @@ fn compute(
     Ok(facts)
 }
 
-/// Every natal point and angle moved forward by the arc, once each.
 fn directed_points(natal: &NatalReference, arc: f64) -> Vec<MovedPoint> {
     let rate = (NAIBOD_DEGREES_PER_YEAR * MICRO).round() as i64;
     let mut directed: Vec<MovedPoint> = natal
@@ -418,7 +380,6 @@ struct ProgressedAngleFacts {
     unavailable: Vec<String>,
 }
 
-/// Progressed angles from the natal midheaven.
 fn progressed_angles(
     natal: &NatalReference,
     method: ProgressedAngles,
@@ -489,7 +450,6 @@ fn progressed_angles(
     Ok(out)
 }
 
-/// Stations of the progressed bodies between birth and the progressed date.
 fn stations(
     settings: &ProgressionSettings,
     (birth_tt, progressed_tt): (JulianDate<TerrestrialTime>, JulianDate<TerrestrialTime>),

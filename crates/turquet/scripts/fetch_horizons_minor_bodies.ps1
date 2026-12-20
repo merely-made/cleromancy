@@ -1,8 +1,3 @@
-# Fetches the JPL Horizons inputs of `fit_minor_bodies.py`: heliocentric ICRF
-# state vectors at 32-day steps, and apparent geocentric ecliptic positions
-# (quantities 20 and 31) at 149-day steps for the comparison cohort. Each body
-# lands in its own new directory under -OutDirectory; downloaded text is data
-# and is only ever read by the fitting script.
 param(
     [Parameter(Mandatory = $true)]
     [string]$OutDirectory

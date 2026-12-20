@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Optional, replayable longitude aspects over the original retained natal chart.
-//! This edition supplies geometric facts only; no interpretation is generated.
 use crate::{
     AspectKind, AstrologyAspect, AstrologyChart,
     natal::{NatalOutcome, NatalReading},
@@ -11,9 +7,6 @@ use serde::{Deserialize, Serialize};
 pub const SCHEMA: &str = "cleromancy.natal-aspects/v1";
 pub const METHOD: &str = "cleromancy.natal-aspects/shortest-longitude-inclusive-orbs/v1";
 
-/// Inclusive maximum deviation from each exact angle, in integer millidegrees.
-/// Zero means exact matches only. Each rule must be at most 180000.
-/// Wide custom rules may match multiple kinds for a pair; all are retained.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AspectRules {
@@ -24,12 +17,9 @@ pub struct AspectRules {
     pub sextile_millidegrees: u32,
 }
 
-/// Host-facing name for the explicitly selected and retained orb rules.
 pub type OrbPolicy = AspectRules;
 
 impl Default for AspectRules {
-    /// Explicit product preset: conjunction/opposition 8°, trine/square 6°,
-    /// sextile 4°. No luminary bonus, latitude, house, or motion adjustment.
     fn default() -> Self {
         Self {
             conjunction_millidegrees: 8000,
@@ -63,9 +53,6 @@ impl AspectRules {
     }
 }
 
-// Reuse the existing typed aspect vocabulary and hit representation. The
-// original astrology derivation has one shared orb and chooses one nearest
-// kind; this edition independently applies each retained rule instead.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AspectOutcome {
@@ -74,7 +61,6 @@ pub enum AspectOutcome {
     },
     Calculated {
         chart_digest: String,
-        /// Lexical body pair order, then increasing exact aspect angle.
         hits: Vec<AstrologyAspect>,
     },
 }
@@ -88,7 +74,6 @@ pub struct AspectReceipt {
     pub outcome: AspectOutcome,
 }
 
-/// Derive from validated integer longitudes, independent of chart input order.
 pub fn derive(chart: &AstrologyChart, rules: AspectRules) -> Result<Vec<AstrologyAspect>, String> {
     rules.validate()?;
     chart.validate().map_err(|e| e.to_string())?;

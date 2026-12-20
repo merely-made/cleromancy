@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Fixed stars in a chart: which stars, where each stands at the chart's
-//! instant, and which chart points sit on one in longitude. Turquet holds
-//! the catalogue and the astrometry; the choice of stars is Cleromancy's.
-
 use serde::{Deserialize, Serialize};
 use turquet::foundation::{JulianDate, TerrestrialTime};
 use turquet::stars::{Catalogue, apparent_place};
@@ -14,8 +8,6 @@ pub const STARS_SCHEMA: &str = "cleromancy.stars/v1";
 pub const STARS_METHOD: &str = "cleromancy.stars/turquet-atci13/v1; geocentric apparent place at the chart's TT; contact: shortest longitude separation in the chart's zodiac within the orb, integer microdegrees";
 pub const DEFAULT_STAR_ORB_MICRODEGREES: u32 = 1_000_000;
 pub const MAX_STAR_ORB_MICRODEGREES: u32 = 10_000_000;
-/// The traditional list by IAU name: the fifteen Behenian stars, then
-/// Fomalhaut to complete the four royal stars.
 pub const TRADITIONAL_STARS: [&str; 16] = [
     "Algol",
     "Alcyone",
@@ -41,9 +33,7 @@ const HALF_CIRCLE: i64 = 180_000_000;
 #[serde(deny_unknown_fields)]
 pub struct StarSettings {
     pub enabled: bool,
-    /// Point ids, `star:<catalogue>:<number>`, in catalogue order.
     pub stars: Vec<String>,
-    /// Contact orb in longitude.
     pub orb_microdegrees: u32,
 }
 
@@ -62,7 +52,6 @@ impl StarSettings {
         *self == Self::default()
     }
 
-    /// The traditional list, on. A name the catalogue lacks is left out.
     pub fn traditional(catalogue: &Catalogue) -> Self {
         let mut stars: Vec<_> = TRADITIONAL_STARS
             .iter()
@@ -79,10 +68,6 @@ impl StarSettings {
         }
     }
 
-    /// # Errors
-    ///
-    /// An orb over the ceiling, or an id the catalogue does not name, or ids
-    /// out of catalogue order.
     pub fn validate(&self, catalogue: &Catalogue) -> Result<(), String> {
         if self.orb_microdegrees > MAX_STAR_ORB_MICRODEGREES {
             return Err("A star orb is at most 10 degrees".into());
@@ -106,14 +91,11 @@ impl StarSettings {
 pub struct StarReceipt {
     pub schema: String,
     pub method: String,
-    /// The catalogue's id, title and version, from its header.
     pub catalogue: String,
     pub model: String,
     pub chart_digest: String,
     pub orb_microdegrees: u32,
-    /// In the settings' order.
     pub positions: Vec<StarPosition>,
-    /// Sorted by star, then point.
     pub contacts: Vec<StarContact>,
 }
 
@@ -124,7 +106,6 @@ pub struct StarPosition {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     pub magnitude_millis: i32,
-    /// In the chart's zodiac.
     pub longitude_microdegrees: u32,
     pub tropical_longitude_microdegrees: u32,
     pub latitude_microdegrees: i32,
@@ -136,19 +117,9 @@ pub struct StarPosition {
 pub struct StarContact {
     pub star: String,
     pub point: String,
-    /// The point's longitude less the star's, wrapped to (-180, 180].
     pub deviation_microdegrees: i32,
 }
 
-/// The chart's stars and contacts, or `None` when stars are off.
-///
-/// # Errors
-///
-/// Settings the catalogue refuses.
-///
-/// # Panics
-///
-/// Never: validated ids name catalogue stars, and an enabled list is not empty.
 pub fn receipt(
     settings: &StarSettings,
     catalogue: &Catalogue,
@@ -194,7 +165,6 @@ pub fn receipt(
     }))
 }
 
-/// Every chart point within the orb of a star, from the stored integers.
 pub fn contacts(
     stars: &[StarPosition],
     points: &[PointPosition],

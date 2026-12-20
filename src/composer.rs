@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -22,12 +19,6 @@ pub enum ComposerError {
     EmptyWeight(String),
 }
 
-/// A product-owned draft for a generic candidate field.
-///
-/// This is deliberately a structural authoring layer. It does not invent
-/// interpretations, choose a qualification rule, or claim that the declared
-/// rule is executable. `finish` emits the ordinary exact `Field` that the
-/// reading engine and composition intent already retain and replay.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FieldComposer {

@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Optional sealed numerical edition. Original natal and house receipts retain
-//! their original calculation engines and wire representation.
 use crate::natal::{NatalOutcome, NatalReading};
 use crate::natal_houses::{HouseOutcome, HousePlacement};
 use serde::{Deserialize, Serialize};
@@ -32,7 +28,6 @@ impl HouseChoice {
         }
     }
 }
-/// Explicit source text supplied by the person. No calculation fetches data.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OrientationSnapshot {
@@ -145,9 +140,6 @@ pub fn calculate(
             let utc =
                 chrono::DateTime::parse_from_rfc3339(&resolution.utc).map_err(|e| e.to_string())?;
             let epoch = ScaleAwareEpoch::from_unix_milliseconds(utc.timestamp_millis() as f64);
-            // Preserve UTC midnight and the small civil/scale offsets separately.
-            // Collapsing to one large JD can move a midnight just before an
-            // exact retained EOP knot, especially at a leap boundary.
             let ms = utc.timestamp_millis();
             let days = ms.div_euclid(86_400_000);
             let seconds = ms.rem_euclid(86_400_000) as f64 / 1000.0;
@@ -165,8 +157,6 @@ pub fn calculate(
                     Ok(retained_motion(body.name(), m.rate().degrees_per_day()))
                 })
                 .collect::<Result<Vec<_>, String>>()?;
-            // Resolve retained observations before checking place so invalid or
-            // out-of-coverage input is never silently ignored.
             let eop = orientation
                 .as_ref()
                 .map(|s| observed_at(s, tt))
@@ -208,7 +198,6 @@ fn observed_at(
     s: &OrientationSnapshot,
     tt: JulianDate<TerrestrialTime>,
 ) -> Result<(turquet::observer::EarthOrientation, ObservedValues), String> {
-    // Bound to the exact retained text, rather than the latest remote file.
     let series = turquet::eop::EopSeries::parse_finals2000a(
         &s.finals2000a,
         "IERS finals2000A",

@@ -1,8 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-//! Internal checks for the house divisions beyond Whole Sign, Equal and
-//! Placidus: each against its own definition, computed here independently.
-//! The Swiss reference cusps join when their vectors are generated.
 extern crate turquet;
 
 use std::f64::consts::PI;
@@ -20,7 +15,6 @@ const QUADRANT: [HouseSystem; 6] = [
 ];
 const MIDDLE_LATITUDES: [f64; 9] = [-60.0, -45.0, -30.0, -10.0, 0.0, 10.0, 30.0, 45.0, 60.0];
 
-/// 64 epochs about 13 degrees of sidereal angle apart, from J2000.
 fn epochs() -> impl Iterator<Item = (JulianDate<TerrestrialTime>, JulianDate<UniversalTime1>)> {
     (0..64).map(|k| {
         let jd = 2451545.0 + k as f64 * 0.0371 + k as f64 * 37.0;
@@ -50,12 +44,10 @@ fn epsilon(tt: JulianDate<TerrestrialTime>) -> f64 {
     orientation::true_obliquity(tt).into_value().radians()
 }
 
-/// Right ascension of an ecliptic longitude.
 fn ascension(lambda: f64, eps: f64) -> f64 {
     (lambda.sin() * eps.cos()).atan2(lambda.cos())
 }
 
-/// Signed difference in degrees, in [-180, 180).
 fn gap(a: f64, b: f64) -> f64 {
     (a - b + 180.0).rem_euclid(360.0) - 180.0
 }
@@ -103,8 +95,6 @@ fn at_the_equator_six_systems_agree() {
     }
 }
 
-/// Where the ecliptic meets the great circle through the horizon's north and
-/// south points and `point`, on `point`'s side of that axis.
 fn through_north_south(theta: f64, eps: f64, phi: f64, point: [f64; 3]) -> f64 {
     let (st, ct) = theta.sin_cos();
     let (sp, cp) = phi.sin_cos();
@@ -201,7 +191,6 @@ fn equatorial_systems_step_by_right_ascension() {
             for i in 0..12 {
                 let step = ((i + 3) % 12) as f64 * 30.0;
                 assert!(gap(ra(&meridian, i) - theta, step).abs() < 1e-8);
-                // A Morinus cusp is the ecliptic longitude of an equator point.
                 let lambda = morinus.cusps()[i].radians();
                 let point = lambda.sin().atan2(lambda.cos() * eps.cos()).to_degrees();
                 assert!(gap(point - theta, step).abs() < 1e-8);
@@ -225,9 +214,6 @@ fn porphyry_trisects_the_ecliptic_between_the_angles() {
     }
 }
 
-/// Inside the polar circles: Koch refuses exactly when the midheaven's degree
-/// is circumpolar; the oblique-horizon systems either keep zodiacal order or
-/// refuse; the four built from the angles or the equator never fail.
 #[test]
 fn polar_latitudes_refuse_by_rule_and_never_reorder() {
     let mut counts = [0usize; 3];

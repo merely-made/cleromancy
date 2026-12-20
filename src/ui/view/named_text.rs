@@ -1,12 +1,7 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cambium::{GenetCtx, GenetElement, TextField, TextInput, attr_qual};
 use layout_dom_api::LayoutDomMut;
 use meristem::{MessageCtx, MessageResult, Mut, View, ViewMarker};
 
-// The current public field wrapper has no attribute setter. Keep its builder
-// and routing intact while attaching the consumer's existing visible name.
 pub(super) struct NamedText {
     field: TextField,
     name: String,

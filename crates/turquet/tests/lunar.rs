@@ -1,25 +1,3 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
 #![allow(non_snake_case)]
 
 extern crate turquet;
@@ -115,9 +93,6 @@ fn phases() {
 
 #[test]
 fn quarter_phase_uses_the_complete_meeus_correction() {
-    // PyMeeus 0.5.12 independently implements Meeus chapter 49 and reports
-    // 2044-01-21 23:48:17 TT for this last quarter. The published example is
-    // rounded to the nearest second.
     let date = time::Date {
         year: 2044,
         month: time::Month::Jan,
@@ -137,9 +112,6 @@ fn quarter_phase_uses_the_complete_meeus_correction() {
 
 #[test]
 fn quarter_phase_matches_nasa_phase_catalog() {
-    // NASA GSFC's phase catalog gives 2000-01-14 13:34 UT for this first
-    // quarter. The catalog is minute-resolution, so its rounding interval and
-    // the analytical model's stated error both fit inside this one-minute gate.
     let date = time::Date {
         year: 2000,
         month: time::Month::Jan,
@@ -147,8 +119,6 @@ fn quarter_phase_matches_nasa_phase_catalog() {
         cal_type: time::CalType::Gregorian,
     };
     let actual_jde_tt = lunar::time_of_phase(&date, &lunar::Phase::First);
-    // The NASA catalog is UT. Convert the minute-resolution label through
-    // Turquet's hifitime-backed UTC-to-TT boundary before comparing JDE TT.
     let nasa_jde_tt = apparent::jde_tt_frm_utc(2000, 1, 14, 13, 34, 0.0).unwrap();
     let error_seconds = (actual_jde_tt - nasa_jde_tt).abs() * 86_400.0;
 
@@ -161,9 +131,6 @@ fn quarter_phase_matches_nasa_phase_catalog() {
 
 #[test]
 fn phase_selection_uses_the_nearest_lunation_before_2000() {
-    // NASA GSFC reports the nearest New Moon to 1999-01-20 at
-    // 1999-01-17 15:46 UT. The inherited i64 cast truncated the negative
-    // lunation index toward zero and returned the February event instead.
     let date = time::Date {
         year: 1999,
         month: time::Month::Jan,

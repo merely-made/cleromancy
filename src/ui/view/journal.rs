@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The journal region: bounded archive reader, selected facts, and comparison.
-
 use cambium::{SelectState, TextInput, button, el, map_action, map_state, select};
 
 use super::shared::{reflection_editor, saved_reflections, session_row};

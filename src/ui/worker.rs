@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The admitted resident command lane for the native consultation window.
-//!
-//! Cambium state emits a small product action. This worker is the only native
-//! UI component allowed to call the async resident boundary,
-//! so a slow save never borrows or blocks the window event loop.
-
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Sender};
 
@@ -25,7 +16,6 @@ use crate::{
 
 use super::{ConsultationAction, ConsultationContext, ConsultationLayout};
 
-/// A result crossing from the persistence lane back to the native host.
 #[derive(Clone, Debug)]
 pub(crate) enum WorkerUpdate {
     BirthFacts {
@@ -55,7 +45,6 @@ pub(crate) enum WorkerUpdate {
         model: MereViewModel,
         catalog: ConsultationCatalog,
         selection: Option<(ConsultationDetail, Option<String>)>,
-        // Only a response to a submitted Mere command releases its pending wait.
         complete_request: bool,
     },
     Catalog(ConsultationCatalog),
@@ -92,10 +81,6 @@ pub(crate) enum WorkerUpdate {
     },
 }
 
-/// A send-only handle held by the native event loop.
-///
-/// Dropping it closes the command channel and lets the worker leave cleanly
-/// after the window closes.
 #[derive(Clone, Debug)]
 pub(crate) struct ConsultationWorker {
     commands: Sender<WorkerCommand>,
@@ -120,7 +105,6 @@ impl ConsultationWorker {
     }
 }
 
-/// Start the resident client worker and publish its picker/history state.
 pub(crate) fn spawn(deliver: impl Fn(WorkerUpdate) + Send + 'static) -> ConsultationWorker {
     let (commands, receiver) = mpsc::channel();
     std::thread::Builder::new()
@@ -163,8 +147,6 @@ fn run(commands: mpsc::Receiver<WorkerCommand>, deliver: impl Fn(WorkerUpdate)) 
         };
         let attachment =
             ReservoirAttachment::open_application(options, &mut prompt, |routes| async {
-                // Mere 022560ff1 moved registration into the domain registry; cycle-breaks P3
-                // moves divination's registration into Cleromancy later.
                 routes.with_resident_defaults().map_err(|e| e.to_string())
             })
             .await
@@ -262,8 +244,6 @@ fn run(commands: mpsc::Receiver<WorkerCommand>, deliver: impl Fn(WorkerUpdate)) 
                 }
             },
             Err(mpsc::RecvTimeoutError::Timeout) => {
-                // Poll the existing admitted connection for external changes;
-                // the route's own notices include graph, policy and lifecycle.
                 if let Some(update) = runtime.block_on(client.poll_granted()) {
                     deliver(update);
                 }

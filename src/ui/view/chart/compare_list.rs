@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Sealed synastry and composite readings, listed under the reading they
-//! start from.
-
 use cambium::el;
 
 use super::settings::{degrees, point_name};
@@ -209,7 +203,6 @@ fn composite_view(ui: &ConsultationUi, reading: &CompositeReading) -> Consultati
     )
 }
 
-/// The synastry and composite readings that start from `id`.
 pub(super) fn comparisons(ui: &ConsultationUi, id: &str) -> Vec<ConsultationView> {
     let timing = &ui.catalog.timing;
     timing

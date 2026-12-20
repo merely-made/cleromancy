@@ -1,14 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Sign the divination authority guest into the pack the owner reviews.
-//!
-//! `build_authority_pack --seed-file FILE --out PACK.json [--component FILE.wasm]` where the
-//! seed file holds the 32-byte author seed as 64 hex digits. The author's key is the
-//! author's to hold; this tool never generates or stores one. Without `--component` it builds
-//! `authority-guest/` first. The pack asks for `power:domain-authority` and nothing else.
-//! Install it with Mere's `authority_guest::AuthorityReview::prepare(..).approve(..)`.
-
 #[allow(dead_code)]
 #[path = "../tests/common/authority_pack.rs"]
 mod authority_pack;

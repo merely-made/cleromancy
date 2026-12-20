@@ -1,16 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Provider-neutral celestial event searches.
-//!
-//! T4 event searches currently cover apparent ecliptic-longitude conjunctions,
-//! stationary points, lunar quarter phases, eclipse candidates, lunar eclipse
-//! circumstances, airless observer-altitude crossings and extrema, sampled
-//! altitude-threshold circumstances, airless rise/set and solar-twilight
-//! naming, caller-composed conventional rise/set, and topocentric meridian
-//! transits. Every event result is a bounded TT interval, not an isolated
-//! floating-point instant.
-
 use std::f64::consts::PI;
 use std::fmt;
 
@@ -61,97 +48,54 @@ pub use self::longitude_crossing::{
 
 const TWO_PI: f64 = 2.0 * PI;
 
-/// Maximum sampling step accepted by the current event searches.
-///
-/// One TT day keeps even the Moon's relative motion safely below a quarter
-/// turn, so an opposition wrap cannot masquerade as a conjunction and one
-/// phase step cannot hide a second quarter angle. Station callers can select a
-/// smaller step when resolving faster changes in longitude speed.
 pub const MAX_EVENT_STEP_DAYS: f64 = 1.0;
 
-/// Maximum sampling step accepted by an altitude-crossing search.
-///
-/// The one-hour ceiling limits how much diurnal motion can occur between
-/// samples. It does not prove the absence of tangent or multiple roots.
 pub const MAX_ALTITUDE_CROSSING_STEP_DAYS: f64 = 1.0 / 24.0;
 
-/// Maximum sampling step accepted by an altitude-extremum search.
 pub const MAX_ALTITUDE_EXTREMUM_STEP_DAYS: f64 = MAX_ALTITUDE_CROSSING_STEP_DAYS;
 
-/// Maximum full central-difference span used to classify altitude motion.
 pub const MAX_ALTITUDE_DERIVATIVE_SPAN_DAYS: f64 = 1.0 / 24.0;
 
-/// Maximum sampling step accepted by a meridian-transit search.
-///
-/// The one-hour ceiling bounds the sampled local-hour-angle contract. It does
-/// not prove the absence of tangencies or multiple meridian crossings.
 pub const MAX_MERIDIAN_TRANSIT_STEP_DAYS: f64 = 1.0 / 24.0;
 
-/// Backward-compatible name for the shared event sampling ceiling.
 pub const MAX_CONJUNCTION_STEP_DAYS: f64 = MAX_EVENT_STEP_DAYS;
 
-/// Maximum full interval accepted for a station's central-difference speed.
 pub const MAX_STATION_VELOCITY_SPAN_DAYS: f64 = 1.0;
 
-/// Maximum full interval refined around a lunar eclipse's phase root.
 pub const MAX_LUNAR_ECLIPSE_CIRCUMSTANCE_SPAN_DAYS: f64 = 1.0;
 
-/// IAU 2015 nominal solar radius used by the eclipse geometry model.
 pub const NOMINAL_SOLAR_RADIUS_KM: f64 = 695_700.0;
 
-/// WGS84 equatorial Earth radius used by the eclipse geometry model.
 pub const WGS84_EARTH_EQUATORIAL_RADIUS_KM: f64 = 6_378.137;
 
-/// Mean lunar radius used by the eclipse geometry model.
 pub const MEAN_LUNAR_RADIUS_KM: f64 = 1_737.4;
 
-/// Atmosphere-free spherical eclipse candidate geometry.
-///
-/// Revision 1 uses the radii exposed above. It deliberately omits atmospheric
-/// enlargement of the terrestrial shadow, Earth oblateness, local contacts,
-/// and terrain.
 pub const SPHERICAL_ECLIPSE_GEOMETRY: Model =
     Model::new("atmosphere-free spherical eclipse candidate geometry", "1");
 
-/// Naming model for a caller-selected airless center-altitude crossing.
-///
-/// It deliberately excludes refraction, apparent limb, horizon dip, terrain,
-/// obstruction, civil convention, and visibility policy.
 pub const AIRLESS_RISE_SET_NAMING: Model =
     Model::new("caller-threshold airless center rise/set naming", "1");
 
-/// Composition model for conventional observer-relative rise and set events.
-///
-/// The selected refraction, limb, and horizon-dip models remain separate in
-/// each result. Turquet does not select a civil, terrain, obstruction, or
-/// visibility convention.
 pub const CONVENTIONAL_RISE_SET_CIRCUMSTANCES: Model =
     Model::new("caller-composed conventional rise/set circumstances", "1");
 
-/// A model which applies no atmospheric refraction at the selected crossing.
 pub const NO_REFRACTION: Model = Model::new("no atmospheric refraction", "1");
 
-/// USNO's fixed 34-arcminute standard-horizon refraction convention.
 pub const USNO_STANDARD_REFRACTION: Model =
     Model::new("USNO standard-horizon fixed refraction", "2026-08-25");
 
-/// USNO's fixed 16-arcminute average upper solar-limb convention.
 pub const USNO_STANDARD_SOLAR_LIMB: Model = Model::new(
     "USNO standard-horizon average solar upper limb",
     "2026-08-25",
 );
 
-/// A model which selects the body's center rather than either limb.
 pub const CENTER_LIMB: Model = Model::new("center limb selection", "1");
 
-/// A model which takes the observer's astronomical horizon as level.
 pub const LEVEL_HORIZON_DIP: Model = Model::new("level astronomical horizon", "1");
 
-/// Topocentric apparent local-meridian event model.
 pub const TOPOCENTRIC_MERIDIAN_TRANSIT_MODEL: Model =
     Model::new("topocentric apparent local-meridian transit", "1");
 
-/// Validated numerical controls for an event search.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SearchWindow {
     start: JulianDate<TerrestrialTime>,
@@ -233,7 +177,6 @@ impl fmt::Display for SearchWindowError {
 
 impl ::std::error::Error for SearchWindowError {}
 
-/// Validated numerical controls for an airless altitude-crossing search.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AltitudeCrossingSearch {
     window: SearchWindow,
@@ -284,11 +227,6 @@ impl fmt::Display for AltitudeCrossingSearchError {
 
 impl ::std::error::Error for AltitudeCrossingSearchError {}
 
-/// Validated controls for a conventional rise/set search.
-///
-/// Conventional circumstances solve the selected policy directly, so they do
-/// not take a caller altitude threshold. The airless center altitude at the
-/// event can vary with a physical-radius limb model.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ConventionalRiseSetSearch {
     window: SearchWindow,
@@ -324,11 +262,6 @@ impl fmt::Display for ConventionalRiseSetSearchError {
 
 impl ::std::error::Error for ConventionalRiseSetSearchError {}
 
-/// A constant apparent lift applied to the airless center altitude.
-///
-/// The value is evaluated at the event rather than inferred from weather. A
-/// caller can supply zero through [`RefractionModel::none`] or name and select
-/// a published fixed-target refraction convention through [`RefractionModel::constant`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RefractionModel {
     apparent_lift: Angle,
@@ -356,8 +289,6 @@ impl RefractionModel {
         })
     }
 
-    /// USNO's 34-arcminute fixed refraction used in its standard sea-level
-    /// Sun and Moon rise/set convention.
     pub fn usno_standard() -> Self {
         Self {
             apparent_lift: Angle::from_arcseconds(34.0 * 60.0)
@@ -375,7 +306,6 @@ impl RefractionModel {
     }
 }
 
-/// Which apparent limb is selected at the conventional horizon.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LimbModel {
     kind: LimbModelKind,
@@ -423,7 +353,6 @@ impl LimbModel {
         })
     }
 
-    /// USNO's fixed 16-arcminute average upper solar-limb convention.
     pub fn usno_standard_solar() -> Self {
         Self::upper_angular_radius(
             Angle::from_arcseconds(16.0 * 60.0).expect("16 arcminutes is a finite angle"),
@@ -451,7 +380,6 @@ impl LimbModel {
     }
 }
 
-/// The selected depression of the visible horizon below the astronomical one.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HorizonDipModel {
     kind: HorizonDipModelKind,
@@ -515,7 +443,6 @@ impl HorizonDipModel {
     }
 }
 
-/// Explicit conventional circumstances selected by the caller.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ConventionalRiseSetPolicy {
     refraction: RefractionModel,
@@ -579,7 +506,6 @@ impl fmt::Display for ConventionalRiseSetPolicyError {
 
 impl ::std::error::Error for ConventionalRiseSetPolicyError {}
 
-/// Validated numerical controls for sampled topocentric meridian transits.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MeridianTransitSearch {
     window: SearchWindow,
@@ -615,11 +541,6 @@ impl fmt::Display for MeridianTransitSearchError {
 
 impl ::std::error::Error for MeridianTransitSearchError {}
 
-/// Numerical controls for sampled, bracketed airless altitude extrema.
-///
-/// `derivative_span_days` is the full interval between the two altitude
-/// evaluations in the central difference. Provider requests can therefore
-/// extend half this span beyond both ends of the search window.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AltitudeExtremumSearch {
     window: SearchWindow,
@@ -688,7 +609,6 @@ impl fmt::Display for AltitudeExtremumSearchError {
 
 impl ::std::error::Error for AltitudeExtremumSearchError {}
 
-/// Controls for extrema plus sampled state around one physical altitude.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AltitudeCircumstanceSearch {
     extrema: AltitudeExtremumSearch,
@@ -762,11 +682,6 @@ impl fmt::Display for AltitudeCircumstanceSearchError {
 
 impl ::std::error::Error for AltitudeCircumstanceSearchError {}
 
-/// Numerical controls specific to a stationary-point search.
-///
-/// `velocity_span_days` is the full width of the central difference used to
-/// classify apparent ecliptic-longitude motion. It is retained in each event
-/// because changing the span can move the reported root slightly.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StationSearch {
     window: SearchWindow,
@@ -819,12 +734,6 @@ impl fmt::Display for StationSearchError {
 
 impl ::std::error::Error for StationSearchError {}
 
-/// Numerical controls for lunar greatest-event and contact solving.
-///
-/// The phase window locates full-moon roots. `circumstance_span_days` is the
-/// full TT interval, centered on each phase root, within which Turquet refines
-/// greatest eclipse and brackets every contact. Provider requests therefore
-/// extend half this span beyond the phase midpoint.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LunarEclipseSearch {
     phase_window: SearchWindow,
@@ -893,7 +802,6 @@ impl fmt::Display for LunarEclipseSearchError {
 
 impl ::std::error::Error for LunarEclipseSearchError {}
 
-/// The TT interval known to contain an event.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EventInterval {
     start: JulianDate<TerrestrialTime>,
@@ -919,18 +827,12 @@ impl EventInterval {
     }
 }
 
-/// Direction through a requested airless altitude.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AltitudeCrossingKind {
     Ascending,
     Descending,
 }
 
-/// One sampled, sign-changing crossing of an airless topocentric altitude.
-///
-/// The interval is bounded in TT. An empty search result means only that no
-/// sampled sign crossing was found; it is not an always-above, always-below,
-/// circumpolar, or grazing classification.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AirlessAltitudeCrossing {
     body: ApparentBody,
@@ -987,18 +889,12 @@ impl AirlessAltitudeCrossing {
     }
 }
 
-/// Named direction through a caller-selected airless center altitude.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AirlessRiseSetKind {
     Rise,
     Set,
 }
 
-/// One named projection of an airless altitude crossing.
-///
-/// This is not a conventional civil sunrise, sunset, moonrise, or moonset.
-/// The nested crossing retains the caller-selected physical threshold and all
-/// position, transform, and Earth-orientation provenance.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AirlessRiseSetEvent {
     kind: AirlessRiseSetKind,
@@ -1020,19 +916,12 @@ impl AirlessRiseSetEvent {
     }
 }
 
-/// Direction through the caller-selected conventional horizon circumstance.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConventionalRiseSetKind {
     Rise,
     Set,
 }
 
-/// One sampled, bracketed conventional rise or set circumstance.
-///
-/// The event solves `airless center altitude + refraction + upper-limb offset
-/// + horizon dip = 0`. The three reported terms and the derived center
-/// altitude are evaluated at the interval midpoint, so they explain the
-/// selected model but are not angular bounds over the whole TT interval.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ConventionalRiseSetEvent {
     body: ApparentBody,
@@ -1088,8 +977,6 @@ impl ConventionalRiseSetEvent {
         self.horizon_dip_offset
     }
 
-    /// The complete selected policy, including physical limb and spherical
-    /// horizon radii where those models were selected.
     pub fn policy(&self) -> ConventionalRiseSetPolicy {
         self.policy
     }
@@ -1131,18 +1018,12 @@ impl ConventionalRiseSetEvent {
     }
 }
 
-/// Which local meridian the topocentric apparent body crosses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MeridianTransitKind {
     Upper,
     Lower,
 }
 
-/// One sampled topocentric apparent meridian transit.
-///
-/// `midpoint_altitude` is an airless estimate at the TT interval midpoint; it
-/// is neither a visibility classification nor an angular bound over the whole
-/// interval. Upper and lower transits remain valid below the horizon.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MeridianTransitEvent {
     body: ApparentBody,
@@ -1204,17 +1085,12 @@ impl MeridianTransitEvent {
     }
 }
 
-/// Direction change at one sampled, bracketed airless altitude extremum.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AltitudeExtremumKind {
     Maximum,
     Minimum,
 }
 
-/// One root of the selected central difference of airless altitude.
-///
-/// `midpoint_altitude` is an evaluated estimate at the TT interval midpoint,
-/// not an angular bound over the complete interval.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AirlessAltitudeExtremum {
     body: ApparentBody,
@@ -1276,7 +1152,6 @@ impl AirlessAltitudeExtremum {
     }
 }
 
-/// One evaluated airless altitude retained to explain a sampled state.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AirlessAltitudeSample {
     epoch: JulianDate<TerrestrialTime>,
@@ -1293,11 +1168,6 @@ impl AirlessAltitudeSample {
     }
 }
 
-/// What the selected samples and refined events establish about a threshold.
-///
-/// This deliberately avoids `always`, `persistent`, and `circumpolar` names.
-/// A generic provider can vary arbitrarily between samples, so finite sampling
-/// is not a proof of the continuous state between them.
 #[derive(Clone, Debug, PartialEq)]
 pub enum AltitudeThresholdState {
     Crosses,
@@ -1316,7 +1186,6 @@ pub enum AltitudeThresholdState {
     },
 }
 
-/// Crossings, extrema, and sampled threshold state for one bounded TT window.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AirlessAltitudeCircumstances {
     body: ApparentBody,
@@ -1378,7 +1247,6 @@ impl AirlessAltitudeCircumstances {
     }
 }
 
-/// An apparent conjunction in ecliptic longitude.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EclipticLongitudeConjunction {
     first: ApparentBody,
@@ -1402,7 +1270,6 @@ impl EclipticLongitudeConjunction {
         self.interval
     }
 
-    /// Great-circle center separation at the interval midpoint.
     pub fn angular_separation(&self) -> Angle {
         self.angular_separation
     }
@@ -1411,21 +1278,17 @@ impl EclipticLongitudeConjunction {
         self.provider_model
     }
 
-    /// Runtime data revision retained from the provider, such as a kernel
-    /// digest. Kernel-free analytical results return `None`.
     pub fn provider_snapshot(&self) -> Option<&str> {
         self.provider_snapshot.as_ref().map(String::as_str)
     }
 }
 
-/// The apparent ecliptic-longitude direction on one side of a station.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LongitudeMotion {
     Direct,
     Retrograde,
 }
 
-/// A reversal of apparent ecliptic-longitude motion.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EclipticLongitudeStation {
     body: ApparentBody,
@@ -1447,7 +1310,6 @@ impl EclipticLongitudeStation {
         self.interval
     }
 
-    /// Apparent ecliptic longitude at the interval midpoint.
     pub fn longitude(&self) -> Longitude {
         self.longitude
     }
@@ -1473,7 +1335,6 @@ impl EclipticLongitudeStation {
     }
 }
 
-/// One of the four apparent Moon-Sun ecliptic-longitude quarter angles.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LunarPhase {
     NewMoon,
@@ -1492,7 +1353,6 @@ impl LunarPhase {
         }
     }
 
-    /// Target apparent ecliptic longitude of the Moon east of the Sun.
     pub fn target_elongation(self) -> Angle {
         let degrees = match self {
             LunarPhase::NewMoon => 0.0,
@@ -1504,7 +1364,6 @@ impl LunarPhase {
     }
 }
 
-/// A lunar phase defined by apparent ecliptic longitude.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LunarPhaseEvent {
     phase: LunarPhase,
@@ -1523,7 +1382,6 @@ impl LunarPhaseEvent {
         self.interval
     }
 
-    /// Great-circle Sun-Moon center separation at the interval midpoint.
     pub fn angular_separation(&self) -> Angle {
         self.angular_separation
     }
@@ -1537,12 +1395,6 @@ impl LunarPhaseEvent {
     }
 }
 
-/// The geometric class of an eclipse candidate.
-///
-/// `Solar` is intentionally not split into partial, annular, or total: that
-/// classification requires a topocentric observer or a solved path across the
-/// Earth. Lunar classes are geocentric intersections with the spherical Earth
-/// shadow at the lunar phase midpoint.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EclipseCandidateKind {
     Solar,
@@ -1551,19 +1403,15 @@ pub enum EclipseCandidateKind {
     TotalLunar,
 }
 
-/// Angular facts used to accept and classify an eclipse candidate.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum EclipseCandidateGeometry {
     Solar {
-        /// Geocentric great-circle separation of the Sun and Moon centers.
         center_separation: Angle,
         sun_angular_radius: Angle,
         moon_angular_radius: Angle,
-        /// Conservative sum of solar and lunar horizontal parallax.
         observer_parallax_allowance: Angle,
     },
     Lunar {
-        /// Great-circle separation of the Moon center from the antisolar axis.
         shadow_axis_separation: Angle,
         moon_angular_radius: Angle,
         umbra_angular_radius: Angle,
@@ -1571,7 +1419,6 @@ pub enum EclipseCandidateGeometry {
     },
 }
 
-/// A new- or full-moon event whose spherical geometry permits an eclipse.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EclipseCandidate {
     kind: EclipseCandidateKind,
@@ -1608,7 +1455,6 @@ impl EclipseCandidate {
     }
 }
 
-/// Atmosphere-free spherical shadow geometry at one lunar eclipse epoch.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LunarEclipseGeometry {
     shadow_axis_separation: Angle,
@@ -1650,7 +1496,6 @@ impl LunarEclipseGeometry {
     }
 }
 
-/// Geocentric lunar eclipse class at greatest eclipse.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LunarEclipseKind {
     Penumbral,
@@ -1658,7 +1503,6 @@ pub enum LunarEclipseKind {
     Total,
 }
 
-/// One conventional contact between the lunar disk and Earth's shadow.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LunarEclipseContactKind {
     PenumbralIngress,
@@ -1682,7 +1526,6 @@ impl LunarEclipseContactKind {
     }
 }
 
-/// A bounded TT interval containing one lunar eclipse contact.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LunarEclipseContact {
     kind: LunarEclipseContactKind,
@@ -1699,7 +1542,6 @@ impl LunarEclipseContact {
     }
 }
 
-/// Greatest geometry and ordered contacts for one geocentric lunar eclipse.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LunarEclipseCircumstances {
     kind: LunarEclipseKind,
@@ -1838,7 +1680,6 @@ impl<E: ::std::error::Error + 'static> ::std::error::Error for EventError<E> {
     }
 }
 
-/// A failure while composing position, Earth-orientation, and observer facts.
 #[derive(Debug)]
 pub enum AltitudeCrossingError<P, E> {
     Position {
@@ -1929,16 +1770,12 @@ where
     }
 }
 
-/// Error boundary shared by sampled airless altitude extrema.
 pub type AltitudeExtremumError<P, E> = AltitudeCrossingError<P, E>;
 
-/// Error boundary shared by bounded airless altitude circumstances.
 pub type AltitudeCircumstanceError<P, E> = AltitudeCrossingError<P, E>;
 
-/// Error boundary shared by named airless rise/set events.
 pub type AirlessRiseSetError<P, E> = AltitudeCrossingError<P, E>;
 
-/// A failure while searching a caller-composed conventional rise/set event.
 #[derive(Debug)]
 pub enum ConventionalRiseSetError<P, E> {
     Observation(AltitudeCrossingError<P, E>),
@@ -1998,7 +1835,6 @@ where
     }
 }
 
-/// Error boundary shared by topocentric meridian-transit events.
 pub type MeridianTransitError<P, E> = AltitudeCrossingError<P, E>;
 
 #[derive(Clone, Copy)]
@@ -2019,13 +1855,6 @@ struct ScalarSample {
     value: f64,
 }
 
-/// Find sampled crossings of a selected airless topocentric altitude.
-///
-/// The position and Earth-orientation sources are queried at every TT sample.
-/// Strict sign changes are refined by bisection to the configured tolerance.
-/// An isolated exact-zero sample is retained only when its neighboring signs
-/// show a crossing; an interior same-sign touch is treated as grazing and is
-/// omitted. Search-window boundary zeros use their available one-sided sign.
 pub fn airless_altitude_crossings<P, E>(
     positions: &P,
     earth_orientation: &E,
@@ -2061,12 +1890,6 @@ where
     )
 }
 
-/// Name sampled airless center-altitude crossings as rises or sets.
-///
-/// `search.threshold()` is caller policy. This does not apply refraction,
-/// limb, horizon dip, terrain, obstruction, civil convention, or visibility
-/// selection. An empty result has the same limited sampled meaning as
-/// [`airless_altitude_crossings`].
 pub fn airless_rise_set_events<P, E>(
     positions: &P,
     earth_orientation: &E,
@@ -2095,20 +1918,6 @@ where
     )
 }
 
-/// Find conventional rise and set circumstances under an explicit policy.
-///
-/// At each sample the search evaluates the airless topocentric center altitude
-/// plus the selected constant refraction, upper-limb offset, and horizon dip.
-/// An ascending zero is `Rise`; a descending zero is `Set`. A physical-radius
-/// limb is evaluated from each topocentric range, so its threshold can change
-/// across the search. A spherical horizon dip uses the observer's ellipsoid
-/// height and the caller-selected radius.
-///
-/// This is a sampled, sign-changing event search with the same one-hour
-/// ceiling and empty-result meaning as [`airless_altitude_crossings`]. It
-/// selects neither terrain, obstructions, a civil date, weather inputs, nor a
-/// visibility criterion. The refraction value is a constant target lift, not
-/// an atmospheric ray-tracing model.
 pub fn conventional_rise_set_events<P, E>(
     positions: &P,
     earth_orientation: &E,
@@ -2638,16 +2447,6 @@ where
     })
 }
 
-/// Find sampled upper and lower topocentric meridian transits.
-///
-/// The root scalar is `cos(declination) * sin(local apparent hour angle)`.
-/// It crosses the local meridian without an angular wrap and becomes a zero
-/// plateau at the celestial pole rather than fabricating a transit. An upper
-/// or lower result can be below the horizon.
-///
-/// A sign change is refined into a bounded TT interval. An exact root at an
-/// interior sample needs opposite signs on either side; at a search boundary,
-/// the available one-sided sign is sufficient, matching altitude crossings.
 pub fn meridian_transits<P, E>(
     positions: &P,
     earth_orientation: &E,
@@ -2871,10 +2670,6 @@ fn meridian_transit_kind(classifier: f64) -> Option<MeridianTransitKind> {
     }
 }
 
-/// Find sampled, bracketed roots of the selected airless-altitude derivative.
-///
-/// Like every numerical event search, this relies on the provider contract's
-/// repeatability requirement for duplicate body/epoch requests.
 pub fn airless_altitude_extrema<P, E>(
     positions: &P,
     earth_orientation: &E,
@@ -3123,11 +2918,6 @@ where
     Ok(())
 }
 
-/// Resolve sampled altitude crossings, extrema, and threshold state together.
-///
-/// Crossing samples are reused for classification. Extrema refinement makes
-/// additional repeatable provider requests, including midpoint-altitude
-/// evaluation, under the same provider identities.
 pub fn airless_altitude_circumstances<P, E>(
     positions: &P,
     earth_orientation: &E,
@@ -3323,11 +3113,6 @@ fn push_altitude_crossing<P>(
     });
 }
 
-/// Find every apparent ecliptic-longitude conjunction in a TT search window.
-///
-/// The returned interval width is bounded by `window.tolerance_days()`. The
-/// interval describes numerical search uncertainty; the event separately
-/// records which position model supplied its facts.
 pub fn ecliptic_longitude_conjunctions<P>(
     provider: &P,
     first: ApparentBody,
@@ -3394,12 +3179,6 @@ where
     Ok(events)
 }
 
-/// Find all four apparent ecliptic-longitude lunar phases in a TT window.
-///
-/// The phase angle is the Moon's apparent ecliptic longitude east of the Sun:
-/// 0 degrees for new moon, then 90, 180, and 270 degrees for first quarter,
-/// full moon, and last quarter. Latitude is not discarded: each event also
-/// reports the great-circle center separation at its interval midpoint.
 pub fn ecliptic_longitude_lunar_phases<P>(
     provider: &P,
     window: SearchWindow,
@@ -3461,13 +3240,6 @@ where
     Ok(events)
 }
 
-/// Find new- and full-moon events whose geometry permits an eclipse.
-///
-/// Solar candidates use geocentric disk overlap plus a conservative allowance
-/// for observer parallax. They establish global possibility, not local
-/// visibility or contact times. Lunar candidates compare the Moon with the
-/// atmosphere-free spherical umbra and penumbra at the phase midpoint. The
-/// returned interval is the underlying ecliptic-longitude phase interval.
 pub fn eclipse_candidates<P>(
     provider: &P,
     window: SearchWindow,
@@ -3498,13 +3270,6 @@ where
     Ok(candidates)
 }
 
-/// Refine greatest eclipse and every shadow contact for lunar eclipses.
-///
-/// Greatest eclipse is the minimum geocentric Moon-to-shadow-axis offset
-/// within the caller-selected circumstance span. Contacts are tangencies with
-/// the revision-1 atmosphere-free spherical shadow. The span endpoints must
-/// both lie outside the penumbra, which makes each ingress and egress root
-/// independently bracketed against greatest eclipse.
 pub fn lunar_eclipse_circumstances<P>(
     provider: &P,
     search: LunarEclipseSearch,
@@ -3612,13 +3377,6 @@ where
     Ok(events)
 }
 
-/// Find every reversal of apparent ecliptic-longitude motion in a TT window.
-///
-/// Speed is the signed longitude change across the caller-selected central
-/// difference span. A positive-to-negative root begins retrograde motion; a
-/// negative-to-positive root begins direct motion. Provider requests extend
-/// half the velocity span beyond each evaluated epoch, and any resulting
-/// range failure remains an [`EventError::Position`].
 pub fn ecliptic_longitude_stations<P>(
     provider: &P,
     body: ApparentBody,

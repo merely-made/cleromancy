@@ -1,14 +1,8 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The embedded index against rows of the GeoNames dump it was built from.
-
 use std::time::Instant;
 
 use place_lookup::PlaceIndex;
 use place_lookup::format::{self, DecodeError};
 
-/// (query, GeoNames id, latitude, longitude, zone), each as the dump gives it.
 const FIRST_HITS: [(&str, u32, i32, i32, &str); 6] = [
     ("London", 2_643_743, 51_508_530, -125_740, "Europe/London"),
     ("tokyo", 1_850_147, 35_689_500, 139_691_710, "Asia/Tokyo"),

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Clockwise from Aries. The linked chart, never the chart picker or live sky.
-
 use super::{ConsultationUi, ConsultationView};
 use crate::{
     StoredAstrologyChart, ZodiacSign,

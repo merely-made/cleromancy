@@ -1,4 +1,3 @@
-# The ordinary native first-step draw uses the production OsEntropy provider.
 wait
 assert snap product-busy == false
 advance

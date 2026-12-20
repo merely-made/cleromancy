@@ -1,16 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! When moving points reach aspects to fixed natal degrees over a window.
-//!
-//! For each moving point, fixed point and enabled aspect, the targets are
-//! the fixed degree plus and minus the aspect's angle. A pass through a
-//! target is `Exact`; through the target plus or minus the allowed orb it is
-//! `EntersOrb` or `LeavesOrb` by direction. A station inside the orb, where
-//! the point turns away after closing on the target without reaching it, is
-//! `ClosestApproach`. Stations are found once per moving point, as turns of
-//! its longitude, and every crossing search reuses the point's cached
-//! samples.
-
 use serde::{Deserialize, Serialize};
 use turquet::events::{
     ApproachSearch, CrossingDirection, CrossingRefinement, LongitudeMotion, SearchWindow,
@@ -32,11 +19,9 @@ const MICRO: f64 = 1e6;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TransitEventKind {
-    /// Already within orb when the window opens.
     InOrbAtStart,
     EntersOrb,
     Exact,
-    /// Turned back inside the orb without reaching exact.
     ClosestApproach,
     LeavesOrb,
 }
@@ -47,8 +32,6 @@ pub struct TransitEvent {
     pub transiting: String,
     pub natal: String,
     pub aspect: String,
-    /// The degree the moving point passes: the natal degree plus or minus
-    /// the aspect's angle.
     pub target_microdegrees: u32,
     pub kind: TransitEventKind,
     pub earliest_unix_milliseconds: i64,
@@ -56,11 +39,9 @@ pub struct TransitEvent {
     pub motion: MotionClass,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub remaining_microdegrees: Option<u32>,
-    /// The time scale model at the event: a window across 1972 meets two.
     pub time_scale: String,
 }
 
-/// A moving point the search could not follow across the whole window.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StoppedPoint {
@@ -68,7 +49,6 @@ pub struct StoppedPoint {
     pub reason: String,
 }
 
-/// The window in both clocks: Unix milliseconds anchor the TT search.
 #[derive(Clone, Copy)]
 pub struct Span {
     pub start_unix_milliseconds: i64,
@@ -78,10 +58,6 @@ pub struct Span {
 }
 
 impl Span {
-    /// # Errors
-    ///
-    /// An instant outside the time scale, or a step or tolerance the search
-    /// refuses.
     pub fn new(
         start_unix_milliseconds: i64,
         end_unix_milliseconds: i64,
@@ -109,8 +85,6 @@ impl Span {
         })
     }
 
-    /// The Unix millisecond of a TT epoch, from the window start with one
-    /// correction through the time scale; rounded outward.
     fn unix(&self, epoch: JulianDate<TerrestrialTime>, up: bool) -> Result<i64, String> {
         crate::chart::unix_from_tt(epoch, self.start, self.start_unix_milliseconds, up)
     }
@@ -120,7 +94,6 @@ fn micro(longitude: Longitude) -> u32 {
     ((longitude.degrees() * MICRO).round() as i64).rem_euclid(FULL_CIRCLE) as u32
 }
 
-/// `a - b` folded to half a turn either way, in microdegrees.
 fn signed(a: u32, b: u32) -> i64 {
     let d = (i64::from(a) - i64::from(b)).rem_euclid(FULL_CIRCLE);
     if d >= FULL_CIRCLE / 2 {
@@ -136,12 +109,6 @@ fn fixed(microdegrees: i64) -> Result<FixedLongitude, String> {
         .map_err(|e| format!("{e:?}"))
 }
 
-/// Every event for one moving point against the fixed points.
-///
-/// # Errors
-///
-/// The first epoch the moving point's model refuses; the caller records the
-/// point as stopped.
 pub fn events_for(
     moving: &MovingPoint,
     fixed_points: &[AspectPoint],
@@ -220,7 +187,6 @@ pub fn events_for(
                         let rising = crossing.direction() == CrossingDirection::Increasing;
                         let kind = match upper {
                             None => TransitEventKind::Exact,
-                            // Rising through the upper edge leaves; through the lower, enters.
                             Some(upper) if upper == rising => TransitEventKind::LeavesOrb,
                             Some(_) => TransitEventKind::EntersOrb,
                         };
@@ -251,7 +217,6 @@ pub fn events_for(
     Ok(events)
 }
 
-/// Events in time order, then by point, aspect and kind.
 pub fn sort(events: &mut [TransitEvent]) {
     events.sort_by(|a, b| {
         (

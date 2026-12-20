@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Form state for transits from a natal reading.
-
 use cambium::TextInput;
 use chrono::{NaiveDate, NaiveDateTime};
 
@@ -10,24 +6,19 @@ use crate::timing::sources::MOVING_LUNAR_POINTS;
 use crate::timing::transits::{TransitForm, TransitPlace, TransitSettings};
 use crate::timing::utc_instant;
 
-/// Events shown per reading before "Show more".
 pub(super) const EVENT_PAGE: usize = 200;
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct TransitState {
-    /// UTC `YYYY-MM-DD HH:MM`; empty for now.
     pub(super) at: TextInput,
-    /// UTC `YYYY-MM-DD` or `YYYY-MM-DD HH:MM`; empty for now.
     pub(super) start: TextInput,
     pub(super) days: TextInput,
     pub(super) step_hours: TextInput,
     pub(super) planet_step_hours: TextInput,
     pub(super) tolerance_seconds: TextInput,
     pub(super) longest_days: TextInput,
-    /// Moving point ids, in the order the toggles show them.
     pub(super) moving: Vec<String>,
     pub(super) birthplace_houses: bool,
-    /// Events shown for each reading id.
     pub(super) shown: std::collections::BTreeMap<String, usize>,
 }
 
@@ -51,7 +42,6 @@ impl TransitState {
         }
     }
 
-    /// Every point a transit can move, bodies first.
     pub(super) fn movable() -> impl Iterator<Item = &'static str> {
         BODY_POINTS
             .iter()
@@ -70,9 +60,6 @@ impl TransitState {
         }
     }
 
-    /// # Errors
-    ///
-    /// A field that does not parse or settings that do not validate.
     pub(super) fn settings(&self, chart: &ChartSettings) -> Result<TransitSettings, String> {
         if self.moving.is_empty() {
             return Err("Choose at least one moving point".into());
@@ -98,9 +85,6 @@ impl TransitState {
         Ok(settings)
     }
 
-    /// # Errors
-    ///
-    /// An instant that does not parse or lies out of range.
     pub(super) fn snapshot(
         &self,
         chart: &ChartSettings,
@@ -119,9 +103,6 @@ impl TransitState {
         })
     }
 
-    /// # Errors
-    ///
-    /// A start or length that does not parse.
     pub(super) fn search(&self, now_ms: i64) -> Result<TransitForm, String> {
         let start = instant(self.start.text(), now_ms)?;
         let days: u32 = number(&self.days, "The number of days")?;
@@ -140,7 +121,6 @@ fn number(input: &TextInput, what: &str) -> Result<u32, String> {
         .map_err(|_| format!("{what} is a whole number"))
 }
 
-/// UTC `YYYY-MM-DD`, `YYYY-MM-DD HH:MM` or `YYYY-MM-DD HH:MM:SS`; empty is now.
 pub(super) fn instant(text: &str, now_ms: i64) -> Result<i64, String> {
     let text = text.trim();
     if text.is_empty() {

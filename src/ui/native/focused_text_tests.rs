@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use cambium::{TextFieldMode, TextInput, caret_field_children, el, on_key};
 use cambium_genet_winit_host::{Harness, inert_hooks};

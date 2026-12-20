@@ -1,12 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Measures the apparent pipeline against NASA/JPL Horizons observer-table
-//! quantity 31: geocentric apparent ecliptic-of-date longitude and latitude,
-//! including light time and stellar aberration, at three instants. Values are
-//! compared in millidegrees because that is the precision the first consumer
-//! stores; the assertion ceiling is a measured bound, not an accuracy claim.
-
 extern crate turquet;
 
 use turquet::apparent::{
@@ -16,8 +7,6 @@ use turquet::apparent::{
 use turquet::compat::apparent as legacy_apparent;
 use turquet::foundation::{AccuracyEvidence, JulianDate, ScaleAwareEpoch, TerrestrialTime};
 
-/// Worst allowed residual. Measured: all ten bodies land on the Horizons
-/// millidegree exactly or within 2 across these three charts.
 const MAX_ERROR_MILLIDEGREES: i64 = 20;
 
 struct Golden {
@@ -129,8 +118,6 @@ fn horizons_observer_longitudes_and_latitudes() {
 #[test]
 fn known_retrograde_states_at_the_2024_eclipse() {
     let epoch = tt_from_utc(2024, 4, 8, 18, 0, 0.0);
-    // Mercury was retrograde during the 2024 eclipse; Mars and the Sun were
-    // direct, and the Moon never retrogrades.
     assert_eq!(
         is_retrograde(ApparentBody::Mercury, epoch),
         Ok(true),
@@ -143,19 +130,16 @@ fn known_retrograde_states_at_the_2024_eclipse() {
 
 #[test]
 fn range_violations_are_errors_rather_than_degradation() {
-    // 1971 precedes the leap-second era.
     assert_eq!(
         legacy_apparent::jde_tt_frm_utc(1971, 12, 31, 0, 0, 0.0),
         Err(ApparentError::BeforeLeapSecondEra)
     );
-    // The Pluto series is stated for 1885 to 2099; the year 2150 is outside.
     let far_future = JulianDate::<TerrestrialTime>::from_julian_day(2_451_545.0 + 150.0 * 365.25)
         .expect("finite TT epoch");
     match position(ApparentBody::Pluto, far_future) {
         Err(ApparentError::OutsideSeriesRange { body, .. }) => assert_eq!(body, "pluto"),
         other => panic!("expected an out-of-range error, got {:?}", other),
     }
-    // The same epoch is fine for a VSOP87D body.
     assert!(position(ApparentBody::Jupiter, far_future).is_ok());
 }
 
@@ -168,7 +152,6 @@ fn the_typed_epoch_and_civil_field_paths_agree() {
     )
     .day();
     assert_eq!(civil, typed);
-    // A TT epoch converts without the UTC leap-second offset.
     let tt = JulianDate::<TerrestrialTime>::from_epoch(ScaleAwareEpoch::from_gregorian_tai(
         2026, 8, 13, 12, 0, 0, 0,
     ))
@@ -179,7 +162,6 @@ fn the_typed_epoch_and_civil_field_paths_agree() {
 #[test]
 fn j2000_noon_utc_is_the_standard_epoch_in_terrestrial_time() {
     let jde = tt_from_utc(2000, 1, 1, 12, 0, 0.0).day();
-    // TT ran 64.184 s ahead of UTC in 2000.
     let expected = 2_451_545.0 + 64.184 / 86_400.0;
     assert!((jde - expected).abs() < 1e-9, "got {}", jde);
 }

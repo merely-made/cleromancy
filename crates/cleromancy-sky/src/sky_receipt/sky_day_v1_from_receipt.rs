@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 impl SkyDayV1 {
@@ -24,9 +21,6 @@ impl SkyDayV1 {
         if self.date != date.to_string() {
             return Err(invalid("Sky civil date must use Jiff's canonical form"));
         }
-        // The stored UTC boundaries are the durable result of resolving this
-        // label when the receipt was minted. A later tzdb may retire the label
-        // or assign different civil rules, so reading never resolves it again.
         validate_time_zone_identifier(&self.time_zone)?;
         let start_utc: Timestamp = self
             .start_utc

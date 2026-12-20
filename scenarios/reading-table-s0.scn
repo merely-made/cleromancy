@@ -1,6 +1,3 @@
-# Reading table S0 from a fresh profile: the app opens on Ask, casts a
-# three-card authored layout, lands on Reading, saves a reflection, then
-# captures Ask and Reading at wide and compact sizes.
 wait
 settle 2
 capture ask-empty

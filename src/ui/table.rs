@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Table preferences persist. Personal arrangement and reveal are keyed by session, not by a result.
-
 use super::ConsultationUi;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, time::Instant};
@@ -111,7 +106,6 @@ pub(crate) struct TableState {
     pub(crate) local: personal::Local,
     pub(crate) ink: super::card_art::Ink,
     pub(crate) keyboard: Option<String>,
-    // None is a completed turn. Repeated results still turn independently.
     turns: BTreeMap<String, Option<Instant>>,
     frame: Option<Instant>,
 }

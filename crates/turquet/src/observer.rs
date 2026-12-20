@@ -1,13 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Observer-relative apparent positions.
-//!
-//! This module keeps the two clocks required by Earth-based observation
-//! explicit: TT drives the ephemeris and precession-nutation model, while UT1
-//! drives Earth rotation. Polar motion is caller-supplied observational data.
-//! The default calculation is airless and uses the WGS84 reference ellipsoid.
-
 use std::f64::consts::PI;
 use std::fmt;
 
@@ -19,19 +9,12 @@ use foundation::{
 };
 use orientation;
 
-/// The composed observer-relative model used by [`position`].
 pub const ANALYTICAL_TOPOCENTRIC: Model =
     Model::new("Turquet analytical topocentric apparent", "1");
 
-/// Provider-neutral WGS84 topocentric and airless horizon transform.
 pub const AIRLESS_TOPOCENTRIC_TRANSFORM: Model =
     Model::new("Turquet WGS84 airless topocentric transform", "1");
 
-/// Observational Earth-orientation inputs for one instant.
-///
-/// `polar_motion_x` and `polar_motion_y` follow the IERS convention and are
-/// normally supplied in arcseconds. The authority and snapshot identify the
-/// external observation or explicit approximation used by the caller.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EarthOrientation {
     ut1: JulianDate<UniversalTime1>,
@@ -42,14 +25,6 @@ pub struct EarthOrientation {
 }
 
 impl EarthOrientation {
-    /// Construct an Earth-orientation snapshot.
-    ///
-    /// ```compile_fail
-    /// use turquet::foundation::{Angle, JulianDate, TerrestrialTime};
-    /// use turquet::observer::EarthOrientation;
-    /// let tt = JulianDate::<TerrestrialTime>::from_julian_day(2_451_545.0).unwrap();
-    /// EarthOrientation::new(tt, Angle::from_radians(0.0).unwrap(), Angle::from_radians(0.0).unwrap(), "IERS", "snapshot");
-    /// ```
     pub fn new<A, S>(
         ut1: JulianDate<UniversalTime1>,
         polar_motion_x: Angle,
@@ -70,7 +45,6 @@ impl EarthOrientation {
         }
     }
 
-    /// Construct an explicit zero-polar-motion approximation.
     pub fn zero_polar_motion<A, S>(
         ut1: JulianDate<UniversalTime1>,
         authority: A,
@@ -110,7 +84,6 @@ impl EarthOrientation {
     }
 }
 
-/// One airless observer-relative apparent result.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Observation {
     observer: Observer,
@@ -128,23 +101,14 @@ impl Observation {
         &self.earth_orientation
     }
 
-    /// Topocentric right ascension and declination on the true equator and
-    /// equinox of date. Longitude is right ascension.
     pub fn equatorial(&self) -> State<TopocentricTrueEquatorEquinoxOfDate> {
         self.equatorial
     }
 
-    /// Airless azimuth and altitude. Azimuth is north-zero and east-positive.
     pub fn horizon(&self) -> Direction<TopocentricHorizon> {
         self.horizon
     }
 
-    /// Signed local apparent hour angle on `[-pi, pi)`.
-    ///
-    /// This is local apparent sidereal time minus topocentric apparent right
-    /// ascension. It is positive west of the local meridian and uses the
-    /// observation's TT, UT1, polar-motion-adjusted observer longitude, and
-    /// IAU 2006/2000A sidereal model.
     pub(crate) fn local_apparent_hour_angle(&self) -> Angle {
         let (ut1a, ut1b) = self.earth_orientation.ut1().parts();
         let (tta, ttb) = self.equatorial.epoch().parts();
@@ -161,12 +125,6 @@ impl Observation {
     }
 }
 
-/// Return the observer longitude corrected onto the local meridian.
-///
-/// SOFA's `apio` couples the geodetic site with TT, UT1, and polar motion to
-/// produce `along`. The meridian-transit path combines that adjusted longitude
-/// with equinox-based Greenwich apparent sidereal time because Turquet's
-/// topocentric right ascension is on the true equator and equinox of date.
 fn polar_motion_adjusted_longitude(
     epoch: JulianDate<TerrestrialTime>,
     earth_orientation: &EarthOrientation,
@@ -211,15 +169,12 @@ fn local_meridian_angles(
     (astrom.along, astrom.eral)
 }
 
-/// A rejected provider-neutral observer transformation.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ObserverTransformError {
-    /// The supplied geocentric state was calculated for another TT epoch.
     EpochMismatch {
         transform_epoch: JulianDate<TerrestrialTime>,
         state_epoch: JulianDate<TerrestrialTime>,
     },
-    /// A zero topocentric vector has no celestial direction.
     BodyAtObserver { epoch: JulianDate<TerrestrialTime> },
 }
 
@@ -246,11 +201,6 @@ impl fmt::Display for ObserverTransformError {
 
 impl ::std::error::Error for ObserverTransformError {}
 
-/// Epoch- and site-scoped transform for a supplied geocentric apparent state.
-///
-/// This is the provider-neutral half of [`ObserverSky`]. It applies WGS84 site
-/// geometry, caller-supplied UT1 and polar motion, and the measured airless
-/// horizon projection without selecting an ephemeris provider.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ObserverTransform {
     epoch: JulianDate<TerrestrialTime>,
@@ -355,10 +305,6 @@ impl ObserverTransform {
     }
 }
 
-/// Epoch- and site-scoped observer calculation context.
-///
-/// The expensive ephemeris orientation and terrestrial rotation matrices are
-/// evaluated once and reused for every body in a sky view.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ObserverSky {
     apparent: ApparentSky,
@@ -405,7 +351,6 @@ impl ObserverSky {
     }
 }
 
-/// Calculate one observer-relative apparent position.
 pub fn position(
     body: ApparentBody,
     epoch: JulianDate<TerrestrialTime>,
@@ -511,7 +456,6 @@ mod tests {
 
     #[test]
     fn local_meridian_angles_match_sofa_apio_vector() {
-        // IAU SOFA 2023-10-11, t_sofa_c iauApio.
         let (along, eral) = local_meridian_angles(
             -3.019_743_37e-11,
             3.145_409_71,

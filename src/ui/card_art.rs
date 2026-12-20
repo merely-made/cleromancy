@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A small vector vocabulary for the two saved decks. No lookup by display
-//! name or mutable deck index. The host paints paths; captions stay in DOM.
 use crate::cards::{CardKey, Rank, Suit, Trump};
 use cambium_genet_winit_host::VectorImage;
 use paint_list_api::{ColorF, CommonPlacement, LayoutRect, PaintCmd, PathItem};
@@ -212,8 +207,6 @@ impl Plate {
         }
     }
     fn trump(&mut self, trump: Trump) {
-        // A dial of 22 stations; the illuminated station uses the identity,
-        // never the number printed in a particular edition.
         for i in 0..22 {
             let a = i as f32 * TAU / 22.;
             let (x, y) = (a.sin() * 43., -a.cos() * 43.);

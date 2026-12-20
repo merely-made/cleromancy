@@ -1,15 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The seven owner tests of the divination authority, through the wasm guest (cycle breaks
-//! P3). They moved here from Mere's `embedded_reservoir_validation`, where the resident
-//! linked Cleromancy's validator; the resident now links none, and the owner approves the
-//! guest (`tests/common/authority_pack.rs`) into the persona's store before any owner
-//! process starts. Real process ownership changes (embedded, daemon, embedded) retain the
-//! valid graph; a forbidden complete batch changes no projection, session file or journal.
-//! The test harness reads durable bytes as evidence; the attached application uses only
-//! admitted carrier requests.
-
 #[allow(dead_code)]
 #[path = "common/fixture_wallet.rs"]
 mod fixture_wallet;
@@ -58,8 +46,6 @@ const CHILD: &str = "child_serves_the_divination_domain";
 const ROOT: &str = "DJINN_V35_ROOT";
 const ENDPOINT: &str = "DJINN_V35_ENDPOINT";
 const MODE: &str = "DJINN_V35_MODE";
-// Each owner process compiles the guest once (about a second optimised); a loaded machine
-// running the seven tests together needs more than the 30 s the fixture tests allowed.
 const PATIENCE: Duration = Duration::from_secs(120);
 
 struct NoLocalPrompt;
@@ -109,7 +95,6 @@ fn identity() -> Arc<dyn dramatis_resident::custody_host::ResidentCustody> {
         VaultProtectionView::Ephemeral,
     ))
 }
-/// The custody an embedded attachment builds from `identity()`.
 fn custody(shared_root: &Path, persona: PersonaId) -> mere_resident::reservoir_custody::ReservoirCustody {
     mere_resident::reservoir_custody::ReservoirCustody::new(identity(), shared_root.to_path_buf(), persona)
 }

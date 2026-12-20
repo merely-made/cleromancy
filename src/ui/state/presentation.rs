@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 impl ConsultationUi {
@@ -12,8 +9,6 @@ impl ConsultationUi {
         self.detail.as_ref()
     }
 
-    /// The active surface, derived from the tab bar's selection. There is no
-    /// stored screen field to fall out of step with it.
     pub fn screen(&self) -> ConsultationScreen {
         screen::selected_screen(&self.surface_tabs)
     }
@@ -43,8 +38,6 @@ impl ConsultationUi {
         self.status = ConsultationStatus::Ready;
     }
 
-    /// Replace picker and history values after the persistence worker commits a
-    /// transaction; the worker is the authority for what remains available.
     pub(crate) fn replace_catalog(&mut self, catalog: ConsultationCatalog) {
         let selected_field = self
             .catalog
@@ -115,12 +108,8 @@ impl ConsultationUi {
         self.chart_settings.offer(&catalog.chart_settings);
         self.catalog = catalog;
         self.error = None;
-        // A resident catalog refresh can precede the operation's detail.
-        // Only its completion update may clear the pending product action.
     }
 
-    /// The focused position name for a detail: the person's selection, or
-    /// the first placement.
     pub(in super::super) fn focused_position(&self, detail: &ConsultationDetail) -> String {
         self.reading_focus
             .get(&detail.session.id)
@@ -142,9 +131,6 @@ impl ConsultationUi {
             .unwrap_or_default()
     }
 
-    /// Worker results never move the person to another surface: only tab
-    /// activation changes `surface_tabs`, so every `present_*` method below
-    /// updates content and status alone.
     pub fn present_reading(&mut self, catalog: ConsultationCatalog, detail: ConsultationDetail) {
         let session_id = detail.session.id.clone();
         self.adopt_detail(catalog, detail);
@@ -186,8 +172,6 @@ impl ConsultationUi {
         self.status = ConsultationStatus::ViewingSession(session_id);
     }
 
-    /// An unsolicited owner focus projection is inspection, not completion of
-    /// the product transaction already queued on the worker.
     pub(crate) fn present_external_session(
         &mut self,
         catalog: ConsultationCatalog,
@@ -260,8 +244,6 @@ impl ConsultationUi {
             self.ambient.close();
         }
         self.set_card_preview(None);
-        // Refresh the display clock after a draw; the startup clock precedes
-        // new readings and would incorrectly label them "in the future".
         self.journal.now_ms = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |duration| {

@@ -1,11 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Compatibility surface for the inherited astro-rust API.
-//!
-//! These modules preserve the original anonymous `f64` contracts while
-//! consumers migrate. New code should use Turquet's typed primary modules.
-
 pub mod aberr {
     pub use aberr::*;
 }
@@ -73,7 +65,6 @@ pub mod util {
     pub use util::*;
 }
 
-/// Anonymous-scalar wrappers for the first Turquet-era apparent pipeline.
 pub mod apparent {
     pub use apparent::{ApparentBody, ApparentError, APPARENT_BODIES};
     pub use hifitime::Epoch;

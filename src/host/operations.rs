@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 impl<B: Backend> CleromancyHost<B> {
@@ -65,8 +62,6 @@ impl<B: Backend> CleromancyHost<B> {
         })
     }
 
-    /// Validate a transient candidate. Historical receipt harnesses may opt
-    /// into their retired private slot; the ordinary product never compiles it.
     pub async fn persist(&mut self, _saved_at_secs: u64) -> Result<(), HostError> {
         #[cfg(feature = "legacy-receipts")]
         if let Some(slots) = &self.slots {
@@ -97,8 +92,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(())
     }
 
-    /// Capture product edits for the resident journal, using stable node ids.
-    /// Installing a recorder does not persist or grant application authority.
     pub fn record_edits(
         &mut self,
         edits: std::sync::Arc<std::sync::Mutex<Vec<kernel::graph::CapturedDelta>>>,
@@ -159,9 +152,6 @@ impl<B: Backend> CleromancyHost<B> {
         )
     }
 
-    /// Rebind this in-memory endpoint before it serves an already-admitted
-    /// Graphshell session. The durable reading graph stays local; the session
-    /// name and all disclosed resources are per connection.
     #[cfg(all(
         feature = "legacy-receipts",
         feature = "graphshell-admission",
@@ -192,11 +182,6 @@ impl<B: Backend> CleromancyHost<B> {
         })
     }
 
-    /// The concrete revision this projection session last rendered.
-    ///
-    /// Unlike [`Self::active_revision`], this does not follow later durable
-    /// graph changes. Resident endpoints use it to decide whether another
-    /// admitted session advanced their view.
     #[cfg(all(
         feature = "legacy-receipts",
         feature = "graphshell-admission",

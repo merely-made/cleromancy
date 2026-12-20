@@ -1,14 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Composite charts of two natal readings with exact times. A midpoint
-//! composite takes each pair of points' midpoint on the shorter arc; a pair
-//! exactly opposite takes the first chart's longitude plus 90 degrees and is
-//! flagged. Its angles are the midpoints of the two charts' angles, or the
-//! midpoint midheaven with the ascendant derived at a chosen latitude; an
-//! ascendant on the far side of its midheaven is kept and flagged, never
-//! flipped. A Davison chart is an ordinary chart at the midpoint in time of
-//! the two births and the great-circle midpoint of their places.
-
 use serde::{Deserialize, Serialize};
 use turquet::foundation::{Latitude, Longitude};
 use turquet::houses::{ascendant_at, sidereal_angle_of_midheaven};
@@ -28,7 +17,6 @@ const FULL: i64 = 360_000_000;
 const HALF: i64 = 180_000_000;
 const QUARTER: i64 = 90_000_000;
 const MICRO: f64 = 1e6;
-/// Angles are composed apart from the points.
 const ANGLE_IDS: [&str; 4] = ["ascendant", "midheaven", "descendant", "imum_coeli"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -49,9 +37,7 @@ pub enum AscendantLatitude {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum CompositeAngles {
-    /// The midpoints of the two ascendants and of the two midheavens.
     Midpoints,
-    /// The midpoint midheaven, and the ascendant it gives at a latitude.
     DerivedAscendant { latitude: AscendantLatitude },
 }
 
@@ -60,8 +46,6 @@ pub enum CompositeAngles {
 pub struct CompositeSettings {
     pub method: CompositeMethod,
     pub angles: CompositeAngles,
-    /// Points, houses and aspects for a Davison chart; aspects for a
-    /// midpoint composite.
     pub chart: ChartSettings,
 }
 
@@ -80,7 +64,6 @@ impl CompositeSettings {
 pub struct CompositePoint {
     pub id: String,
     pub longitude_microdegrees: u32,
-    /// The pair stood exactly opposite.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub opposed: bool,
 }
@@ -90,11 +73,8 @@ pub struct CompositePoint {
 pub struct CompositeAngleFacts {
     pub ascendant_microdegrees: u32,
     pub midheaven_microdegrees: u32,
-    /// The latitude a derived ascendant was found at.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub latitude_microdegrees: Option<i32>,
-    /// The ascendant lies outside the half circle east of the midheaven,
-    /// nearer where the descendant would be.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub far_side: bool,
 }
@@ -104,7 +84,6 @@ pub struct CompositeAngleFacts {
 pub enum CompositeFacts {
     Midpoint {
         method: String,
-        /// Sorted by id.
         points: Vec<CompositePoint>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         angles: Option<CompositeAngleFacts>,
@@ -140,9 +119,6 @@ pub struct CompositeReading {
 }
 
 impl CompositeReading {
-    /// # Errors
-    ///
-    /// References that cannot be joined, or either without an exact time.
     pub fn seal(
         first: NatalReference,
         second: NatalReference,
@@ -169,9 +145,6 @@ impl CompositeReading {
         <Self as TimingRecord>::address(self)
     }
 
-    /// # Errors
-    ///
-    /// A broken seal or facts that differ from their recomputation.
     pub fn validate(&self) -> Result<(), String> {
         if self.schema != COMPOSITE_FACET || !sealed(&self.nonce, &self.id, self) {
             return Err("The composite reading's seal is broken".into());
@@ -207,8 +180,6 @@ impl TimingRecord for CompositeReading {
     }
 }
 
-/// The midpoint of two longitudes on the shorter arc, and whether they stood
-/// exactly opposite, when it is the first plus 90 degrees.
 pub fn midpoint(first: u32, second: u32) -> (u32, bool) {
     let (a, b) = (i64::from(first), i64::from(second));
     if (b - a).rem_euclid(FULL) == HALF {
@@ -222,8 +193,6 @@ pub fn midpoint(first: u32, second: u32) -> (u32, bool) {
     (((sum / 2) % FULL) as u32, false)
 }
 
-/// The great-circle midpoint of two places as (latitude, longitude) in
-/// microdegrees, east positive; none for antipodes.
 pub fn great_circle_midpoint(a: (i32, i32), b: (i32, i32)) -> Option<(i32, i32)> {
     let unit = |(latitude, longitude): (i32, i32)| {
         let (phi, lambda) = (
@@ -364,7 +333,6 @@ fn composite_angles(
                     .map(|(p, q)| ((i64::from(p) + i64::from(q)) / 2) as i32),
             }
             .ok_or("The chosen latitude needs a recorded birthplace")?;
-            // The obliquity of the midpoint in time.
             let tt = timescale::scales_at(
                 middle_instant(a.unix_milliseconds, b.unix_milliseconds),
                 None,
@@ -457,7 +425,6 @@ mod tests {
         assert_eq!(midpoint(10 * DEG, 350 * DEG), (0, false));
         assert_eq!(midpoint(359_999_999, 1), (0, false));
         assert_eq!(midpoint(355 * DEG, 15 * DEG), (5 * DEG, false));
-        // An odd gap rounds down, whichever chart is first.
         assert_eq!(midpoint(0, 3), midpoint(3, 0));
         assert_eq!(midpoint(100 * DEG, 280 * DEG), (190 * DEG, true));
         assert_eq!(midpoint(280 * DEG, 100 * DEG), (10 * DEG, true));
@@ -466,12 +433,10 @@ mod tests {
 
     #[test]
     fn great_circle_midpoints_cross_the_date_line_and_refuse_antipodes() {
-        // Along the equator.
         assert_eq!(
             great_circle_midpoint((0, 10_000_000), (0, 30_000_000)),
             Some((0, 20_000_000))
         );
-        // Across the date line: Fiji to Samoa, through 180 degrees.
         let (latitude, longitude) =
             great_circle_midpoint((-18_000_000, 178_000_000), (-14_000_000, -172_000_000)).unwrap();
         assert!((-16_100_000..-15_900_000).contains(&latitude), "{latitude}");
@@ -479,7 +444,6 @@ mod tests {
             longitude > 176_000_000 || longitude < -176_000_000,
             "{longitude}"
         );
-        // New York to London, about 52.4 N 41.3 W by the haversine midpoint.
         let (latitude, longitude) =
             great_circle_midpoint((40_712_800, -74_006_000), (51_507_400, -127_800)).unwrap();
         assert!((52_300_000..52_500_000).contains(&latitude), "{latitude}");

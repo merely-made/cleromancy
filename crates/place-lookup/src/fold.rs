@@ -1,16 +1,7 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The one folding both the index builder and a query go through, so a
-//! key and a query compare as bytes.
-
 use icu_normalizer::DecomposingNormalizerBorrowed;
 use icu_properties::CodePointMapData;
 use icu_properties::props::GeneralCategory;
 
-/// Compatibility-decompose, drop combining marks, lower-case, spell out a
-/// few letters that carry no decomposition (ß, æ, œ, ø, ł, đ, ð, þ, ı), and
-/// turn every run of other characters into one space.
 pub fn fold(text: &str) -> String {
     let decomposed = DecomposingNormalizerBorrowed::new_nfkd().normalize(text);
     let category = CodePointMapData::<GeneralCategory>::new();

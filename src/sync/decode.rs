@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Decoding of the selected facets from an H7 materialized projection.
-
 use crate::SyncProjection;
 use crate::inference::{GeneratedInference, INFERENCE_FACET};
 use crate::situation::{ReadingSituation, SITUATION_FACET};
@@ -20,8 +15,6 @@ use crate::{
     Reflection, Spread, SpreadTemplate, ThreeCardSpread,
 };
 
-/// Every selected projection value, decoded, identity-checked, and sorted by
-/// canonical identity.
 pub(super) struct DecodedTruth {
     pub(super) inferences: Vec<GeneratedInference>,
     pub(super) situations: Vec<ReadingSituation>,

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Stored chart receipts and manual chart import. Calculation remains an
-//! optional adapter action, while this reader only projects saved values.
-
 mod compare;
 mod compare_list;
 pub(in crate::ui) mod natal;
@@ -133,8 +127,6 @@ fn stored_chart(
         positions_grid(chart, facts),
     ];
     views.push(Box::new(el::<_, ConsultationUi, ()>("h3", "Aspects")) as ConsultationView);
-    // Keep the complete receipt grid beside the selected, view-local dimension
-    // projection.
     views.extend(super::chart_aspect::selected_aspect_views(ui, chart, facts));
     views.extend([
         aspects_grid(&facts.aspects),

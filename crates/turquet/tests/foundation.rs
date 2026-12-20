@@ -1,6 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 extern crate turquet;
 
 use std::convert::Infallible;
@@ -69,9 +66,6 @@ fn observed_dut1_constructs_a_distinct_ut1_epoch() {
 
 #[test]
 fn tt_epoch_round_trips_across_the_2016_leap_second() {
-    // A TT Julian scalar preserves the physical instant, but hifitime documents
-    // the inserted UTC `:60` spelling as ambiguous. Check both sides and the
-    // four elapsed SI seconds instead of requiring one civil-label spelling.
     let cases = [
         ScaleAwareEpoch::from_gregorian_utc(2016, 12, 31, 23, 59, 58, 500_000_000),
         ScaleAwareEpoch::from_gregorian_utc(2017, 1, 1, 0, 0, 1, 500_000_000),

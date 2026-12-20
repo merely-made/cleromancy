@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Validation and local materialization of a decoded H7 projection.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::SyncProjection;
@@ -20,9 +15,6 @@ use crate::host::{
 };
 use crate::{CleromancyHost, HostError, ReadingEngine, ReadingError, Spread};
 
-/// Merge the selected Cleromancy facets from an H7 materialization into the
-/// local graph. The complete projection is validated before local mutation.
-/// Deletions are deliberately not imported in A4.
 pub fn import_sync_projection<B: Backend>(
     host: &mut CleromancyHost<B>,
     projection: &SyncProjection,
@@ -442,9 +434,6 @@ fn import_validated_projection<B: Backend>(
     }
     for record in &inferences {
         host.insert_generated_inference(record)?;
-        // H7 AddTag is a surface-tag wire event. Translate that carrier's
-        // explicit Keep into the owner's canonical resource-tag action; do
-        // not mistake H7's legacy carrier for a resident graph read-model.
         if projection
             .graph
             .get_node_by_url(&format!("cleromancy://inference/{}", record.digest()))

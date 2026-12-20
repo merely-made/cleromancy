@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Progressions and solar arc directions from a natal reading: the form and
-//! the sealed readings.
-
 use cambium::{button, el};
 
 use super::natal_v2::phase_label;
@@ -250,7 +244,6 @@ fn form(ui: &ConsultationUi, facet: &'static str, id: &str) -> Vec<ConsultationV
     views
 }
 
-/// Transits, progressions, directions and returns under one natal reading.
 pub(super) fn timing_blocks(
     ui: &ConsultationUi,
     facet: &'static str,

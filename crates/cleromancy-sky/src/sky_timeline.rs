@@ -1,14 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// SPDX-License-Identifier: MPL-2.0
-
-//! Turnstone's pure daily-Sky consumer model.
-//!
-//! Civil-day and presentation policy live here. Celestial calculations remain
-//! in Turquet and are reached only through its public provider and event APIs.
-
 use std::fmt;
 use std::time::Duration;
 
@@ -34,17 +23,12 @@ use turquet::provider::{EarthOrientationProvider, GeocentricPositionProvider};
 
 const MAX_SAMPLE_STEP: Duration = Duration::from_secs(60 * 60);
 
-/// One body and the conventional horizon policy selected for it.
-///
-/// Policies are per body because a solar fixed limb, a lunar physical limb,
-/// and a center crossing are materially different choices.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SkyBodySelection {
     body: ApparentBody,
     rise_set_policy: ConventionalRiseSetPolicy,
 }
 
-/// Explicit numerical controls shared by the bounded daily searches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SkySearchControls {
     sample_step: Duration,
@@ -59,7 +43,6 @@ pub enum SkySearchControlsError {
     ToleranceExceedsStep,
 }
 
-/// Caller-owned inputs for one local calendar day.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SkyDayRequest {
     date: Date,
@@ -71,7 +54,6 @@ pub struct SkyDayRequest {
     search: SkySearchControls,
 }
 
-/// The two real instants bounding one named-zone calendar day.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ResolvedSkyDay {
     date: Date,
@@ -112,7 +94,6 @@ pub struct SkyPositionFact {
     observation: Modelled<Observation>,
 }
 
-/// One typed row in the daily projection.
 #[derive(Clone, Debug, PartialEq)]
 pub enum SkyTimelineItem {
     Position(SkyPositionFact),
@@ -121,14 +102,12 @@ pub enum SkyTimelineItem {
     MeridianTransit(MeridianTransitEvent),
 }
 
-/// A receipt-owned TT span for either an event interval or a sampled instant.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SkyFactSpan {
     start: JulianDate<TerrestrialTime>,
     end: JulianDate<TerrestrialTime>,
 }
 
-/// Stable, calculation-shaped kinds retained in the derivation receipt.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SkyFactKind {
     Position,

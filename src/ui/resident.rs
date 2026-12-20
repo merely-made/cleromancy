@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! One admitted divination client. The resident owns every saved graph and
-//! journal. Product actions transform only a complete, revision-bound candidate.
-
 use std::sync::{Arc, Mutex};
 
 use chirograph::{CarrierRequestBody, CarrierResponseBody, IntentResult, ProjectionSnapshot};
@@ -28,7 +22,6 @@ pub(crate) struct ResidentConsultation {
     graph_projection: ProjectionSnapshot,
     envelope: Option<session_item::SessionGraphV1>,
     archive: Option<ProjectionSnapshot>,
-    /// A read-only archive's arrangement and attention, kept in this session only.
     transient_view: Option<TransientView>,
     pub model: MereViewModel,
     pub unavailable: bool,
@@ -41,8 +34,6 @@ type TransientView = (
     incipit::view::AttentionState,
 );
 
-// The graph commit has already been acknowledged. A recoverable view refusal
-// must not turn a saved draw into an error that invites a duplicate retry.
 fn postcommit_focus_notice(
     unavailable: bool,
     focus: Result<(), String>,
@@ -59,9 +50,6 @@ fn owner_update(
     result: WorkerUpdate,
 ) -> Result<WorkerUpdate, String> {
     let catalog = consultation.catalog().map_err(err)?;
-    // A second admitted writer may have advanced the same graph after our
-    // acknowledgement. Re-project current owner truth instead of publishing
-    // the candidate captured before that commit.
     let refreshed =
         match result {
             WorkerUpdate::Neighborhood {
@@ -130,9 +118,6 @@ fn restore_scoped_layout(
     model: &mut MereViewModel,
     envelope: Option<&session_item::SessionGraphV1>,
 ) {
-    // The staged graph belongs to the newly attached session. A missing own
-    // view must restore the shared default, never retain the previous session's
-    // layout from the cloned model or borrow another application's view.
     model.layout = envelope
         .and_then(|envelope| envelope.views.get("reading-workspace"))
         .and_then(|view| view.strategy.clone())
@@ -157,7 +142,6 @@ fn newly_minted_session(
     Ok(id)
 }
 
-// Only publish shared transport material after product replay validation.
 fn materialized_model(
     reading: &MaterializedMere,
     mut model: MereViewModel,

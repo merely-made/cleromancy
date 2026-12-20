@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Cleromancy commands and durable receipts over the shared Mesquite lane.
-
 use super::appearance_view::{ApplicationUi, Child};
 use super::{
     ApplicationLogic as Logic, ConsultationCtx, ConsultationRunner, NativeState, SHEET,
@@ -42,8 +37,6 @@ pub(super) fn lane(state: Rc<RefCell<NativeState>>, run: scenario::Run) -> mandr
         mandrake::LaneConfig {
             scenario: run.path,
             capture_dir: Some(run.dir.clone()),
-            // The shared receipt includes capture failures and timings. The
-            // product also preserves its durable close/reopen receipt below.
             receipt: Some(run.dir.join("lane.done")),
         },
         product,
@@ -234,8 +227,6 @@ impl ScenarioDriver<'_, '_> {
 }
 
 impl ScenarioDriver<'_, '_> {
-    // Read-only fixture selection over the real shared controls. Reveal uses
-    // the same host-owned scroll path as pointer/accessibility target reveal.
     fn mere_control(&self, step: &str) -> Result<genet_scripted_dom::NodeId, String> {
         use layout_dom_api::LayoutDom;
         let model = &self.ctx.runner.state().mere.model;
@@ -309,9 +300,6 @@ impl ScenarioDriver<'_, '_> {
                     _ => attached,
                 }
                 .ok_or("no requested mere session")?;
-                // The shared owner correctly omits Switch for the already
-                // attached row. Trash can return to the original session before
-                // Restore, so a fixture's final switch may already be satisfied.
                 if line == "mere-switch-first" && attached == Some(id) {
                     self.state.probe_events.push(format!(
                         "shared switch target {} already attached; no action needed",
@@ -410,8 +398,6 @@ impl ScenarioDriver<'_, '_> {
         if width <= 0.0 || height <= 0.0 {
             return Err("shared control has empty painted bounds".into());
         }
-        // Dispatch to the actual mounted shared component callback. The helper
-        // chooses an id, never constructs the product/resident action itself.
         self.ctx
             .runner
             .dispatch_click(node, cambium::PointerClick::at((width / 2.0, height / 2.0)));
@@ -419,7 +405,6 @@ impl ScenarioDriver<'_, '_> {
         Ok(())
     }
 
-    /// `class data-key`: one keyed element of a class, as the receipts name it.
     fn keyed(&self, target: &str) -> Result<genet_scripted_dom::NodeId, String> {
         let (class, key) = target
             .split_once(' ')

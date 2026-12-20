@@ -1,10 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-//! Bit-for-bit snapshot of the calculations that saved natal editions replay:
-//! apparent positions, longitude motion and the three original house systems.
-//! A refactor must leave every bit unchanged. Regenerate only for a ruled
-//! numerical change: `TURQUET_WRITE_BITS=1 cargo test --test apparent_bits`.
-// The shared house vectors also carry observed cases this test does not use.
 #![allow(dead_code)]
 
 extern crate turquet;
@@ -19,7 +12,6 @@ include!("vectors/placidus_swiss.inc");
 const SNAPSHOT: &str = "tests/vectors/apparent_bits.tsv";
 
 fn epochs() -> Vec<f64> {
-    // 64 TT epochs from 1885.25 to 2097.875 in steps of 3.375 Julian years.
     (0..64)
         .map(|i| 2_451_545.0 + (1885.25 + i as f64 * 3.375 - 2000.0) * 365.25)
         .collect()

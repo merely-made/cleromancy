@@ -1,6 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 extern crate turquet;
 
 use std::f64::consts::PI;

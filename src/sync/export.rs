@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Projection of collected local truth into the H7 event vocabulary.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use incipit_session::personal_sync::{PersonalGraphEvent, RelationClaim};
@@ -15,11 +10,6 @@ use super::shared::{append_node_events, batch_digest, invalid};
 use super::{CleromancySyncBatch, CleromancySyncError, CleromancySyncSelection, SYNC_BATCH_SCHEMA};
 use crate::{CleromancyHost, HostError};
 
-/// Project the current local graph into the generic H7 event vocabulary.
-/// These structural and saved-template links carry no asserted evidence basis.
-/// Leaving optional basis and assertion version absent preserves legacy event bytes.
-/// Nothing is authored here: the caller still owns identity, roster, durable
-/// store, transport, and the moment at which this batch is published.
 pub fn export_sync_batch<B: Backend>(
     host: &CleromancyHost<B>,
     selection: CleromancySyncSelection,
@@ -523,7 +513,6 @@ pub fn export_sync_batch<B: Backend>(
     })
 }
 
-/// A sync claim of the core predicate `id` (declared-lens D20, D28).
 fn claim(id: TermId, label: Option<String>) -> RelationClaim {
     RelationClaim::new(core_pack::iri(id), label)
 }

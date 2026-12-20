@@ -1,6 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 use super::*;
 use std::cell::Cell;
 use turquet::events::{
@@ -24,7 +21,6 @@ fn body<'a, P>(provider: &'a P, which: ApparentBody) -> BodyLongitude<'a, P> {
     BodyLongitude::new(provider, which)
 }
 
-/// Whether a longitude falls in a published whole arcminute, read as truncated.
 fn in_published_minute(value: f64, published_degrees: f64, published_minutes: f64) -> bool {
     let low = published_degrees + published_minutes / 60.0;
     value > low - 0.002 && value < low + 1.0 / 60.0 + 0.002
@@ -151,7 +147,6 @@ fn sun_and_moon_reach_fixed_degrees_where_horizons_puts_them() {
             target,
             delta
         );
-        // Measured 2026-12-08: Sun -4.6 s, Moon -4.9 s and +4.2 s.
         let ceiling = if source == ApparentBody::Sun {
             30.0
         } else {
@@ -222,7 +217,6 @@ fn mercury_crosses_a_retrograde_degree_three_times_and_turns_twice() {
     )
     .unwrap();
     assert_eq!(stations.len(), 2);
-    // Published stations: 27 deg 13 min Aries on April 1, 15 deg 58 min on April 25.
     let published = [(27.0, 13.0), (15.0, 58.0)];
     let turns = [
         (LongitudeMotion::Direct, LongitudeMotion::Retrograde),
@@ -276,7 +270,6 @@ fn a_turn_short_of_the_target_is_an_approach_and_not_a_crossing() {
                 search,
             )
             .unwrap(),
-            // Measured 2026-12-08: 0.015 s.
             0.5,
         ),
         (
@@ -295,7 +288,6 @@ fn a_turn_short_of_the_target_is_an_approach_and_not_a_crossing() {
                 search,
             )
             .unwrap(),
-            // Measured 2026-12-08: 0.674 s, the station search's own 0.659 s.
             2.0,
         ),
     ] {
@@ -349,7 +341,6 @@ fn approach_search_rejects_unsafe_derivative_spans() {
     );
 }
 
-/// A source that counts how often it is evaluated.
 struct Counted<S> {
     inner: S,
     calls: Cell<u32>,
@@ -387,7 +378,6 @@ fn the_secant_refinement_finds_the_same_roots_in_fewer_evaluations() {
             .collect::<Vec<_>>();
         (found, moon.calls.get())
     };
-    // A tolerance of one step refines nothing: what remains is sampling.
     let (_, sampling) = run(CrossingRefinement::Bisection, 0.25);
     for tolerance_seconds in [1.0, 60.0] {
         let tolerance = tolerance_seconds / 86_400.0;
@@ -399,7 +389,6 @@ fn the_secant_refinement_finds_the_same_roots_in_fewer_evaluations() {
             assert_eq!(a.direction(), b.direction());
             let width = b.interval().end().day() - b.interval().start().day();
             assert!(width <= tolerance, "{}", width);
-            // Both brackets hold the root, so they overlap.
             assert!(a.interval().start().day() <= b.interval().end().day());
             assert!(b.interval().start().day() <= a.interval().end().day());
             let speed = b.rate_degrees_per_day();

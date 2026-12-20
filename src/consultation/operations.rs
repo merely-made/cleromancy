@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 impl<B: Backend> Consultation<B> {
@@ -15,7 +12,6 @@ impl<B: Backend> Consultation<B> {
         &self.host
     }
 
-    /// Return the owned candidate; persistence remains the caller's authority.
     pub fn into_host(self) -> CleromancyHost<B> {
         self.host
     }
@@ -72,9 +68,6 @@ impl<B: Backend> Consultation<B> {
         self.detail_projection(session_id, true)
     }
 
-    /// C4 consumes reading facts, not generated C7 records. Keep its source
-    /// projection independent; complete resident validation verifies every C7
-    /// record separately before any candidate is admitted.
     pub(crate) fn ambient_detail(
         &self,
         session_id: &str,
@@ -154,7 +147,6 @@ impl<B: Backend> Consultation<B> {
         Ok(digest)
     }
 
-    /// Install complete immutable deck snapshots through the existing owner action.
     pub async fn install_tarot_deck(&mut self, id: &str) -> Result<String, ConsultationError> {
         self.ensure_writable()?;
         let deck = crate::cards::builtin_decks()
@@ -191,7 +183,6 @@ impl<B: Backend> Consultation<B> {
         Ok(digests)
     }
 
-    /// Add the first dice surface using the existing uniform roll field and replay rules.
     pub async fn install_six_sided_die(&mut self) -> Result<String, ConsultationError> {
         self.ensure_writable()?;
         let mut field = crate::RollIntentPayload::new(6)
@@ -386,8 +377,6 @@ impl<B: Backend> Consultation<B> {
         self.detail(&session.id)
     }
 
-    /// Save the one authored A8 three-card cast. There is no configurable
-    /// layout or calculated mode at this product boundary.
     pub async fn read_three_card(
         &mut self,
         context_digest: &str,
@@ -471,8 +460,6 @@ impl<B: Backend> Consultation<B> {
         self.detail(&session.id)
     }
 
-    /// Public-seed physical-deck spread; the session nonce identifies the
-    /// occasion independently of its deterministic card order.
     pub async fn read_seeded_spread(
         &mut self,
         context_digest: &str,

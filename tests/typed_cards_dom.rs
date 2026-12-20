@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 #[path = "support/cleromancy_dom.rs"]
 mod support;
 
@@ -48,7 +45,6 @@ fn reader_crosswalks_without_drawing_and_discloses_each_tradition() {
     assert!(click_key(&mut h, "return-drawn-card").is_none());
     assert!(text_at_key(&h, "typed-card-axes").contains("number: 8"));
     assert_eq!(graph_state(consultation.host().graph()), snapshot);
-    // Compact layout keeps the same two independently disclosed traditions.
     h.layout_at(420.0, 8000.0);
     let (x, y, w, _) = rect_at_key(&h, "correspondence:book-t");
     let (x2, y2, w2, _) = rect_at_key(&h, "correspondence:thierens-1930");
@@ -71,7 +67,6 @@ fn cited_sign_opens_matching_cards_without_changing_the_draw() {
     let matches = text_at_key(&h, "correspondence-results");
     assert!(matches.contains("Golden Dawn / Book T"));
     assert!(matches.contains("Strength") && matches.contains("Five of Wands"));
-    // Thierens assigns Leo to The Hierophant. It belongs to a different citation.
     assert!(!matches.contains("The Hierophant"));
     assert!(click_key(&mut h, "correspondence-card:wands-five").is_none());
     assert!(text_at_key(&h, "typed-card-heading").contains("Five of Wands"));
@@ -166,8 +161,6 @@ fn assert_drawn_card(ontology: &str, id: &str) {
     );
 }
 
-// to_snapshot stamps a new serialization time; compare the graph's durable
-// contents, not the wall clock at which each inspection was performed.
 fn graph_state(graph: &Graph) -> serde_json::Value {
     let mut value = serde_json::to_value(graph.to_snapshot()).unwrap();
     value.as_object_mut().unwrap().remove("timestamp_secs");

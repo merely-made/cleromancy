@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 pub(super) fn apply_worker_update(
@@ -39,7 +36,6 @@ pub(super) fn apply_worker_update(
                 .unwrap_or(0);
             let failed = catalog.is_none();
             ui.natal.birth_catalog = catalog;
-            // A newly selected revision brings back the basis it was last read with.
             if ui.natal.selected_birth().map(|b| &b.resource) != birth.as_ref() {
                 ui.natal.offer_remembered(&ui.catalog.civil_time_bases);
             }

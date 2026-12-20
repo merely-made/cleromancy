@@ -1,10 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Star places: the SOFA 2023-10-11 `atci13` vector through the wrapper,
-//! the equinox and ecliptic steps against an independent SOFA route, and
-//! the catalogue reader's rules.
-
 extern crate sofars;
 extern crate turquet;
 
@@ -21,8 +14,6 @@ const MAS: f64 = PI / (180.0 * 3600.0 * 1000.0);
 const HEADER: &str = "# catalogue: test\n# frame: ICRS\n";
 const COLUMNS: &str = "number\tname\tra_deg\tdec_deg\tpm_ra_cosdec_mas_yr\tpm_dec_mas_yr\tparallax_mas\tradial_velocity_km_s\tmagnitude\n";
 
-/// The SOFA test star: ICRS J2000.0 place in radians, proper motions in
-/// radians a year (RA as coordinate angle), parallax in arcseconds.
 const RC: f64 = 2.71;
 const DC: f64 = 0.174;
 const PR: f64 = 1e-5;
@@ -63,7 +54,6 @@ fn angle_between(a: f64, b: f64) -> f64 {
 #[test]
 #[allow(clippy::excessive_precision)]
 fn the_sofa_atci13_vector_holds_through_the_wrapper() {
-    // SOFA t_sofa_c.c, issue 2023-10-11, t_atci13.
     let ri = 2.710_121_572_968_696_744;
     let di = 0.172_937_136_721_953_913_7;
     let eo = -0.002_900_618_712_657_375_647;
@@ -77,9 +67,6 @@ fn the_sofa_atci13_vector_holds_through_the_wrapper() {
 
 #[test]
 fn the_equinox_and_ecliptic_steps_match_an_independent_sofa_route() {
-    // GCRS from the CIO-based matrix, then the equinox-based pnm06a for the
-    // true equator, and the mean ecliptic (eqec06) plus nutation in
-    // longitude for the true ecliptic.
     let (ri, di, _) = sofars::astro::atci13(RC, DC, PR, PD, PX, RV, DATE.0, DATE.1);
     let mut astrom = sofars::astro::IauAstrom::default();
     let mut eo = 0.0;

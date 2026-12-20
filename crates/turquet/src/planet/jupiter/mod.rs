@@ -1,27 +1,3 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
-//! Jupiter
-
 pub mod moon;
 
 use angle;
@@ -29,70 +5,25 @@ use coords;
 use nutation;
 use planet;
 
-/**
-Computes Jupiter's equatorial semidiameter
-
-# Returns
-
-* `eq_semidia`: Equatorial semidiameter *| in radians per AU*
-
-# Arguments
-
-* `jup_earth_dist`: Jupiter-Earth distance *| in AU*
-**/
 #[inline(always)]
 pub fn eq_semidiameter(jup_earth_dist: f64) -> f64 {
     angle::deg_frm_dms(0, 0, 98.44).to_radians() / jup_earth_dist
 }
 
-/**
-Computes Jupiter's polar semidiameter
-
-# Returns
-
-* `pol_semidia`: Polar semidiameter *| in radians per AU*
-
-# Arguments
-
-* `jup_earth_dist`: Jupiter-Earth distance *| in AU*
-**/
 #[inline(always)]
 pub fn pol_semidiameter(jup_earth_dist: f64) -> f64 {
     angle::deg_frm_dms(0, 0, 92.06).to_radians() / jup_earth_dist
 }
 
-/// Holds Jupiter's ephemeris values for physical observations
 #[derive(Debug)]
 pub struct Ephemeris {
-    /// Jupiter-centric declination of the Earth
     pub De: f64,
-    /// Jupiter-centric declination of the Sun
     pub Ds: f64,
-    /// Geocentric position angle of Jupiter's northern
-    /// rotation pole, or also called, position angle
-    /// of the axis
     pub P: f64,
-    /// Longitude of the central meridian for Rotational System I
     pub w1: f64,
-    /// Longitude of the central meridian for Rotational System II
     pub w2: f64,
 }
 
-/**
-Return quantites used in the ephemeris for physical observations
-of Jupiter
-
-# Returns
-
-* `ephemeris`: Jupiter's ephemeris. *All angles are in radians*
-
-# Arguments
-
-* `JD`         : Julian (Ephemeris) day
-* `mn_oblq`    : Mean obliquity of the ecliptic on `JD` *| in radians*
-* `nut_in_long`: Nutation in ecliptic longitude on `JD` *| in radians*
-* `nut_in_oblq`: Nutation in obliquity of the ecliptic on `JD` *| in radians*
-**/
 pub fn ephemeris(JD: f64, mn_oblq: f64, nut_in_long: f64, nut_in_oblq: f64) -> Ephemeris {
     let d = JD - 2433282.5;
     let T1 = d / 36525.0;

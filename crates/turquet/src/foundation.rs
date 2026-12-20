@@ -1,13 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Typed values shared by Turquet's primary calculation APIs.
-//!
-//! The types in this module make units, time scales, and reference frames
-//! part of a function signature. Raw inherited calculations live under
-//! [`compat`](crate::compat); new APIs should not accept an anonymous `f64`
-//! where one of these types can state the contract.
-
 use std::f64::consts::PI;
 use std::marker::PhantomData;
 
@@ -17,36 +7,25 @@ use hifitime::{Duration, TimeScale};
 const AU_METERS: f64 = 149_597_870_700.0;
 const J2000_JD: f64 = 2_451_545.0;
 
-/// A rejected physical or temporal value.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ValueError {
-    /// A value was NaN or infinite.
     NotFinite(&'static str),
-    /// A value fell outside the stated inclusive range.
     OutOfRange {
         field: &'static str,
         value: f64,
         minimum: f64,
         maximum: f64,
     },
-    /// A distance or error bound was negative.
     Negative(&'static str),
-    /// A vector had zero length.
     ZeroVector,
 }
 
-/// Marker for Terrestrial Time (TT).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum TerrestrialTime {}
 
-/// Marker for Universal Time 1 (UT1).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum UniversalTime1 {}
 
-/// A two-part Julian Date whose time scale is carried by `Scale`.
-///
-/// Two parts retain more precision than forcing every caller through one
-/// large day number. Turquet generally uses J2000.0 as the first part.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct JulianDate<Scale> {
     day1: f64,
@@ -55,10 +34,6 @@ pub struct JulianDate<Scale> {
 }
 
 impl<Scale> JulianDate<Scale> {
-    /// Construct a Julian Date on the scale named by the type parameter.
-    ///
-    /// The caller is asserting the scale. Prefer a scale-aware conversion
-    /// such as [`JulianDate<TerrestrialTime>::from_epoch`] when possible.
     pub fn from_parts(day1: f64, day2: f64) -> Result<Self, ValueError> {
         require_finite("Julian Date first part", day1)?;
         require_finite("Julian Date second part", day2)?;
@@ -69,23 +44,19 @@ impl<Scale> JulianDate<Scale> {
         })
     }
 
-    /// Construct from one Julian day value on the named scale.
     pub fn from_julian_day(day: f64) -> Result<Self, ValueError> {
         require_finite("Julian Date", day)?;
         Self::from_parts(J2000_JD, day - J2000_JD)
     }
 
-    /// The two parts exactly as supplied.
     pub fn parts(self) -> (f64, f64) {
         (self.day1, self.day2)
     }
 
-    /// The summed Julian day value.
     pub fn day(self) -> f64 {
         self.day1 + self.day2
     }
 
-    /// Return an epoch offset by a duration expressed in SI days.
     pub fn offset_days(self, days: f64) -> Result<Self, ValueError> {
         require_finite("day offset", days)?;
         Self::from_parts(self.day1, self.day2 + days)
@@ -93,21 +64,12 @@ impl<Scale> JulianDate<Scale> {
 }
 
 impl JulianDate<TerrestrialTime> {
-    /// Convert any scale-aware hifitime epoch to a TT Julian Date.
     pub fn from_epoch(epoch: ScaleAwareEpoch) -> Self {
         let day = epoch.to_jde_tt_days();
         Self::from_parts(J2000_JD, day - J2000_JD)
             .expect("hifitime epochs produce finite TT Julian Dates")
     }
 
-    /// Convert this TT Julian Date back to a scale-aware epoch.
-    ///
-    /// This is the inverse consumer boundary to [`JulianDate::from_epoch`].
-    /// It lets applications retain event intervals in TT while converting
-    /// them to UTC or another civil representation for presentation. The
-    /// physical instant is preserved to the precision of the Julian-date
-    /// parts; formatting an inserted UTC `:60` label follows hifitime's
-    /// documented leap-second representation.
     pub fn to_epoch(self) -> ScaleAwareEpoch {
         ScaleAwareEpoch::from_jde_in_time_scale(self.day1, TimeScale::TT)
             + Duration::from_days(self.day2)
@@ -115,7 +77,6 @@ impl JulianDate<TerrestrialTime> {
 }
 
 impl JulianDate<UniversalTime1> {
-    /// Construct UT1 from a UTC epoch and an observed `UT1 - UTC` offset.
     pub fn from_utc_epoch(epoch: ScaleAwareEpoch, ut1_minus_utc: TimeOffset) -> Self {
         Self::from_parts(
             J2000_JD,
@@ -125,7 +86,6 @@ impl JulianDate<UniversalTime1> {
     }
 }
 
-/// A finite signed time offset, stored in SI seconds.
 #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
 pub struct TimeOffset(f64);
 
@@ -144,7 +104,6 @@ impl TimeOffset {
     }
 }
 
-/// A finite plane angle in radians.
 #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
 pub struct Angle(f64);
 
@@ -181,7 +140,6 @@ impl Angle {
     }
 }
 
-/// A longitude normalized to `[0, 2pi)`, positive toward the frame's east.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Longitude(Angle);
 
@@ -209,8 +167,6 @@ impl Longitude {
     }
 }
 
-/// A geographic longitude normalized to `[-pi, pi)`, positive east of the
-/// reference meridian and negative west.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EastLongitude(Angle);
 
@@ -239,7 +195,6 @@ impl EastLongitude {
     }
 }
 
-/// A latitude in the closed interval `[-pi/2, pi/2]`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Latitude(Angle);
 
@@ -275,7 +230,6 @@ impl Latitude {
     }
 }
 
-/// A finite signed length, stored in metres.
 #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
 pub struct Length(f64);
 
@@ -294,7 +248,6 @@ impl Length {
     }
 }
 
-/// A finite nonnegative distance, stored in metres.
 #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
 pub struct Distance(Length);
 
@@ -329,8 +282,6 @@ impl Distance {
     }
 }
 
-/// A geodetic observer. Longitude is east-positive and height is relative to
-/// the reference ellipsoid selected by the consuming model.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Observer {
     longitude: EastLongitude,
@@ -360,32 +311,21 @@ impl Observer {
     }
 }
 
-/// Geocentric Celestial Reference System.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Gcrs {}
 
-/// True equator and equinox of the observation date.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum TrueEquatorEquinoxOfDate {}
 
-/// True ecliptic and equinox of the observation date.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum TrueEclipticEquinoxOfDate {}
 
-/// Observer-centered true equator and equinox of the observation date.
-///
-/// This is intentionally distinct from [`TrueEquatorEquinoxOfDate`]: the
-/// axes have the same orientation, but the origin is the geodetic observer
-/// rather than the Earth's center.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum TopocentricTrueEquatorEquinoxOfDate {}
 
-/// Observer-centered local horizon. Longitude is azimuth measured eastward
-/// from north and latitude is airless altitude above the local tangent plane.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum TopocentricHorizon {}
 
-/// A spherical direction in a statically named reference frame.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Direction<Frame> {
     longitude: Longitude,
@@ -424,7 +364,6 @@ impl<Frame> Direction<Frame> {
     }
 }
 
-/// A normalized Cartesian direction in a statically named reference frame.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct UnitVector<Frame> {
     components: [f64; 3],
@@ -466,7 +405,6 @@ impl<Frame> UnitVector<Frame> {
     }
 }
 
-/// A frame-safe rotation matrix from `From` into `To`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Rotation<From, To> {
     matrix: [[f64; 3]; 3],
@@ -518,7 +456,6 @@ impl<From, To> Rotation<From, To> {
     }
 }
 
-/// A celestial state whose frame type names both its axes and origin.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct State<Frame> {
     epoch: JulianDate<TerrestrialTime>,

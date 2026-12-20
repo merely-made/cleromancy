@@ -1,6 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 use std::fmt;
 
 use apparent::ApparentBody;
@@ -8,24 +5,13 @@ use foundation::{Angle, Distance, JulianDate, Model, Observer, TerrestrialTime};
 
 use super::super::{AltitudeCrossingError, EventError, EventInterval, SearchWindow};
 
-/// Maximum full TT span accepted around a new-moon phase root.
 pub const MAX_LOCAL_SOLAR_ECLIPSE_CIRCUMSTANCE_SPAN_DAYS: f64 = 1.0;
 
-/// Revisioned model for local, airless, spherical fixed-limb circumstances.
-///
-/// The solver uses the IAU 2015 nominal solar radius and Turquet's mean lunar
-/// radius. It deliberately excludes lunar limb relief, refraction, terrain,
-/// obstruction, weather, and an optical or human visibility convention.
 pub const LOCAL_SOLAR_ECLIPSE_CIRCUMSTANCES: Model = Model::new(
     "topocentric airless spherical fixed-limb solar eclipse circumstances",
     "1",
 );
 
-/// Numerical controls for a local solar-eclipse circumstance search.
-///
-/// The full `circumstance_span_days` is centered on each new-moon phase root.
-/// Its endpoints must lie outside a local partial eclipse, otherwise the
-/// result reports a bounded-span error instead of silently omitting a contact.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LocalSolarEclipseSearch {
     phase_window: SearchWindow,
@@ -94,7 +80,6 @@ impl fmt::Display for LocalSolarEclipseSearchError {
 
 impl ::std::error::Error for LocalSolarEclipseSearchError {}
 
-/// Local class at greatest eclipse from the observer's topocentric disk geometry.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LocalSolarEclipseKind {
     Partial,
@@ -102,11 +87,6 @@ pub enum LocalSolarEclipseKind {
     Total,
 }
 
-/// The ordered local contact convention.
-///
-/// `First` and `Fourth` are the external partial contacts C1 and C4. `Second`
-/// and `Third` are the internal central contacts C2 and C3, present only for
-/// annular and total local classes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LocalSolarEclipseContactKind {
     First,
@@ -115,7 +95,6 @@ pub enum LocalSolarEclipseContactKind {
     Fourth,
 }
 
-/// One bounded local solar-eclipse contact interval.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LocalSolarEclipseContact {
     pub(super) kind: LocalSolarEclipseContactKind,
@@ -132,7 +111,6 @@ impl LocalSolarEclipseContact {
     }
 }
 
-/// Topocentric disk and horizon facts evaluated at greatest local eclipse.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LocalSolarEclipseGeometry {
     pub(super) center_separation: Angle,
@@ -159,24 +137,17 @@ impl LocalSolarEclipseGeometry {
         self.sun_center_altitude
     }
 
-    /// Airless physical upper solar-limb altitude at greatest eclipse.
     pub fn sun_upper_limb_altitude(self) -> Angle {
         self.sun_upper_limb_altitude
     }
 }
 
-/// Geometric horizon state at greatest local eclipse.
-///
-/// This is deliberately not a general visibility window. It includes the
-/// physical solar upper limb, but excludes refraction, terrain, obstruction,
-/// weather, eye safety, and every social or civil convention.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LocalSolarEclipseVisibility {
     SunUpperLimbAboveAirlessHorizonAtGreatest,
     SunUpperLimbAtOrBelowAirlessHorizonAtGreatest,
 }
 
-/// Local solar-eclipse contacts, class, and provenance for one observer.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LocalSolarEclipseCircumstances {
     pub(super) kind: LocalSolarEclipseKind,
@@ -253,7 +224,6 @@ impl LocalSolarEclipseCircumstances {
     }
 }
 
-/// A failure while composing a local solar-eclipse circumstance.
 #[derive(Debug)]
 pub enum LocalSolarEclipseError<P, E> {
     Phase(EventError<P>),

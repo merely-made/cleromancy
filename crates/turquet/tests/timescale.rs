@@ -1,6 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 extern crate turquet;
 
 use turquet::compat::time::delta_t as compat_delta_t;
@@ -23,7 +20,6 @@ fn same_bits(left: (f64, f64), right: (f64, f64)) -> bool {
     left.0.to_bits() == right.0.to_bits() && left.1.to_bits() == right.1.to_bits()
 }
 
-/// The published Espenak and Meeus expressions, in the page's power form.
 fn published_delta_t(y: f64) -> f64 {
     if y < 1900.0 {
         let t = y - 1860.0;

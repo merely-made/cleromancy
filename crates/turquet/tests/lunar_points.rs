@@ -1,11 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Mean lunar node and apogee against the IERS 2003 fundamental arguments,
-//! the two apogee readings against each other, and the osculating points
-//! held near their mean values. The osculating gate against JPL Horizons
-//! waits on its reference data.
-
 extern crate sofars;
 extern crate turquet;
 
@@ -18,7 +10,6 @@ use turquet::orientation;
 
 const J2000_JD: f64 = 2_451_545.0;
 
-/// 64 epochs evenly spread over Julian years 1885 to 2099.
 fn epochs() -> Vec<JulianDate<TerrestrialTime>> {
     (0..64)
         .map(|i| {
@@ -28,7 +19,6 @@ fn epochs() -> Vec<JulianDate<TerrestrialTime>> {
         .collect()
 }
 
-/// The smallest signed difference between two longitudes, in degrees.
 fn apart(a: f64, b: f64) -> f64 {
     ((a - b + PI).rem_euclid(TAU) - PI).to_degrees()
 }
@@ -61,7 +51,6 @@ fn the_mean_apogee_matches_the_iers_arguments_along_the_orbit() {
     let mut widest = 0.0_f64;
     for tt in epochs() {
         let t = centuries(tt);
-        // L = F + Ω and ϖ = L - l, so the apogee is F + Ω - l + 180°.
         let reference = sofars::fundargs::faf03(t) + sofars::fundargs::faom03(t)
             - sofars::fundargs::fal03(t)
             + PI
@@ -115,8 +104,6 @@ fn osculating_points_stay_near_their_mean_values() {
         assert!(osculating.value().latitude().degrees().abs() <= 5.4);
     }
     println!("osculating node within {node:.3} and apogee within {lilith:.3} degrees of mean");
-    // The true node swings about 1.7 degrees about the mean; the osculating
-    // apogee up to about 30.
     assert!(node > 0.5 && node < 2.0, "{}", node);
     assert!(lilith > 5.0 && lilith < 35.0, "{}", lilith);
 }

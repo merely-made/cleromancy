@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! The points beyond the bodies (astrology gaps plan, P4): the Moon's nodes
-//! and apogee, the Part of Fortune by sect, and the angles as points, in
-//! exact and window readings.
-
 use cleromancy::chart::ChartOutcome;
 use cleromancy::chart::points::fortune;
 use cleromancy::chart_settings::{
@@ -40,7 +34,6 @@ fn the_part_of_fortune_takes_the_formula_of_its_sect() {
     let (longitude, model) = fortune(by_sect, false, 100 * DEG, 150 * DEG, 20 * DEG);
     assert_eq!(longitude, 230 * DEG);
     assert!(model.contains("night chart") && model.contains("ascendant + Sun - Moon"));
-    // The same night chart under the day formula.
     let (longitude, model) = fortune(
         FortuneChoice::DayFormulaAlways,
         false,
@@ -50,7 +43,6 @@ fn the_part_of_fortune_takes_the_formula_of_its_sect() {
     );
     assert_eq!(longitude, 330 * DEG);
     assert!(model.contains("night chart") && model.contains("day formula always"));
-    // Wrapping past 0 degrees, both ways.
     assert_eq!(
         fortune(by_sect, false, 350 * DEG, 10 * DEG, 355 * DEG).0,
         5 * DEG
@@ -61,19 +53,15 @@ fn the_part_of_fortune_takes_the_formula_of_its_sect() {
     );
 }
 
-/// Placidus puts a Sun above the horizon in houses 7 to 12; sect must agree,
-/// near sunrise and sunset, north and south.
 #[test]
 fn sect_agrees_with_the_suns_house_in_both_hemispheres() {
     let cases = [
-        // New York, around sunrise and sunset on 2024-06-21 (EDT).
         (
             "America/New_York",
             (40_712_800, -74_006_000),
             (2024, 6, 21),
             [(5, 0), (5, 50), (20, 0), (20, 50)],
         ),
-        // Sydney, around sunrise and sunset on 2024-06-21 (AEST, winter).
         (
             "Australia/Sydney",
             (-33_868_800, 151_209_300),
@@ -115,8 +103,6 @@ fn sect_agrees_with_the_suns_house_in_both_hemispheres() {
     }
 }
 
-/// Above the Arctic Circle at midsummer midnight the Sun never sets; the
-/// ecliptic test must still call it a day chart.
 #[test]
 fn the_midnight_sun_is_a_day_chart() {
     let mut settings = everything();
@@ -196,7 +182,6 @@ fn every_point_option_seals_and_each_one_off_changes_the_digest() {
         (mean.longitude_microdegrees + 180 * DEG) % (360 * DEG),
         point("mean_south_node").longitude_microdegrees
     );
-    // The mean node regresses about 0.053 degrees a day.
     let speed = mean.speed_microdegrees_per_day.unwrap();
     assert!((-53_500..-52_500).contains(&speed), "{speed}");
     let HouseOutcome::Calculated {
@@ -237,7 +222,6 @@ fn every_point_option_seals_and_each_one_off_changes_the_digest() {
         assert_ne!(fewer.id, all.id);
         assert_ne!(fewer.chart.digest(), all.chart.digest());
     }
-    // The other mean Lilith reading moves the point by under 0.12 degrees.
     let mut settings = everything();
     settings.points.mean_lilith_longitude = MeanLilithLongitude::ProjectedOnEcliptic;
     let projected = seal(facts, ZONE_FROM_1970, FoldChoice::Refuse, settings).unwrap();

@@ -1,13 +1,6 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Scenario steps for the second-edition chart surfaces: text the controls
-//! cannot type, and selections by catalog position rather than by record id.
-
 use super::*;
 use crate::ui::state::ConsultationUi;
 
-/// The form field a scenario may fill, by its scenario name.
 fn field<'a>(ui: &'a mut ConsultationUi, name: &str) -> Option<&'a mut cambium::TextInput> {
     Some(match name {
         "name" => &mut ui.natal.name,
@@ -34,7 +27,6 @@ fn field<'a>(ui: &'a mut ConsultationUi, name: &str) -> Option<&'a mut cambium::
     })
 }
 
-/// The nth second-edition reading's id, oldest first.
 fn v2_id(ui: &ConsultationUi, index: &str) -> Result<String, String> {
     let index: usize = index
         .parse()
@@ -48,11 +40,9 @@ fn v2_id(ui: &ConsultationUi, index: &str) -> Result<String, String> {
 }
 
 impl ScenarioDriver<'_, '_> {
-    /// `Some` when `line` is one of these steps.
     pub(super) fn astrology_step(&mut self, line: &str) -> Option<Result<(), String>> {
         let (verb, rest) = line.split_once(' ').unwrap_or((line, ""));
         let result = match verb {
-            // astro-set FIELD TEXT (TEXT may be empty)
             "astro-set" => {
                 let (name, text) = rest.split_once(' ').unwrap_or((rest, ""));
                 let mut missing = false;
@@ -68,13 +58,11 @@ impl ScenarioDriver<'_, '_> {
                     Ok(())
                 }
             },
-            // astro-select N: open the Nth second-edition reading, oldest first
             "astro-select" => v2_id(&self.ctx.runner.state().consultation, rest).map(|id| {
                 self.ctx
                     .runner
                     .update(|s| s.consultation.natal.selected = Some(id));
             }),
-            // astro-compare N M: compare reading N with reading M
             "astro-compare" => {
                 let ui = &self.ctx.runner.state().consultation;
                 let (from, with) = rest.split_once(' ').unwrap_or((rest, ""));
@@ -87,7 +75,6 @@ impl ScenarioDriver<'_, '_> {
                         });
                     })
             },
-            // astro-pick-birth YYYY-MM-DD: choose the birth revision on that date
             "astro-pick-birth" => {
                 let ui = &self.ctx.runner.state().consultation;
                 let index = ui.natal.birth_catalog.as_ref().and_then(|c| {
@@ -108,7 +95,6 @@ impl ScenarioDriver<'_, '_> {
                     None => Err(format!("no birth revision on {rest}")),
                 }
             },
-            // astro-reveal CLASS [ATTR VALUE]: the first CLASS whose ATTR holds VALUE
             "astro-reveal" => {
                 let mut parts = rest.splitn(3, ' ');
                 let class = parts.next().unwrap_or_default();
@@ -130,7 +116,6 @@ impl ScenarioDriver<'_, '_> {
                     None => Err(format!("no .{class} for {rest:?}")),
                 }
             },
-            // astro-reveal-transit search|snapshot: the sealed transit reading of that form
             "astro-reveal-transit" => {
                 let search = rest == "search";
                 let id = self
@@ -162,7 +147,6 @@ impl ScenarioDriver<'_, '_> {
     }
 }
 
-/// Counts of the second-edition records, for `assert snap`.
 pub(super) fn astrology_fields(
     snapshot: taproot::ProbeSnapshot,
     ui: &ConsultationUi,

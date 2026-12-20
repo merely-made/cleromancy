@@ -1,16 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Compares the analytical engine against committed NASA/JPL DE440s vectors.
-//!
-//! The vectors in `tests/vectors/cohort_de440s.tsv` were produced by the
-//! `verify` lane from the kernel named in that file's header, so this is a
-//! comparison against JPL rather than the engine agreeing with itself. The
-//! test itself needs no kernel, no network, and no optional feature, which is
-//! what lets the cohort's evidence run in ordinary CI.
-//!
-//! Regenerate the vectors with the command recorded in the file header.
-
 extern crate turquet;
 
 use std::collections::BTreeMap;
@@ -18,8 +5,6 @@ use std::collections::BTreeMap;
 use turquet::apparent::{ApparentBody, ApparentSky, APPARENT_BODIES};
 use turquet::foundation::{JulianDate, TerrestrialTime};
 
-/// Ceiling for a committed vector. Measured worst across this file is 3
-/// millidegrees, on the Moon; every other body holds 1 or better.
 const MAX_ERROR_MILLIDEGREES: i64 = 10;
 
 const VECTORS: &str = include_str!("vectors/cohort_de440s.tsv");
@@ -48,8 +33,6 @@ fn committed_de440s_vectors_hold() {
         let fields = line.split('\t').collect::<Vec<_>>();
         assert_eq!(fields.len(), 5, "malformed vector line: {line}");
         let body = body_named(fields[2]).unwrap_or_else(|| panic!("unknown body {}", fields[2]));
-        // jde_tt is the authority: the label is human-readable only, so this
-        // compares position math without re-deriving a time scale.
         let jde_tt: f64 = fields[1].parse().expect("jde_tt");
         let expected_longitude: i64 = fields[3].parse().expect("longitude");
         let expected_latitude: i64 = fields[4].parse().expect("latitude");
@@ -90,7 +73,6 @@ fn committed_de440s_vectors_hold() {
         compared += 1;
     }
 
-    // A silently empty or truncated vector file must not read as success.
     assert!(
         compared >= 5_000,
         "expected the committed cohort, compared only {compared} vectors"
@@ -108,8 +90,6 @@ fn committed_de440s_vectors_hold() {
     );
 }
 
-/// The header must keep naming the oracle that produced the file, so a
-/// regenerated set cannot quietly lose its provenance.
 #[test]
 fn the_vector_file_records_its_oracle() {
     let header = VECTORS

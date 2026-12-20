@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Materialises the `mere:script` WIT world as `wit/world.wit` (ignored by git) for
-//! `wit_bindgen::generate!`, which takes only literal paths. The world lives once, in
-//! Graphshell's `graphshell-endpoint`; this reads the directory that package publishes as
-//! Cargo `links` metadata (`DEP_GRAPHSHELL_ENDPOINT_WIT`). It is a build product of the
-//! dependency, not a second copy to keep in step.
-
 fn main() {
     println!("cargo::rerun-if-changed=build.rs");
     let dir = std::env::var("DEP_GRAPHSHELL_ENDPOINT_WIT")

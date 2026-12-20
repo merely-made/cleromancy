@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Second-edition natal readings (astrology gaps plan, P2): parity with every
-//! saved first-edition chart, a 1930 birth under each civil time basis, the
-//! range edges and the scale seam, and refusal of a changed input.
-
 use cleromancy::chart::ChartOutcome;
 use cleromancy::chart_settings::{first_edition_match, modern_western};
 use cleromancy::civil_time::{CivilTimeBasis, OffsetSource};
@@ -30,11 +24,6 @@ fn stored() -> Vec<NatalReading> {
     all
 }
 
-/// Both editions round the same apparent longitude: v1 to millidegrees, v2
-/// to microdegrees. Two correct roundings of one value differ by at most
-/// 500 microdegrees, so that is the bound rather than equality after a second
-/// rounding, which can split a value lying within half a microdegree of a
-/// millidegree boundary.
 #[test]
 fn every_first_edition_chart_matches_within_rounding() {
     let mut charts = 0;
@@ -82,10 +71,6 @@ fn every_first_edition_chart_matches_within_rounding() {
     assert_eq!(charts, 19);
 }
 
-/// With the first-edition preset, v2 aspects are v1's: the same pairs and
-/// kinds, deviations within the rounding of the two editions' longitudes
-/// (v1 separations come from millidegree longitudes, so 1 millidegree), and
-/// any pair found by one edition only lies within that of its orb edge.
 #[test]
 fn first_edition_aspects_match_within_rounding() {
     use cleromancy::aspects_v2::major_kind;
@@ -211,8 +196,6 @@ fn a_1930_birth_seals_under_each_basis_and_refuses_a_changed_offset_or_note() {
     assert!(changed.validate().is_err());
     let error = reidentified(changed).validate().unwrap_err();
     assert!(error.contains("differs"), "{error}");
-    // A profile name changes no fact, so a fresh seal accepts it; the seal
-    // moves the record to another address, which the stored node refuses.
     let mut changed = reading.clone();
     changed.settings.label = "Renamed after sealing".into();
     let changed = reidentified(changed);

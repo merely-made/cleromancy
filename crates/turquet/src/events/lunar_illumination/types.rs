@@ -1,22 +1,13 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 use std::fmt;
 
 use apparent::ApparentBody;
 use foundation::{Angle, Distance, JulianDate, Model, TerrestrialTime};
 
-/// Revisioned apparent Sun-Moon-Earth triangle used for the result.
-///
-/// It derives the fraction from same-epoch geocentric apparent states on the
-/// true ecliptic and equinox of date. It does not model a topocentric view,
-/// lunar libration or limb relief, atmospheric transmission, or visibility.
 pub const GEOCENTRIC_LUNAR_ILLUMINATION: Model = Model::new(
     "geocentric apparent Sun-Moon-Earth illumination triangle",
     "1",
 );
 
-/// Geocentric apparent lunar illumination and its retained geometry.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LunarIllumination {
     pub(super) epoch: JulianDate<TerrestrialTime>,
@@ -36,17 +27,14 @@ impl LunarIllumination {
         self.epoch
     }
 
-    /// Fraction of the lunar disk illuminated by the apparent Sun, in `[0, 1]`.
     pub fn illuminated_fraction(&self) -> f64 {
         self.illuminated_fraction
     }
 
-    /// Apparent geocentric Sun-Moon center separation.
     pub fn elongation(&self) -> Angle {
         self.elongation
     }
 
-    /// Apparent phase angle at the Moon, between Earth and the Sun.
     pub fn phase_angle(&self) -> Angle {
         self.phase_angle
     }
@@ -76,7 +64,6 @@ impl LunarIllumination {
     }
 }
 
-/// A failure while deriving a lunar illumination fact.
 #[derive(Debug)]
 pub enum LunarIlluminationError<P> {
     Position {

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A reading's fixed stars: where each stands and which chart points touch
-//! it within the orb.
-
 use cambium::el;
 
 use super::super::settings::{degrees, point_name};

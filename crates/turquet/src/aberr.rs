@@ -1,63 +1,12 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
-//! Corrections for aberration
-
 use angle;
 use coords;
 use time;
 
-/**
-Computes solar aberration in ecliptic longitude
-
-# Returns
-
-* `abrr`: Solar aberration in ecliptic
-          longitude *| in radians*
-
-# Arguments
-
-* `R`: Sun-Earth distance *| in AU*
-**/
 #[inline(always)]
 pub fn sol_aberr(R: f64) -> f64 {
     -angle::deg_frm_dms(0, 0, 20.4898).to_radians() / R
 }
 
-/**
-Computes stellar aberration in equatorial coordinates
-
-# Returns
-
-`(abrr_in_asc, abrr_in_dec)`
-
-* `abrr_in_asc`: Aberration in right ascension *| in radians*
-* `abrr_in_dec`: Aberration in declination *| in radians*
-
-# Arguments
-
-* `stell_eq_point`: Equatorial coordinates of the star *| in radians*
-* `JD`            : Julian (Ephemeris) day
-**/
 pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f64, f64) {
     let t = time::julian_cent(JD);
 
@@ -81,7 +30,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     let mut sinA;
     let mut cosA;
 
-    // ROW 1
     A = l3;
     sinA = A.sin();
     cosA = A.cos();
@@ -89,7 +37,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += (25.0 - 13.0 * t) * sinA + (1578089.0 + 156.0 * t) * cosA;
     z += (10.0 + 32.0 * t) * sinA + (684185.0 - 358.0 * t) * cosA;
 
-    // ROW 2
     A = 2.0 * l3;
     sinA = A.sin();
     cosA = A.cos();
@@ -97,7 +44,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += (25697.0 - 95.0 * t) * sinA + (-5904.0 - 130.0 * t) * cosA;
     z += (11141.0 - 48.0 * t) * sinA + (-2559.0 - 55.0 * t) * cosA;
 
-    // ROW 3
     A = l5;
     sinA = A.sin();
     cosA = A.cos();
@@ -105,7 +51,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += 6.0 * sinA - 657.0 * cosA;
     z += -15.0 * sinA - 282.0 * cosA;
 
-    // ROW 4
     A = l1;
     sinA = A.sin();
     cosA = A.cos();
@@ -113,7 +58,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -656.0 * cosA;
     z += -285.0 * cosA;
 
-    // ROW 5
     A = 3.0 * l3;
     sinA = A.sin();
     cosA = A.cos();
@@ -121,7 +65,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += (-216.0 - 4.0 * t) * sinA + (-446.0 + 5.0 * t) * cosA;
     z += -94.0 * sinA - 193.0 * cosA;
 
-    // ROW 6
     A = l6;
     sinA = A.sin();
     cosA = A.cos();
@@ -129,13 +72,11 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += 2.0 * sinA - 147.0 * cosA;
     z += -6.0 * sinA - 61.0 * cosA;
 
-    // ROW 7
     A = f;
     cosA = A.cos();
     y += 26.0 * cosA;
     z += -59.0 * cosA;
 
-    // ROW 8
     A = l1 + m1;
     sinA = A.sin();
     cosA = A.cos();
@@ -143,7 +84,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -36.0 * cosA;
     z += -16.0 * cosA;
 
-    // ROW 9
     A = 2.0 * l5;
     sinA = A.sin();
     cosA = A.cos();
@@ -151,7 +91,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -9.0 * sinA - 30.0 * cosA;
     z += -5.0 * sinA - 13.0 * cosA;
 
-    // ROW 10
     A = 2.0 * l3 - l5;
     sinA = A.sin();
     cosA = A.cos();
@@ -159,7 +98,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += sinA - 28.0 * cosA;
     z += -12.0 * cosA;
 
-    // ROW 11
     A = 3.0 * l3 - 8.0 * l4 + 3.0 * l5;
     sinA = A.sin();
     cosA = A.cos();
@@ -167,7 +105,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += 25.0 * sinA + 8.0 * cosA;
     z += 11.0 * sinA + 3.0 * cosA;
 
-    // ROW 12
     A = 5.0 * l3 - 8.0 * l4 + 3.0 * l5;
     sinA = A.sin();
     cosA = A.cos();
@@ -175,7 +112,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -25.0 * sinA - 8.0 * cosA;
     z += -11.0 * sinA - 3.0 * cosA;
 
-    // ROW 13
     A = 2.0 * l2 - l3;
     sinA = A.sin();
     cosA = A.cos();
@@ -183,7 +119,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -19.0 * cosA;
     z += -8.0 * cosA;
 
-    // ROW 14
     A = l2;
     sinA = A.sin();
     cosA = A.cos();
@@ -191,7 +126,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += 17.0 * cosA;
     z += 8.0 * cosA;
 
-    // ROW 15
     A = l7;
     sinA = A.sin();
     cosA = A.cos();
@@ -199,7 +133,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -16.0 * cosA;
     z += -7.0 * cosA;
 
-    // ROW 16
     A = l3 - 2.0 * l5;
     sinA = A.sin();
     cosA = A.cos();
@@ -207,7 +140,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += 15.0 * cosA;
     z += sinA + 7.0 * cosA;
 
-    // ROW 17
     A = l8;
     sinA = A.sin();
     cosA = A.cos();
@@ -215,7 +147,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += sinA - 15.0 * cosA;
     z += -3.0 * sinA - 6.0 * cosA;
 
-    // ROW 18
     A = l3 + l5;
     sinA = A.sin();
     cosA = A.cos();
@@ -223,7 +154,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -1.0 * sinA - 10.0 * cosA;
     z += -1.0 * sinA - 5.0 * cosA;
 
-    // ROW 19
     A = 2.0 * (l2 - l3);
     sinA = A.sin();
     cosA = A.cos();
@@ -231,7 +161,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -10.0 * sinA;
     z += -4.0 * sinA;
 
-    // ROW 20
     A = l3 - l5;
     sinA = A.sin();
     cosA = A.cos();
@@ -239,7 +168,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -2.0 * sinA + 9.0 * cosA;
     z += -1.0 * sinA + 4.0 * cosA;
 
-    // ROW 21
     A = 4.0 * l3;
     sinA = A.sin();
     cosA = A.cos();
@@ -247,7 +175,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -8.0 * sinA + 6.0 * cosA;
     z += 3.0 * (cosA - sinA);
 
-    // ROW 22
     A = 3.0 * l3 - 2.0 * l5;
     sinA = A.sin();
     cosA = A.cos();
@@ -255,7 +182,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += 9.0 * cosA;
     z += 4.0 * cosA;
 
-    // ROW 23
     A = l2 - 2.0 * l3;
     sinA = A.sin();
     cosA = A.cos();
@@ -263,7 +189,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -9.0 * cosA;
     z += -4.0 * cosA;
 
-    // ROW 24
     A = 2.0 * l2 - 3.0 * l3;
     sinA = A.sin();
     cosA = A.cos();
@@ -271,7 +196,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -8.0 * cosA;
     z += -4.0 * cosA;
 
-    // ROW 25
     A = 2.0 * l6;
     sinA = A.sin();
     cosA = A.cos();
@@ -279,7 +203,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -8.0 * sinA;
     z += -3.0 * sinA;
 
-    // ROW 26
     A = 2.0 * l2 - 4.0 * l3;
     sinA = A.sin();
     cosA = A.cos();
@@ -287,7 +210,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += 8.0 * sinA;
     z += 3.0 * sinA;
 
-    // ROW 27
     A = 3.0 * l3 - 2.0 * l4;
     sinA = A.sin();
     cosA = A.cos();
@@ -295,7 +217,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -8.0 * cosA;
     z += -3.0 * cosA;
 
-    // ROW 28
     A = l1 + 2.0 * d - m1;
     sinA = A.sin();
     cosA = A.cos();
@@ -303,7 +224,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -7.0 * cosA;
     z += -3.0 * cosA;
 
-    // ROW 29
     A = 8.0 * l2 - 12.0 * l3;
     sinA = A.sin();
     cosA = A.cos();
@@ -311,7 +231,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -6.0 * sinA + 4.0 * cosA;
     z += -3.0 * sinA + 2.0 * cosA;
 
-    // ROW 30
     A = 8.0 * l2 - 14.0 * l3;
     sinA = A.sin();
     cosA = A.cos();
@@ -319,7 +238,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += 6.0 * sinA - 4.0 * cosA;
     z += 3.0 * sinA - 2.0 * cosA;
 
-    // ROW 31
     A = 2.0 * l4;
     sinA = A.sin();
     cosA = A.cos();
@@ -327,7 +245,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -4.0 * sinA + 5.0 * cosA;
     z += 2.0 * (cosA - sinA);
 
-    // ROW 32
     A = 3.0 * l2 - 4.0 * l3;
     sinA = A.sin();
     cosA = A.cos();
@@ -335,7 +252,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -2.0 * sinA - 7.0 * cosA;
     z += sinA - 4.0 * cosA;
 
-    // ROW 33
     A = 2.0 * (l3 - l5);
     sinA = A.sin();
     cosA = A.cos();
@@ -343,7 +259,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -5.0 * sinA - 4.0 * cosA;
     z += -2.0 * (sinA + cosA);
 
-    // ROW 34
     A = 3.0 * (l2 - l3);
     sinA = A.sin();
     cosA = A.cos();
@@ -351,7 +266,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -6.0 * sinA;
     z += -3.0 * sinA;
 
-    // ROW 35
     A = 2.0 * (l3 - l4);
     sinA = A.sin();
     cosA = A.cos();
@@ -359,7 +273,6 @@ pub fn stell_aberr_in_eq_coords(stell_eq_point: &coords::EqPoint, JD: f64) -> (f
     y += -4.0 * sinA - 5.0 * cosA;
     z += -2.0 * (sinA + cosA);
 
-    // ROW 36
     A = l1 - 2.0 * d;
     sinA = A.sin();
     cosA = A.cos();

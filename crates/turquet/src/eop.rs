@@ -1,41 +1,12 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Immutable, caller-supplied final observed Earth orientation. No I/O is performed.
-//!
-//! `parse_finals2000a` accepts a bounded excerpt of the fixed-column format
-//! documented at <https://maia.usno.navy.mil/ser7/readme.finals2000A>.
-//! Only Bulletin B x, y and UT1-UTC (columns 135..165, one-based) are used.
-//! Bulletin A polar-motion and UT1 flags must both be `I`; `P` is rejected.
-//! Nutation flags do not classify these three independent quantities.
-//! Every nonblank line must be a complete final record; no rows are silently
-//! skipped and no rapid/predicted values substitute for missing B values.
-//!
-//! UTC MJD denotes midnight, from 1972 onwards. Interpolation is linear only
-//! between consecutive daily records with the same TAI-UTC in hifitime's
-//! retained leap table. Leap intervals and DUT1 jumps greater than 0.5 seconds
-//! are refused. Updating hifitime's leap table remains an integration concern.
-//! Formal errors are retained per sample, never promoted to an interpolation
-//! accuracy claim. finals2000A supplies errors for A, not for B: B errors are
-//! consequently `None`. Celestial pole offsets and LOD are outside this API.
-//!
-//! Authority and snapshot are nonempty caller assertions, preserved verbatim;
-//! the parser neither authenticates an IERS origin nor computes a digest.
-//! Callers should identify a retained source by URL and content hash. The exact
-//! pasted source is retained by `source_text()` for replay and provenance.
-
 use std::fmt;
 
 use foundation::{Angle, JulianDate, ScaleAwareEpoch, TerrestrialTime, UniversalTime1};
 use observer::EarthOrientation;
 use provider::EarthOrientationProvider;
 
-/// Resource limits apply before retaining source or allocating a sample series.
 pub const MAX_EOP_SAMPLES: usize = 100_000;
 pub const MAX_EOP_SOURCE_BYTES: usize = 20_000_000;
 
-/// Supplied one-sigma formal errors, in the units named by each field.
-/// These describe an input sample, not an interpolated result's accuracy.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EopFormalErrors {
     pub dut1_seconds: f64,
@@ -43,8 +14,6 @@ pub struct EopFormalErrors {
     pub yp_arcseconds: f64,
 }
 
-/// One final observed sample at UTC midnight. Construction asserts final
-/// observed status; callers importing another format own that classification.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EopSample {
     mjd_utc: f64,
@@ -77,8 +46,6 @@ impl EopSample {
                 return Err(EopError::InvalidValue(name));
             }
         }
-        // Broad sanity bounds for terrestrial observed data; also prevent
-        // overflowing subsequent angle and time arithmetic.
         if dut1_seconds.abs() > 1.0 || xp_arcseconds.abs() > 10.0 || yp_arcseconds.abs() > 10.0 {
             return Err(EopError::InvalidValue("Earth orientation sanity bounds"));
         }
@@ -123,7 +90,6 @@ impl EopSample {
         ScaleAwareEpoch::from_mjd_utc(self.mjd_utc).leap_seconds_iers() as f64
     }
 
-    /// TT at this sample's UTC midnight, retaining the small offset separately.
     pub fn epoch_tt(&self) -> JulianDate<TerrestrialTime> {
         JulianDate::from_parts(
             2_400_000.5 + self.mjd_utc,
@@ -133,14 +99,12 @@ impl EopSample {
     }
 }
 
-/// Rejections never fall back to extrapolation, rapid values, or predictions.
 #[derive(Clone, Debug, PartialEq)]
 pub enum EopError {
     EmptyIdentity,
     EmptySeries,
     ResourceLimit,
     InvalidValue(&'static str),
-    /// One-based source line and field name.
     Parse {
         line: usize,
         field: &'static str,
@@ -201,9 +165,6 @@ impl fmt::Display for EopError {
 
 impl ::std::error::Error for EopError {}
 
-/// A result tied to the exact requested two-part TT and retained sample indices.
-/// At a knot both indices are identical and the fraction is zero. Endpoint
-/// formal errors remain accessible through `EopSeries::samples()`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EopEvaluation {
     pub requested_tt: JulianDate<TerrestrialTime>,
@@ -216,7 +177,6 @@ pub struct EopEvaluation {
     pub yp_arcseconds: f64,
 }
 
-/// An owned immutable snapshot. Cloning preserves source and sample identity.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EopSeries {
     authority: String,
@@ -226,10 +186,6 @@ pub struct EopSeries {
 }
 
 impl EopSeries {
-    /// Retain caller-classified final observations and their exact source text.
-    /// Samples must be strictly ordered; gaps are retained but not interpolated.
-    /// This constructor does not verify that the text encodes the supplied
-    /// samples. Prefer `parse_finals2000a` for a checked text-to-sample mapping.
     pub fn new(
         source_text: &str,
         authority: &str,
@@ -256,10 +212,6 @@ impl EopSeries {
         })
     }
 
-    /// Strict fixed-column finals2000A Bulletin B parser. Blank lines are
-    /// allowed; headers, malformed lines and incomplete/nonfinal rows fail.
-    /// Calendar fields must agree with the midnight MJD. All errors are atomic:
-    /// a failed parse exposes no partial retained series.
     pub fn parse_finals2000a(
         source_text: &str,
         authority: &str,
@@ -340,8 +292,6 @@ impl EopSeries {
         &self.snapshot
     }
 
-    /// Inclusive coverage endpoints in TT. Interior gaps/leap intervals may
-    /// still refuse evaluation; this range is not a claim of continuous cover.
     pub fn coverage_tt(&self) -> (JulianDate<TerrestrialTime>, JulianDate<TerrestrialTime>) {
         (
             self.samples[0].epoch_tt(),
@@ -353,18 +303,12 @@ impl EopSeries {
         &self,
         requested_tt: JulianDate<TerrestrialTime>,
     ) -> Result<EopEvaluation, EopError> {
-        // Difference parts before adding: do not collapse the requested JD to
-        // a single large float or silently replace it with a rounded UTC time.
         let difference = |sample: &EopSample| {
             let (a, b) = requested_tt.parts();
             let (c, d) = sample.epoch_tt().parts();
             (a - c) + (b - d)
         };
         let (a, b) = requested_tt.parts();
-        // Pathological cancelling JD parts can otherwise compare equal to
-        // every sample after catastrophic cancellation. Conventional JD,
-        // MJD, J2000 and date-and-fraction splits are all comfortably inside
-        // this explicit supported representation bound.
         if !a.is_finite() || !b.is_finite() || a.abs() > 1e9 || b.abs() > 1e9 {
             return Err(EopError::InvalidValue("TT epoch"));
         }
@@ -395,7 +339,7 @@ impl EopSeries {
                         upper_index: upper,
                     });
                 }
-                (lower, upper, difference(left)) // one SI day, with no leap
+                (lower, upper, difference(left))
             };
         let left = &self.samples[lower];
         let right = &self.samples[upper];

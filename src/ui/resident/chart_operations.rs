@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Sealing a second-edition natal reading from a shared birth revision.
-
 use super::*;
 use crate::civil_time::{CIVIL_TIME_BASIS_FACET, RememberedBasis};
 use crate::natal_v2::{NatalDraft, NatalReadingV2};
@@ -58,7 +54,6 @@ impl ResidentConsultation {
             created_at_ms: now,
             nonce: natal_nonce(),
         });
-        // A refused input is the form's to fix: keep the shared facts open.
         let reading = match sealed {
             Ok(reading) => reading,
             Err(message) => {

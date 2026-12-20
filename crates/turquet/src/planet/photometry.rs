@@ -1,58 +1,10 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
 use super::*;
 
-/**
-Computes the illuminated fraction of a planet's disk from it's phase
-angle
-
-# Returns
-
-* `illum_frac`: Illuminated fraction of the planet's disk
-
-# Arguments
-
-* `i`: Phase angle of the planet *| in radians*
-**/
 #[inline]
 pub fn illum_frac_frm_phase_angl(i: f64) -> f64 {
     (1.0 + i.cos()) / 2.0
 }
 
-/**
-Computes the illuminated fraction of a planet's disk from it's distance
-to the Sun and Earth
-
-# Returns
-
-* `illum_frac`: Illuminated fraction of the planet's disk
-
-# Arguments
-
-* `r`    : Planet-Sun distance *| in AU*
-* `delta`: Planet-Earth distance *| in AU*
-* `R`    : Sun-Earth distance *| in AU*
-**/
 #[inline]
 pub fn illum_frac_frm_dist(r: f64, delta: f64, R: f64) -> f64 {
     let x = r + delta;
@@ -60,38 +12,11 @@ pub fn illum_frac_frm_dist(r: f64, delta: f64, R: f64) -> f64 {
     (x * x - R * R) / (4.0 * r * delta)
 }
 
-/**
-Computes a planet's phase angle
-
-# Returns
-
-* `phase_angl`: Phase angle of the planet *| in radians*
-
-# Arguments
-
-* `r`    : Planet-Sun distance *| in AU*
-* `delta`: Planet-Earth distance *| in AU*
-* `R`    : Sun-Earth distance *| in AU*
-**/
 #[inline]
 pub fn phase_angl(r: f64, delta: f64, R: f64) -> f64 {
     (r * r + delta * delta - R * R) / (2.0 * r * delta)
 }
 
-/**
-Computes the position angle of the bright limb of a planet
-
-# Returns
-
-* `pos_angl_of_bright_limb`: The position angle of the midpoint of
-                             the illuminated limb of a planet
-                             *| in radians*
-
-# Arguments
-
-* `sun_eq_point`   : Equatorial point of the Sun *| in radians*
-* `planet_eq_point`: Equatorial point of the planet *| in radians*
-**/
 pub fn pos_angle_of_bright_limb(
     sun_eq_point: coords::EqPoint,
     planet_eq_point: coords::EqPoint,
@@ -104,18 +29,6 @@ pub fn pos_angle_of_bright_limb(
     n.atan2(d)
 }
 
-/**
-Computes a planet's equatorial semidiameter
-
-# Returns
-
-* `semidiameter`: Equatorial semidiameter *| in radians*
-
-# Arguments
-
-* `planet`           : The [Planet](./enum.Planet.html)
-* `planet_earth_dist`: Planet-Earth distance *| in AU*
-**/
 pub fn semidiameter<'a>(planet: &Planet, planet_earth_dist: f64) -> Result<f64, &'a str> {
     let s = match *planet {
         Planet::Mercury => angle::deg_frm_dms(0, 0, 3.360).to_radians(),
@@ -135,20 +48,6 @@ pub fn semidiameter<'a>(planet: &Planet, planet_earth_dist: f64) -> Result<f64, 
     Ok(s / planet_earth_dist)
 }
 
-/**
-Computes a planet's apparent magnitude using G. Muller's formulae
-
-# Returns
-
-* `app_mag`: Apparent magnitude of the planet
-
-# Arguments
-
-* `planet`: Any variant of [Planet](./enum.Planet.html)
-* `i`     : Phase angle of the planet *| in radians*
-* `delta` : Planet-Earth distance *| in AU*
-* `r`     : Planet-Sun distance *| in AU*
-**/
 pub fn apprnt_mag_muller<'a>(planet: &Planet, i: f64, delta: f64, r: f64) -> Result<f64, &'a str> {
     let x = 5.0 * (r * delta).log10();
 
@@ -170,21 +69,6 @@ pub fn apprnt_mag_muller<'a>(planet: &Planet, i: f64, delta: f64, r: f64) -> Res
     }
 }
 
-/**
-Computes a planet's apparent magnitude using the Astronomical
-Almanac's method adopted in 1984
-
-# Returns
-
-* `app_mag`: Apparent magnitude of the planet
-
-# Arguments
-
-* `planet`: Any variant of [Planet](./enum.Planet.html)
-* `i`     : Phase angle of the planet *| in radians*
-* `delta` : Planet-Earth distance *| in AU*
-* `r`     : Planet-Sun distance *| in AU*
-**/
 pub fn apprnt_mag_84<'a>(planet: &Planet, i: f64, delta: f64, r: f64) -> Result<f64, &'a str> {
     let x = 5.0 * (r * delta).log10();
 

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Unmodified OFL faces; register native metadata, preserving styles/weights.
 use cambium_genet_winit_host::HostFont;
 use std::collections::BTreeMap;
 use tabard::typography::{FontFamily, FontRole};

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The reading region: per-position results and the collapsed workings.
-
 use cambium::{button, detail_panel, disclosure, el};
 
 use super::ConsultationView;
@@ -13,7 +8,6 @@ use crate::ui::state::ConsultationUi;
 use crate::ui::today_state::Fold;
 use crate::{ASTROLOGY_FACTS_ROLE, ConsultationDetail, format_relative_date};
 
-/// `actions` adds New reading and Edit, which only Today can honour.
 pub(super) fn reading_region(ui: &ConsultationUi, actions: bool) -> ConsultationView {
     let mut children: Vec<ConsultationView> = Vec::new();
     match ui.detail.as_ref() {
@@ -181,8 +175,6 @@ pub(super) fn reading_region(ui: &ConsultationUi, actions: bool) -> Consultation
     )
 }
 
-/// The question and the context it was asked in, shown as part of the
-/// reading rather than in a separate authoring region.
 fn context_with_reading(ui: &ConsultationUi, detail: &ConsultationDetail) -> ConsultationView {
     let context = &detail.context;
     let question = context
@@ -230,8 +222,6 @@ fn context_with_reading(ui: &ConsultationUi, detail: &ConsultationDetail) -> Con
     )
 }
 
-/// Every card's computation in plain words, in draw order. This is the
-/// reading's audit; the receipt below stays available for exact values.
 fn narrative_view(narrative: &ReadingNarrative, focused: &str, noun: &str) -> ConsultationView {
     let items = narrative
         .cards
@@ -294,9 +284,6 @@ fn narrative_view(narrative: &ReadingNarrative, focused: &str, noun: &str) -> Co
     )
 }
 
-/// Resolve only canonical astrology-facts addresses that remain in the
-/// replay-verified catalog. A stale or unknown member is intentionally absent
-/// rather than projected as a chart.
 fn chart_concurrence(ui: &ConsultationUi) -> Option<&crate::StoredAstrologyChart> {
     const FACTS_PREFIX: &str = "cleromancy://astrology/facts/";
     ui.detail
@@ -316,9 +303,6 @@ fn chart_concurrence(ui: &ConsultationUi) -> Option<&crate::StoredAstrologyChart
         })
 }
 
-/// Focused neighborhood workspace: keep the question and exact current card
-/// narration alongside the scene while authoring and deck-reference surfaces
-/// remain available through Close. The animated tree stays bounded.
 pub(super) fn ambient_reader(ui: &ConsultationUi) -> ConsultationView {
     let detail = ui
         .detail
@@ -360,7 +344,6 @@ fn append_ontology(
     children: &mut Vec<ConsultationView>,
 ) {
     if let Some(graph) = ui.ontology.graph(detail) {
-        // Escape markup delimiters if the retained DOM is serialized to HTML.
         let data = graph.to_string().replace('<', "\\u003c");
         children.push(Box::new(
             el::<_, ConsultationUi, ()>("script", data)

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Selection, derivation, and replay over qualified candidate fields.
-
 use crate::context::ContextSnapshot;
 use crate::enrichment::SealedEnrichment;
 use crate::field::{
@@ -162,8 +157,6 @@ impl ReadingEngine {
         ))
     }
 
-    /// Recompute every derivable field. Cast replay uses the already-bounded
-    /// sample disclosed by the receipt and never pretends to recover entropy.
     pub fn replay(
         context: &ContextSnapshot,
         field: &Field,

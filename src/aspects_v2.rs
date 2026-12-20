@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Aspects between chart points: a table of angles, orbs combined per pair,
-//! applying or separating from the retained speeds, and declination
-//! parallels. All arithmetic is integer microdegrees with floor division, so
-//! a receipt replays exactly. v1 aspect editions are untouched.
-
 use serde::{Deserialize, Serialize};
 
 mod orbs;
@@ -13,12 +6,10 @@ pub use orbs::{BUILT_IN_ASPECTS, built_in_rule, major_kind};
 
 pub const ASPECTS_V2_SCHEMA: &str = "cleromancy.aspects/v2";
 pub const ASPECTS_V2_METHOD: &str = "cleromancy.aspects/integer-tropical-longitude-orbs/v1; shortest tropical longitude separation; phase from retained speeds, a point without a speed taken as fixed; parallels from retained declinations";
-/// Relative speeds slower than this leave the phase indeterminate.
 pub const PHASE_THRESHOLD_MICRODEGREES_PER_DAY: i64 = 1_000;
 pub const MAX_ORB_MICRODEGREES: u32 = 180_000_000;
 const FULL_CIRCLE: i64 = 360_000_000;
 const HALF_CIRCLE: i64 = 180_000_000;
-/// A point and its derived partner are never paired.
 const DERIVED_PARTNERS: [(&str, &str); 4] = [
     ("mean_node", "mean_south_node"),
     ("true_node", "true_south_node"),
@@ -29,10 +20,8 @@ const DERIVED_PARTNERS: [(&str, &str); 4] = [
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AspectSettings {
-    /// Sorted by angle, then id.
     pub aspects: Vec<AspectRule>,
     pub combine: OrbCombine,
-    /// Sorted by point id; a point without an entry takes `default_body`.
     pub bodies: Vec<BodyOrb>,
     pub default_body: BodyOrbValue,
     pub nearest_only: bool,
@@ -45,7 +34,6 @@ pub struct AspectRule {
     pub id: String,
     pub angle_microdegrees: u32,
     pub orb_microdegrees: u32,
-    /// Per-mille scale on the moiety orb; 1000 leaves it as is.
     pub scale_permille: u32,
     pub enabled: bool,
 }
@@ -53,11 +41,8 @@ pub struct AspectRule {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum OrbCombine {
-    /// The aspect's own orb.
     AspectOnly,
-    /// The aspect's orb times the wider of the two points' widening, per mille.
     AspectWidenedByBody,
-    /// The mean of the two points' orbs, times the aspect's scale per mille.
     Moiety,
 }
 
@@ -142,7 +127,6 @@ pub struct AspectReceiptV2 {
     pub parallels: Vec<ParallelHit>,
 }
 
-/// The values an aspect reads from one chart point.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AspectPoint {
     pub id: String,
@@ -152,9 +136,6 @@ pub struct AspectPoint {
 }
 
 impl AspectSettings {
-    /// # Errors
-    ///
-    /// An unsorted, repeated or oversized row.
     pub fn validate(&self) -> Result<(), String> {
         let mut previous: Option<(u32, &str)> = None;
         for rule in &self.aspects {
@@ -207,7 +188,6 @@ impl AspectSettings {
             .unwrap_or(self.default_body)
     }
 
-    /// The largest deviation that counts as a hit for this pair and aspect.
     pub fn allowed_microdegrees(&self, rule: &AspectRule, first: &str, second: &str) -> u32 {
         let (a, b) = (self.body(first), self.body(second));
         let allowed = match self.combine {
@@ -227,7 +207,6 @@ impl AspectSettings {
     }
 }
 
-/// Signed longitude difference `a - b` in (-180°, 180°].
 pub fn signed_difference(a: u32, b: u32) -> i64 {
     let d = (i64::from(a) - i64::from(b)).rem_euclid(FULL_CIRCLE);
     if d > HALF_CIRCLE { d - FULL_CIRCLE } else { d }
@@ -239,7 +218,6 @@ fn derived_partners(first: &str, second: &str) -> bool {
         .any(|&(a, b)| (first == a && second == b) || (first == b && second == a))
 }
 
-/// Applying when the deviation from the exact angle is shrinking.
 pub fn phase(
     difference: i64,
     exact: u32,
@@ -255,8 +233,6 @@ pub fn phase(
     if relative.abs() < PHASE_THRESHOLD_MICRODEGREES_PER_DAY {
         return AspectPhase::Indeterminate;
     }
-    // Separation changes at sign(D) * relative, except at the folded ends:
-    // from 0 it can only grow and from 180 degrees it can only shrink.
     let separation_rate = if difference == 0 {
         1
     } else if difference == HALF_CIRCLE {
@@ -271,11 +247,6 @@ pub fn phase(
     }
 }
 
-/// Every hit and parallel among `points`, in lexical pair order then angle.
-///
-/// # Errors
-///
-/// Invalid settings or a repeated point id.
 pub fn derive(
     settings: &AspectSettings,
     points: &[AspectPoint],
@@ -299,14 +270,6 @@ pub fn derive(
     Ok((hits, parallels))
 }
 
-/// Every hit and parallel from each point of `moving` to each of `fixed`, in
-/// that order of points. `first` is always the moving point. Parallels are
-/// looked for only when `declinations` is set, as a first-edition chart
-/// keeps none.
-///
-/// # Errors
-///
-/// Invalid settings.
 pub fn cross(
     settings: &AspectSettings,
     moving: &[AspectPoint],
@@ -396,11 +359,6 @@ fn pair(
     }
 }
 
-/// The receipt for one chart's points.
-///
-/// # Errors
-///
-/// Invalid settings or a repeated point id.
 pub fn receipt(
     settings: &AspectSettings,
     chart_digest: String,

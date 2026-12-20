@@ -1,5 +1,3 @@
-# C2: the reading narrates its own computation at the ordinary window size.
-# Needs a provisioned persona in MERE_ROOT; a fresh root refuses to open.
 wait
 assert snap fields == 1
 c2-author-layout

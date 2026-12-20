@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Synthetic births and the seal, reopen and tamper helpers for natal v2 tests.
 #![allow(dead_code)]
 
 use cleromancy::civil_time::CivilTimeBasis;
@@ -92,8 +89,6 @@ pub fn seal_as(
     })
 }
 
-/// The id a tamperer would compute, so validation must catch the change by
-/// recomputing the facts rather than by the digest.
 pub fn reidentified(mut reading: NatalReadingV2) -> NatalReadingV2 {
     let mut value = serde_json::to_value(&reading).unwrap();
     value.as_object_mut().unwrap().remove("id");

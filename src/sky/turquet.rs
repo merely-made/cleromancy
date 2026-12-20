@@ -1,11 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Optional Turquet 0.17 adapter for one explicitly configured sky day.
-//!
-//! Turquet values do not cross this boundary: this adapter immediately copies
-//! public event fields into Cleromancy's serializable fact types.
-
 use thiserror::Error;
 use turquet::events::{
     AltitudeCrossingSearch, LunarPhase, SearchWindow, SolarTwilightKind,
@@ -31,9 +23,6 @@ pub enum TurquetSkyError {
     Turquet(String),
 }
 
-/// Calculate a named-zone daily sky with the shared Turnstone-derived engine.
-/// The caller supplies the observer, body policies, search controls and EOP.
-/// Existing UTC-day twilight readings retain their separate explicit policy.
 pub fn analytical_local_sky_day<E: turquet::provider::EarthOrientationProvider>(
     request: &super::daily::sky_timeline::SkyDayRequest,
     earth_orientation: &E,
@@ -48,8 +37,6 @@ pub fn analytical_local_sky_day<E: turquet::provider::EarthOrientationProvider>(
     )
 }
 
-/// Calculate a factual UTC-day timeline with Turquet's public analytical,
-/// phase, and caller-policy airless-twilight APIs.
 pub fn analytical_sky_day(
     civil_day: UtcCivilDay,
     observer: Wgs84Observer,

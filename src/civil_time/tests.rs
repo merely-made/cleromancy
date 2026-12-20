@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 fn civil<'a>(text: &str, zone: Option<&'a str>, longitude: Option<i32>) -> CivilBirth<'a> {
@@ -72,7 +69,6 @@ fn local_mean_time_is_240_seconds_per_degree_at_both_antimeridian_signs() {
     assert_eq!(local_mean_offset_seconds(180_000_000), 43_200);
     assert_eq!(local_mean_offset_seconds(-180_000_000), -43_200);
     assert_eq!(local_mean_offset_seconds(0), 0);
-    // 80.2707 degrees east is 5 h 21 m 4.968 s, which rounds to 19265 s.
     assert_eq!(local_mean_offset_seconds(80_270_700), 19_265);
     assert_eq!(local_mean_offset_seconds(-2_083), 0);
     assert_eq!(local_mean_offset_seconds(-2_084), -1);
@@ -189,7 +185,6 @@ fn a_local_mean_time_row_is_named_as_such() {
             ..
         }
     ));
-    // tzdb's New York local mean time is -4:56:02.
     assert_eq!(accepted.offset_seconds, -17_762);
 }
 

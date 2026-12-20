@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Comparing a natal reading with another of the persona's: the form, and
-//! the sealed synastry and composite readings that start from it.
-
 use cambium::{button, el};
 
 use super::settings::{choice, row};
@@ -19,7 +13,6 @@ fn p(text: String) -> ConsultationView {
     Box::new(el("p", text))
 }
 
-/// `Ada · 1990-06-15`.
 pub(super) fn reading_label(reading: &NatalReadingV2) -> String {
     let d = &reading.birth.facts.date;
     format!(
@@ -175,7 +168,6 @@ fn form(ui: &ConsultationUi, from: &NatalReadingV2) -> Vec<ConsultationView> {
     views
 }
 
-/// The comparison form and the comparisons that start from `from`.
 pub(super) fn compare_block(ui: &ConsultationUi, from: &NatalReadingV2) -> ConsultationView {
     let mut views = form(ui, from);
     views.extend(super::compare_list::comparisons(ui, &from.id));

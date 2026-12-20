@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 #[path = "support/ambient_fixture.rs"]
 mod support;
 use cleromancy::{CleromancyHost, Consultation, ambient::*};
@@ -86,8 +84,6 @@ fn keeping_uses_shared_memory_levels_and_pose_curation_replays_without_sealed_ed
     host.examine_ambient(&detail.session.id, "foundation", &item, true, 5000)
         .unwrap();
     assert!(host.ambient_memories().unwrap()[0].kept);
-    // A second position has a different subject and disclosed spread items.
-    // Candidate validation must not reuse the first position's neighborhood.
     let other = host
         .ambient_context(&detail.session.id, "attention")
         .unwrap();

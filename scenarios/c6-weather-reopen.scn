@@ -16,8 +16,6 @@ open-fold more-options
 reveal class situation-controls
 settle 2
 capture reopened-consent-off
-# A new explicitly opted-in request fails behind the IP deny policy; the
-# previously saved reading and weather proof remain selected and intact.
 c6-prepare-weather
 c5-control-reveal read
 settle 2

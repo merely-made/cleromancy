@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! The working chart settings: what the settings panel edits and what a new
-//! second-edition reading is sealed with.
-
 use cambium::TextInput;
 
 use crate::aspects_v2::{
@@ -43,11 +38,7 @@ pub(super) struct BodyRow {
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct ChartSettingsState {
     pub(super) editing: bool,
-    /// Set once the person loads, edits into or saves a profile; from then on
-    /// a catalog refresh no longer offers one.
     pub(super) chosen: bool,
-    /// The settings last loaded or saved; a catalog refresh offers a newer
-    /// profile only while the panel still matches these.
     pub(super) loaded: ChartSettings,
     pub(super) label: TextInput,
     pub(super) house_system: Option<HouseSystemChoice>,
@@ -62,14 +53,10 @@ pub(super) struct ChartSettingsState {
     pub(super) parallels: bool,
     pub(super) parallel_orb: TextInput,
     pub(super) approximate_time: ApproximateTime,
-    /// Nodes, Lilith, the Part of Fortune and angles; its `bodies` is unused.
     pub(super) point_options: PointSettings,
-    /// Whether stars are on and which; its orb is the text field's.
     pub(super) stars: StarSettings,
     pub(super) star_orb: TextInput,
-    /// A star to add, by IAU name or HR number.
     pub(super) star_add: TextInput,
-    /// A custom ayanamsa reads its epoch, value and equinox from the fields.
     pub(super) zodiac: Zodiac,
     pub(super) ayanamsa_epoch: TextInput,
     pub(super) ayanamsa_value: TextInput,
@@ -144,8 +131,6 @@ impl ChartSettingsState {
         state
     }
 
-    /// Fill every field from `settings`. Rules beyond the custom slots are
-    /// dropped from the panel; the profile itself is unchanged.
     pub(super) fn load(&mut self, settings: &ChartSettings) {
         let aspects = &settings.aspects;
         self.loaded = settings.clone();
@@ -239,7 +224,6 @@ impl ChartSettingsState {
         };
     }
 
-    /// Pick a custom ayanamsa, starting from J2000.0 when no epoch is entered.
     pub(super) fn choose_custom_ayanamsa(&mut self) {
         if self.ayanamsa_epoch.text().trim().is_empty() {
             self.ayanamsa_epoch = TextInput::new("2451545.0");
@@ -272,7 +256,6 @@ impl ChartSettingsState {
         }
     }
 
-    /// The settings the panel describes, validated.
     pub(super) fn to_settings(&self) -> Result<ChartSettings, String> {
         let default_body = BodyOrbValue {
             orb_microdegrees: microdegrees("Default body orb", self.default_orb.text())?,
@@ -368,8 +351,6 @@ impl ChartSettingsState {
         Ok(settings)
     }
 
-    /// Add the star the add field names, by IAU name or HR number, in
-    /// catalogue order; the field clears.
     pub(super) fn add_star(&mut self) -> Result<(), String> {
         let catalogue = turquet::stars::bundled();
         let wanted = self.star_add.text().trim();
@@ -396,14 +377,11 @@ impl ChartSettingsState {
         Ok(())
     }
 
-    /// The person picked a preset or a saved profile.
     pub(super) fn choose(&mut self, settings: &ChartSettings) {
         self.load(settings);
         self.chosen = true;
     }
 
-    /// Offer the newest saved profile, or the default preset, until the
-    /// person picks one or changes the panel.
     pub(super) fn offer(&mut self, profiles: &[SavedChartSettings]) {
         let target = profiles
             .first()
@@ -415,8 +393,6 @@ impl ChartSettingsState {
     }
 }
 
-/// A text field of the settings panel, named by its element id so the native
-/// host can route typing to it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum SettingsText {
     Label,

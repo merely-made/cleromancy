@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Fixed stars in a natal reading (astrology gaps plan, P9): contacts with
-//! the chart's points from the bundled catalogue, replay, a forged contact
-//! refused, settings the catalogue refuses, and no stars for a window.
-
 use cleromancy::chart::stars::{STARS_SCHEMA, StarSettings};
 use cleromancy::chart_settings::{ChartSettings, modern_western};
 use cleromancy::natal::FoldChoice;
@@ -51,7 +45,6 @@ fn a_reading_with_the_traditional_stars_lists_contacts_and_replays() {
         .find(|star| star.name.as_deref() == Some("Regulus"))
         .expect("Regulus is traditional");
     assert_eq!(regulus.id, "star:bsc5:3982");
-    // Regulus stood about 10 arcminutes short of Virgo in 2000.
     assert!((149_600_000..150_000_000).contains(&regulus.longitude_microdegrees));
     let sun = stars
         .contacts

@@ -1,7 +1,3 @@
-// SPDX-License-Identifier: MIT
-
-//! Host-side proof that the public observer result feeds the no-std profile.
-
 use turquet::apparent::ApparentBody;
 use turquet::foundation::{
     EastLongitude, JulianDate, Latitude, Length, Observer, ScaleAwareEpoch, TerrestrialTime,
@@ -39,7 +35,6 @@ fn analytical_observer_sun_feeds_embedded_tracker_geometry() {
     let panel_normal = UnitVector::new([1.0, -2.0, 3.0]).expect("finite panel normal");
     let output = solve(sun, panel_normal);
 
-    // Direction's public conversion is the north/east/up horizon frame.
     let altitude = horizon.latitude().radians();
     let azimuth = horizon.longitude().radians();
     let expected_components = [

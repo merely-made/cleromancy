@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 use super::*;
 use crate::natal::{NATAL_FACET, NatalReading};
 fn invalid(reason: impl std::fmt::Display) -> HostError {

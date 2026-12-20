@@ -1,21 +1,9 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Headed, semantic consultation receipts.
-//!
-//! `CLEROMANCY_SCENARIO` names a taproot scenario. Its companion phase is
-//! deliberately explicit: `first` authors a consultation and reflection;
-//! `reopen` selects the same durable session from a fresh process. Captures are
-//! composed from the presented Genet scene, not from an occluded desktop.
-//! `CLEROMANCY_SCENARIO_KEEP_OPEN=1` leaves the finished trial interactive.
-
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 
 pub use taproot::Outcome;
 
-/// Which half of the close/reopen receipt a process is executing.
 #[derive(Clone, Copy, Debug, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Phase {
@@ -39,14 +27,12 @@ impl Phase {
     }
 }
 
-/// A loaded scenario plus its receipt destination and required phase.
 pub(crate) struct Run {
     pub(crate) path: PathBuf,
     pub(crate) dir: PathBuf,
     pub(crate) phase: Phase,
 }
 
-/// Load a self-drive scenario, or return `None` for a normal interactive run.
 pub(crate) fn load() -> Option<Run> {
     let path = PathBuf::from(std::env::var_os("CLEROMANCY_SCENARIO")?);
     let phase = match std::env::var("CLEROMANCY_SCENARIO_PHASE") {
@@ -64,7 +50,6 @@ pub(crate) fn load() -> Option<Run> {
     Some(Run { path, dir, phase })
 }
 
-/// The durable identities the relaunch harness compares without scraping text.
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct ReportedIds {
     pub(crate) session_id: String,
@@ -72,7 +57,6 @@ pub(crate) struct ReportedIds {
     pub(crate) reflection_id: String,
 }
 
-/// App state observed when a headed scenario completes.
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct Observation {
     pub(crate) status: String,
@@ -106,7 +90,6 @@ struct Receipt {
     log: Vec<String>,
 }
 
-/// Write both a concise greppable result and a typed JSON observation.
 pub(crate) fn write_done(
     dir: &Path,
     phase: Phase,

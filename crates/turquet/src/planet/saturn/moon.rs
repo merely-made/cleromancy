@@ -1,78 +1,18 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
-//! Eight moons of Saturn
-
 use planet;
 use precess;
 use time;
 
-/// Represents a moon of Saturn
 pub enum Moon {
-    /// Mimas
     Mimas,
-    /// Enceladus
     Enceladus,
-    /// Tethys
     Tethys,
-    /// Dione
     Dione,
-    /// Rhea
     Rhea,
-    /// Titan
     Titan,
-    /// Hyperion
     Hyperion,
-    /// Iapetus
     Iapetus,
 }
 
-/**
-Computes the apparent rectangular coordinates for a moon of Saturn
-
-# Returns
-
-`(X, Y, Z)`
-
-The rectangular coordinates returned give the apparent position of a moon
-with respect to Saturn as seen from Earth. The `X` and `Y`
-coordinates are measured from the center of the disk of Saturn, in units
-of Saturn's equatorial radius.
-
-`X` is measured positively to the west of Saturn, and negatively to the
-east. The x-axis coincides with Saturn's equator.
-
-`Y` is measured positively to the north of Saturn, and negatively to
-the south. The y-axis coincides with Saturn's axis of rotation.
-
-`Z` only matters in sign; it is positive if the Earth-moon
-distance is greater than the Earth-Saturn distance, and is negative if the
-Earth-moon distance is lesser than the Earth-Saturn distance.
-
-# Arguments
-
-* `JD`  : Julian (Ephemeris) day
-* `moon`: The [Moon](./enum.Moon.html)
-**/
 pub fn apprnt_rect_coords(JD: f64, moon: &Moon) -> (f64, f64, f64) {
     let mut info = create_info_struct(JD - 0.04942);
 
@@ -303,7 +243,6 @@ fn Titan(info: &Info) -> (f64, f64, f64, f64) {
 
     let mut counter: u8 = 1;
     while counter <= 6 {
-        // Meeus says 3 iterations are always sufficient nough, but let's just be on the safer side
         w_dash = info.W4 + 0.37515_f64.to_radians() * ((2.0 * g).sin() - (2.0 * g0).sin());
         g = w_dash - Omega1 - phi;
         counter += 1;
@@ -483,21 +422,17 @@ fn XYZ(
     let u = lambda_j - Omega_j;
     let w = Omega_j - 168.8112_f64.to_radians();
 
-    // moon of interest
     let X_j = r_j * (u.cos() * w.cos() - u.sin() * gamma_j.cos() * w.sin());
     let Y_j = r_j * (u.sin() * w.cos() * gamma_j.cos() + u.cos() * w.sin());
     let Z_j = r_j * u.sin() * gamma_j.sin();
 
-    // a ficticious ninth moon
     let X_9 = 0.0;
     let Y_9 = 0.0;
     let Z_9 = 1.0;
 
-    // some fancy stuff
     let (X9, Y9, Z9, D9) = D(X_9, Y_9, Z_9, 0.0, &info);
     let (mut X, mut Y, Z, D) = D(X_j, Y_j, Z_j, D9, &info);
 
-    // correct for differential light-time
     let K = match *moon {
         Moon::Mimas => 20947.0,
         Moon::Enceladus => 23715.0,
@@ -510,7 +445,6 @@ fn XYZ(
     };
     X += Z.abs() * (1.0 - (X / r_j).powi(2)).sqrt() / K;
 
-    // correct for the perspective effect
     let W = info.delta / (info.delta + Z / 2475.0);
     X *= W;
     Y *= W;
@@ -518,7 +452,6 @@ fn XYZ(
     (X, Y, Z)
 }
 
-// does fancy stuff and computes (X, Y, Z, D)
 fn D(X_j: f64, Y_j: f64, Z_j: f64, D_j: f64, info: &Info) -> (f64, f64, f64, f64) {
     let A1 = X_j;
     let B1 = info.c1 * Y_j - info.s1 * Z_j;

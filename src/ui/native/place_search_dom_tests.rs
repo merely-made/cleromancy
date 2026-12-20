@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The birthplace search through the retained DOM: typing finds a place, a
-//! result fills the fields, and the saved precision names GeoNames until a
-//! filled coordinate is edited.
-
 use super::natal_v2_form_tests::{App, app, click, has, state, text_at, type_into};
 use crate::ui::ConsultationAction;
 use crate::ui::state::ConsultationStatus;
@@ -24,7 +17,6 @@ fn fields(h: &mut App) -> [String; 5] {
     found
 }
 
-/// Saves, then stands the form ready again as a finished save would.
 fn saved_precision(h: &mut App) -> String {
     let action = click(h, "natal-save-birth");
     let mut error = None;

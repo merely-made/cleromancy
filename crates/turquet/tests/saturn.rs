@@ -1,25 +1,3 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
 #![allow(non_snake_case)]
 
 extern crate turquet;
@@ -54,7 +32,7 @@ fn ring_elements() {
 
 #[test]
 #[allow(unused_variables)]
-#[allow(clippy::approx_constant)] // Rounded reference coordinates, not approximations of constants.
+#[allow(clippy::approx_constant)]
 fn moons() {
     let data = [
         (3.102, -0.204, planet::saturn::moon::Moon::Mimas),
@@ -65,8 +43,8 @@ fn moons() {
         (14.568, 4.738, planet::saturn::moon::Moon::Titan),
         (-18.001, -5.328, planet::saturn::moon::Moon::Hyperion),
         (
-            -48.76, /* Meeus gives -48.759 */
-            4.137,  /* Meeus gives 4.136 */
+            -48.76,
+            4.137,
             planet::saturn::moon::Moon::Iapetus,
         ),
     ];

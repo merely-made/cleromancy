@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 #![cfg(feature = "sky-timeline")]
 
 use cleromancy::sky::daily::{jiff, sky_receipt::SkyReceiptV1, sky_timeline::*, turquet};
@@ -40,7 +37,6 @@ fn cleromancy_uses_the_shared_named_zone_timeline_and_current_receipt_identity()
     )
     .unwrap();
     let day = request.resolve_day().unwrap();
-    // New York midnight was 04:00 UTC. The approximation is explicit.
     let epoch = ScaleAwareEpoch::from_gregorian_utc(2024, 4, 8, 4, 0, 0, 0);
     let ut1 = JulianDate::from_utc_epoch(epoch, TimeOffset::from_seconds(0.0).unwrap());
     let eop = ConstantOffsetEarthOrientation::new(

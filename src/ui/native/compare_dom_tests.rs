@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Synastry and composites through the retained DOM (astrology gaps plan,
-//! P13): choosing a second reading, the three buttons, the executor, and
-//! the sealed comparisons listed under the reading they start from.
-
 use dramatis::birth::BirthTime;
 
 use super::natal_v2_form_tests::{App, app, birth, birth_at, click, has, state, text_at};

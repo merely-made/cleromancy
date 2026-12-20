@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! How the sandboxed checker treats timing records (plan Q11): the whole
-//! graph pass checks identities and references without recomputing facts,
-//! the before/after pass recomputes only records the admitted graph did not
-//! hold, and neither leaves anything behind for the native check.
-
 #[path = "common/natal_v2_fixture.rs"]
 mod fixture;
 use fixture::*;
@@ -42,8 +35,6 @@ fn stored_at(graph: &mut Graph, reading: &TransitReading) {
     );
 }
 
-/// A transit reading sealed honestly, then given an event a day late and a
-/// fresh identity over the changed facts.
 fn forged(reference: NatalReference) -> TransitReading {
     let start = 1_735_689_600_000;
     let honest = TransitReading::seal(
@@ -91,13 +82,9 @@ fn only_records_new_to_the_admitted_graph_are_recomputed() {
 
     let refusal = validate_divination_graph(&after).unwrap_err().to_string();
     assert!(refusal.contains("differ"), "{refusal}");
-    // The whole-graph pass checks the identity and the natal reference only.
     without_recomputation(|| validate_divination_graph(&after)).unwrap();
-    // New to the admitted graph: recomputed and refused.
     assert!(admit_divination_graph(&before, &after).is_err());
-    // Already held by the admitted graph: not recomputed.
     admit_divination_graph(&after, &after).unwrap();
-    // Neither pass is remembered.
     assert!(validate_divination_graph(&after).is_err());
     assert!(admit_divination_graph(&before, &after).is_err());
 }

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cleromancy::cards::{CardKey, Element, Planet, Rank, Suit, Trump, builtin_decks};
 use cleromancy::{
     ContextSnapshot, Field, ReadingEngine, TarotPack, TarotQualification, ZodiacSign,

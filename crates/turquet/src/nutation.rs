@@ -1,45 +1,7 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
-//! Corrections for nutation
-
 use angle;
 use coords;
 use time;
 
-/**
-Computes nutation in ecliptic longitude and obliquity
-
-# Returns
-
-`(nut_in_long, nut_in_oblq)`
-
-* `nut_in_long`: Nutation in ecliptic longitude *| in radians*
-* `nut_in_oblq`: Nutation in obliquity of the ecliptic *| in radians*
-
-# Arguments
-
-`JD`: Julian (Ephemeris) day
-**/
 pub fn nutation(JD: f64) -> (f64, f64) {
     struct terms(i8, i8, i8, i8, i8, i32, i32, i32, i16);
     let terms_for_nutation = [
@@ -140,27 +102,6 @@ pub fn nutation(JD: f64) -> (f64, f64) {
     (nut_in_long.to_radians(), nut_in_oblq.to_radians())
 }
 
-/**
-Computes nutation in equatorial coordinates
-
-# Returns
-
-`(nut_in_asc, nut_in_dec)`
-
-* `nut_in_asc`: Nutation in right ascension *| in radians*
-* `nut_in_dec`: Nutation in declination *| in radians*
-
-# Arguments
-
-* `eq_point`   : Equatorial point uncorrected for nutation *| in radians*
-* `nut_in_long`: Nutation in longitude *| in radians*
-* `nut_in_oblq`: Nutation in obliquity *| in radians*
-* `tru_oblq`   : True obliquity of the ecliptic *| in radians*
-
-The declination of `eq_point` should not be close to either of the
-two of the celestial poles, as the values of nutation returned here
-are only from first-order corrections.
-**/
 pub fn nutation_in_eq_coords(
     eq_point: &coords::EqPoint,
     nut_in_long: f64,

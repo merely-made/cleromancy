@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Form state for solar and lunar returns.
-
 use cambium::TextInput;
 
 use crate::chart_settings::ChartSettings;
@@ -10,17 +6,13 @@ use crate::timing::transits::TransitPlace;
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct ReturnState {
-    /// UTC `YYYY-MM-DD` or `YYYY-MM-DD HH:MM`; empty for now.
     pub(super) around: TextInput,
     pub(super) body: ReturnBody,
     pub(super) target: ReturnTarget,
     pub(super) search: ReturnSearch,
-    /// Cast for another place than the birthplace.
     pub(super) elsewhere: bool,
     pub(super) place_label: TextInput,
-    /// Decimal degrees, north positive.
     pub(super) latitude: TextInput,
-    /// Decimal degrees, east positive.
     pub(super) longitude: TextInput,
     pub(super) tolerance_seconds: TextInput,
 }
@@ -40,9 +32,6 @@ impl ReturnState {
         }
     }
 
-    /// # Errors
-    ///
-    /// A place or tolerance that does not parse.
     pub(super) fn settings(&self, chart: &ChartSettings) -> Result<ReturnSettings, String> {
         let microdegrees = |field: &TextInput, limit: f64, name: &str| -> Result<i32, String> {
             let value: f64 = field
@@ -81,9 +70,6 @@ impl ReturnState {
         })
     }
 
-    /// # Errors
-    ///
-    /// A date that does not parse.
     pub(super) fn around(&self, now_ms: i64) -> Result<i64, String> {
         super::transit_state::instant(self.around.text(), now_ms)
     }

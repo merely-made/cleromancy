@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use crate::chart_settings::{
     APPARENT_POINTS, BODY_POINTS, HouseSystemChoice, PolarFallback, first_edition_match,
@@ -56,7 +53,6 @@ fn integer_house_membership_includes_the_leading_cusp_and_wraps() {
 
 #[test]
 fn pluto_is_omitted_past_its_series_while_nine_bodies_stand() {
-    // Julian year 2099.0 is JD 2487704.75 TT; a day later Pluto's series refuses.
     let tt = JulianDate::<TerrestrialTime>::from_parts(2_487_705.75, 0.0).unwrap();
     let ids: Vec<String> = APPARENT_POINTS.iter().map(|id| id.to_string()).collect();
     let (points, omitted) = bodies(tt, &ids);
@@ -106,7 +102,6 @@ fn an_exact_chart_round_trips_and_derives_from_its_integers() {
     assert!(chart.omitted.is_empty());
     assert_eq!(chart.scales.ut1_basis, BEFORE_UTC);
     assert_eq!(chart.scales.ut1_minus_utc_microseconds, 0);
-    // Delta-T in mid 1930 is about 24 seconds.
     assert!((23_000_000..25_000_000).contains(&chart.scales.tt_minus_ut_microseconds));
     let crate::natal_houses::HouseOutcome::Calculated {
         cusps_microdegrees,
@@ -221,7 +216,6 @@ fn the_scale_seam_at_1972_moves_tt_by_the_leap_second_count() {
     assert_eq!(before.ut1_basis, BEFORE_UTC);
     assert_eq!(after.ut1_basis, crate::natal_houses::EARTH_ROTATION);
     assert_eq!(after.tt_minus_ut_microseconds, 42_184_000);
-    // Delta-T at the end of 1971 is about 42.2 s, so the seam is continuous.
     assert!((before.tt_minus_ut_microseconds - after.tt_minus_ut_microseconds).abs() < 1_000_000);
 }
 
@@ -247,7 +241,6 @@ fn every_house_system_draws_new_york_and_koch_falls_back_in_the_arctic() {
             "{system:?}"
         );
     }
-    // At 70 degrees north with the midheaven near Cancer, its degree never sets.
     let arctic = ChartPlace {
         latitude_microdegrees: 70_000_000,
         longitude_microdegrees: 0,

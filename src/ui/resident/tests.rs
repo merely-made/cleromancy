@@ -1,10 +1,6 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 use scenotime::{Revision, SceneEpoch};
 
-// The owner-approved divination guest, as the integration tests install it.
 #[cfg(unix)]
 #[allow(dead_code)]
 mod authority_pack {
@@ -81,7 +77,6 @@ fn session_without_own_view_clears_previous_saved_layout() {
     restore_scoped_layout(&mut model, Some(&next));
     assert_eq!(model.layout, MereViewModel::default().layout);
 
-    // Returning to the original session restores its own saved choice.
     restore_scoped_layout(&mut model, Some(&original));
     assert_eq!(model.layout, "grid.default");
     next.views
@@ -134,7 +129,6 @@ fn readonly_archive_layout_selection_and_comparison_never_fork_or_write() {
         root.path().file_name().unwrap().to_string_lossy()
     );
     let persona = PersonaId::from_uuid("00000000-0000-0000-0000-00c120261014".parse().unwrap());
-    // The resident loads only owner-approved guests; approve the divination guest first.
     authority_pack::install_divination_guest(root.path(), persona);
     let identity = Arc::new(PersonaeHost::new(
         IdentityVault::with_profile(
@@ -250,8 +244,6 @@ fn readonly_archive_layout_selection_and_comparison_never_fork_or_write() {
             "read-only presentation must send no owner write"
         );
 
-        // A real owner refusal must discard the transient focus and
-        // layout together, without accepting any first-edit fork.
         let reading = client
             .consultation()
             .unwrap()
@@ -385,7 +377,6 @@ fn acknowledged_result_uses_current_owner_records_instead_of_precommit_candidate
         catalog: owner.catalog().unwrap(),
         detail,
     };
-    // A peer advances the same owner graph between commit and UI delivery.
     pollster::block_on(owner.reflect(&id, "A concurrent peer reflection".into())).unwrap();
     match owner_update(&owner, candidate).unwrap() {
         WorkerUpdate::Reading { detail, catalog } => {

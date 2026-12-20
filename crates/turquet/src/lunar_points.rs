@@ -1,21 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! The Moon's ascending node and apogee (Black Moon Lilith) on the true
-//! ecliptic and equinox of date, mean or osculating.
-//!
-//! Mean values are the Chapront polynomials Meeus gives in chapter 47,
-//! referred to the mean equinox of date, plus IAU 2000A nutation in
-//! longitude. Osculating values are the two-body elements of the partial
-//! ELP-2000/82 Moon: the angular momentum `h = r × v` gives the node
-//! (`z × h`), and the eccentricity vector `e = v × h / μ - r / |r|` gives the
-//! perigee, the apogee lying opposite it. The velocity is a central
-//! difference over 0.01 day either side, sampled in the mean frame of date;
-//! that frame turns about 0.003 arcseconds over the 0.02-day span, far below
-//! the gates.
-//!
-//! Range: 1885 to 2099, the span the lunar series has been measured over.
-
 use foundation::{
     Accuracy, AccuracyEvidence, Angle, Direction, JulianDate, Latitude, Longitude, Model,
     Modelled, TerrestrialTime, TrueEclipticEquinoxOfDate,
@@ -28,12 +10,8 @@ use std::fmt;
 
 const J2000_JD: f64 = 2_451_545.0;
 const RANGE_YEARS: (f64, f64) = (1885.0, 2099.0);
-/// Central-difference half step for the Moon's velocity, in days.
 const VELOCITY_HALF_STEP_DAYS: f64 = 0.01;
-/// Mean inclination of the lunar orbit to the ecliptic (Meeus, chapter 47).
 const MEAN_INCLINATION_DEGREES: f64 = 5.145_396_4;
-/// IAU 2015 nominal terrestrial GM, km³/s², and the IAU 2009 Moon/Earth mass
-/// ratio; their sum is the gravitational parameter of the two-body orbit.
 const EARTH_GM_KM3_PER_S2: f64 = 398_600.4;
 const MOON_EARTH_MASS_RATIO: f64 = 1.230_003_71e-2;
 const SECONDS_PER_DAY: f64 = 86_400.0;
@@ -63,10 +41,6 @@ pub enum ApogeeModel {
     Osculating,
 }
 
-/// How the mean apogee's longitude is read. Published tables differ: some
-/// add the angle along the orbit to the node's longitude, others project the
-/// orbital direction onto the ecliptic. The two differ by up to about 0.11
-/// degrees. The osculating apogee is always projected.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ApogeeLongitude {
     AlongOrbit,
@@ -92,8 +66,6 @@ impl fmt::Display for LunarPointError {
 
 impl ::std::error::Error for LunarPointError {}
 
-/// The Moon's ascending node. Its latitude is zero by definition; the
-/// descending node is 180 degrees on.
 pub fn ascending_node(
     model: NodeModel,
     tt: JulianDate<TerrestrialTime>,
@@ -114,7 +86,6 @@ pub fn ascending_node(
     ))
 }
 
-/// The Moon's apogee, Black Moon Lilith in astrology.
 pub fn apogee(
     model: ApogeeModel,
     reading: ApogeeLongitude,
@@ -163,7 +134,6 @@ pub fn apogee(
     ))
 }
 
-/// One lunar point, for searches that take any longitude source.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LunarPoint {
     AscendingNode(NodeModel),
@@ -215,13 +185,10 @@ fn check_range(tt: JulianDate<TerrestrialTime>) -> Result<(), LunarPointError> {
     }
 }
 
-/// km³/day² for the Earth-Moon two-body orbit.
 fn gravitational_parameter() -> f64 {
     EARTH_GM_KM3_PER_S2 * (1.0 + MOON_EARTH_MASS_RATIO) * SECONDS_PER_DAY * SECONDS_PER_DAY
 }
 
-/// `h`, `r` and `v` of the geocentric Moon on the mean ecliptic of date, in
-/// kilometres and days.
 fn osculating(tt: JulianDate<TerrestrialTime>) -> ([f64; 3], [f64; 3], [f64; 3]) {
     let day = tt.day();
     let r = moon_rect(day);

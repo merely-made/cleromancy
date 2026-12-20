@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! View-local selection and disclosure state for stored sky timelines.
-
 use cambium::{DisclosureState, SelectState};
 
 #[derive(Clone, Debug, PartialEq, Eq)]

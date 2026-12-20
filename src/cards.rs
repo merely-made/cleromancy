@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Versioned, cited tarot data. A saved field owns its complete deck snapshot.
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
@@ -91,7 +87,6 @@ pub enum Trump {
     World,
 }
 
-/// Cross-deck identity never depends on a displayed number or title.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(tag = "arcana", rename_all = "snake_case", deny_unknown_fields)]
 pub enum CardKey {
@@ -241,7 +236,6 @@ pub struct Correspondence {
     pub note: String,
 }
 
-/// A transcribed correspondence, retaining its axis even when names coincide.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CorrespondenceTerm {
     Element(Element),
@@ -265,7 +259,6 @@ pub struct TypedCard {
     pub id: String,
     pub title: String,
     pub key: CardKey,
-    /// Printed number; unnumbered Fool and court cards have no number.
     pub number: Option<u8>,
     pub interpretation: AuthoredText,
     pub tags: BTreeSet<String>,
@@ -291,7 +284,6 @@ impl TarotDeck {
     pub fn crosswalk(&self, key: CardKey) -> Option<&TypedCard> {
         self.cards.iter().find(|c| c.key == key)
     }
-    /// Cards in this deck for which the same cited transcription assigns the given term.
     pub fn cards_with_correspondence<'a>(
         &'a self,
         citation: &'a Correspondence,

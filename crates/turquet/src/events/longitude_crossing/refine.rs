@@ -1,11 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Narrowing a sampled bracket to the search tolerance: bisection or a
-//! bracketed secant on `g`, and bisection on its rate for closest approaches.
-//! The crossings also return the rate of `g` across the final interval, in
-//! radians per TT day.
-
 use super::super::{EventInterval, unwrap_near};
 use super::{SearchResult, difference, rate};
 use foundation::{Angle, JulianDate, TerrestrialTime};
@@ -57,7 +49,6 @@ where
     ))
 }
 
-/// A bracket and the values of `g - goal` at its ends.
 struct Bracket {
     left: (JulianDate<TerrestrialTime>, f64),
     right: (JulianDate<TerrestrialTime>, f64),
@@ -68,7 +59,6 @@ impl Bracket {
         self.right.0.day() - self.left.0.day()
     }
 
-    /// Keep the side of `point` that still changes sign.
     fn narrow(&mut self, point: (JulianDate<TerrestrialTime>, f64)) {
         if self.left.1.signum() == point.1.signum() {
             self.left = point;

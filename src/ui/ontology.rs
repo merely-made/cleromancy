@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The selected vocabulary interprets the saved reading without changing its receipt.
 use std::{collections::BTreeMap, path::Path};
 
 use mere_ontology::TermKind;
@@ -72,8 +68,6 @@ impl ReadingOntology {
         }
     }
 
-    /// The deck and card are fragments of a particular saved field snapshot.
-    /// Its candidate order is immutable and the receipt records the drawn index.
     pub(super) fn graph(&self, detail: &ConsultationDetail) -> Option<Value> {
         if !detail.field.is_tarot() || self.terms.is_empty() {
             return None;

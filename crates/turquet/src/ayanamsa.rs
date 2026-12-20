@@ -1,17 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! The general precession in longitude.
-//!
-//! `p_A` is the IAU 2006 expression (Capitaine, Wallace and Chapront 2003)
-//! as SOFA's `p06e` evaluates it, through sofars: the motion of the mean
-//! equinox along the moving ecliptic since J2000.0. A degree held fixed
-//! against the stars moves forward in tropical longitude by the difference
-//! of `p_A` between two epochs.
-//!
-//! An ayanamsa is data the caller supplies: a value at an epoch carried by
-//! that precession, or an author's linear rule. Turquet evaluates either.
-
 use foundation::{Angle, JulianDate, Model, TerrestrialTime};
 use orientation;
 
@@ -22,14 +8,11 @@ pub const IAU2006_GENERAL_PRECESSION: Model = Model::new(
     "1",
 );
 
-/// `p_A` at `tt`, measured from J2000.0; negative before it.
 pub fn general_precession(tt: JulianDate<TerrestrialTime>) -> Angle {
     let (.., pa, _, _, _) = ::sofars::pnp::p06e(J2000_JD, tt.day() - J2000_JD);
     Angle::from_radians(pa).expect("a finite epoch gives a finite precession")
 }
 
-/// The general precession accumulated from `from` to `to`; negative when
-/// `to` is earlier.
 pub fn precession_between(
     from: JulianDate<TerrestrialTime>,
     to: JulianDate<TerrestrialTime>,
@@ -43,14 +26,12 @@ pub const LINEAR_AYANAMSA: Model = Model::new(
     "1",
 );
 
-/// The equinox a published ayanamsa value is measured from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Equinox {
     Mean,
     True,
 }
 
-/// An ayanamsa fixed at one epoch and carried by the general precession.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PrecessedAyanamsa {
     pub reference_epoch: JulianDate<TerrestrialTime>,
@@ -59,8 +40,6 @@ pub struct PrecessedAyanamsa {
 }
 
 impl PrecessedAyanamsa {
-    /// IAU 2000A nutation in longitude at the reference epoch when the value
-    /// was published from the true equinox, else zero.
     pub fn reference_nutation(&self) -> Angle {
         match self.published_from {
             Equinox::Mean => Angle::from_radians(0.0).expect("zero is finite"),
@@ -70,9 +49,6 @@ impl PrecessedAyanamsa {
         }
     }
 
-    /// The mean ayanamsa at `tt`: the published value, less the reference
-    /// epoch's nutation when it was a true value, plus the general
-    /// precession since then.
     pub fn mean_at(&self, tt: JulianDate<TerrestrialTime>) -> Angle {
         let radians = self.value_at_reference.radians() - self.reference_nutation().radians()
             + precession_between(self.reference_epoch, tt).radians();
@@ -80,7 +56,6 @@ impl PrecessedAyanamsa {
     }
 }
 
-/// An author's linear rule: zero in `zero_year`, growing by `rate_per_year`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LinearAyanamsa {
     pub zero_year: f64,
@@ -94,7 +69,6 @@ impl LinearAyanamsa {
     }
 }
 
-/// The Julian year of a TT epoch, 2000.0 at J2000.0.
 pub fn julian_year(tt: JulianDate<TerrestrialTime>) -> f64 {
     2000.0 + (tt.day() - J2000_JD) / 365.25
 }
@@ -108,9 +82,6 @@ mod tests {
         JulianDate::from_julian_day(day).unwrap()
     }
 
-    /// On the ecliptic, Meeus's rigorous reduction (Lieske 1977 angles)
-    /// moves a longitude by the general precession alone; its `p` differs
-    /// from IAU 2006 by about 0.3 arcseconds a century.
     #[test]
     fn agrees_with_the_meeus_reduction_on_the_ecliptic() {
         let spans = [

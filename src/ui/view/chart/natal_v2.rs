@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Second-edition natal readings: the civil time group of the form, the
-//! sealed reading, and what both editions share in the history and the
-//! reflection controls.
-
 mod form;
 mod reading;
 mod stars_view;
@@ -28,7 +21,6 @@ pub(super) enum Selected<'a> {
     Second(&'a NatalReadingV2),
 }
 
-/// The selected reading of either edition, or the newest.
 pub(super) fn selected(ui: &ConsultationUi) -> Option<Selected<'_>> {
     let catalog = &ui.catalog;
     if let Some(id) = &ui.natal.selected {
@@ -51,7 +43,6 @@ pub(super) fn selected(ui: &ConsultationUi) -> Option<Selected<'_>> {
     }
 }
 
-/// Buttons opening each sealed reading, newest first.
 pub(super) fn history(ui: &ConsultationUi) -> Vec<ConsultationView> {
     let first = ui
         .catalog
@@ -85,7 +76,6 @@ pub(super) fn history(ui: &ConsultationUi) -> Vec<ConsultationView> {
         .collect()
 }
 
-/// Reflections on a reading of either edition, and the controls to add one.
 pub(super) fn reflection_block(
     ui: &ConsultationUi,
     id: &str,
@@ -140,7 +130,6 @@ pub(super) fn signed_degrees(microdegrees: i32) -> String {
         .to_string()
 }
 
-/// Where a resolved instant's offset came from, as a clause.
 pub(super) fn provenance_sentence(instant: &ResolvedInstant) -> String {
     let offset = offset_text(instant.offset_seconds);
     match &instant.provenance {

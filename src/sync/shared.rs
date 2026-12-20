@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Node wrapper and identity helpers shared by export and import.
-
 use std::collections::BTreeSet;
 
 use incipit_session::personal_sync::PersonalGraphEvent;

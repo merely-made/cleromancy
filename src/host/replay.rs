@@ -1,14 +1,7 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Replay of sealed records from graph-resident truth alone.
-
 use super::*;
 use crate::{AstrologyFacts, Concurrence, Spread, ThreeCardSpread};
 
 impl<B: Backend> CleromancyHost<B> {
-    /// Resolve and verify a graph-resident astrology facts node without
-    /// requiring the original adapter to remain installed.
     pub fn replay_astrology_facts(
         &self,
         facts: &AstrologyFacts,
@@ -39,8 +32,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(stored)
     }
 
-    /// Replay a reading from graph-resident truth alone. The caller supplies
-    /// neither its context nor its candidate field.
     pub fn replay_reading(&self, reading: &Reading) -> Result<Reading, HostError> {
         let context = self.stored_facet::<ContextSnapshot>(
             &format!("cleromancy://context/{}", reading.receipt.context_digest),
@@ -57,9 +48,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(ReadingEngine::replay(&context, &field, &reading.receipt)?)
     }
 
-    /// Resolve a stored reading occasion solely from graph-resident context,
-    /// field, and sealed result nodes. The returned order is the session's
-    /// declared placement order.
     pub fn replay_session(&self, session: &ReadingSession) -> Result<Vec<Reading>, HostError> {
         let stored = self.stored_facet::<ReadingSession>(
             &format!("cleromancy://session/{}", session.id),
@@ -132,8 +120,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(ordered)
     }
 
-    /// Resolve a generic spread from its immutable template, session, and
-    /// sealed readings. The returned reading order is the template order.
     pub fn replay_spread(&self, spread: &Spread) -> Result<Vec<Reading>, HostError> {
         let stored = self.stored_facet::<Spread>(
             &format!("cleromancy://spread/{}", spread.id),

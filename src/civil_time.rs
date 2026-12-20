@@ -1,38 +1,23 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! One civil birth date and time to one instant, with where its offset came
-//! from. The zone database, an offset the person supplies and local mean
-//! time are the three bases; none is substituted for another.
-
 use chrono::{LocalResult, NaiveDate, NaiveDateTime, Offset, TimeZone};
 use chrono_tz::OffsetName;
 use serde::{Deserialize, Serialize};
 
 use crate::natal::FoldChoice;
 
-/// The calendar a recorded birth date is read in.
 pub const PROLEPTIC_GREGORIAN: &str = "proleptic Gregorian, as recorded";
-/// The widest offset a person may supply, sixteen hours either way.
 pub const MAX_EXPLICIT_OFFSET_SECONDS: i32 = 57_600;
-/// The first instant a chart accepts, 1885-01-01T00:00:00Z.
 pub const FIRST_CHART_UNIX_MILLISECONDS: i64 = -2_682_288_000_000;
-/// The first instant past the chart range, 2099-01-01T00:00:00Z. Pluto's
-/// series ends at Julian year 2099.0.
 pub const END_CHART_UNIX_MILLISECONDS: i64 = 4_070_908_800_000;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum CivilTimeBasis {
-    /// Resolve the recorded IANA zone through the zone database.
     ZoneDatabase { accept_pre_1970_history: bool },
-    /// The person supplies the offset in force at the birth.
     ExplicitOffset {
         offset_seconds: i32,
         source: OffsetSource,
         note: String,
     },
-    /// The birthplace's local mean time, 240 seconds per degree of longitude.
-    /// A struct variant so that strict decoding refuses unknown fields.
     LocalMeanTime {},
 }
 
@@ -71,7 +56,6 @@ impl OffsetSource {
     }
 }
 
-/// Which part of a zone's history the zone database answered from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ZoneEra {
@@ -96,8 +80,6 @@ pub enum OffsetProvenance {
     LocalMeanTime {
         longitude_microdegrees: i32,
     },
-    /// An unknown time with no zone or offset: a window end at the furthest
-    /// offset in civil use.
     AnyZone {},
 }
 
@@ -112,13 +94,11 @@ pub struct ResolvedInstant {
 }
 
 impl ResolvedInstant {
-    /// Whether the instant lies in the range a chart accepts.
     pub fn in_chart_range(&self) -> bool {
         (FIRST_CHART_UNIX_MILLISECONDS..END_CHART_UNIX_MILLISECONDS)
             .contains(&self.unix_milliseconds)
     }
 
-    /// The zone database label this instant was resolved under, if any.
     pub fn tzdb(&self) -> Option<&str> {
         match &self.provenance {
             OffsetProvenance::ZoneDatabase { tzdb, .. } => Some(tzdb),
@@ -126,7 +106,6 @@ impl ResolvedInstant {
         }
     }
 
-    /// The same resolution under another zone database label.
     pub fn relabelled(&self, label: &str) -> Self {
         let mut value = self.clone();
         if let OffsetProvenance::ZoneDatabase { tzdb, .. } = &mut value.provenance {
@@ -138,7 +117,6 @@ impl ResolvedInstant {
 
 pub const CIVIL_TIME_BASIS_FACET: &str = "cleromancy.civil-time-basis/v1";
 
-/// The last basis used for one birth revision, so the form can offer it again.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RememberedBasis {
@@ -154,10 +132,6 @@ impl RememberedBasis {
         format!("cleromancy://civil-time-basis/{birth_revision}")
     }
 
-    /// # Errors
-    ///
-    /// An unknown schema, an unusable revision, or a supplied offset the
-    /// resolver would refuse.
     pub fn validate(&self) -> Result<(), String> {
         if self.schema != CIVIL_TIME_BASIS_FACET {
             return Err("Unknown civil time basis schema".into());
@@ -184,7 +158,6 @@ impl RememberedBasis {
     }
 }
 
-/// The civil fields a resolution reads.
 #[derive(Clone, Copy, Debug)]
 pub struct CivilBirth<'a> {
     pub local: NaiveDateTime,
@@ -193,11 +166,6 @@ pub struct CivilBirth<'a> {
 }
 
 impl<'a> CivilBirth<'a> {
-    /// The recorded date at a given time of day.
-    ///
-    /// # Errors
-    ///
-    /// A date or time that does not exist in the proleptic Gregorian calendar.
     pub fn from_facts(
         facts: &'a dramatis::birth::BirthFacts,
         hour: u8,
@@ -222,17 +190,10 @@ impl<'a> CivilBirth<'a> {
     }
 }
 
-/// Local mean time offset for an east-positive longitude, rounded to a second.
 pub fn local_mean_offset_seconds(longitude_microdegrees: i32) -> i32 {
     (f64::from(longitude_microdegrees) * 240.0 / 1e6).round() as i32
 }
 
-/// Resolve one civil time on one basis. A gap, an unconfirmed fold, an
-/// unconfirmed zone history before 1970 and a missing input are refused.
-///
-/// # Errors
-///
-/// Each refusal above, with the reason the form shows.
 pub fn resolve(
     birth: &CivilBirth<'_>,
     basis: &CivilTimeBasis,

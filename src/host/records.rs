@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Insertion and recording of contexts, fields, readings, sessions,
-//! reflections, astrology records, and pattern occasions.
-
 use kernel::graph::RelationClaim;
 use kernel::graph::apply::{assert_relation, assert_semantic_relation_in_scope};
 use mere::model::GraphScope;
@@ -23,27 +17,17 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(key)
     }
 
-    /// Retain the complete candidate field as first-class graph truth. The
-    /// digest-addressed node is shared by every reading made from this exact
-    /// field, so replay does not depend on a catalog or caller remaining
-    /// installed.
     pub fn insert_field(&mut self, field: &Field) -> Result<NodeKey, HostError> {
         field.validate_metadata()?;
         let address = format!("cleromancy://field/{}", field.digest());
         let key = self.upsert_node(&address, &field.system, ["field", field.system.as_str()]);
         let value = serde_json::to_value(field).unwrap();
-        // A session and each of its readings share this immutable field.
-        // Capturing its large typed snapshot repeatedly can overflow the
-        // carrier even though the candidate graph contains just one copy.
         if self.facet_value(key, FIELD_FACET) != Some(&value) {
             self.set_facet(key, FIELD_FACET, value)?;
         }
         Ok(key)
     }
 
-    /// Store an adapter-produced chart and its structured facts as separate
-    /// graph truth. The facts node is explicitly generated from the chart and
-    /// remains bound to its chart digest for replay.
     pub fn insert_astrology_chart(
         &mut self,
         chart: &AstrologyChart,
@@ -83,9 +67,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok((chart_key, facts_key))
     }
 
-    /// Retain a grouping of independently produced graph values. Membership
-    /// records that the values were consulted together; it does not make one
-    /// member provenance for, or an explanation of, another.
     pub fn insert_concurrence(&mut self, concurrence: &Concurrence) -> Result<NodeKey, HostError> {
         concurrence.validate()?;
         let member_keys = concurrence
@@ -122,8 +103,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(key)
     }
 
-    /// Resolve two saved values into one new pattern occasion. Every input is
-    /// replayed from graph truth before the concurrence node is created.
     pub fn create_astrology_reading_concurrence(
         &mut self,
         astrology_facts_digest: &str,
@@ -136,9 +115,6 @@ impl<B: Backend> CleromancyHost<B> {
         )
     }
 
-    /// Record a source-qualified chart and a reading in one explicit pattern
-    /// occasion at a caller-supplied timestamp. This makes local controller
-    /// tests deterministic without weakening the production convenience API.
     pub fn create_astrology_reading_concurrence_at(
         &mut self,
         astrology_facts_digest: &str,
@@ -205,9 +181,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(key)
     }
 
-    /// Record a new occasion for a sealed result. This leaves the result
-    /// receipt untouched, so repeated calculated reads can remain separately
-    /// saved even when they resolve to the same content-addressed reading.
     pub fn record_reading_session_at_with_entropy(
         &mut self,
         context: &ContextSnapshot,
@@ -230,8 +203,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(session)
     }
 
-    /// Production convenience for a session timestamped at the local host.
-    /// Tests and import use the explicit `*_at_with_entropy` form above.
     pub fn record_reading_session_with_entropy(
         &mut self,
         context: &ContextSnapshot,
@@ -250,8 +221,6 @@ impl<B: Backend> CleromancyHost<B> {
         )
     }
 
-    /// Record an immutable reflection without mutating the sealed result or
-    /// the session to which it belongs.
     pub fn record_reflection_at_with_entropy(
         &mut self,
         session: &ReadingSession,
@@ -264,7 +233,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(reflection)
     }
 
-    /// Production convenience for a reflection timestamped at the local host.
     pub fn record_reflection_with_entropy(
         &mut self,
         session: &ReadingSession,
@@ -274,9 +242,6 @@ impl<B: Backend> CleromancyHost<B> {
         self.record_reflection_at_with_entropy(session, unix_time_ms()?, body, entropy)
     }
 
-    /// Store a session whose references have already been validated by the
-    /// caller or a sync projection. This is public so import remains a thin
-    /// mapping layer instead of a second model.
     pub fn insert_session(
         &mut self,
         context: &ContextSnapshot,
@@ -325,8 +290,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(key)
     }
 
-    /// Attach one immutable reflection to a stored session. Later edits are a
-    /// new reflection node, preserving the earlier record for inspection.
     pub fn insert_reflection(
         &mut self,
         session: &ReadingSession,

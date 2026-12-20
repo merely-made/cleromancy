@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 #[cfg(feature = "analytic-ephemeris")]
 use crate::AstrologyCalculationDraft;
 use crate::{
@@ -42,7 +39,6 @@ pub enum ConsultationAction {
         orientation: Option<crate::natal_cap::OrientationSnapshot>,
         aspects: Option<crate::natal_aspects::AspectRules>,
     },
-    /// Seal a second-edition natal reading under these settings.
     CreateNatalV2 {
         resource: dramatis::resources::ResourceRef,
         question: String,
@@ -54,34 +50,29 @@ pub enum ConsultationAction {
     SaveChartSettings {
         settings: crate::chart_settings::ChartSettings,
     },
-    /// Seal transits from a stored natal reading of either edition.
     CreateTransits {
         natal_facet: String,
         natal_id: String,
         settings: crate::timing::transits::TransitSettings,
         form: crate::timing::transits::TransitForm,
     },
-    /// Seal progressions or directions to a date.
     CreateProgressions {
         natal_facet: String,
         natal_id: String,
         settings: crate::timing::progressions::ProgressionSettings,
         target_unix_milliseconds: i64,
     },
-    /// Seal a solar or lunar return around a date.
     CreateReturn {
         natal_facet: String,
         natal_id: String,
         settings: crate::timing::returns::ReturnSettings,
         around_unix_milliseconds: i64,
     },
-    /// Seal synastry between two natal readings, each named by facet and id.
     CreateSynastry {
         first: (String, String),
         second: (String, String),
         settings: crate::timing::synastry::SynastrySettings,
     },
-    /// Seal a midpoint composite or a Davison chart of two natal readings.
     CreateComposite {
         first: (String, String),
         second: (String, String),

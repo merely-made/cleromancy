@@ -1,11 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Synastry and composite charts (astrology gaps plan, P13): cross-aspects
-//! the same both ways, house overlays by the other chart's cusps, a reading
-//! without a birth time over its window, midpoint composites with either
-//! kind of angles, Davison charts at the midpoint in time and place, the
-//! refusals, and storage against both natal readings.
-
 use cleromancy::CleromancyHost;
 use cleromancy::chart::ChartOutcome;
 use cleromancy::chart_settings::modern_western;
@@ -132,7 +124,6 @@ fn cross_aspects_read_the_same_both_ways() {
     back.sort();
     assert_eq!(there, back);
     assert_eq!(parallels.len(), back_parallels.len());
-    // The angles take part as points.
     assert!(
         hits.iter()
             .any(|h| h.first == "ascendant" || h.second == "midheaven")
@@ -180,7 +171,6 @@ fn a_birth_without_a_time_takes_part_over_its_window() {
     use cleromancy::aspects_v2::window::AspectHold;
     assert!(hits.iter().any(|h| h.holds == AspectHold::Whole));
     assert!(hits.iter().any(|h| h.holds == AspectHold::Part));
-    // Only the timed chart has houses; the Moon may cross a cusp in a day.
     assert!(reading.facts.overlays.iter().all(|o| o.of == Side::Second));
     let moon = reading
         .facts
@@ -269,7 +259,6 @@ fn a_midpoint_composite_takes_each_pair_on_the_shorter_arc() {
         derived.latitude_microdegrees,
         Some((NEW_YORK.0 + LONDON.0) / 2)
     );
-    // Derived from its own midheaven, the ascendant lies east of it.
     assert!(!derived.far_side);
 }
 

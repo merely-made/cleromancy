@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 #[test]
@@ -184,7 +181,6 @@ fn role_families_shape_real_bundled_faces_and_authored_css_retains_precedence() 
         (width(&host, "mono-probe") - 96.0).abs() < 1.0,
         "resource ledger survives resize"
     );
-    // Explicit authored family declarations have normal cascade authority.
     let mut theme = theme(&dir.path().join("themes.json"), true);
     theme
         .mode_sheets
@@ -205,7 +201,6 @@ fn role_families_shape_real_bundled_faces_and_authored_css_retains_precedence() 
     host.after_dispatch();
     host.relayout();
     assert!((width(&host, "mono-probe") - 96.0).abs() > 1.0);
-    // Ordered available families remain in CSS for per-glyph engine fallback.
     let ordered = tabard::typography::FontPreferences(BTreeMap::from([(
         FontRole::Reading,
         vec![

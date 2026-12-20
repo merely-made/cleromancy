@@ -1,59 +1,7 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
-//! Corrections for precession
-
 use angle;
 use std;
 use time;
 
-/**
-Computes annual precession in equatorial coordinates towards a new
-epoch
-
-# Returns
-
-`(ann_precess_asc, ann_precess_dec)`
-
-* `ann_precess_asc`: Annual precession in right ascension towards
-                     the new epoch *| in radians*
-* `ann_precess_dec`: Annual precession in declination towards
-                     the new epoch *| in radians*
-
-In the case of a star, the precession returned here does not take
-into account it's annual proper motion. The annual proper motion
-in right ascension and declination must simply be added to the
-corresponding annual precession returned here in order to reduce
-the equatorial coordinates to the new epoch.
-
-# Arguments
-
-* `asc`: Right ascension for the old epoch *| in radians*
-* `dec`: Declination for the old epoch *| in radians*. Shouldn't
-         be too close to the celestial poles of the Earth.
-* `JD` : Julian (Ephemeris) day corresponding to the new epoch.
-         Shouldn't be more than a few hundred years away from
-         the old epoch.
-**/
 pub fn annual_precess(asc: f64, dec: f64, JD: f64) -> (f64, f64) {
     let JC = time::julian_cent(JD);
 
@@ -66,25 +14,6 @@ pub fn annual_precess(asc: f64, dec: f64, JD: f64) -> (f64, f64) {
     (m + n * asc.sin() * dec.tan(), n * asc.cos())
 }
 
-/**
-Computes equatorial coordinates reduced to a different epoch
-
-# Returns
-
-`(new_asc, new_dec)`
-
-* `new_asc`: Right ascension in the new epoch *| in radians*
-* `new_dec`: Declination in the new epoch *| in radians*
-
-# Arguments
-
-* `old_asc`: Right ascension in the old epoch *| in radians*,
-             referred to the FK5 system
-* `old_dec`: Declination in the old epoch *| in radians*,
-             referred to the FK5 system
-* `JD1`    : Julian (Ephemeris) day corresponding to the old epoch
-* `JD2`    : Julian (Ephemeris) day corresponding to the new epoch
-**/
 pub fn precess_eq_coords(old_asc: f64, old_dec: f64, JD1: f64, JD2: f64) -> (f64, f64) {
     let T = time::julian_cent(JD1);
     let t = (JD2 - JD1) / 36525.0;
@@ -120,26 +49,6 @@ pub fn precess_eq_coords(old_asc: f64, old_dec: f64, JD1: f64, JD2: f64) -> (f64
     (A.atan2(B) + zeta, C.asin())
 }
 
-/**
-Computes equatorial coordinates, from coordinates referred to the
-FK4 system, reduced to a different epoch
-
-# Returns
-
-`(new_asc, new_dec)`
-
-* `new_asc`: Right ascension in the new epoch *| in radians*
-* `new_dec`: Declination in the new epoch *| in radians*
-
-# Arguments
-
-* `old_asc`: Right ascension in the old epoch *| in radians*,
-             referred to the FK4 system
-* `old_dec`: Declination for in old epoch *| in radians*,
-             referred to the FK4 system
-* `JD1`    : Julian (Ephemeris) day corresponding to the old epoch
-* `JD2`    : Julian (Ephemeris) day corresponding to the new epoch
-**/
 pub fn precess_eq_coords_FK5(old_asc: f64, old_dec: f64, JD1: f64, JD2: f64) -> (f64, f64) {
     let T = (JD1 - 2415020.3135) / 36524.2199;
     let t = (JD2 - JD1) / 36524.2199;
@@ -165,23 +74,6 @@ pub fn precess_eq_coords_FK5(old_asc: f64, old_dec: f64, JD1: f64, JD2: f64) -> 
     (A.atan2(B) + zeta, C.asin())
 }
 
-/**
-Computes ecliptic coordinates reduced to a different epoch
-
-# Returns
-
-`(new_long, new_lat)`
-
-* `new_long`: Ecliptic longitude in the new epoch *| in radians*
-* `new_lat` : Ecliptic latitude in the new epoch *| in radians*
-
-# Arguments
-
-* `old_long`: Ecliptic longitude in the old epoch *| in radians*
-* `old_lat` : Ecliptic latitude in the old epoch *| in radians*
-* `JD_old`  : Julian (Ephemeris) day corresponding to the old epoch
-* `JD_new`  : Julian (Ephemeris) day corresponding to the new epoch
-**/
 pub fn precess_ecl_coords(old_long: f64, old_lat: f64, JD_old: f64, JD_new: f64) -> (f64, f64) {
     let T = time::julian_cent(JD_old);
     let t = (JD_new - JD_old) / 36525.0;
@@ -226,32 +118,6 @@ fn angles_for_ecl_change(t: f64, T: f64) -> (f64, f64, f64) {
     (nu, Pi, rho)
 }
 
-/**
-Computes orbital elements reduced to a different equinox
-
-# Returns
-
-`(new_inc, new_arg_perih, new_long_ascend_node)`
-
-* `new_inc`             : Inclination in the new
-                          equinox *| in radians*
-* `new_arg_perih`       : Argument of perihelion in the
-                          new equinox *| in radians*
-* `new_long_ascend_node`: Longitude of ascending node in
-                          the new equinox *| in radians*
-
-# Arguments
-
-* `old_inc`             : Inclination in the old equinox *| in radians*
-* `old_arg_perih`       : Argument of perihelion in the old
-                          equinox *| in radians*
-* `old_long_ascend_node`: Longitude of ascending node in the old
-                          equinox *| in radians*
-* `JD1`                 : Julian (Ephemeris) day corresponding to the old
-                          equinox
-* `JD2`                 : Julian (Ephemeris) day corresponding to the new
-                          equinox
-**/
 pub fn precess_orb_elements(
     old_inc: f64,
     old_arg_perih: f64,

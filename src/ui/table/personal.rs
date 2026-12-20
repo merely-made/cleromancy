@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Personal views contain only position identifiers and geometry. The sealed
-//! results, order and template have no write path here.
 use crate::reading_scene::TableLayout;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -39,8 +34,6 @@ impl Local {
             .insert(position.into());
     }
     pub(crate) fn visible(&self, id: &str, p: &str) -> bool {
-        // Older readings predate the local ritual. Only a new cast creates
-        // an empty record; a missing record means a completed reading.
         self.saved.get(id).is_none_or(|s| s.revealed.contains(p))
     }
     pub(crate) fn apply(&self, id: &str, t: &mut TableLayout) {
@@ -108,8 +101,6 @@ impl Local {
         match e.phase {
             Down => self.drag = Some((id.to_owned(), at)),
             Move | Up => {
-                // local is relative to the moving slot, so retain the grip point,
-                // rather than accumulating screen deltas on each relayout.
                 if let Some((target, start)) = &self.drag
                     && target == id
                 {

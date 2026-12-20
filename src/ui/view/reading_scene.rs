@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Accessible DOM realization of the shared scene, preserving its placement
-//! and source/occurrence distinction without making the saved reading mutable.
 use super::ConsultationView;
 use crate::narrative::reading_layout;
 use crate::reading_scene::reading_scene_with_layout;
@@ -118,7 +113,6 @@ pub(super) fn spread_view(
             },
         ];
         let card = button_with(content, move |ui: &mut ConsultationUi, _| {
-            // A queued event for an older session cannot select the current one.
             if ui
                 .detail
                 .as_ref()
@@ -220,9 +214,6 @@ pub(super) fn spread_view(
         )));
     }
 
-    // The meaning of the hovered position, or of the focused one when the
-    // pointer is elsewhere. Keyboard and assistive users reach the same text
-    // through focus and the narration below.
     let shown = ui
         .position_hover
         .as_ref()
@@ -258,7 +249,6 @@ pub(super) fn spread_view(
     let settings = ui.table_settings();
     let focus = ui.today.table.keyboard.as_deref().unwrap_or(&shown);
     let edges = lines::draw(table, settings.relation_lines, focus);
-    // Keep the buttons at stable DOM indices when the focused edges change.
     cards.push(Box::new(
         el::<_, ConsultationUi, ()>("div", edges)
             .attr("class", "spread-lines")

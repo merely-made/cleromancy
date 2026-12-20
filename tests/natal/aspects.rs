@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 
 fn aspect_pair_chart(first: u32, second: u32) -> cleromancy::AstrologyChart {
@@ -39,7 +36,6 @@ fn natal_aspects_preset_all_five_inclusive_boundaries_and_wrap() {
         let orb = rules.orb_millidegrees(kind);
         for sign in [-1_i64, 1] {
             for deviation in [0, orb - 1, orb, orb + 1] {
-                // Shift origin close to 360° to exercise both wrap directions.
                 let a = 359999;
                 let b =
                     (a as i64 + exact as i64 + sign * deviation as i64).rem_euclid(360000) as u32;

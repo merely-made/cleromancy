@@ -1,11 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! C2 acceptance: a reading narrates its own computation card by card, keeps
-//! an authored layout's labels and meanings, shows position meanings on
-//! hover, presents its context with it, and offers reflection examples taken
-//! from the reading.
-
 #[path = "support/cleromancy_dom.rs"]
 mod support;
 
@@ -20,9 +12,6 @@ use cleromancy::{
 use muniment::MemoryBackend;
 use support::{attr_at_key, click_key, harness, has_key, one, rect_at_key, text_at_key};
 
-/// Draw words for three casts over the 22 untagged Major Arcana: The Fool
-/// (sample 0), The Fool again (22 % 22), then The Empress (3). Each cast also
-/// consumes two words for its event nonce; the tail feeds session nonces.
 fn repeating_draw() -> FixedEntropy {
     FixedEntropy::new([0, 1, 2, 22, 3, 4, 3, 5, 6].into_iter().chain(100..160))
 }
@@ -43,8 +32,6 @@ fn authored_reading() -> (
         ),
     )
     .unwrap();
-    // A custom label on the built-in `foundation` id: the saved label and the
-    // author's relation must win over Cleromancy's own three-card meanings.
     let template_id = pollster::block_on(consultation.save_spread_template_at(
         SpreadTemplateDraft::new(
             "Letting go",
@@ -54,9 +41,6 @@ fn authored_reading() -> (
         3,
     ))
     .unwrap();
-    // Preserve C2's independent repeated-card fixture as a historical receipt.
-    // New public tarot draws use C5's shuffled deck; old receipts still narrate
-    // and replay their actual independent method.
     let mut host = consultation.into_host();
     let context = host.context_for_digest(&context_digest).unwrap();
     let field = host.field_for_digest(&field_digest).unwrap();
@@ -103,7 +87,6 @@ fn narration_reports_method_deck_chance_orientation_position_and_order() {
             .map(|template| template.label.as_str()),
         Some("Letting go")
     );
-    // The resolved detail survives the resident's ordinary reopen path.
     assert_eq!(consultation.detail(&detail.session.id).unwrap(), detail);
 
     let narrative = narrate(&detail);
@@ -221,10 +204,8 @@ fn reader_shows_saved_labels_narration_context_hover_meaning_and_examples() {
     let mut h = harness(catalog.clone());
     h.update(move |ui| ui.present_reading(catalog, detail));
 
-    // Reading shows how it was cast; the form returns through Edit.
     assert!(text_at_key(&h, "reading-cast-summary").starts_with("Letting go · Cast"));
     assert!(!text_at_key(&h, "reading-context-facts").contains("in the future"));
-    // The authored label reaches the scene, the focused card and the receipt.
     assert_eq!(
         text_at_key(&h, "reading-position:foundation"),
         "What I must release"
@@ -241,7 +222,6 @@ fn reader_shows_saved_labels_narration_context_hover_meaning_and_examples() {
         "{meaning}"
     );
 
-    // Every card is narrated in accessible text, in draw order.
     for (position, heading) in [
         ("foundation", "Card 1 of 3 · What I must release · The Fool"),
         ("tension", "Card 2 of 3 · What resists · The Fool"),
@@ -261,7 +241,6 @@ fn reader_shows_saved_labels_narration_context_hover_meaning_and_examples() {
         Some("How this reading was made")
     );
 
-    // The context is part of the reading, not a separate region.
     assert_eq!(
         text_at_key(&h, "reading-question"),
         "What am I ready to set down?"
@@ -271,7 +250,6 @@ fn reader_shows_saved_labels_narration_context_hover_meaning_and_examples() {
         assert!(facts.contains(expected), "missing {expected:?} in {facts}");
     }
 
-    // Hovering a position shows its meaning; leaving returns to the focus.
     h.layout_at(1160.0, 760.0);
     assert_eq!(
         attr_at_key(&h, "position-meaning", "data-position").as_deref(),
@@ -302,7 +280,6 @@ fn reader_shows_saved_labels_narration_context_hover_meaning_and_examples() {
         Some("foundation")
     );
 
-    // The reflection editor opens with examples taken from this reading.
     h.layout_at(1600.0, 4000.0);
     assert!(click_key(&mut h, "fold:narration").is_none());
     assert!(click_key(&mut h, "fold:reflections").is_none());

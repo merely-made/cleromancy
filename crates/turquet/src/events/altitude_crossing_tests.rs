@@ -1,6 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
 use super::{
     AltitudeCrossingKind, AltitudeExtremumKind, AltitudeSample, AltitudeThresholdState, Angle,
     JulianDate, MeridianTransitKind, TerrestrialTime, classify_altitude_threshold,

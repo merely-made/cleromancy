@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Built-in settings. Compiled constants, never stored; their contents are
-//! astrological choices to edit freely.
-
 use super::*;
 use crate::aspects_v2::{
     AspectRule, BodyOrb, BodyOrbValue, OrbCombine, ParallelSettings, built_in_rule,
@@ -35,7 +30,6 @@ const PLAIN_BODY: BodyOrbValue = BodyOrbValue {
     widening_permille: 1000,
 };
 
-/// Tropical, no houses, the ten bodies and the v1 explicit-rule orbs.
 pub fn first_edition_match() -> ChartSettings {
     ChartSettings {
         schema: CHART_SETTINGS_SCHEMA.into(),
@@ -68,8 +62,6 @@ pub fn first_edition_match() -> ChartSettings {
     }
 }
 
-/// Placidus, the ten bodies and Chiron, majors and six minors, the
-/// luminaries' orbs a quarter wider.
 pub fn modern_western() -> ChartSettings {
     ChartSettings {
         schema: CHART_SETTINGS_SCHEMA.into(),
@@ -108,7 +100,6 @@ pub fn modern_western() -> ChartSettings {
     }
 }
 
-/// Whole Sign, Sun to Saturn, majors by Lilly's moieties.
 pub fn traditional() -> ChartSettings {
     ChartSettings {
         schema: CHART_SETTINGS_SCHEMA.into(),
@@ -152,7 +143,6 @@ pub fn traditional() -> ChartSettings {
     }
 }
 
-/// Every built-in preset, the default for a new reading first.
 pub fn presets() -> Vec<ChartSettings> {
     vec![modern_western(), first_edition_match(), traditional()]
 }

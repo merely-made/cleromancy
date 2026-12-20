@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Storage for the chart surface: second-edition natal readings, saved chart
-//! settings, and the civil time basis last used for each birth revision.
-
 use super::*;
 use crate::chart_settings::{CHART_SETTINGS_FACET, SavedChartSettings};
 use crate::civil_time::{CIVIL_TIME_BASIS_FACET, RememberedBasis};
@@ -16,9 +11,6 @@ fn invalid(facet: &'static str, reason: impl std::fmt::Display) -> HostError {
 }
 
 impl<B: Backend> CleromancyHost<B> {
-    /// # Errors
-    ///
-    /// A reading that does not validate.
     pub fn insert_natal_v2(&mut self, reading: &NatalReadingV2) -> Result<NodeKey, HostError> {
         reading.validate().map_err(|e| invalid(NATAL_V2_FACET, e))?;
         let key = self.upsert_node(
@@ -31,11 +23,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(key)
     }
 
-    /// Every second-edition reading, validated, newest first.
-    ///
-    /// # Errors
-    ///
-    /// A record at the wrong address or one that no longer validates.
     pub fn natal_v2_readings(&self) -> Result<Vec<NatalReadingV2>, HostError> {
         let mut records = self.canonical_facet_values(
             NATAL_V2_FACET,
@@ -49,12 +36,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(records)
     }
 
-    /// Save a profile. The same settings saved again keep their node and take
-    /// the newer time.
-    ///
-    /// # Errors
-    ///
-    /// Settings that do not validate.
     pub fn save_chart_settings(
         &mut self,
         saved: &SavedChartSettings,
@@ -73,11 +54,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(key)
     }
 
-    /// Saved profiles, most recently saved first.
-    ///
-    /// # Errors
-    ///
-    /// A profile at the wrong address or one that no longer validates.
     pub fn chart_settings_profiles(&self) -> Result<Vec<SavedChartSettings>, HostError> {
         let mut records = self.canonical_facet_values(
             CHART_SETTINGS_FACET,
@@ -99,11 +75,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(records)
     }
 
-    /// Remember the basis used for a birth revision, replacing the last one.
-    ///
-    /// # Errors
-    ///
-    /// A record that does not validate.
     pub fn remember_basis(&mut self, record: &RememberedBasis) -> Result<NodeKey, HostError> {
         record
             .validate()
@@ -118,9 +89,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(key)
     }
 
-    /// # Errors
-    ///
-    /// A record at the wrong address or one that does not validate.
     pub fn remembered_bases(&self) -> Result<Vec<RememberedBasis>, HostError> {
         let records = self.canonical_facet_values(
             CIVIL_TIME_BASIS_FACET,
@@ -135,7 +103,6 @@ impl<B: Backend> CleromancyHost<B> {
         Ok(records)
     }
 
-    /// Whether `id` names a sealed natal reading of either edition.
     pub(super) fn is_natal_reading(&self, id: &str) -> Result<bool, HostError> {
         Ok(self.natal_readings()?.iter().any(|r| r.id == id)
             || self.natal_v2_readings()?.iter().any(|r| r.id == id))

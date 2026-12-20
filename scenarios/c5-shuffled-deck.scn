@@ -1,4 +1,3 @@
-# New public-seed shuffled draw using a saved custom layout and mounted UI actions.
 wait
 assert snap product-busy == false
 c3-install

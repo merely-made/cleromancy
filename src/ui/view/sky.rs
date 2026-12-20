@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Stored sky-day event facts, never a live astronomy calculation.
-
 use cambium::{
     ListRow, ListSection, SelectState, disclosure, el, map_action, map_state, sectioned_list,
     select,

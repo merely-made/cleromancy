@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::action::{ConsultationAction, ConsultationContext, ConsultationLayout};
 use super::chart_state::ChartState;
 use super::journal_state::JournalState;
@@ -71,7 +68,6 @@ impl ConsultationStatus {
 pub struct ConsultationUi {
     pub(super) ontology: super::ontology::ReadingOntology,
     pub(crate) ambient: super::ambient_state::AmbientUi,
-    /// Inspection of another deck never changes the saved reading.
     pub(crate) card_preview: Option<(String, String)>,
     pub(super) correspondence: Option<(String, crate::cards::CorrespondenceTerm)>,
     pub(super) catalog: ConsultationCatalog,
@@ -104,8 +100,6 @@ pub struct ConsultationUi {
     pub(super) astrology_positions: TextInput,
     pub(super) comparison_select: SelectState,
     pub(super) natal: super::natal_state::NatalState,
-    /// Boxed: its fixed rows of text fields are half of this state, which the
-    /// host moves by value through its frames.
     pub(super) chart_settings: Box<super::chart_settings_state::ChartSettingsState>,
     pub(super) transits: super::transit_state::TransitState,
     pub(super) progressions: super::progression_state::ProgressionState,
@@ -116,17 +110,12 @@ pub struct ConsultationUi {
     pub(super) sky: SkyState,
     pub(super) workings: DisclosureState,
     pub(super) reading_focus: std::collections::BTreeMap<String, String>,
-    /// The scene position under the pointer, keyed by its session. Local
-    /// presentation state only; it never selects or writes anything.
     pub(super) position_hover: Option<(String, String)>,
     pub(super) layout_editor: DisclosureState,
     pub(crate) today: super::today_state::TodayState,
     pub(super) reflection: TextInput,
     pub(super) detail: Option<ConsultationDetail>,
     pub(super) comparison: Option<ReceiptComparison>,
-    /// The only source of truth for which surface is rendered. The screen is
-    /// derived from it by [`screen::selected_screen`]; nothing else assigns a
-    /// surface, and in particular no `present_*` method does.
     pub(super) surface_tabs: SelectionState,
     pub(super) status: ConsultationStatus,
     pub(super) error: Option<String>,
@@ -141,11 +130,6 @@ impl ConsultationUi {
             .expect("the bundled Cleromancy reading ontology loads")
     }
 
-    /// Open a reading surface with the chosen local lens or the bundled default.
-    ///
-    /// # Errors
-    ///
-    /// Returns a read or admission error if the selected ontology cannot load.
     pub fn with_ontology_directory(
         catalog: ConsultationCatalog,
         directory: Option<&std::path::Path>,
@@ -254,16 +238,10 @@ impl ConsultationUi {
         self.pending_action = action;
     }
 
-    /// Take the product command recorded by the last retained-view dispatch.
-    /// The native host sends it to Cleromancy's persistence worker only after
-    /// Cambium finishes the input turn.
     pub fn take_pending_action(&mut self) -> Option<ConsultationAction> {
         self.pending_action.take()
     }
 
-    /// Open the paired stored chart for a canonical astrology-facts receipt.
-    /// This only changes retained view state; it intentionally has no worker
-    /// action and does not claim the chart caused the reading.
     pub(super) fn select_chart_facts(&mut self, facts_digest: &str) {
         if let Some(index) = self
             .catalog
@@ -371,7 +349,6 @@ impl ConsultationUi {
 
     pub(crate) fn present_die(&mut self, catalog: ConsultationCatalog, digest: &str) {
         self.replace_catalog(catalog);
-        // Another admitted writer may withdraw an unused field after the ACK.
         let Some(index) = self
             .catalog
             .fields

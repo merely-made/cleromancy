@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use std::collections::BTreeSet;
 use std::fmt::Display;
 
@@ -9,10 +6,7 @@ use thiserror::Error;
 
 use crate::context::canonical_digest;
 
-/// A chart is a disclosed result from an ephemeris adapter. Cleromancy does
-/// not claim to calculate planetary positions in this module.
 pub const ASTROLOGY_CHART_SCHEMA: &str = "cleromancy.astrology-chart/v1";
-/// Structured sign and aspect derivation from the supplied chart positions.
 pub const ASTROLOGY_FACTS_SCHEMA: &str = "cleromancy.astrology-facts/v1";
 pub const ASTROLOGY_FACTS_ALGORITHM: &str =
     "cleromancy.astrology/signs-and-aspects-from-positions/v1";
@@ -43,18 +37,12 @@ pub enum AstrologyError {
     Adapter(String),
 }
 
-/// Adapter boundary for a real ephemeris implementation. The adapter owns
-/// astronomical calculation and source metadata; Cleromancy owns validation,
-/// digesting, structured derivation, and graph projection.
 pub trait AstrologyAdapter {
     type Error: Display;
 
     fn calculate(&self, moment: &AstrologyMoment) -> Result<AstrologyChart, Self::Error>;
 }
 
-/// Run an adapter while enforcing that its receipt is for the requested
-/// moment. This keeps an adapter from silently returning a chart for another
-/// instant or location.
 pub fn calculate_with_adapter<A: AstrologyAdapter>(
     adapter: &A,
     moment: &AstrologyMoment,
@@ -69,9 +57,6 @@ pub fn calculate_with_adapter<A: AstrologyAdapter>(
     Ok(chart)
 }
 
-/// The instant and optional location supplied to the chart calculator. The
-/// timestamp is retained as an adapter-provided UTC string rather than parsed
-/// here, so this crate does not silently normalize or invent a timezone.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AstrologyMoment {
@@ -123,7 +108,6 @@ impl AstrologyMoment {
     }
 }
 
-/// One body position copied from the named calculation source.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AstrologyPosition {
@@ -135,7 +119,6 @@ pub struct AstrologyPosition {
 }
 
 impl AstrologyPosition {
-    /// Shortest separation between two validated longitudes on the circle.
     pub(crate) fn separation_millidegrees(&self, other: &Self) -> u32 {
         let direct = self
             .longitude_millidegrees
@@ -177,8 +160,6 @@ impl AstrologyPosition {
     }
 }
 
-/// A source-qualified set of positions. The source metadata is part of the
-/// digest and must be retained when this value is persisted or synced.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AstrologyChart {
@@ -248,8 +229,6 @@ impl AstrologyChart {
         self.positions.iter().find(|position| position.body == body)
     }
 
-    /// Derive only structured astronomical descriptors. This does not create
-    /// a reading, a personality claim, or a natural-language interpretation.
     pub fn facts(&self, orb_millidegrees: u32) -> Result<AstrologyFacts, AstrologyError> {
         self.validate()?;
         if orb_millidegrees > 180_000 {

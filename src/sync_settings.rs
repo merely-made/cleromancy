@@ -1,13 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Cleromancy-owned, device-local consent for personal graph sync.
-//!
-//! This is deliberately a product setting rather than Graphshell owner
-//! configuration. It decides which Cleromancy truth this device may offer to
-//! an already-configured personal graph. It neither identifies the graph nor
-//! stores a roster, paired peer, key, or endpoint ticket.
-
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -18,11 +8,6 @@ use crate::CleromancySyncSelection;
 pub const CLEROMANCY_SYNC_SETTINGS_SCHEMA: &str = "cleromancy.sync-settings/v1";
 pub const CLEROMANCY_SYNC_SETTINGS_FILENAME: &str = "sync-settings.json";
 
-/// The local consent boundary for the Cleromancy personal-sync adapter.
-///
-/// scope=application; movement=local-only; mutability=live;
-/// security=private. The selection is not itself personal graph truth: copying
-/// it to another device could silently broaden what that device publishes.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct CleromancySyncSettings {
@@ -48,8 +33,6 @@ pub enum CleromancySyncSettingsError {
 }
 
 impl CleromancySyncSettings {
-    /// Load device-local consent. A missing file means the privacy-preserving
-    /// default: no Cleromancy truth is selected for sync.
     pub fn load(path: &Path) -> Result<Self, CleromancySyncSettingsError> {
         let text = match std::fs::read_to_string(path) {
             Ok(text) => text,
@@ -67,8 +50,6 @@ impl CleromancySyncSettings {
         Ok(settings)
     }
 
-    /// Save a complete settings file through a temporary sibling. The caller
-    /// owns when a live selection change should become durable.
     pub fn save(&self, path: &Path) -> Result<(), CleromancySyncSettingsError> {
         self.validate()?;
         if let Some(parent) = path.parent() {
@@ -99,7 +80,6 @@ impl CleromancySyncSettings {
     }
 }
 
-/// Product-owned path below an already-chosen Cleromancy data root.
 pub fn sync_settings_path(root: &Path) -> PathBuf {
     root.join(CLEROMANCY_SYNC_SETTINGS_FILENAME)
 }

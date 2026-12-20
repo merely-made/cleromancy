@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Birthplace search over the embedded GeoNames index. A result fills the
-//! place label, coordinates and zone; each stays editable, and the saved
-//! precision names GeoNames only while the filled coordinates stand.
-
 use super::*;
 use crate::ui::natal_state::PickedPlace;
 use place_lookup::{Place, PlaceIndex};
@@ -109,8 +103,6 @@ pub(in crate::ui) fn pick(ui: &mut ConsultationUi, source_id: u32) {
     ui.natal.place_search = TextInput::default();
 }
 
-/// The precision to save: GeoNames while the picked coordinates stand,
-/// otherwise the typed-coordinates note.
 pub(in crate::ui) fn precision(ui: &ConsultationUi) -> String {
     match &ui.natal.picked_place {
         Some(picked)
@@ -132,8 +124,6 @@ pub(in crate::ui) fn precision(ui: &ConsultationUi) -> String {
     }
 }
 
-/// The saved birthplace for a reading's facts line, crediting GeoNames when
-/// the coordinates came from it.
 pub(in crate::ui) fn place_sentence(facts: &dramatis::birth::BirthFacts) -> String {
     let Some(place) = &facts.place else {
         return String::new();

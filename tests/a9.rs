@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cleromancy::servitor::{Cap, Grant, Mode, Subject};
 use cleromancy::{
     CleromancyApp, CleromancyHost, ReadingSession, THREE_CARD_SPREAD_INTENT, ThreeCardSpread,

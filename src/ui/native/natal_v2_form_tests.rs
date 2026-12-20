@@ -1,12 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The second-edition natal form and reading through the retained DOM: a
-//! 1930 birth is refused under the zone database, typed into an explicit
-//! offset through the production text slot, and sealed into the action. An
-//! unknown time previews its civil day and reads as a window with the
-//! Moon's sign change flagged.
-
 use super::*;
 use cambium_genet_winit_host::{Harness, KeyPress, Modifiers, NamedKey, inert_hooks};
 use dramatis::birth::*;
@@ -144,7 +135,6 @@ pub(super) fn click(h: &mut App, key: &str) -> Option<ConsultationAction> {
     action
 }
 
-/// Type through the same text slot and keyboard path a person uses.
 pub(super) fn type_into(h: &mut App, id: &str, value: &str) {
     let node = h.with_dom(|dom| {
         let group = find(dom, dom.document(), "id", id).unwrap_or_else(|| panic!("missing {id}"));
@@ -285,8 +275,6 @@ fn an_unknown_time_previews_its_day_and_reads_with_the_moon_flagged() {
         panic!("an unknown time should still record a second-edition action");
     };
 
-    // The Moon spends about two and a half days in a sign, so one of four
-    // consecutive days holds a change.
     let reading = (1..=4)
         .map(|day| {
             seal_window(
@@ -428,7 +416,6 @@ fn a_new_house_system_and_its_fallback_reach_the_reading() {
         }
     );
 
-    // Tromso at midsummer, the midheaven near Cancer: Koch cannot be drawn.
     let facts = BirthFacts {
         schema: BIRTH_FACTS_SCHEMA.into(),
         subject: subject(),

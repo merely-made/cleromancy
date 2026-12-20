@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Native application chrome around the reusable consultation view.
-
 use super::appearance::{AppearanceState, PRODUCT_DEFAULT};
 use crate::{ConsultationUi, consultation_view};
 use cambium::{AnyView, GenetCtx, GenetElement, PointerClick, button, el, lens, text};
@@ -367,8 +362,6 @@ pub(super) const EDITOR_CSS: &str = "
 @media(max-width:480px) { .cleromancy-editor-controls { display:flex;flex-direction:column;align-items:stretch;padding:8px 10px;gap:6px; } .cleromancy-editor-controls button { min-height:34px; } }
 ";
 
-// An editable built-in definition captures the exact existing dark product
-// roles. The built-in itself is immutable; the workshop requires a user copy.
 pub(super) const PRODUCT_DEFAULT_CSS: &str = r#"
 :root { --tabard-color-bg:#181714; --tabard-color-surface:#24221d; --tabard-color-surface-2:#302d26; --tabard-color-surface-hover:#574124; --tabard-color-text:#f1ede4; --tabard-color-text-header:#e4cf9f; --tabard-color-text-dim:#d7c9a9; --tabard-color-text-disabled:#625d50; --tabard-color-primary:#6e522a; --tabard-color-on-primary:#f7f2e7; --tabard-color-danger:#ffd8d2; }
 .cleromancy-desktop .cleromancy-consultation { color: #f1ede4; background: #181714; }
@@ -406,10 +399,6 @@ pub(super) const PRODUCT_DEFAULT_CSS: &str = r#"
 .cleromancy-desktop .cleromancy-consultation .astrology-prompt h4 { color: #fff0cf; }
 "#;
 
-/// The host runs on the main thread (1 MiB on Windows) and its generic
-/// frames, monomorphized over this state, sit under the GPU driver's device
-/// creation. Debug frames copy the state several times each, so a large
-/// by-value state overflowed the stack inside `vkCreateDevice`.
 #[cfg(test)]
 #[test]
 fn application_state_stays_small_by_value() {

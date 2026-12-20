@@ -1,10 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! The bundled catalogue: what it holds, and two coarse checks of its
-//! places against long-known facts. The precision gate is the SOFA vector
-//! in `tests/stars.rs`; this file checks the data, not the pipeline.
-
 extern crate turquet;
 
 use turquet::foundation::{JulianDate, TerrestrialTime};
@@ -58,8 +51,6 @@ fn regulus_passes_into_virgo_in_the_early_2010s() {
 
 #[test]
 fn a_star_moves_along_the_ecliptic_at_the_rate_of_precession() {
-    // 50 years of general precession, about 50.29 arcseconds a year; the
-    // star's own motion, nutation and aberration stay inside the margin.
     for name in ["Spica", "Aldebaran", "Fomalhaut"] {
         let moved = longitude(name, 2050.0) - longitude(name, 2000.0);
         assert!(

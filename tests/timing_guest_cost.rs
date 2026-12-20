@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! What the wasm authority spends on natal and timing records: one natal
-//! reading alone, then with each kind of record beside it, against the
-//! resident's per-call fuel budget of 2e10 (astrology gaps plan F32).
-//! Ignored: it builds the guest.
-
 mod common {
     #[allow(dead_code)]
     pub mod authority_pack {
@@ -30,7 +23,6 @@ use muniment::MemoryBackend;
 const NONCE: &str = "0123456789abcdef0123456789abcdef";
 const DAY: i64 = 86_400_000;
 
-/// The divination guest's runtime, fresh.
 fn runtime() -> std::sync::Arc<mere_resident::authority_guest::GuestRuntime> {
     let persona = personae::PersonaId::from_uuid(uuid::Uuid::from_u128(0x4155_5448));
     let root = tempfile::tempdir().unwrap();
@@ -46,8 +38,6 @@ fn runtime() -> std::sync::Arc<mere_resident::authority_guest::GuestRuntime> {
 
 type Row = (String, (u64, bool));
 
-/// The fuel the guest's before/after check spends admitting `after` over
-/// `before`.
 fn fuel(before: &Graph, after: &Graph) -> (u64, bool) {
     let runtime = runtime();
     let verdict = runtime.admit(before, after);
@@ -68,8 +58,6 @@ fn host_with(natal: &[&NatalReadingV2]) -> CleromancyHost<MemoryBackend> {
     host
 }
 
-/// A reading over an unknown birth time added, then the whole-graph pass
-/// over both natal readings.
 fn window_rows(natal: &NatalReadingV2) -> Vec<Row> {
     let window = fixture::seal(
         birth(
@@ -100,7 +88,7 @@ fn window_rows(natal: &NatalReadingV2) -> Vec<Row> {
 
 fn search_row(natal: &NatalReadingV2, days: i64, moving: &[&str]) -> Row {
     let reference = NatalReference::of_v2(natal).unwrap();
-    let start = 1_735_689_600_000; // 2025-01-01
+    let start = 1_735_689_600_000;
     let points = reference.points.len();
     let reading = TransitReading::seal(
         reference,
@@ -173,7 +161,6 @@ fn timing_records_against_the_guest_budget() {
     )];
     rows.extend(window_rows(&natal));
     rows.push(search_row(&natal, 30, &[]));
-    // One moving point each, for its work per evaluation beside a planet's.
     for id in ["jupiter", "chiron", "vesta"] {
         rows.push(search_row(&natal, 365, &[id]));
     }

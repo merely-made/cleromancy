@@ -1,5 +1,3 @@
-# Run with analytic-ephemeris, phase=reopen, after headed-tarot has seeded
-# a saved consultation and reflection. This is an explicit sample UTC moment.
 wait
 advance
 wait

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Earth orientation from a retained IERS excerpt, evaluated at the instant.
-//! Nothing is fetched.
-
 use turquet::{
     eop::EopSeries,
     foundation::{JulianDate, TerrestrialTime, TimeOffset},
@@ -25,8 +20,6 @@ pub(super) struct Observed {
     pub(super) polar_motion: PolarMotion,
 }
 
-/// UTC midnight and the day's offset stay separate TT parts, so an instant on
-/// a retained daily knot evaluates on that knot rather than beside it.
 pub(super) fn at(
     snapshot: &OrientationSnapshot,
     unix_milliseconds: i64,

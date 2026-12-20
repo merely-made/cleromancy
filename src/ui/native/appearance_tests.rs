@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Appearance ownership through the actual native shell and shared workshop.
 use super::{
     ApplicationLogic, Child, appearance::*, appearance_host, appearance_view, empty_catalog,
 };
@@ -113,7 +110,6 @@ fn color(host: &Host, expected: tinct::Srgb) {
     );
 }
 
-// Every caller observes a harness already laid out by mounted/layout_at/relayout.
 fn matching_role(host: &Host, selector: &Selector) -> Vec<genet_scripted_dom::NodeId> {
     let projection = host.a11y_projection();
     host.with_dom(|dom| taproot::matching_with_projection(dom, selector, &projection))
@@ -166,7 +162,6 @@ fn selected_radio_uses_canonical_on_primary_without_recoloring_unchecked_options
     let saved = theme(&dir.path().join("themes.json"), false);
     let mut host = mounted(&dir);
     action(&mut host, "toggle-appearance");
-    // The consent radios sit under More options.
     click(
         &mut host,
         Selector::role("button").with_attr("data-key", "fold:more-options"),
@@ -209,7 +204,6 @@ fn selected_radio_uses_authored_on_primary_after_actual_selection_changes() {
             .unwrap();
         let mut host = mounted(&dir);
         action(&mut host, "toggle-appearance");
-        // The consent radios sit under More options.
         click(
             &mut host,
             Selector::role("button").with_attr("data-key", "fold:more-options"),
@@ -430,7 +424,6 @@ fn product_dark_copy_supplies_shared_preview_roles_and_exact_product_context_col
     ));
 }
 
-// Granular preferences use the actual shared editor and native input/store seams.
 fn focus_selector(host: &mut Host, selector: Selector) {
     let wanted = matching_role(host, &selector)[0];
     for _ in 0..100 {
@@ -530,7 +523,6 @@ fn mere_refresh_preserves_pending_until_atomic_command_response_restores_selecti
     let reading = detail.session.placements[0].reading_id.clone();
     ui.mere.busy = true;
 
-    // A queued/polled publication may arrive after the next command starts.
     super::apply_mere_publication(
         &mut ui,
         Default::default(),
@@ -544,7 +536,6 @@ fn mere_refresh_preserves_pending_until_atomic_command_response_restores_selecti
     );
     assert_eq!(ui.consultation.detail().unwrap().session.id, session);
 
-    // Nor may an empty refresh release the wait before its restored selection.
     ui.consultation.clear_selection();
     super::apply_mere_publication(&mut ui, Default::default(), catalog.clone(), None, false);
     assert!(ui.mere.busy);

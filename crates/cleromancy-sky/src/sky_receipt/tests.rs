@@ -1,12 +1,7 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 #[test]
 fn fixed_boston_dto_goldens_preserve_exact_serialization_and_digests() {
-    // These are fixed Windows DTOs, not freshly recomputed astronomy.
-    // Their bytes preserve the original P0 serialization contract.
     let fixtures: [(&[u8], &str); 2] = [
         (
             include_bytes!("../../scenarios/fixtures/sky_receipt_v1_boston_2024-04-08.json"),

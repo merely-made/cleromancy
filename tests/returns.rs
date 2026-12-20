@@ -1,11 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Solar and lunar returns (astrology gaps plan, P12): the body back on its
-//! recomputed natal degree, the three search directions, a natal Sun just
-//! short of 0 Aries, a 29 February birth, the precession correction, a
-//! return on either side of 1972, the 2098 edge, a polar place, a reading
-//! without a birth time, and storage against the natal reading.
-
 use chrono::{TimeZone, Utc};
 use cleromancy::CleromancyHost;
 use cleromancy::chart::ChartOutcome;
@@ -84,7 +76,6 @@ fn folded(a: f64, b: f64) -> f64 {
     (a - b + 180.0).rem_euclid(360.0) - 180.0
 }
 
-/// The return instant, after checking the body sits on the sought degree.
 fn found_at(reading: &ReturnReading, body: ApparentBody) -> i64 {
     let ReturnOutcome::Found {
         natal_longitude_microdegrees,
@@ -102,8 +93,6 @@ fn found_at(reading: &ReturnReading, body: ApparentBody) -> i64 {
     let sought = f64::from(*natal_longitude_microdegrees) / 1e6
         + precession_microdegrees.map_or(0.0, |p| p as f64 / 1e6);
     let off = folded(longitude(body, *return_unix_milliseconds), sought);
-    // Half the final interval at the body's fastest, plus the microdegree
-    // rounding of the stored degrees.
     let fastest = if body == ApparentBody::Moon {
         15.5
     } else {
@@ -131,7 +120,6 @@ fn the_sun_and_moon_come_back_to_their_natal_degrees() {
     else {
         unreachable!()
     };
-    // The full-precision natal degree, not the stored one, within rounding.
     let stored = NatalReference::of_v2(&natal)
         .unwrap()
         .points
@@ -140,7 +128,6 @@ fn the_sun_and_moon_come_back_to_their_natal_degrees() {
         .unwrap()
         .longitude_microdegrees;
     assert!(natal_longitude_microdegrees.abs_diff(stored) <= 1);
-    // 3 millidegrees at about a degree a day.
     assert!(
         (200..320).contains(&uncertainty.model_seconds),
         "{}",
@@ -171,7 +158,6 @@ fn next_previous_and_nearest_pick_the_right_return() {
 
 #[test]
 fn a_natal_sun_just_short_of_aries_and_a_leap_day_birth_return() {
-    // 2000-03-20 02:30 EST: the Sun five minutes short of the equinox.
     let wrap = natal_at((2000, 3, 20), known(2, 30, 0), false);
     let reading = sealed(&wrap, settings(ReturnBody::Sun), ms(2025, 1, 1));
     let ReturnOutcome::Found {
@@ -210,10 +196,8 @@ fn a_precession_corrected_return_lags_by_the_precession_since_birth() {
     else {
         panic!()
     };
-    // About 50.3 arcseconds a year for 30 years.
     let degrees = precession as f64 / 1e6;
     assert!((0.41..0.43).contains(&degrees), "{degrees}");
-    // The Sun near 10 degrees Pisces moves about 1.0 degree a day.
     let speed = degrees / lag_days;
     assert!((0.99..1.01).contains(&speed), "{speed}");
 }
@@ -284,7 +268,6 @@ fn without_a_birth_time_a_solar_return_spans_a_day_and_a_lunar_one_is_unavailabl
     assert!((22..=26).contains(&hours), "{hours}");
     assert!((ms(2025, 2, 27)..ms(2025, 3, 3)).contains(&earliest_unix_milliseconds));
 
-    // Corrected for precession the span moves about ten hours later.
     let mut corrected = settings(ReturnBody::Sun);
     corrected.target = ReturnTarget::PrecessionCorrected;
     let later = sealed(&natal, corrected, ms(2025, 1, 1));
@@ -304,7 +287,6 @@ fn without_a_birth_time_a_solar_return_spans_a_day_and_a_lunar_one_is_unavailabl
     };
     assert!(reason.contains("Moon"), "{reason}");
 
-    // Transits and progressions still need a birth time.
     let transit = cleromancy::timing::transits::TransitReading::seal(
         NatalReference::of_v2(&natal).unwrap(),
         cleromancy::timing::transits::TransitSettings::default(),

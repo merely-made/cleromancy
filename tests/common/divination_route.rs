@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A `divination` mere served on an in-process route with the owner-approved
-//! authority guest installed, shared by the natal and chart guest tests. The
-//! including test declares `fixture_wallet` and `common::authority_pack`.
-
 use std::collections::BTreeMap;
 pub(crate) use std::sync::Arc;
 
@@ -26,14 +19,13 @@ use mere_resident::resident_reservoir::{
     EnsureMereV1, RESERVOIR_ENSURE_MERE_INTENT, RESIDENT_RESERVOIR_ROUTE, ResidentReservoir,
 };
 use ostiary::app_admission::AppId;
-#[allow(unused_imports)] // natal_authority_guest only
+#[allow(unused_imports)]
 pub(crate) use pandect::mere_dir;
 use personae::PersonaId;
 use sceno::InstanceId;
 
 pub(crate) const DOMAIN: &str = "divination";
 
-/// Reservoir custody over an ephemeral in-memory vault.
 pub(crate) fn custody(
     shared_root: &std::path::Path,
 ) -> mere_resident::reservoir_custody::ReservoirCustody {
@@ -83,7 +75,6 @@ impl Fixture {
     }
 }
 
-/// A `divination` mere served by Mere's defaults plus the approved guest.
 pub(crate) async fn fixture() -> Fixture {
     let root = tempfile::tempdir().unwrap();
     install_divination_guest(root.path(), persona());

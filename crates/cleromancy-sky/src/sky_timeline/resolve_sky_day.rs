@@ -1,6 +1,3 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
 pub(super) fn resolve_sky_day(
@@ -11,9 +8,6 @@ pub(super) fn resolve_sky_day(
     let following_date = date
         .tomorrow()
         .map_err(|_| SkyRequestError::CivilDateOverflow)?;
-    // A calendar day still exists when an offset transition skips or repeats
-    // midnight. Jiff's compatible date resolution chooses the first valid
-    // instant belonging to each date. Caller-selected anchors remain strict.
     let start_utc = date
         .to_zoned_datetime(time_zone.clone())
         .map(|zoned| zoned.timestamp())

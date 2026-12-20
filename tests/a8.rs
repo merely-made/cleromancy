@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use std::collections::VecDeque;
 
 use cleromancy::moirai::clotho::EntropySource;
@@ -43,8 +40,6 @@ fn fixed_three_card_spread_is_authored_replayable_and_graph_visible() {
             .collect::<Vec<_>>(),
         ThreeCardPosition::ALL
     );
-    // New spreads store CURIEs (declared-lens D41) and state next-step from
-    // the earlier card to the later (D42).
     assert_eq!(spread.relations[0].kind, "rel:questions");
     assert_eq!(spread.relations[1].kind, "rel:next-step");
     assert_eq!(

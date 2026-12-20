@@ -1,27 +1,3 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
-//! 8 Planets of the Solar System
-
 mod VSOPD_87;
 
 pub mod earth;
@@ -33,51 +9,17 @@ use angle;
 use coords;
 use time;
 
-/// Represents a planet
 pub enum Planet {
-    /// Mercury *Helped with testing General Relativity*
     Mercury,
-    /// Venus **Climate change was here**
     Venus,
-    /// Earth *Pale blue dot, right?*
     Earth,
-    /// Mars *Panspermia sounds nice*
     Mars,
-    /// Jupiter *Oh, Europa*
     Jupiter,
-    /// Saturn *62 moons, and some moonlets*
     Saturn,
-    /// Uranus *Remember King George?*
     Uranus,
-    /// Neptune *Oceans of liquid diamond (probably)*
     Neptune,
 }
 
-/**
-Computes a planet's orbital elements, referred to the mean equinox of
-the date
-
-# Returns
-
-`(L, a, e, i, omega, pi, M, w)`
-
-* `L`: Mean longitude *| in radians*
-* `a`: Semimajor axis of the orbit *| in AU*
-* `e`: Eccentricity of the orbit
-* `i`: Inclination of the plane of the orbit with the plane of
-           the Earth's ecliptic *| in radians*
-* `omega`: Longitude of the ascending node *| in radians*.
-               An undefined value is returned for `Planet::Earth`.
-* `pi`: Longitude of the perihelion *| in radians*
-* `M`: Mean anomaly *| in radians*
-* `w`: Argument of the perihelion *| in radians*.
-            An undefined value is returned for `Planet::Earth`.
-
-# Arguments
-
-* `planet`: Any variant of [Planet](./enum.Planet.html)
-* `JD`    : Julian (Ephemeris) day
-**/
 pub fn orb_elements(planet: &Planet, JD: f64) -> (f64, f64, f64, f64, f64, f64, f64, f64) {
     let T = time::julian_cent(JD);
     let TT = T * T;
@@ -176,23 +118,6 @@ pub fn orb_elements(planet: &Planet, JD: f64) -> (f64, f64, f64, f64, f64, f64, 
     )
 }
 
-/**
-Computes a planet's heliocentric coordinates, referred to the mean
-equinox of the date
-
-# Returns
-
-`(long, lat, rad_vec)`
-
-* `long`   : Heliocentric longitude *| in radians*
-* `lat`    : Heliocentric latitude *| in radians*
-* `rad_vec`: Heliocentric radius vector *| in AU*
-
-# Arguments
-
-* `planet`: Any variant of [Planet](./enum.Planet.html)
-* `JD`    : Julian (Ephemeris) day
-**/
 pub fn heliocent_coords(planet: &Planet, JD: f64) -> (f64, f64, f64) {
     let VSOPD87_Terms = match planet {
         &Planet::Mercury => VSOPD_87::mercury::terms(),
@@ -211,18 +136,15 @@ pub fn heliocent_coords(planet: &Planet, JD: f64) -> (f64, f64, f64) {
 
     let JM = time::julian_mill(JD);
 
-    let mut n: u8 = 1; // L, then B, then R
+    let mut n: u8 = 1;
     for i in VSOPD87_Terms.iter() {
-        // L or B or R
 
         let mut T = 1.0;
         let mut y = 0.0;
 
         for j in i.iter() {
-            // T or T**2 or T**3 or ...
 
             for k in j.iter() {
-                // add [A * cos(B + C*T)]
                 y += k[0] * (k[1] + k[2] * JM).cos();
             }
 
@@ -252,34 +174,6 @@ fn light_time(dist: f64) -> f64 {
     0.0057755183 * dist
 }
 
-/**
-Computes a planet's geocentric, geometric ecliptic position,
-uncorrected for light-time
-
-# Returns
-
-`(ecl_long, ecl_lat, rad_vec, light_time)`
-
-* `ecl_long`: Geometric longitude of the planet *| in radians*
-* `ecl_lat`: Geometric latitude of the planet *| in radians*
-* `rad_vec`: Geometric radius vector of the planet *| in AU*
-* `light_time`: Time taken by light to travel to the Earth
-                    from the planet's current position, in days of
-                    dynamical time
-
-The coordinates returned here refer to the true position
-of the planet at the time of interest, and therefore
-are not corrected for the effect of light-time.
-
-# Arguments
-
-* `L0`: Heliocentric longitude of the Earth *| in radians*
-* `B0`: Heliocentric latitude of the Earth *| in radians*
-* `R0`: Heliocentric radius vector of the Earth *| in radians*
-* `L` : Heliocentric longitude of the planet *| in radians*
-* `B` : Heliocentric latitude of the planet *| in radians*
-* `R` : Heliocentric radius vector of the planet *| in radians*
-**/
 pub fn geocent_geomet_ecl_coords(
     L0: f64,
     B0: f64,
@@ -297,23 +191,6 @@ pub fn geocent_geomet_ecl_coords(
     (lambda, beta, planet_earth_dist, light_time)
 }
 
-/**
-Computes a planet's geocentric ecliptic rectangular coordinates from
-it's heliocentric position
-
-# Returns
-
-`(X, Y, Z)`
-
-# Arguments
-
-* `L0`: Heliocentric longitude of the Earth *| in radians*
-* `B0`: Heliocentric latitude of the Earth *| in radians*
-* `R0`: Heliocentric radius vector of the Earth *| in radians*
-* `L` : Heliocentric longitude of the planet *| in radians*
-* `B` : Heliocentric latitude of the planet *| in radians*
-* `R` : Heliocentric radius vector of the planet *| in radians*
-**/
 fn geocent_ecl_rect_coords(L0: f64, B0: f64, R0: f64, L: f64, B: f64, R: f64) -> (f64, f64, f64) {
     let x = R * B.cos() * L.cos() - R0 * B0.cos() * L0.cos();
     let y = R * B.cos() * L.sin() - R0 * B0.cos() * L0.sin();
@@ -322,65 +199,16 @@ fn geocent_ecl_rect_coords(L0: f64, B0: f64, R0: f64, L: f64, B: f64, R: f64) ->
     (x, y, z)
 }
 
-/**
-Computes a planet's ecliptic coordinates, from it's geocentric
-ecliptic rectangular coordinates
-
-# Returns
-
-* `ecl_long`: Ecliptic longitude of the planet *| in radians*
-* `ecl_lat` : Ecliptic latitude of the planet *| in radians*
-
-# Arguments
-
-* `X`
-* `Y`
-* `Z`
-**/
 #[inline]
 fn ecl_coords_frm_ecl_rect_coords(x: f64, y: f64, z: f64) -> (f64, f64) {
     (y.atan2(x), z.atan2((x * x + y * y).sqrt()))
 }
 
-/**
-Computes a planet's distance to Earth, from it's geocentric ecliptic
-rectangular coordinates
-
-# Returns
-
-* `planet_earth_dist`: Planet-Earth distance *| in AU*
-
-# Arguments
-
-* `X`
-* `Y`
-* `Z`
-**/
 #[inline]
 fn dist_frm_ecl_rect_coords(x: f64, y: f64, z: f64) -> f64 {
     (x * x + y * y + z * z).sqrt()
 }
 
-/**
-Computes a planet's geocentric, apparent ecliptic position, corrected
-for light-time
-
-# Returns
-
-`(ecl_long, ecl_lat, rad_vec)`
-
-* `planet_ecl_point`: Ecliptic point of the planet *| in radians*
-* `rad_vec`         : Geocentric radius vector of the planet *| in AU*
-
-The coordinates returned here refer to the apparent position (from Earth)
-of the planet at the time of interest by correcting the true
-coordinates for the effect of light-time.
-
-# Arguments
-
-* `planet`: Any variant of [Planet](./enum.Planet.html)
-* `JD`    : Julian (Ephemeris) day
-**/
 #[allow(unused_variables)]
 pub fn geocent_apprnt_ecl_coords(planet: &Planet, JD: f64) -> (coords::EclPoint, f64) {
     let (L0, B0, R0) = heliocent_coords(&Planet::Earth, JD);
@@ -396,27 +224,6 @@ pub fn geocent_apprnt_ecl_coords(planet: &Planet, JD: f64) -> (coords::EclPoint,
     (ecl_point, r2)
 }
 
-/**
-Computes a planet's geocentric ecliptic coordinates converted to the
-FK5 system
-
-# Returns
-
-`(ecl_long_FK5, ecl_lat_FK5)`
-
-* `ecl_long_FK5`: Ecliptic longitude of the planet, converted to the
-                  FK5 system *| in radians*
-* `ecl_lat_FK5` : Ecliptic latitude of the planet, converted to the
-                  FK5 system *| in radians*
-
-# Arguments
-
-* `JD`      : Julian (Ephemeris) day
-* `ecl_long`: Ecliptic longitude of the planet on `JD` referred to
-              the mean equinox of the date *| in radians*
-* `ecl_lat` : Ecliptic latitude of the planet on `JD`, referred to
-              the mean equinox of the date *| in radians*
-**/
 pub fn ecl_coords_to_FK5(JD: f64, ecl_long: f64, ecl_lat: f64) -> (f64, f64) {
     let JC = time::julian_cent(JD);
     let lambda1 = ecl_long - JC * (1.397 + JC * 0.00031).to_radians();

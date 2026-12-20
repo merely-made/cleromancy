@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Fixed stars in the settings panel: on or off, the traditional set, stars
-//! added by name or number, and the contact orb.
-
 use cambium::button;
 
 use super::{choice, note, row, text};

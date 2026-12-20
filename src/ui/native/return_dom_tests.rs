@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Returns through the retained DOM (astrology gaps plan, P12): the form
-//! becomes an action, the executor seals and stores it, the sealed returns
-//! render, and a reading without a birth time offers only the return form.
-
 use super::natal_v2_form_tests::{
     App, app, birth, birth_at, click, has, state, text_at, type_into,
 };
@@ -121,7 +114,6 @@ fn typed_returns_are_sealed_and_listed() {
         .unwrap();
     assert!(lunar.contains("by precession"), "{lunar}");
     assert!(lunar.contains("Cast for Tromsø"), "{lunar}");
-    // Placidus fails at 69.65 N; the chart says so or names its fallback.
     assert!(
         lunar.contains("No houses here") || lunar.contains("polar fallback"),
         "{lunar}"

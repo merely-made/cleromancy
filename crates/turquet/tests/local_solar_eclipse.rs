@@ -1,13 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Local solar-eclipse circumstances against published local-event references.
-//!
-//! The references below are NASA/GSFC local Besselian circumstances and the
-//! USNO Solar Eclipse Computer, captured for fixed historical eclipses. They
-//! are independent event oracles, not an ephemeris-state fixture. A committed
-//! Horizons state-and-observation fixture adds that separate proof lane.
-
 extern crate turquet;
 
 #[path = "support/local_solar_eclipse_fixture.rs"]
@@ -52,10 +42,6 @@ struct Case {
 
 #[test]
 fn analytical_local_eclipses_match_three_published_classes() {
-    // USNO Solar Eclipse Computer v4.0.1 and NASA GSFC local circumstances:
-    // <https://aa.usno.navy.mil/api/eclipses/solar/date?date=2024-4-8&coords=42.3601,-71.0589&height=43>
-    // <https://aa.usno.navy.mil/api/eclipses/solar/date?date=2024-4-8&coords=32.7767,-96.7970&height=0>
-    // <https://aa.usno.navy.mil/api/eclipses/solar/date?date=2023-10-14&coords=35.0844,-106.6504&height=0>
     let cases = [
         Case {
             name: "Boston partial",
@@ -184,9 +170,6 @@ fn analytical_local_eclipses_match_three_published_classes() {
 
 #[test]
 fn local_geometry_retains_an_eclipse_after_its_sun_sets() {
-    // NASA GSFC gives Galway's 2024 maximum at 19:48:22.9 UTC, with the Sun
-    // 4.2 degrees below the geometric horizon. The event remains geometric;
-    // this slice deliberately does not suppress contacts by a visibility rule.
     let (start, utc) = midnight((2024, 4, 8));
     let orientation = constant_orientation(start, utc, -0.01669);
     let events = local_solar_eclipse_circumstances(

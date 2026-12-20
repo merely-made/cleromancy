@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 #[path = "support/cleromancy_dom.rs"]
 mod dom;
 use cleromancy::{
@@ -59,7 +57,6 @@ fn public_seed_multi_position_reading_exposes_orientation_and_saved_meaning_acce
         "What I must release"
     );
     assert!(dom::text_at_key(&h, "reading-narrative").contains("C5 public deck"));
-    // Rehydration restores the public seed controls as well as the sealed draw.
     assert!(dom::click_key(&mut h, "edit-reading").is_none());
     let cleromancy::ConsultationAction::Read {
         mode,

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Semantic acceptance of authored layouts and imported chart facts.
-
 #[path = "support/cleromancy_dom.rs"]
 mod support;
 
@@ -51,7 +46,6 @@ fn retained_consultation_dispatches_authored_layout_and_chart_input_actions() {
     let catalog = Consultation::new(host).catalog().unwrap();
     let mut h = harness(catalog.clone());
 
-    // The ordinary path casts without silently attaching the first stored chart.
     type_into(&mut h, "Context label", "A first reading");
     type_into(&mut h, "Question", "What deserves attention?");
     match one(click_key(&mut h, "read")) {
@@ -93,7 +87,6 @@ fn retained_consultation_dispatches_authored_layout_and_chart_input_actions() {
     );
 
     let mut h = harness(catalog);
-    // Layout authoring and chart association sit under More options.
     assert!(click_key(&mut h, "fold:more-options").is_none());
     assert_eq!(
         support::attr_at_id(&h, "cleromancy-layout-editor-trigger", "aria-expanded").as_deref(),

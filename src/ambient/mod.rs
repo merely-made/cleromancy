@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Product-owned, source-backed relation engines. No store, network source,
-//! solver or interpretation generator is opened here.
 use crate::{ConsultationCatalog, ConsultationDetail};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -93,8 +88,6 @@ impl CardNeighborhood {
     }
 }
 
-/// Registration is explicit and deterministic; each engine supplies its own
-/// disclosed method and evidence. Missing data produces no fabricated neighbor.
 pub struct AmbientEngines {
     registered: Vec<RelationFamily>,
 }
@@ -191,9 +184,6 @@ pub(crate) fn digest(value: &impl Serialize) -> String {
 }
 
 impl CardNeighborhood {
-    /// Fair bounded disclosure: each nonempty family gets a turn before another
-    /// family fills the available neighborhood. The full engines remain usable
-    /// for validating a previously examined exact item.
     pub fn bounded(mut self) -> Self {
         let mut chosen = BTreeSet::new();
         for index in 0..MAX_NEIGHBORS {

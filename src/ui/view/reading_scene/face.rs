@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::{ConsultationUi, ConsultationView};
 use crate::cards::{CardKey, Correspondence, TypedCard};
 use crate::ui::{
@@ -137,8 +134,6 @@ fn plate(
                 },
             ),
     ));
-    // The comparison belongs to the reader, not to the printed edition.
-    // Keep it upright even when the physical card is reversed.
     let mut front: Vec<ConsultationView> = vec![Box::new(
         el::<_, ConsultationUi, ()>("span", items)
             .attr("class", "plate")

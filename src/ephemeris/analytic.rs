@@ -1,15 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Data-free analytic ephemeris, backed by Turquet.
-//!
-//! Turquet's `apparent` module owns the celestial math: VSOP87D, the partial
-//! ELP-2000/82 Moon, the analytical Pluto series, nutation, light-time, and
-//! aberration, measured against NASA/JPL Horizons to within 2 millidegrees on
-//! all ten bodies. This adapter owns only the chart contract: UTC parsing,
-//! integer millidegree rounding, retrograde flags, and the source-qualified
-//! engine strings. It reaches neither the filesystem nor the network.
-
 use turquet::compat::apparent::{self, APPARENT_BODIES, ApparentError};
 
 use crate::astrology::{
@@ -18,12 +6,6 @@ use crate::astrology::{
 
 pub const ANALYTIC_EPHEMERIS_ALGORITHM: &str =
     "cleromancy.ephemeris/analytic-vsop87d-elp2000-apparent-iau1980/v1";
-/// Turquet at crates/turquet, through its `compat::apparent` surface. The
-/// identity stays 0.17.0: 0.18.0 keeps every bit of that path (Turquet's
-/// `apparent_bits` test and `tests/natal_replay.rs`).
-/// Charts saved under v2 named the published 0.1.0 and keep that identity;
-/// the two agree to the millidegree on 3,405 of 3,440 body positions sampled
-/// from 1972 to 2100, and differ by one millidegree on the rest.
 pub const TURQUET_VERSION: &str = "0.17.0";
 const ENGINE: &str = "cleromancy-analytic-ephemeris/v3; turquet 0.17.0 (crates/turquet)";
 const EPHEMERIS: &str = "Turquet apparent: VSOP87D + partial ELP-2000/82 + analytical Pluto (no data file); observer:earth-geocenter; bodies:ten";
@@ -40,7 +22,6 @@ pub enum AnalyticEphemerisError {
     Chart(#[from] AstrologyError),
 }
 
-/// A calculator that needs no kernel, no download, and no filesystem.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct AnalyticEphemerisAdapter;
 
@@ -99,9 +80,6 @@ fn lift(error: ApparentError, instant: &str) -> AnalyticEphemerisError {
 
 type UtcParts = (i32, u32, u32, u32, u32, f64);
 
-/// Parse an ISO-8601 UTC instant. The designator is required: a bare local
-/// timestamp is refused rather than assumed to be UTC. Field range checks
-/// beyond simple digits belong to Turquet's civil-time validation.
 fn parse_utc(instant_utc: &str) -> Result<UtcParts, AnalyticEphemerisError> {
     let text = instant_utc.trim();
     let invalid = || AnalyticEphemerisError::InvalidInstant(text.to_string());

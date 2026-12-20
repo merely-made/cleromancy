@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! The span of instants a birth time allows when it is not known exactly.
-//! An unknown time spans its civil day; an approximate time spans the
-//! stated time plus and minus its uncertainty. No time inside is chosen.
-
 use chrono::{Days, LocalResult, NaiveDate, NaiveDateTime, NaiveTime, TimeDelta, TimeZone};
 use dramatis::birth::{BirthFacts, BirthTime};
 use serde::{Deserialize, Serialize};
@@ -11,7 +5,6 @@ use serde::{Deserialize, Serialize};
 use super::{CivilBirth, CivilTimeBasis, OffsetProvenance, PROLEPTIC_GREGORIAN, ResolvedInstant};
 use crate::natal::FoldChoice;
 
-/// The furthest offsets in civil use, east and west of UTC.
 pub const EARLIEST_OFFSET_SECONDS: i32 = 14 * 3600;
 pub const LATEST_OFFSET_SECONDS: i32 = -12 * 3600;
 
@@ -19,8 +12,6 @@ pub const LATEST_OFFSET_SECONDS: i32 = -12 * 3600;
 #[serde(deny_unknown_fields)]
 pub struct TimeWindow {
     pub start: ResolvedInstant,
-    /// Exclusive for a civil day; the last allowed instant for an
-    /// approximate time.
     pub end: ResolvedInstant,
     pub basis: WindowBasis,
 }
@@ -28,11 +19,8 @@ pub struct TimeWindow {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum WindowBasis {
-    /// Unknown time; the zone or offset is known.
     CivilDay {},
-    /// Unknown time and no zone or offset: the day at every offset in use.
     CivilDayAnyZone {},
-    /// A stated time plus and minus its uncertainty.
     Approximate { uncertainty_seconds: u32 },
 }
 
@@ -41,12 +29,10 @@ impl TimeWindow {
         self.end.unix_milliseconds - self.start.unix_milliseconds
     }
 
-    /// Whether the whole window lies in the range a chart accepts.
     pub fn in_chart_range(&self) -> bool {
         self.start.in_chart_range() && self.end.unix_milliseconds <= super::END_CHART_UNIX_MILLISECONDS
     }
 
-    /// The same window under another zone database label.
     pub fn relabelled(&self, label: &str) -> Self {
         Self {
             start: self.start.relabelled(label),
@@ -56,26 +42,15 @@ impl TimeWindow {
     }
 }
 
-/// How an inexact birth time resolves.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum WindowResolution {
     Window {
         window: Box<TimeWindow>,
-        /// The stated time of an approximate birth.
         stated: Option<ResolvedInstant>,
     },
-    /// The recorded date does not exist in the zone.
     Missing { reason: String },
 }
 
-/// Resolve an unknown or approximate birth time to its window. A known time
-/// is refused: it has an instant, not a window.
-///
-/// # Errors
-///
-/// A known time, an invalid date, or any refusal of [`super::resolve`] at a
-/// window end (a gap, an unconfirmed fold, unconfirmed zone history before
-/// 1970, a missing input).
 pub fn resolve_window(
     facts: &BirthFacts,
     basis: &CivilTimeBasis,
@@ -147,7 +122,6 @@ pub fn resolve_window(
             ) else {
                 return Ok(missing());
             };
-            // A skipped date starts where the next one does.
             if start.unix_milliseconds >= end.unix_milliseconds {
                 return Ok(missing());
             }
@@ -163,8 +137,6 @@ pub fn resolve_window(
     }
 }
 
-/// No offset can be had for an unknown time: no zone for the zone
-/// database, or no longitude for local mean time.
 fn offset_unknown(civil: &CivilBirth<'_>, basis: &CivilTimeBasis) -> bool {
     match basis {
         CivilTimeBasis::ZoneDatabase { .. } => civil.zone.is_none(),
@@ -187,10 +159,6 @@ fn any_zone(local: NaiveDateTime, offset_seconds: i32) -> Result<ResolvedInstant
     })
 }
 
-/// The first instant at or after a local midnight. A midnight in a gap
-/// moves to the gap's end, which can lie on a later date when the zone
-/// skipped whole days; a midnight that occurs twice takes its earlier
-/// occurrence. `None` when no local time exists in the next two days.
 fn first_at_or_after<'a>(
     civil: &impl Fn(NaiveDateTime) -> CivilBirth<'a>,
     midnight: NaiveDateTime,

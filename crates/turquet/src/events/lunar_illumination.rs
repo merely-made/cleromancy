@@ -1,12 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! Geocentric apparent lunar illumination facts.
-//!
-//! This module derives the illuminated lunar fraction from a same-epoch
-//! Sun-Moon-Earth triangle in the provider's true ecliptic of date. It does
-//! not make a topocentric, lunar-libration, limb-profile, or visibility claim.
-
 use apparent::ApparentBody;
 use foundation::{Angle, Distance, JulianDate, TerrestrialTime};
 use provider::GeocentricPositionProvider;
@@ -14,11 +5,6 @@ use provider::GeocentricPositionProvider;
 mod types;
 pub use self::types::{LunarIllumination, LunarIlluminationError, GEOCENTRIC_LUNAR_ILLUMINATION};
 
-/// Derive the geocentric apparent illuminated lunar fraction at one TT epoch.
-///
-/// The source states must share the provider's true-ecliptic-of-date frame.
-/// The result is a geometric Sun-Moon-Earth triangle: it does not select an
-/// observer, atmosphere, lunar limb model, or a human visibility convention.
 pub fn lunar_illumination_at<P>(
     positions: &P,
     epoch: JulianDate<TerrestrialTime>,

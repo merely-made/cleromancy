@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Points that are not bodies: the Moon's nodes and apogee (Black Moon
-//! Lilith), the Part of Fortune and the four angles.
-
 use turquet::{
     equatorial,
     foundation::{
@@ -22,11 +17,9 @@ use crate::chart_settings::{
 };
 use crate::natal_houses::HouseOutcome;
 
-/// Central-difference half step for a lunar point's speed, as for the bodies.
 const SPEED_HALF_STEP_DAYS: f64 = turquet::motion::SAMPLE_HALF_INTERVAL_DAYS;
 pub const ANGLE_POINTS: [&str; 4] = ["ascendant", "midheaven", "descendant", "imum_coeli"];
 pub const FORTUNE: &str = "part_of_fortune";
-/// Where points beyond the bodies sit in a listing, after the bodies.
 pub const POINT_ORDER: [&str; 11] = [
     "mean_node",
     "true_node",
@@ -41,7 +34,6 @@ pub const POINT_ORDER: [&str; 11] = [
     "imum_coeli",
 ];
 
-/// A point's place in a listing: bodies first, then [`POINT_ORDER`].
 pub fn listing_rank(id: &str) -> usize {
     crate::chart_settings::BODY_POINTS
         .iter()
@@ -51,7 +43,6 @@ pub fn listing_rank(id: &str) -> usize {
 }
 const HALF_CIRCLE: u32 = FULL_CIRCLE / 2;
 
-/// A lunar point, or the point opposite it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Tracked {
     pub point: LunarPoint,
@@ -76,7 +67,6 @@ impl LongitudeSource for Tracked {
     }
 }
 
-/// The lunar points the settings ask for, by id, in a fixed order.
 pub fn requested(settings: &PointSettings) -> Vec<(&'static str, Tracked)> {
     let mut out = Vec::new();
     let node = |model, opposite| Tracked {
@@ -121,7 +111,6 @@ pub fn requested(settings: &PointSettings) -> Vec<(&'static str, Tracked)> {
     out
 }
 
-/// The requested lunar points at one instant.
 pub(super) fn lunar(
     tt: JulianDate<TerrestrialTime>,
     settings: &PointSettings,
@@ -172,7 +161,6 @@ fn lunar_point(
     })
 }
 
-/// Microdegrees a day, from a central difference.
 pub(super) fn speed(
     tracked: Tracked,
     tt: JulianDate<TerrestrialTime>,
@@ -219,9 +207,6 @@ fn on_ecliptic(
     }
 }
 
-/// The angles as points and the Part of Fortune, from the houses and the
-/// luminaries. Either needs calculated houses; the Part also needs the Sun
-/// and the Moon.
 pub(super) fn from_angles(
     houses: &HouseReceiptV2,
     points: &[PointPosition],
@@ -292,10 +277,6 @@ pub(super) fn from_angles(
     (added, omitted)
 }
 
-/// Whether the Sun's centre is on or above the horizon, from its altitude:
-/// the local sidereal time is the midheaven's right ascension. A test on
-/// ecliptic longitude against the ascendant fails above the polar circles,
-/// where the midnight Sun would read as night.
 fn sun_above_horizon(
     sun: &PointPosition,
     midheaven: u32,
@@ -321,7 +302,6 @@ fn sun_above_horizon(
         >= 0.0
 }
 
-/// The Part of Fortune and the label recording its sect and formula.
 pub fn fortune(
     choice: FortuneChoice,
     day: bool,

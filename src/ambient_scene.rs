@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Cleromancy's domain binding to the shared relationship compiler, occurrence
-//! dynamics runner and Cambium graph canvas. It owns no graph or force law.
 use crate::ambient::*;
 use cambium::{GraphCanvasNode, GraphCanvasRelation, GraphCanvasSubgraph, GraphCanvasSwatch};
 use cartography::canvas::projection_dynamics::ProjectionDynamics;
@@ -134,8 +130,6 @@ impl NeighborhoodRuntime {
             .dynamics
             .as_ref()
             .ok_or("missing dynamics slot")?;
-        // A hidden family can temporarily remove an occurrence with a saved
-        // role. Keep that role in the authored state, bind only visible bodies.
         let roles = view
             .roles
             .iter()
@@ -263,7 +257,6 @@ impl NeighborhoodRuntime {
         }
         swatch
     }
-    /// Invert the exact displayed node-normalization for an intentional drag.
     pub fn world_at(&self, normalized: (f32, f32)) -> [i32; 2] {
         let mut lo = [f32::INFINITY; 2];
         let mut hi = [f32::NEG_INFINITY; 2];

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A sealed second-edition natal reading.
-
 use cambium::{button, el};
 
 use super::super::natal::time_label;
@@ -28,7 +23,6 @@ fn section(key: &str, children: Vec<ConsultationView>) -> ConsultationView {
     )
 }
 
-/// `Leo 12.345°`.
 fn zodiac_position(longitude_microdegrees: u32) -> String {
     format!(
         "{:?} {:.3}°",
@@ -277,8 +271,6 @@ pub(in crate::ui::view::chart) fn reading_view(
                 )
                 .attr("data-key", "natal-v2-details"),
             ));
-            // One receipt slot stays mounted so toggling cannot shift the
-            // nodes after it into different roles.
             views.push(Box::new(
                 el(
                     "p",
@@ -310,7 +302,6 @@ pub(in crate::ui::view::chart) fn reading_view(
         },
         ChartOutcome::Window(chart) => {
             views.extend(super::window_view::window_reading(reading, chart, details));
-            // An approximate birth is read from its stated time.
             if chart.stated.is_some() {
                 views.extend(super::super::progressions::timing_blocks(
                     ui,
@@ -319,7 +310,6 @@ pub(in crate::ui::view::chart) fn reading_view(
                     super::super::transits::birthplace(&reading.birth.facts),
                 ));
             } else {
-                // Without a time only a solar return, as a span, means anything.
                 views.push(super::super::returns::returns_block(
                     ui,
                     crate::natal_v2::NATAL_V2_FACET,

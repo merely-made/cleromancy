@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 mod support;
 
 use cleromancy::{CleromancyApp, CleromancyHost, ReadingEngine, a0_fixture, a1_fixture};

@@ -1,7 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Form state for shared birth facts and new natal readings.
-
 use cambium::TextInput;
 
 use crate::civil_time::{
@@ -9,7 +5,6 @@ use crate::civil_time::{
 };
 use crate::natal::FoldChoice;
 
-/// Where a second-edition reading takes its UTC offset from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum BasisChoice {
     #[default]
@@ -18,8 +13,6 @@ pub(super) enum BasisChoice {
     LocalMeanTime,
 }
 
-/// A place chosen from the place search, kept so the saved precision can
-/// name it while its coordinates stand as filled.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct PickedPlace {
     pub(super) source_id: u32,
@@ -93,7 +86,6 @@ impl NatalState {
         }
     }
 
-    /// The civil time basis the form describes.
     pub(super) fn civil_time_basis(&self) -> Result<CivilTimeBasis, String> {
         Ok(match self.basis {
             BasisChoice::ZoneDatabase => CivilTimeBasis::ZoneDatabase {
@@ -108,7 +100,6 @@ impl NatalState {
         })
     }
 
-    /// Fill the civil time group from a remembered basis.
     pub(super) fn offer_basis(&mut self, basis: &CivilTimeBasis) {
         match basis {
             CivilTimeBasis::ZoneDatabase {
@@ -131,15 +122,12 @@ impl NatalState {
         }
     }
 
-    /// The birth revision the form has selected.
     pub(super) fn selected_birth(&self) -> Option<&personal_facts::BirthResource> {
         self.birth_catalog
             .as_ref()
             .and_then(|catalog| catalog.births.get(self.birth_revision))
     }
 
-    /// Fill the civil time group and the repeated-time choice from the basis
-    /// last used for the selected revision, when there is one.
     pub(super) fn offer_remembered(&mut self, bases: &[RememberedBasis]) {
         let Some(revision) = self.selected_birth().map(|b| b.resource.revision.clone()) else {
             return;
@@ -168,7 +156,6 @@ pub(super) fn fold_text(fold: FoldChoice) -> &'static str {
     }
 }
 
-/// `+05:30`, `-04:56:02` or `5:30` to seconds east of UTC.
 pub(super) fn offset_seconds(text: &str) -> Result<i32, String> {
     let text = text.trim();
     let negative = text.starts_with('-');

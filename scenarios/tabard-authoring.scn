@@ -1,5 +1,3 @@
-# The phase comes from CLEROMANCY_SCENARIO_PHASE. `advance` is Cleromancy's
-# semantic form/session action; waits observe the worker's own quiescence.
 wait
 advance
 wait
@@ -15,7 +13,6 @@ assert snap reflections >= 1
 capture detail
 settle 2
 
-# Dedicated private CLEROMANCY_ROOT: existing durable receipt requirements remain.
 assert snap appearance-id == cleromancy:default
 assert snap appearance-authoring == true
 click role:button @data-action=toggle-appearance

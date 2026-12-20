@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Package an existing arm64 binary; never build, launch, or inspect user stores."""
 import argparse
 import hashlib
 import json
@@ -13,6 +12,8 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+
+CLI_DESCRIPTION = """Package an existing arm64 binary; never build, launch, or inspect user stores."""
 
 ROOT = Path(__file__).resolve().parents[2]
 LAUNCHER = b'''#!/bin/sh
@@ -81,7 +82,6 @@ def json_file(path, value):
 
 
 def licenses(metadata, destination):
-    """Copy only named legal files, never an arbitrary package directory."""
     destination.mkdir()
     for name in ('LICENSE-MIT', 'LICENSE-APACHE', 'THIRD_PARTY_LICENSES.md'):
         shutil.copyfile(ROOT / name, destination / name)
@@ -91,7 +91,6 @@ def licenses(metadata, destination):
     for package in sorted(metadata['packages'], key=lambda p: p['id']):
         folder = Path(package['manifest_path']).parent
         candidates = set()
-        # Git workspace members can inherit repository-root license files.
         for parent in (folder, *folder.parents):
             if parent == ROOT.parent or parent == Path.home() or parent == Path('/'):
                 break
@@ -232,7 +231,6 @@ def package(args):
         raise ValueError('Bundle and payload signing teams differ')
     verify(app)
     archive = output / f'Cleromancy-{args.version}-macos-arm64-{args.profile}.zip'
-    # Sorted, normalized ZIP entries without host xattrs/resource forks or times.
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for p in sorted(app.rglob('*')):
             if not p.is_file():
@@ -257,7 +255,7 @@ def package(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     parser.add_argument('--verify', type=Path, metavar='APP')
     parser.add_argument('--binary', type=Path)
     parser.add_argument('--metadata', type=Path, help='Full cargo metadata --offline --format-version 1 JSON')

@@ -1,20 +1,3 @@
-// Copyright 2026 Turquet contributors
-// SPDX-License-Identifier: MIT
-
-//! The verification lane: an independent position provider built on the JPL
-//! DE440s kernel, used to generate and check golden vectors.
-//!
-//! This module exists so Turquet's analytical engine can be measured against
-//! an authority rather than against itself. It is deliberately built from
-//! foreign parts: ANISE reads the SPK kernel and owns time conversion, and
-//! SOFA-derived matrices supply precession and nutation. Nothing here routes
-//! through Turquet's own inherited series, so agreement between the two lanes
-//! is evidence rather than tautology.
-//!
-//! It is never part of a consumer's dependency graph. The `verify` feature is
-//! opt-in tooling, and the kernel it reads is acquired by the maintainer, not
-//! downloaded by a product. Consumers compare against committed vectors.
-
 use anise::constants::frames::{
     EARTH_J2000, JUPITER_BARYCENTER_J2000, MARS_BARYCENTER_J2000, MERCURY_J2000, MOON_J2000,
     NEPTUNE_BARYCENTER_J2000, PLUTO_BARYCENTER_J2000, SATURN_BARYCENTER_J2000, SUN_J2000,
@@ -35,12 +18,8 @@ use foundation::{
 
 const J2000_JD: f64 = 2_451_545.0;
 
-/// The verifier implementation identity. Kernel provenance remains
-/// caller-owned and must accompany any persisted verification receipt.
 pub const JPL_SPK_VERIFIER: Model = Model::new("JPL SPK verifier through ANISE", "71e973a245e6");
 
-/// The verifier's frame for each body. Barycenters are used for the outer
-/// planets, matching the convention Horizons reports for chart work.
 fn frame_for(body: &ApparentBody) -> Frame {
     match *body {
         ApparentBody::Sun => SUN_J2000,
@@ -75,16 +54,12 @@ impl ::std::fmt::Display for VerifyError {
 
 impl ::std::error::Error for VerifyError {}
 
-/// A DE440s-backed provider. The kernel stays caller-owned and offline.
 pub struct JplVerifier {
     almanac: Almanac,
     kernel_snapshot: String,
 }
 
 impl JplVerifier {
-    /// Load a JPL SPK kernel. The caller is responsible for its provenance;
-    /// this lane records its SHA-256 identity but imposes no approved-digest
-    /// policy.
     pub fn open(path: &str) -> Result<Self, VerifyError> {
         let kernel_snapshot = format!("sha256:{}", sha256_file(path)?);
         let spk = SPK::load(path).map_err(|error| VerifyError::Kernel(error.to_string()))?;
@@ -98,8 +73,6 @@ impl JplVerifier {
         &self.kernel_snapshot
     }
 
-    /// Apparent geocentric ecliptic longitude and latitude on the true
-    /// equinox of date, in radians, computed entirely from ANISE and SOFA.
     pub fn geocent_apparent_ecl_pos(
         &self,
         body: &ApparentBody,
@@ -109,7 +82,6 @@ impl JplVerifier {
         Ok((longitude, latitude))
     }
 
-    /// Typed state used by provider-neutral event algorithms.
     pub fn geocent_apparent_state(
         &self,
         body: &ApparentBody,

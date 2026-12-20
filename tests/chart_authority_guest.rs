@@ -1,18 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Second-edition natal readings, saved chart settings and remembered civil
-//! time bases through the wasm authority guest (astrology gaps plan, P2, and
-//! P3's window readings, P10's transits): two applications share the
-//! admitted records, and a reading whose facts or inputs changed under a
-//! forged seal and address is refused by replay, as is a transit reading
-//! sealed over natal points its natal reading does not hold. P11's
-//! progressions and P12's returns, a solar return found from an exact birth
-//! and one spanning a day from a birth without a time, travel the same way,
-//! as do P13's synastry (one chart over its window) and composites, a
-//! midpoint and a Davison chart. P9's fixed stars and P7's Lahiri zodiac
-//! ride on the second reading; a forged star contact or ayanamsa is refused.
-
 #[allow(dead_code)]
 #[path = "common/fixture_wallet.rs"]
 mod fixture_wallet;
@@ -63,8 +48,6 @@ fn reading() -> NatalReadingV2 {
     )
 }
 
-/// A second exact birth, for composites, with the traditional stars on at
-/// a 3 degree orb: the Sun stands about two degrees short of Regulus.
 fn second_reading() -> NatalReadingV2 {
     let mut settings = modern_western();
     settings.zodiac = Zodiac::Sidereal {
@@ -86,7 +69,6 @@ fn second_reading() -> NatalReadingV2 {
     )
 }
 
-/// An unknown time: the reading spans the civil day.
 fn window_reading() -> NatalReadingV2 {
     seal(
         json!({"year": 2000, "month": 1, "day": 2}),
@@ -143,7 +125,6 @@ fn seal_with(
 
 const TRANSIT_NONCE: &str = "0000000000000000000000000000000c";
 
-/// A snapshot at the 2024 eclipse and a ten-day search of the Sun.
 fn transits(record: &NatalReadingV2) -> [TransitReading; 2] {
     let natal = NatalReference::of_v2(record).unwrap();
     let snapshot = TransitForm::Snapshot {
@@ -176,14 +157,12 @@ fn by_id<T>(mut records: Vec<T>, id: impl Fn(&T) -> &String) -> Vec<T> {
     records
 }
 
-/// A content seal recomputed over the changed record, as a forger would.
 fn forge<T: serde::de::DeserializeOwned>(mut value: serde_json::Value) -> T {
     value.as_object_mut().unwrap().remove("id");
     value["id"] = json!(cleromancy_draw::canonical_digest(&value));
     serde_json::from_value(value).unwrap()
 }
 
-/// The edits that store a record at its own node.
 fn stored_at(url: String, facet: &str, record: &impl serde::Serialize) -> Vec<CapturedDelta> {
     let node_id = Graph::node_namespace_id(&url).to_string();
     vec![
@@ -200,7 +179,6 @@ fn stored_at(url: String, facet: &str, record: &impl serde::Serialize) -> Vec<Ca
     ]
 }
 
-/// Replay refuses the edits with `refusal` and the shared graph is unchanged.
 fn refused(
     other: &mut ResidentEndpointSession,
     current: &impl serde::Serialize,
@@ -223,7 +201,6 @@ fn refused(
     );
 }
 
-/// A transit reading carrying one forged fact.
 fn faulty_transit(fault: &str, [snapshot, search]: &[TransitReading; 2]) -> serde_json::Value {
     if fault == "transit-hit" {
         let mut value = serde_json::to_value(snapshot).unwrap();
@@ -237,7 +214,6 @@ fn faulty_transit(fault: &str, [snapshot, search]: &[TransitReading; 2]) -> serd
     }
 }
 
-/// The record carrying one forged fact.
 fn faulty(fault: &str, record: &NatalReadingV2, window: &NatalReadingV2) -> serde_json::Value {
     let mut value = serde_json::to_value(if fault.starts_with("window") {
         window
@@ -323,9 +299,6 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     for reading in &transit {
         host.insert_transits(reading).unwrap();
     }
-    // The product saves one reading per action. These records go in three
-    // saves, as a person would make them, so one checker call does not
-    // recompute every record of this test at once (2e10 fuel by default).
     let saved = std::mem::take(&mut *captured.lock().unwrap());
     assert_eq!(
         product.invoke(apply(&initial, saved)).unwrap(),
@@ -510,8 +483,6 @@ async fn second_edition_records_cross_apps_and_forged_facts_are_refused() {
     }
 }
 
-/// Forged transit and progression facts, and a transit sealed over a natal
-/// point the stored reading does not hold, are refused by replay.
 fn forged_timing_is_refused(
     other: &mut ResidentEndpointSession,
     current: &impl serde::Serialize,
@@ -524,7 +495,6 @@ fn forged_timing_is_refused(
         let edits = stored_at(bad.address(), TRANSITS_FACET, &bad);
         refused(other, current, edits, &refusal, fault);
     }
-    // Sealed honestly over a natal point the stored reading does not hold.
     let mut moved = transit[0].natal.clone();
     moved.points[0].longitude_microdegrees += 1;
     let [snapshot, _] = transit;

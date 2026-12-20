@@ -15,8 +15,6 @@ default = ["portable-core"]
 portable-core = []
 local-inference = []
 legacy-receipts = []
-# These names mirror root-library cfgs but do not widen this acceptance
-# package beyond its supported sky-timeline gate.
 analytic-ephemeris = []
 graphshell-admission = []
 personal-sync = []
@@ -33,8 +31,6 @@ periplus = { git = "https://github.com/merely-made/eidetic.git", branch = "main"
 chirograph = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 graphshell-client = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 kernel = { package = "incipit-graph", git = "https://github.com/merely-made/graphshell.git", branch = "main" }
-# The session methods over the kernel graph (engine split D256, D267), and the
-# names the kernel re-exported from the engine, at their home (D141).
 incipit-session = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 mere = { version = "0.1.0", git = "https://github.com/merely-made/mere.git", branch = "main", default-features = false }
 muniment = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
@@ -48,10 +44,6 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 servitor = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 thiserror = "2"
-# One Turquet source serves the v1 timeline (30875f30), houses (e2f65c02) and
-# cap (8e3755bb) editions, whose receipts keep their 0.17.0 supplier text;
-# tests/natal_replay.rs and Turquet's apparent_bits snapshot hold them bit for
-# bit.
 turquet = { path = "../crates/turquet", version = ">=0.18.0" }
 cleromancy-sky = { path = "../crates/cleromancy-sky", optional = true }
 cleromancy-draw = { path = "../crates/cleromancy-draw" }
@@ -81,8 +73,6 @@ name = "resident_candidate"
 path = "../tests/resident_candidate.rs"
 
 [patch.crates-io]
-# Promoted sources shared with immutable older Mere suppliers.
-# Registry eidetic 0.0.3 still names chartulary; this keeps it on the git shim.
 chartulary = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 fieldbook = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
 hodograph = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }

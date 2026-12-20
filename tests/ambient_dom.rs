@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 #[path = "support/cleromancy_dom.rs"]
 mod dom;
 #[path = "support/ambient_fixture.rs"]

@@ -1,4 +1,3 @@
-"""Focused rejection tests; no native app is launched."""
 import importlib.util
 import json
 from pathlib import Path

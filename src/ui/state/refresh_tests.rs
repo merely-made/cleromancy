@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::*;
 #[test]
 fn natal_actions_wait_for_owner_acknowledgement_and_refuse_double_submission() {

@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
@@ -12,8 +9,6 @@ pub const CONCURRENCE_SCHEMA: &str = "cleromancy.concurrence/v1";
 pub const ASTROLOGY_FACTS_ROLE: &str = "astrology-facts";
 pub const READING_SESSION_ROLE: &str = "reading-session";
 
-/// One graph-resident value consulted during the same saved occasion. A role
-/// describes participation in the occasion, not influence or causation.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConcurrenceMember {
@@ -30,9 +25,6 @@ impl ConcurrenceMember {
     }
 }
 
-/// An immutable grouping of independently produced graph values which were
-/// consulted together. It records concurrence without asserting that one
-/// member qualified, explained, or caused another.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Concurrence {

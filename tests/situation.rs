@@ -1,5 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
 use cleromancy::situation::*;
 use cleromancy::{
     CleromancyHost, ContextSnapshot, ReadingEngine, ReadingSession, TarotQualification,
@@ -143,8 +141,6 @@ fn opted_in_weather_replays_from_exact_saved_response_and_tampering_is_refused_b
         assert_eq!(original, bytes(&host));
     }
     host.insert_reading_situation(&situation).unwrap();
-    // Core replay has no transport dependency. The exact evidence can cross
-    // serialization and a new graph reader without a weather provider.
     let encoded = serde_json::to_vec(&situation).unwrap();
     let decoded: ReadingSituation = serde_json::from_slice(&encoded).unwrap();
     decoded.verify(&session).unwrap();
@@ -161,7 +157,7 @@ fn opted_in_weather_replays_from_exact_saved_response_and_tampering_is_refused_b
 }
 #[test]
 fn polar_and_equatorial_boundaries_are_disclosed_and_weather_never_enables_place() {
-    let (_, session) = fixture(1_782_043_200_000); // June 2026.
+    let (_, session) = fixture(1_782_043_200_000);
     assert!(
         SituationPreferences {
             place: None,

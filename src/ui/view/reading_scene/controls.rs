@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use super::{ConsultationUi, ConsultationView, TableLayout};
 use crate::ui::table::Overlay;
 use cambium::{button, el};

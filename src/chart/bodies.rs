@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Chart bodies: the ten of Turquet's apparent pipeline, then Chiron and the
-//! four largest main-belt asteroids from its fitted tables (astrology gaps
-//! plan P5). Each gives a position with its speed, a longitude source for
-//! searches, and its stations.
-
 use turquet::apparent::{APPARENT_BODIES, ApparentBody, ApparentSky};
 use turquet::events::{
     ApproachSearch, EventInterval, LongitudeMotion, SearchWindow, StationSearch,
@@ -27,7 +20,6 @@ pub enum ChartBody {
     Minor(&'static MinorBody),
 }
 
-/// A chart body's longitude, for any search that takes a source.
 pub enum BodySource {
     Apparent(BodyLongitude<'static, AnalyticalEphemeris>),
     Minor(MinorBodyLongitude),
@@ -52,7 +44,6 @@ impl LongitudeSource for BodySource {
 }
 
 impl ChartBody {
-    /// The body a chart point id names, if it is one.
     pub fn of(id: &str) -> Option<Self> {
         let index = BODY_POINTS.iter().position(|body| *body == id)?;
         APPARENT_BODIES
@@ -71,11 +62,6 @@ impl ChartBody {
         }
     }
 
-    /// The apparent state and its longitude speed in degrees a day.
-    ///
-    /// # Errors
-    ///
-    /// An epoch outside the body's model.
     pub fn position(
         self,
         sky: ApparentSky,
@@ -97,7 +83,6 @@ impl ChartBody {
         }
     }
 
-    /// Whether the body ever stands still: every one but the Sun and Moon.
     pub fn stations_ever(self) -> bool {
         !matches!(
             self,
@@ -105,13 +90,6 @@ impl ChartBody {
         )
     }
 
-    /// Each station in `window`, as the interval that holds it and the
-    /// motion after it. A minor body's stations are the turns of its
-    /// longitude against a fixed degree: their rate is its speed.
-    ///
-    /// # Errors
-    ///
-    /// A span the search refuses, or an epoch outside the body's model.
     pub fn stations(
         self,
         window: SearchWindow,
@@ -166,7 +144,6 @@ mod tests {
     #[test]
     fn chirons_stations_in_2024_turn_its_speed() {
         let chiron = ChartBody::of("chiron").unwrap();
-        // 2024-01-01 to 2025-01-01 TT.
         let window = SearchWindow::new(tt(2_460_310.5), tt(2_460_676.5), 1.0, 1e-4).unwrap();
         let stations = chiron.stations(window, 1.0 / 24.0).unwrap();
         let turns: Vec<_> = stations.iter().map(|(_, turn)| *turn).collect();

@@ -1,11 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Readings that look from a natal chart to another time: transits now,
-//! progressions, returns and synastry beside them. Each record names its
-//! natal reading by id, which is that reading's canonical digest, and keeps
-//! the natal points it used, so it validates on its own; the store checks
-//! the reference against the reading it names.
-
 use serde::{Deserialize, Serialize};
 
 use crate::aspects_v2::AspectPoint;
@@ -26,7 +18,6 @@ pub mod transits;
 
 pub use record::{TimingRecord, WORK_LIMIT, identity, sealed, within_work_limit};
 
-/// The facets of every timing record.
 pub const TIMING_FACETS: [&str; 5] = [
     transits::TRANSITS_FACET,
     progressions::PROGRESSIONS_FACET,
@@ -35,7 +26,6 @@ pub const TIMING_FACETS: [&str; 5] = [
     composite::COMPOSITE_FACET,
 ];
 
-/// The timing records a catalog lists, each kind newest first.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TimingCatalog {
@@ -61,7 +51,6 @@ impl TimingCatalog {
     }
 }
 
-/// The birth instant and place a timing record reads from.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NatalBirth {
@@ -70,30 +59,24 @@ pub struct NatalBirth {
     pub latitude_microdegrees: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub longitude_microdegrees: Option<i32>,
-    /// The stated time of an approximate birth.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub approximate: bool,
 }
 
-/// The birth window of a reading without a birth time, with what its chart
-/// computes, so its points can be sampled again.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NatalWindow {
     pub start_unix_milliseconds: i64,
     pub end_unix_milliseconds: i64,
     pub points: crate::chart_settings::PointSettings,
-    /// The ids the window chart holds, sorted.
     pub ids: Vec<String>,
 }
 
-/// The natal angles, when the reading has houses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NatalAngles {
     pub ascendant_microdegrees: u32,
     pub midheaven_microdegrees: u32,
-    /// The twelve cusps, for house overlays.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cusps_microdegrees: Option<[u32; 12]>,
 }
@@ -115,7 +98,6 @@ impl NatalAngles {
         }
     }
 
-    /// Back in tropical longitude, as timing reads every natal point.
     fn tropical(mut self, zodiac: &crate::chart::ZodiacReceipt) -> Self {
         if let Some(shift) = crate::chart::zodiac::shift(zodiac) {
             let back = |value: u32| crate::chart::zodiac::more(value, shift);
@@ -141,18 +123,15 @@ fn birth_of(
     }
 }
 
-/// One natal point as a timing record uses it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NatalPoint {
     pub id: String,
     pub longitude_microdegrees: u32,
-    /// First-edition charts keep no declination.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub declination_microdegrees: Option<i32>,
 }
 
-/// The natal reading a timing record looks from, and the points it used.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NatalReference {
@@ -160,27 +139,16 @@ pub struct NatalReference {
     pub id: String,
     pub persona: String,
     pub subject_label: String,
-    /// Sorted by id.
     pub points: Vec<NatalPoint>,
-    /// Absent only for a reading over a window without a stated time.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub birth: Option<NatalBirth>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub angles: Option<NatalAngles>,
-    /// The birth window of a reading without a birth time, whose points
-    /// are then empty: only returns read from it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub window: Option<NatalWindow>,
 }
 
 impl NatalReference {
-    /// The tropical points of a second-edition reading with an exact time,
-    /// or the stated-time chart of an approximate one; for a reading over a
-    /// window without a stated time, the window alone.
-    ///
-    /// # Errors
-    ///
-    /// A reading with no chart.
     pub fn of_v2(reading: &NatalReadingV2) -> Result<Self, String> {
         let (stated, window) = match &reading.chart.outcome {
             ChartOutcome::Window(window) => (
@@ -238,11 +206,6 @@ impl NatalReference {
         })
     }
 
-    /// The points of a first-edition reading: its millidegrees times 1,000.
-    ///
-    /// # Errors
-    ///
-    /// A reading with no calculated chart.
     pub fn of_v1(reading: &NatalReading) -> Result<Self, String> {
         let NatalOutcome::Calculated {
             chart, resolution, ..
@@ -278,9 +241,6 @@ impl NatalReference {
         })
     }
 
-    /// # Errors
-    ///
-    /// An unknown facet, unsorted or repeated points, or a point out of range.
     pub fn validate(&self) -> Result<(), String> {
         if self.facet != NATAL_FACET && self.facet != NATAL_V2_FACET {
             return Err(format!("{} is not a natal reading", self.facet));
@@ -315,7 +275,6 @@ impl NatalReference {
         Ok(())
     }
 
-    /// The angles as points, under the ids `ascendant` and `midheaven`.
     pub fn angle_points(&self) -> Vec<(&'static str, u32)> {
         self.angles.map_or_else(Vec::new, |angles| {
             vec![
@@ -325,18 +284,12 @@ impl NatalReference {
         })
     }
 
-    /// Whether every point carries a declination, so parallels can be found.
     pub fn has_declinations(&self) -> bool {
         self.points
             .iter()
             .all(|point| point.declination_microdegrees.is_some())
     }
 
-    /// The chosen points as fixed aspect points; an empty choice takes all.
-    ///
-    /// # Errors
-    ///
-    /// A chosen id the reference does not hold.
     pub fn aspect_points(&self, chosen: &[String]) -> Result<Vec<AspectPoint>, String> {
         let points: Vec<&NatalPoint> = if chosen.is_empty() {
             self.points.iter().collect()
@@ -363,11 +316,6 @@ impl NatalReference {
     }
 }
 
-/// A UTC instant resolved as civil time with a stated zero offset.
-///
-/// # Errors
-///
-/// An instant outside the calendar's range.
 pub fn utc_instant(unix_milliseconds: i64) -> Result<ResolvedInstant, String> {
     let local = chrono::DateTime::from_timestamp_millis(unix_milliseconds)
         .ok_or("An instant outside the calendar")?
@@ -385,7 +333,6 @@ pub fn utc_instant(unix_milliseconds: i64) -> Result<ResolvedInstant, String> {
     civil_time::resolve(&birth, &basis, FoldChoice::Refuse)
 }
 
-/// Whether a span lies within the range charts accept.
 pub fn in_range(start_unix_milliseconds: i64, end_unix_milliseconds: i64) -> bool {
     start_unix_milliseconds < end_unix_milliseconds
         && utc_instant(start_unix_milliseconds).is_ok_and(|i| i.in_chart_range())

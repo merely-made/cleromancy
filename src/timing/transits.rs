@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Transits: the sky at an instant against a natal chart, or every time
-//! over a window that a moving point enters orb of, reaches or leaves an
-//! aspect to a natal point. Validation recomputes the facts from the inputs.
-
 use serde::{Deserialize, Serialize};
 
 use super::search::{self, Span, StoppedPoint, TRANSIT_SEARCH_METHOD, TransitEvent};
@@ -23,20 +17,12 @@ const DAY_MILLISECONDS: i64 = 86_400_000;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TransitSettings {
-    /// Moving point ids; empty takes the ten bodies.
     pub transiting: Vec<String>,
-    /// Natal point ids; empty takes every point the natal chart holds.
     pub natal_points: Vec<String>,
     pub aspects: AspectSettings,
-    /// Sampling step for the Moon and the osculating lunar points, at most a
-    /// day.
     pub step_seconds: u32,
-    /// Sampling step for the Sun, the planets and the mean lunar points, at
-    /// most a day.
     pub planet_step_seconds: u32,
-    /// Width of each reported interval, at most either step.
     pub tolerance_seconds: u32,
-    /// The longest window a search accepts.
     pub longest_window_days: u32,
 }
 
@@ -55,10 +41,6 @@ impl Default for TransitSettings {
 }
 
 impl TransitSettings {
-    /// # Errors
-    ///
-    /// Invalid aspects, a step or tolerance out of range, or a repeated or
-    /// unknown moving point.
     pub fn validate(&self) -> Result<(), String> {
         self.aspects.validate()?;
         if !(60..=86_400).contains(&self.step_seconds)
@@ -88,7 +70,6 @@ impl TransitSettings {
         Ok(())
     }
 
-    /// The sampling step for one moving point.
     pub fn step_for(&self, id: &str) -> u32 {
         if crate::timing::sources::FAST_POINTS.contains(&id) {
             self.step_seconds
@@ -106,7 +87,6 @@ impl TransitSettings {
     }
 }
 
-/// A place given for a snapshot's houses, east-positive.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TransitPlace {
@@ -161,12 +141,6 @@ pub struct TransitReading {
 }
 
 impl TransitReading {
-    /// Compute and seal a transit reading.
-    ///
-    /// # Errors
-    ///
-    /// Invalid settings, a window out of range or too long, or a snapshot
-    /// instant without a chart.
     pub fn seal(
         natal: NatalReference,
         settings: TransitSettings,
@@ -195,11 +169,6 @@ impl TransitReading {
         TimingRecord::address(self)
     }
 
-    /// Recomputes the facts once per process for each identity.
-    ///
-    /// # Errors
-    ///
-    /// A broken identity or any fact that differs from its recomputation.
     pub fn validate(&self) -> Result<(), String> {
         if self.schema != TRANSITS_FACET || !sealed(&self.nonce, &self.id, self) {
             return Err("invalid transit reading identity".into());
@@ -238,7 +207,6 @@ impl TimingRecord for TransitReading {
     }
 }
 
-/// The facts and the work they took.
 fn compute(
     natal: &NatalReference,
     settings: &TransitSettings,
@@ -282,7 +250,6 @@ fn compute(
                 .collect();
             let (hits, parallels) =
                 aspects_v2::cross(&settings.aspects, &moving, &fixed, natal.has_declinations())?;
-            // One chart: negligible beside any search.
             Ok((
                 TransitFacts::Snapshot {
                     chart: Box::new(receipt),

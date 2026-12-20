@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The three-owner replay: embedded, daemon, embedded, with tamper refusals.
-
 use super::*;
 use cleromancy::ReplayDeck;
 use super::fixture::{apply_bounded_fixture, apply_checked, disclosed, journal_and_history, product_fixture};

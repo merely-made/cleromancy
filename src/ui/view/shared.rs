@@ -1,19 +1,9 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Controls rendered identically by more than one surface.
-//!
-//! The reflection editor and the session row appear on both `Today`'s trail and
-//! the `Journal`. They are defined once here so the two surfaces cannot drift
-//! into two different controls carrying the same `data-key`.
-
 use cambium::{TextInput, button, button_with, el};
 
 use super::{ConsultationView, labelled_text};
 use crate::ui::state::ConsultationUi;
 use crate::{SessionSummary, format_relative_date};
 
-/// The append-only reflection editor: field, control, and its explanation.
 pub(super) fn reflection_editor(ui: &ConsultationUi, children: &mut Vec<ConsultationView>) {
     if let Some(detail) = &ui.detail
         && detail
@@ -45,8 +35,6 @@ pub(super) fn reflection_editor(ui: &ConsultationUi, children: &mut Vec<Consulta
     ));
 }
 
-/// Starting points taken from the open reading, never a blank box. Choosing
-/// one only fills the editor; nothing is saved until the person adds it.
 fn reflection_examples(
     detail: &crate::ConsultationDetail,
     focused: &str,
@@ -99,8 +87,6 @@ fn reflection_examples(
     ));
 }
 
-/// The current detail's saved reflections, newest first as the catalog orders
-/// them.
 pub(super) fn saved_reflections(ui: &ConsultationUi, children: &mut Vec<ConsultationView>) {
     let Some(detail) = &ui.detail else { return };
     for reflection in &detail.reflections {
@@ -112,7 +98,6 @@ pub(super) fn saved_reflections(ui: &ConsultationUi, children: &mut Vec<Consulta
     }
 }
 
-/// One saved occasion as an openable row.
 pub(super) fn session_row(
     summary: &SessionSummary,
     now_ms: u64,
@@ -210,7 +195,6 @@ fn plural(count: usize) -> &'static str {
     if count == 1 { "" } else { "s" }
 }
 
-/// A surface that is announced but not yet built.
 pub(super) fn placeholder_region(
     label: &'static str,
     key: &'static str,

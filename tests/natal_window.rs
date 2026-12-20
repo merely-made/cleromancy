@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-//! Readings over the window an unknown or approximate birth time allows
-//! (astrology gaps plan, P3): civil days of 23, 24, 25 and 50 hours, sign
-//! changes checked against the ephemeris, both approximate-time settings,
-//! a skipped date, the range edge and tamper refusal.
-
 use cleromancy::ZodiacSign;
 use cleromancy::chart::ChartOutcome;
 use cleromancy::chart::window::WindowChart;
@@ -100,7 +93,6 @@ fn an_unknown_time_spans_its_civil_day_and_brackets_each_sign_change() {
         }
         let sun = chart.points.iter().find(|p| p.id == "sun").unwrap();
         assert_eq!(sun.certain_sign(), Some(ZodiacSign::Capricorn));
-        // Prompts speak only of signs that hold all day.
         for prompt in &reading.prompts.prompts {
             let body = prompt.key.trim_start_matches("astrology-prompt:");
             if let Some(point) = chart.points.iter().find(|p| p.id == body) {
@@ -109,7 +101,6 @@ fn an_unknown_time_spans_its_civil_day_and_brackets_each_sign_change() {
         }
         reopen(&reading);
     }
-    // The Moon spends about two and a half days in a sign.
     assert!(moon_changes >= 1);
 }
 
@@ -123,15 +114,12 @@ fn daylight_saving_days_run_twenty_three_and_twenty_five_hours() {
             hours * HOUR,
             "{date:?}"
         );
-        // Hourly from the start, plus the end.
         let aspects = reading.window_aspects.as_ref().unwrap();
         assert_eq!(i64::from(aspects.samples), hours + 1, "{date:?}");
         reopen(&reading);
     }
 }
 
-/// Over a day the Moon moves about 13 degrees, so its aspects can hold for
-/// part of the window; the slow outer pairs hold throughout or not at all.
 #[test]
 fn window_aspects_hold_throughout_or_in_part() {
     use cleromancy::aspects_v2::window::AspectHold;
@@ -167,7 +155,6 @@ fn no_zone_spans_the_date_at_every_offset_in_use() {
     assert_eq!(chart.window.start.utc, "2000-01-01T10:00:00+00:00");
     assert_eq!(chart.window.end.utc, "2000-01-03T12:00:00+00:00");
     reopen(&reading);
-    // Near the range edge the widened day falls outside it.
     let edge = seal(
         birth_in((1885, 1, 1), BirthTime::Unknown, None, None),
         ZONE_FROM_1970,
@@ -227,7 +214,6 @@ fn an_approximate_time_reads_its_window_and_the_stated_time_only_when_asked() {
     );
     assert_ne!(start.ascendant_microdegrees, end.ascendant_microdegrees);
     reopen(&with_stated);
-    // The default setting leaves the record's settings bytes as they were.
     let text = serde_json::to_string(&window_only.settings).unwrap();
     assert!(!text.contains("approximate_time"));
 }

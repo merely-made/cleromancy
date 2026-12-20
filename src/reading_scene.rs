@@ -1,10 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! A saved occasion projected into Mere's scene contract. The same sealed
-//! result may occur in several positions; occurrence identity remains local
-//! to the session, while the source is interned once, as in Woodshed's Stage.
-
 use crate::ConsultationDetail;
 use sceno::{
     Footprint, ProjectedItem, Rect, Representation, Scene, Size2, SourceRef, Transform2, Vec2,
@@ -16,7 +9,6 @@ pub const CARD_WIDTH: f32 = 154.0;
 pub const CARD_HEIGHT: f32 = 250.0;
 pub const GAP: f32 = 36.0;
 
-/// Centres and extents in fractions of the cloth. Order is draw order.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TableLayout {
     pub slots: Vec<Slot>,
@@ -54,8 +46,6 @@ impl TableLayout {
                 .iter()
                 .map(|p| p.position.as_str())
                 .eq(crate::ThreeCardPosition::ALL.map(|p| p.as_str()));
-        // The fixed spread has its own two authored relations. An editor
-        // template with the same names must never inherit them.
         let slots = placements
             .iter()
             .enumerate()
@@ -112,7 +102,6 @@ pub struct ReadingScene {
     pub session_id: String,
     pub scene: Scene,
     pub table: TableLayout,
-    /// Dense scene instance -> immutable session position.
     pub positions: Vec<String>,
 }
 
@@ -157,7 +146,6 @@ pub(crate) fn reading_scene_with_layout(
     }
 }
 
-/// A readable fallback for a stored name that has no saved label.
 pub fn position_label(position: &str) -> String {
     let label = position.replace('_', " ");
     let mut chars = label.chars();

@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The published-product fixture and the carrier-request helpers the replay uses.
-
 use super::*;
 use cleromancy::{CleromancyHost, Consultation, ContextDraft, SelectionMode};
 use mere_overmap::wire::{self as session_item, SessionGraphV1};
@@ -18,10 +13,6 @@ impl cleromancy::moirai::clotho::EntropySource for PublicEntropy {
     }
 }
 
-// The historical published package exposes graph() but not graph_mut().
-// Use the existing thread-local observer only around this synchronous,
-// memory-only product fixture. RAII clears it before any owner I/O or replay.
-// This uses public APIs supported by both 2851 and the later portable C.
 struct ClearCapture;
 impl Drop for ClearCapture {
     fn drop(&mut self) {
@@ -43,8 +34,6 @@ pub(super) fn product_fixture(
     })));
     let clear = ClearCapture;
     let (graph, reading) = pollster::block_on(async {
-        // Historical 2851 persists only to this transient MemoryBackend.
-        // No snapshot is installed in the resident: only captured edits cross its door.
         let mut consultation = Consultation::new(CleromancyHost::empty(MemoryBackend::new()));
         let field = if typed_decks {
             let fields = consultation.install_typed_tarot_at(1).await.unwrap();
@@ -121,8 +110,6 @@ pub(super) fn product_fixture(
             if situation {
                 use cleromancy::situation::*;
                 let place = ReadingPlace::new(51_476_900, 0).unwrap();
-                // Public synthetic response; live network provenance has
-                // a separate product-native receipt.
                 let body = r#"{"latitude":51.472404,"longitude":0.011566162,"utc_offset_seconds":0,"current_units":{"time":"unixtime","interval":"seconds","temperature_2m":"°C","relative_humidity_2m":"%","precipitation":"mm","weather_code":"wmo code","wind_speed_10m":"m/s"},"current":{"time":1792149300,"interval":900,"temperature_2m":12.8,"relative_humidity_2m":70,"precipitation":0,"weather_code":3,"wind_speed_10m":4.1}}"#;
                 let weather = WeatherObservation::from_response(
                     &place,
@@ -157,8 +144,6 @@ pub(super) fn product_fixture(
             let inputs = host.inference_inputs(&session.id).unwrap();
             host.insert_generated_inference(&GeneratedInference::formula(inputs.clone()))
                 .unwrap();
-            // Deliberately synthetic: this fixture qualifies stored model
-            // records and receiving authority, not model execution.
             let model = ModelIdentity {
                 model_id: "fixture-only/receiving-record".into(),
                 revision: "contract-v1".into(),
@@ -189,8 +174,6 @@ pub(super) fn product_fixture(
         serde_json::to_value(graph.facets()).unwrap(),
         "the captured batch retains every product facet"
     );
-    // A control for the fixture, not the owner assertion: the real admitted
-    // transaction below independently invokes this same published supplier.
     cleromancy::host::validate_divination_graph(&replay).unwrap();
     (
         edits,
@@ -230,9 +213,6 @@ pub(super) async fn disclosed(
     envelope
 }
 
-// Fixture seeding may contain several complete decks. Each bounded
-// transaction remains a fully valid candidate; no frame cap or refusal
-// guard is widened to fit a combined acceptance setup packet.
 pub(super) async fn apply_bounded_fixture(client: &mut AppBrokerClient, edits: &[CapturedDelta]) {
     let mut accepted: Vec<CapturedDelta> = Vec::new();
     let mut offset = 0;

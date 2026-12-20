@@ -1,8 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Collection of the selected local graph truth for export.
-
 use crate::inference::{GeneratedInference, INFERENCE_FACET};
 use crate::situation::{ReadingSituation, SITUATION_FACET};
 use muniment::Backend;
@@ -19,7 +14,6 @@ use crate::{
     ReadingSession, Reflection, Spread, SpreadTemplate, ThreeCardSpread,
 };
 
-/// Every selected node, decoded, identity-checked, and sorted by node id.
 pub(super) struct SelectedTruth {
     pub(super) inferences: Vec<(GeneratedInference, SelectedNode)>,
     pub(super) situations: Vec<(ReadingSituation, SelectedNode)>,

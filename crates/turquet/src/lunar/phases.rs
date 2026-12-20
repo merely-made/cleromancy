@@ -1,42 +1,5 @@
-/*
-Copyright (c) 2015, 2016 Saurav Sachidanand
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-*/
-
 use super::*;
 
-/**
-Computes the times of passage of the Moon through the ascending and
-descending nodes, close to a given date
-
-# Returns
-
-`(time_of_ascend_node, time_of_descend_node)`
-
-* `time_of_ascend_node` : Time of passage through the ascending node
-* `time_of_descend_node`: Time of passage through the descending node
-
-# Arguments
-
-`date`: The Date
-**/
 #[inline]
 pub fn time_of_passage_through_nodes(date: &time::Date) -> (f64, f64) {
     let k = 13.4223 * (time::decimal_year(&date) - 2000.05);
@@ -86,40 +49,14 @@ pub(super) fn time_of_passage_through_node(k: f64, T: f64) -> f64 {
         + 0.0003 * ((2.0 * (M - D)).sin() + (2.0 * D_times_2 - M).sin() + V.sin() + P.sin()))
 }
 
-/// Represents a phase of the Moon
 pub enum Phase {
-    /// New Moon
     New,
-    /// First Quarter
     First,
-    /// Full Moon
     Full,
-    /// Last Quarter
     Last,
 }
 
-/**
-Computes the Julian day corresponding to one of the four phases
-of the Moon
-
-# Returns
-
-* `JDE TT`: Julian ephemeris day in Terrestrial Time corresponding to the
-            exact time of the phase that is closest to `date`
-
-*Meeus* says the mean error in `JD` for phases between 1980 AD
-and mid-2020 AD is 3.8 seconds.
-
-# Arguments
-
-* `date` : Civil date used only to select the nearest lunation. Its time of
-           day and time-zone fields do not define the returned time scale.
-* `phase`: The [Phase](./enum.Phase.html)
-**/
 pub fn time_of_phase(date: &time::Date, phase: &Phase) -> f64 {
-    // Meeus chapter 49 selects the integer lunation nearest the requested
-    // date. Casting to i64 truncated toward zero, choosing the following
-    // lunation for part of every year before 2000.
     let K = (12.3685 * (time::decimal_year(&date) - 2000.0)).round();
 
     let k = match phase {

@@ -6,8 +6,6 @@ param(
 $ErrorActionPreference = 'Stop'
 $invariant = [Globalization.CultureInfo]::InvariantCulture
 
-# These are deliberately broad windows around catalogued candidate extrema. The
-# consumer and test independently fit a parabola through the sampled ranges.
 $cases = @(
     [PSCustomObject]@{ Name = 'moon_perigee'; Body = 'moon'; Id = '301'; Start = '2024-04-07 00:00'; Stop = '2024-04-09 12:00'; Description = 'April 2024 lunar perigee' },
     [PSCustomObject]@{ Name = 'moon_apogee'; Body = 'moon'; Id = '301'; Start = '2024-04-19 00:00'; Stop = '2024-04-21 12:00'; Description = 'April 2024 lunar apogee' },
@@ -52,7 +50,6 @@ foreach ($case in $cases) {
     $sample = 0
     foreach ($fields in Get-Rows $response) {
         if ($fields.Count -lt 8) { throw "Unexpected Horizons row for $($case.Name): $($fields -join ',')" }
-        # Quantity 20 emits observer range in AU and range rate in km/s.
         $rows.Add((@($case.Name, $case.Body, $fields[0], $fields[3], $fields[4], $fields[5], $fields[6], $fields[7]) -join "`t"))
         $sample++
     }

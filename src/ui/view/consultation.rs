@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! The consultation region: context form, field and mode selection, layout
-//! authoring, and chart-fact association.
-
 use cambium::{
     RadioGroup, SelectState, TextInput, button, disclosure, el, map_action, map_state, radio_group,
     select,
@@ -103,8 +97,6 @@ pub(super) fn consultation_region(ui: &ConsultationUi) -> ConsultationView {
     let mut children: Vec<ConsultationView> =
         vec![Box::new(el::<_, ConsultationUi, ()>("h2", "Consultation"))];
     if ui.detail.is_some() && ui.today_layout() == TodayLayout::Ask {
-        // Not "back-to-reading": selector attributes match by substring, so
-        // that key would also answer for `read`.
         children.push(Box::new(
             button("Back to the reading", |ui: &mut ConsultationUi, _| {
                 ui.return_to_reading();
@@ -433,8 +425,6 @@ fn template_relations_state(ui: &mut ConsultationUi) -> &mut TextInput {
     &mut ui.template_relations
 }
 
-/// How a layout names its relationships: a semantic relation's CURIE, the
-/// examples read from the core pack's ids (declared-lens D41).
 fn relationship_help() -> String {
     use mere::profile::core::ids;
     let examples = [

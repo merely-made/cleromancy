@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cambium_genet_winit_host::WindowGeometry;
 use std::{fs, io, path::Path};
 

@@ -1,9 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Native-shell appearance. Reading, graph, worker and sync authority remain
-//! in the consultation; this adapter owns only an applied Tabard presentation.
-
 use std::path::{Path, PathBuf};
 use tabard::theme::choice::{
     FileThemeChoiceStore, InMemoryThemeChoiceStore, ThemeChoice, ThemeChoiceStore,
@@ -154,7 +148,6 @@ impl AppearanceState {
             .set_protected_export_directories(self.protected_root.iter().cloned().collect());
     }
 
-    /// Reloading the catalog does not publish a changed same-identity definition.
     pub fn reload_library(&mut self) -> Result<(), String> {
         if self.editor_open || self.workshop.has_changes() || self.workshop.has_pending_fields() {
             return Err(
@@ -491,9 +484,6 @@ fn product_theme() -> tabard::Theme {
     theme
 }
 
-// Resolve the longest existing ancestor, including aliases of paths whose
-// parent directories do not exist yet. This is a local configuration guard;
-// workshop export authority and library generation protection stay shared.
 fn same_destination(left: &Path, right: &Path) -> bool {
     fn identity(path: &Path) -> Option<PathBuf> {
         let mut ancestor = if path.is_absolute() {

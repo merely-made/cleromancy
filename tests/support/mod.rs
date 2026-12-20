@@ -1,6 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
 use cleromancy::{Candidate, CleromancyHost, ContextSnapshot, Field, ReadingEngine};
 use graphshell_endpoint::{PresentationSource, ProjectionSource};
 use chirograph::{
@@ -34,7 +31,6 @@ pub fn fixture_carrier() -> FixtureCarrier {
 
 pub fn truth_bytes<B: Backend>(host: &CleromancyHost<B>) -> Vec<u8> {
     let mut snapshot = host.graph().to_snapshot();
-    // Capture time is envelope metadata, independent of graph and facet truth.
     snapshot.timestamp_secs = 0;
     serde_json::to_vec(&(snapshot, host.graph().facets())).unwrap()
 }
@@ -51,7 +47,6 @@ impl Carrier for FixtureCarrier {
         body: CarrierRequestBody,
     ) -> Result<CarrierResponseBody, chirograph::CarrierError> {
         if self.closed {
-            // A closed carrier is gone, not declining.
             return Err(chirograph::CarrierError::Disconnected(
                 "fixture carrier is closed".to_string(),
             ));

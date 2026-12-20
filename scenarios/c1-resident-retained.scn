@@ -1,4 +1,3 @@
-# Stable retained state after seed and first archive inspection; no lifecycle writes.
 wait
 show-mere
 wait

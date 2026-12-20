@@ -1,17 +1,3 @@
-// Copyright 2026 Mark AB (markik)
-// SPDX-License-Identifier: MIT OR Apache-2.0
-
-//! Offline search over populated places.
-//!
-//! The embedded index is built from GeoNames `cities5000` (populated places
-//! of 5,000 people or more), its first-level divisions and its country
-//! list, under CC BY 4.0; `data/NOTICE.md` records the dump. A search folds
-//! the query the way the builder folded every name, ASCII name and
-//! alternate name (and each word inside a name), and ranks an exact key
-//! before a prefix and a whole name before a word inside one, then the
-//! larger place, then source order. Nothing here
-//! touches the network.
-
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -23,48 +9,33 @@ use format::{DecodeError, IndexData, NO_REGION, WORD_INSIDE};
 
 const EMBEDDED: &[u8] = include_bytes!("../data/places.bin");
 
-/// One place, borrowed from its index.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Place<'a> {
-    /// The GeoNames id.
     pub source_id: u32,
     pub name: &'a str,
     pub ascii_name: &'a str,
-    /// The first-level division, when the source names one.
     pub region: Option<&'a str>,
-    /// ISO 3166-1 alpha-2.
     pub country_code: &'a str,
     pub country: &'a str,
     pub latitude_microdegrees: i32,
     pub longitude_microdegrees: i32,
     pub population: u32,
-    /// The IANA zone id as the source gives it: today's zone for the place.
     pub zone: &'a str,
 }
 
-/// A loaded index.
 #[derive(Debug)]
 pub struct PlaceIndex {
     data: IndexData,
-    /// Every key in full, concatenated in sorted order.
     keys: String,
     key_starts: Vec<u32>,
 }
 
 impl PlaceIndex {
-    /// The index compiled into this crate, decoded on first use.
-    ///
-    /// # Panics
-    ///
-    /// If the embedded file does not decode, which its tests rule out.
     pub fn embedded() -> &'static PlaceIndex {
         static INDEX: OnceLock<PlaceIndex> = OnceLock::new();
         INDEX.get_or_init(|| Self::from_bytes(EMBEDDED).expect("the embedded index decodes"))
     }
 
-    /// # Errors
-    ///
-    /// Bytes that are not a readable index.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, DecodeError> {
         let mut data = format::decode(bytes)?;
         let count = data.key_places.len();
@@ -99,7 +70,6 @@ impl PlaceIndex {
         {
             return Err(DecodeError::Inconsistent("a key starts inside a character"));
         }
-        // The full keys replace the front-coded tables.
         data.key_tails = String::new();
         data.key_shared = Vec::new();
         data.key_tail_lengths = Vec::new();
@@ -110,7 +80,6 @@ impl PlaceIndex {
         })
     }
 
-    /// Source, dump date and licence.
     pub fn data_version(&self) -> &str {
         &self.data.source
     }
@@ -123,14 +92,10 @@ impl PlaceIndex {
         self.data.places.is_empty()
     }
 
-    /// Every distinct zone name the places use, as GeoNames gives them.
     pub fn zones(&self) -> impl Iterator<Item = &str> {
         self.data.zones.iter().map(String::as_str)
     }
 
-    /// Places whose name, ASCII name, alternate name or a word in one starts
-    /// with the query. Text after a comma narrows by region, country name or
-    /// country code: "Portland, Maine".
     pub fn search(&self, query: &str, limit: usize) -> Vec<Place<'_>> {
         let (name, qualifier) = match query.split_once(',') {
             Some((name, rest)) => (name, Some(fold(rest)).filter(|q| !q.is_empty())),
@@ -146,8 +111,6 @@ impl PlaceIndex {
             let key = self.key(i);
             key < wanted.as_str() || key.starts_with(&wanted)
         });
-        // A whole name before a word inside one, an exact key before a
-        // prefix.
         let mut best: HashMap<u32, u8> = HashMap::new();
         for i in lo..hi {
             let stored = self.data.key_places[i];
@@ -176,7 +139,6 @@ impl PlaceIndex {
             .collect()
     }
 
-    /// The place with this GeoNames id.
     pub fn by_source_id(&self, source_id: u32) -> Option<Place<'_>> {
         let index = self
             .data
@@ -222,8 +184,6 @@ impl PlaceIndex {
     }
 }
 
-/// The first index in `0..count` where `before` turns false; `before` must
-/// be true then false along the range.
 fn partition(count: usize, before: impl Fn(usize) -> bool) -> usize {
     let (mut lo, mut hi) = (0, count);
     while lo < hi {

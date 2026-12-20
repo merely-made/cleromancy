@@ -1,9 +1,5 @@
-// Copyright 2026 Mark Alan Boykin
-// SPDX-License-Identifier: MPL-2.0
-
 use super::*;
 
-/// Compose one daily timeline from position and event providers.
 pub fn build_sky_timeline<P, E>(
     positions: &P,
     earth_orientation: &E,

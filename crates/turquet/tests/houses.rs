@@ -122,8 +122,6 @@ fn observed_zero_polar_motion_agrees_with_legacy_geometry() {
             assert_eq!(observed.model().revision(), "2");
             assert_ne!(observed.model(), legacy.model());
             assert_ne!(observed.model(), PLACIDUS_HOUSE_GEOMETRY);
-            // pom00 includes the tiny TIO locator s' even with zero xp/yp;
-            // its effect is amplified for narrow near-polar houses.
             for i in 0..12 {
                 let error = (observed.cusps()[i].radians() - legacy.cusps()[i].radians()
                     + std::f64::consts::PI)
@@ -155,8 +153,6 @@ fn observed_zero_at_j2000_and_corrected_polar_boundary() {
             }
         }
     }
-    // Magnified motion deliberately moves the zenith across the polar circle
-    // in both directions. Availability follows the rotated horizon latitude.
     for (lat, xp, available) in [(66.55, 0.001, false), (66.57, -0.001, true)] {
         let lat = Latitude::from_degrees(lat).unwrap();
         let eop = EarthOrientation::new(
@@ -195,8 +191,6 @@ fn observed_nonzero_polar_motion_rotates_zenith_and_preserves_eop() {
             "immutable-test",
         );
         let snapshot = eop.clone();
-        // Frozen numerical coordinates come from independent Python scalar
-        // rotations, without calling sofars or the Rust implementation.
         assert!((corrected_lat - lat).abs() > 1e-6);
         assert!((corrected_lon - lon).abs() > 1e-6);
         let corrected_latitude = Latitude::from_degrees(corrected_lat).unwrap();
@@ -234,7 +228,6 @@ fn observed_nonzero_polar_motion_rotates_zenith_and_preserves_eop() {
                 for i in 0..12 {
                     close(actual.cusps()[i].degrees(), cusps[i]);
                 }
-                // Omitting either angular correction must fail the reference.
                 for (test_lat, test_lon) in [
                     (latitude, corrected_longitude),
                     (corrected_latitude, longitude),
