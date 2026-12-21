@@ -383,8 +383,9 @@ No new headed consultation or model acceptance is claimed by this source intake.
   discovering a visitor's associations, the social cost of trying a
   line aloud, visiting hours, held deadlines, language-based ambiguity,
   generated visitors and separate tarot and astrology prompts (D63–D74)
-  run in the local booth. Connected lives, shared Cosmograph generation
-  and separate worlds with guest copies remain in design. See also
+  run in the local booth. D75–D76 separate earned returns, later trust,
+  client choices and the crystal ball. The local Cosmograph community
+  models loans. Guest copies work between booth saves. See also
   `soothsayer/design_docs/2026-12-20_whole_reading_plan.md` for the
   replacement of pair judgments and mutable booth saves. Reddit playtest
   unverified.

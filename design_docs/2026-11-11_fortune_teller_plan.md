@@ -1,10 +1,8 @@
 # Soothsayer: a fortune-teller and a community of regulars
 
-**Status (2026-12-20): playable offline; separate word study and
-procedural biography reader available.
-Language craft, learning the customer's associations, trials aloud and regulars in design.**
-The released booth has walk-ins, WordNet, the full deck and saved hands.
-Devvit playtest feasibility remains open. The original competition has closed.
+**Status (2026-12-21): playable offline.** The booth uses the whole
+performance, generated visitors, returns and a local Cosmograph community.
+The word study and procedural biography reader remain separate.
 
 A player chooses whom to read for and tailors a fortune to persuade or
 delight that person. Language is the fabric (D59). How you put the words
@@ -72,13 +70,16 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   Linguistic support determines the readings that count toward craft,
   independently of the listener's recognition (D71). Later recognition
   cannot change the score.
-- **Regulars (D50–D51, D63).** A memorable performance can earn a return
-  from an interested customer. Skill cannot substitute for interest. After
+- **Regulars (D50–D51, D63, D75).** A useful thought or prized turn of
+  phrase earns a return from an interested customer. Low trust constrains
+  later disclosure rather than cancelling the return. After
   meeting again, the player can invite that person onto the roster.
   Jobs, possessions, promises and relationships can change. One person's
   choice can change another's prospects in a small connected community.
-- **Advice (D52).** Take a stance on a concrete possibility. Use the
-  cards, words and delivery to make the case.
+- **Advice (D52, D76).** Take a stance on a concrete possibility. Use the
+  cards, words and delivery to make the case. Let the client decide at
+  delivery if ready. After their departure, review the outcome separately
+  from their reaction at the table and the judgment of the words.
 - **Community and time (D53–D54, D68–D70).** Generate overlapping circles
   around places, projects and households, with room for outsiders. Real
   time sets visiting hours and the visiting sky. Missing someone's hours
@@ -1379,7 +1380,33 @@ Mark on the following two choices: "i like both recommendations!"
 
   Links: area game · amends fortune-teller D62 · draws on fortune-teller D53 · summary Generate ordinary visitors and use the same reading machinery for individually authored people.
 
+- **D75, what earns a return.** (2026-12-21)
+  Mark: “A useful thought or prized turn of phrase earns a return from an interested visitor. Low trust limits what they'll share next time.”
+  Outcome: refines D50, D63 and D72. Interest is necessary. Neither a
+  useful thought nor a prized turn requires the other. Spending trust
+  affects later disclosure independently of earning a return.
+
+  Links: area game · amends fortune-teller D50 · amends fortune-teller D63 · draws on fortune-teller D72 · summary Earn a return through usefulness or expression; low trust limits later disclosure.
+
+- **D76, a decision at delivery, an outcome after departure.** (2026-12-21)
+  Mark chose option 1, act at delivery if ready: “i think 1 is cool, but i would also be ok with just showing the outcome after the reading... like the client expresses how they feel about it, leaves, then you look in your crystal ball on the table and see how it goes for 'em (plus maybe an overview of what you know about the customer plus the reading's new additions? like what's been revealed of their graph?)”
+  Outcome: refines D52 and D69. The customer's own decision is distinct
+  from what they tell the player and from the grade. A client can remain
+  undecided. Opening the crystal ball cannot decide the matter anew.
+  **Reading, not ruled:** let the player inspect the outcome alongside
+  earlier and newly shared associations. The ball cannot reveal
+  confidential premises merely because they influenced a decision.
+
+  Links: area game · amends fortune-teller D52 · amends fortune-teller D69 · draws on fortune-teller D55 · draws on fortune-teller D63 · draws on fortune-teller D66 · summary Decide when ready at delivery and review the outcome after the client leaves.
+
 ## Findings
+
+- 2026-12-21. In `soothsayer/web/practice.js` the earlier return rule
+  accepted any nonzero interest. `soothsayer/web/review.js` now tests
+  usefulness and expression independently of the delivery score. The
+  local community's property dealings use actual admissions in
+  `soothsayer/src/market.rs`; not every consultation has an executable
+  world action. The known graph is limited to disclosed accounts.
 
 - 2026-12-20. In `soothsayer/web/customer.json` Nell's opening mentions
   five o'clock. Her background also discloses the promise. The booth
@@ -1673,6 +1700,11 @@ Mark on the following two choices: "i like both recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-21. D75–D76. The local booth separates the return, the next
+  sitting's disclosure, the listener's judgment and what can be seen
+  in the crystal ball. The Cosmograph-backed residents have a finite
+  family of loans; the guest copy is a restricted booth-to-booth format.
 
 - 2026-12-20. D71–D74. Soothsayer now draws ordinary visitors and
   distinguishes linguistic readings, recognition and disclosure. See
