@@ -381,10 +381,10 @@ No new headed consultation or model acceptance is claimed by this source intake.
   Tailor a fortune through prosody, meaning and the listener's concerns.
   On-page delivery, craft and relevance feedback, judgment at delivery,
   discovering a visitor's associations, the social cost of trying a
-  line aloud, real visiting hours and protected deadlines (D63–D70),
-  qualified ambiguity, three offers and regulars
-  with connected lives, shared Cosmograph generation and separate worlds
-  with guest copies are in design. See also
+  line aloud, visiting hours, held deadlines, language-based ambiguity,
+  generated visitors and separate tarot and astrology prompts (D63–D74)
+  run in the local booth. Connected lives, shared Cosmograph generation
+  and separate worlds with guest copies remain in design. See also
   `soothsayer/design_docs/2026-12-20_whole_reading_plan.md` for the
   replacement of pair judgments and mutable booth saves. Reddit playtest
   unverified.

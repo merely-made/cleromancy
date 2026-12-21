@@ -54,9 +54,9 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   are templates, pairs and chains.
 - **Consultation (D66–D67).** Learn which words and connections shape
   this person's world and tendencies. Different methods open different
-  questions. The visitor chooses what to tell you. You can try a line
-  aloud; the listener remembers it even if you later cut it. Fishing for
-  answers and contradictions can strain trust.
+  questions (D73). The visitor chooses what to tell you. Each trial
+  aloud costs trust and is remembered even if cut. Probing a refusal
+  or reversing advice without new evidence costs extra (D72).
 - **Reaction (D47, D65).** The player can judge the draft's craft and
   relevance without having to read an expression. The customer responds
   to the reading in their own voice. Their concern, taste, delivery
@@ -69,7 +69,9 @@ Source: `https://redditgameofday2026.devpost.com/rules`, read 2026-11-11.
   visits should stand alone.
 - **Judgment (D63).** The game settles the reading's quality and value
   at delivery. Skill in the craft of words multiplies customer interest.
-  Later recognition cannot change the score.
+  Linguistic support determines the readings that count toward craft,
+  independently of the listener's recognition (D71). Later recognition
+  cannot change the score.
 - **Regulars (D50–D51, D63).** A memorable performance can earn a return
   from an interested customer. Skill cannot substitute for interest. After
   meeting again, the player can invite that person onto the roster.
@@ -888,11 +890,9 @@ Done when:
 
 Each is Mark's to rule.
 
-- Which methods to offer and what each can ask of the same word graph.
-  How to recognize advantageous guidance amid conflicting interests
-  and how a listener distinguishes exploration from fishing (D66–D67).
-- How to calibrate craft, qualified ambiguity and interest under D63,
-  including credit for meanings the listener does not recognize.
+- How to recognize advantageous guidance amid conflicting interests.
+- How to calibrate the numerical weights of craft, qualified ambiguity,
+  interest and trial strain under D63 and D71–D73.
 - How the player shapes the spoken line beyond the marks in D64,
   and which alterations the listener can offer in return.
 - Which parts of a fictional guest's history the player may select and
@@ -1346,6 +1346,39 @@ Mark on the following two choices: "i like both recommendations!"
 
   Links: area game · amends fortune-teller D69 · draws on fortune-teller D43 · draws on fortune-teller D64 · summary Hold the consultation's own deadlines through resume until delivery or explicit end. Leave unrelated events running.
 
+- **D71, language determines the reading count.** (2026-12-20)
+  Mark: “the number of interpretations that makes sense should be linguistically determined period.”
+  Outcome: refines D60 and D63. Craft counts distinct supportable
+  readings, including unheard ones. Recognition informs interest;
+  disclosure decides what is said back. Rerun the same performance
+  with a changed audience: its linguistic reading count must hold.
+
+  Links: area game · amends fortune-teller D60 · amends fortune-teller D63 · summary Determine distinct readings by language, independent of recognition and disclosure.
+
+- **D72, every public trial costs trust.** (2026-12-20)
+  Chosen: “Charge for each public try. Add strain for reversing advice without new evidence or repeating a probe after the visitor declined it.”
+  Outcome: refines D67. A retry of one message is one utterance. A
+  deliberate second performance pays again. Rephrasing the same advice
+  is not by itself grounds for extra strain.
+
+  Links: area game · amends fortune-teller D67 · draws on fortune-teller D65 · summary Charge every public try and add strain for an unsupported reversal or pressing a refused probe.
+
+- **D73, two routes to one concern.** (2026-12-20)
+  Chosen: “Tarot follows choices, relationships and obstacles. Astrology asks about habits, recurring situations and timing. Both can lead to the same concern.”
+  Outcome: refines D66. Keep the source of each question distinct from
+  the identity of the concern. Count a concern once for interest.
+
+  Links: area game · amends fortune-teller D66 · draws on fortune-teller D60 · summary Give tarot and astrology distinct questions about the same life.
+
+- **D74, generated visitors are the ordinary case.** (2026-12-20)
+  Mark: “the general, procecural, random masses of characters should be the main thing, right? keeping that from getting stale? and not limiting the language tools at your disposal!”
+  Outcome: refines D62. Generate the population. Distinctive written
+  visitors can coexist with it. Compare voice, relationships, histories,
+  constraints and actual options across seeds, not just names. The
+  same language tools apply to everyone.
+
+  Links: area game · amends fortune-teller D62 · draws on fortune-teller D53 · summary Generate ordinary visitors and use the same reading machinery for individually authored people.
+
 ## Findings
 
 - 2026-12-20. In `soothsayer/web/customer.json` Nell's opening mentions
@@ -1640,6 +1673,11 @@ Mark on the following two choices: "i like both recommendations!"
     the project are included with `additionalSourceRoots`.
 
 ## Progress
+
+- 2026-12-20. D71–D74. Soothsayer now draws ordinary visitors and
+  distinguishes linguistic readings, recognition and disclosure. See
+  `soothsayer/design_docs/2026-12-20_whole_reading_plan.md` for live
+  coverage, limits and tests. The shared community remains open.
 
 - 2026-12-20. D68–D70 separate visiting hours, personal stories and
   deadlines protected by an accepted consultation. Scheduling remains in design.
