@@ -2,8 +2,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
-use eidetic::pack::{PackManifest, PackPart, PackPartRole, sign_pack};
-use eidetic::{ManifestId, TrustEnvelope};
+use eidetic::pack::{PackHeader, Part, SignedPack, WASM_COMPONENT};
 use mere_resident::authority_guest::{AuthorityReview, GuestStore, POWER, Pin};
 use ostiary::app_admission::AppId;
 use personae::{IdentityProvider, InMemoryProvider, PersonaId};
@@ -50,33 +49,27 @@ pub fn build_guest() -> PathBuf {
 
 pub fn sign(component: &[u8], seed: [u8; 32], version: &str) -> (Vec<u8>, String) {
     let author = InMemoryProvider::from_seed(seed);
-    let manifest = PackManifest {
-        name: "cleromancy-divination-authority".into(),
-        version: version.into(),
-        author: author
-            .master_public_key()
-            .to_bytes()
-            .iter()
-            .map(|byte| format!("{byte:02x}"))
-            .collect(),
-        requested_scopes: vec![POWER.into()],
-        parts: vec![PackPart {
-            name: "cleromancy-divination-authority.wasm".into(),
-            role: PackPartRole::WasmComponent,
-            blob: ManifestId::of_blob(component),
-            bytes: component.len() as u64,
-        }],
-    };
-    let mut trust = TrustEnvelope::self_asserted();
-    trust.signatures.push(sign_pack(&manifest, author.master_keypair()));
-    let bytes = serde_json::to_vec(&serde_json::json!({ "manifest": manifest, "trust": trust })).expect("encode the pack");
-    let hash = ManifestId::of_blob(&bytes).0.to_hex();
+    let mut header = PackHeader::participant(
+        "https://mere.computer/packs/cleromancy-divination-authority",
+        version,
+        env!("CARGO_PKG_LICENSE"),
+        "cleromancy-divination-authority",
+    );
+    header.scopes = vec![POWER.into()];
+    header.parts = vec![Part::of(
+        "cleromancy-divination-authority.wasm",
+        WASM_COMPONENT,
+        "application/wasm",
+        component,
+    )];
+    let bytes = SignedPack::seal(&header, author.master_keypair()).expect("seal the pack");
+    let hash = SignedPack::open(&bytes).expect("reopen the pack").address.to_hex();
     (bytes, hash)
 }
 
 pub fn install_divination_guest(shared_root: &Path, persona: PersonaId) -> Pin {
     let component = std::fs::read(build_guest()).expect("read the guest component");
-    let (pack, hash) = sign(&component, TEST_SEED, "test");
+    let (pack, hash) = sign(&component, TEST_SEED, "0.0.0-test");
     let review = AuthorityReview::prepare(&pack, &hash, &component).expect("the guest verifies");
     assert_eq!(review.domain, "divination");
     review

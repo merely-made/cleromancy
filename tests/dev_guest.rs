@@ -38,12 +38,12 @@ fn a_fresh_profile_takes_the_guest_only_once_it_has_a_persona() {
     let domains = || DomainRegistry::resident_defaults(persona, &store).unwrap().domains();
 
     assert!(!approve(root.path()).status.success());
-    assert_eq!(domains(), ["personal-facts"]);
+    assert_eq!(domains(), ["personal-facts", "projects"]);
 
     let wallet = sporran::wallet_store::persona_wallet_path(root.path(), persona);
     std::fs::create_dir_all(wallet.parent().unwrap()).unwrap();
     std::fs::write(wallet, b"{}").unwrap();
     let approved = approve(root.path());
     assert!(approved.status.success(), "{}", String::from_utf8_lossy(&approved.stderr));
-    assert_eq!(domains(), ["divination", "personal-facts"]);
+    assert_eq!(domains(), ["divination", "personal-facts", "projects"]);
 }
