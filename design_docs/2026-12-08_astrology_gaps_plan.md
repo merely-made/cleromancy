@@ -1,9 +1,10 @@
 # Astrology gaps: implementation plan
 
-**Status (2026-12-11): landed on main.** All sixteen phases landed on
-branch `astrology-gaps`, the headed test passed on a public synthetic
-resident (Progress, 2026-12-10), and the branch merged into main. D1 to D16
-are ruled. Still open: the data gates whose downloads are not yet approved
+**Status (2026-12-23): P0 to P15 landed on main, P16 is open.** The first
+sixteen phases landed on branch `astrology-gaps`, the headed test passed on a
+public synthetic resident (Progress, 2026-12-10), and the branch merged into
+main. D1 to D17 are ruled. D17 adds P16, which is not started. Also open: the
+data gates whose downloads are not yet approved
 (the reference values from the Swiss Ephemeris and pyswisseph, the Horizons
 Moon gate, published star places).
 
@@ -1394,6 +1395,34 @@ a filled form.
 Done when: all five are complete and every phase's done-conditions still
 hold on the final tree.
 
+### P16. Timing charts in the natal zodiac
+
+Goal: D17. Consumes P7 and P10 to P13.
+
+Today no timing record takes its zodiac from the natal reading. Progressions
+fix `Zodiac::Tropical {}` (`src/timing/progressions.rs:93`). The moving points
+of progressions and transit snapshots are kept in tropical longitude (`:318`,
+`src/timing/transits.rs:246`). A return aims at the tropical degree unless the
+person picks the precession-corrected one (`ReturnTarget`,
+`src/timing/returns.rs:62`), and its chart takes the settings of the form
+(`src/ui/return_state.rs:69`).
+
+Each new timing record takes the natal reading's `Zodiac` with its whole
+ayanamsa definition, shows its signs in it and stores the receipt that P7
+stores for a natal chart. For a sidereal reading, a return aims at the natal
+point's place among the stars, so a solar return falls about 20 minutes later
+for each year of age.
+
+Not ruled: synastry and composites take two natal readings, and D17 does not
+say which zodiac they use when the two differ.
+
+Done when: all five record kinds made from a sidereal natal reading show
+sidereal signs and state the ayanamsa; a sidereal solar return differs from
+the tropical one by the precession since birth; records from a tropical
+reading are unchanged bit for bit; saved tropical records still replay; the
+authority guest admits the new records and refuses a forged ayanamsa; headed
+capture.
+
 ## 4. Data to acquire
 
 Nothing below has been downloaded. Each item needs Mark's approval before it
@@ -2141,6 +2170,8 @@ longitudes as printed. Found 2026-12-09.
   a test bounds the size. A debug build of `3e794fa` with the default 1 MiB
   stack opened its window, stayed up for a minute and passed
   `reading-table-reopen` on the laptop, so the program needs no larger stack.
+- 2026-12-23, D17 rules that timing charts follow the natal zodiac, the point
+  P7 left open. P16 holds the work. No code changed.
 
 ## Decisions
 
@@ -2275,6 +2306,16 @@ words yet.
   Phases: P7.
 
   Links: area zodiac · amends astrology-gaps D4 · summary the linear ayanamsa rules are subtracted from apparent longitude with no nutation term
+
+- **D17, timing charts follow the natal zodiac.** P7 left transits,
+  progressions, returns, synastry and composites tropical beside a sidereal
+  reading. Put as "follow the natal reading (recommended): one zodiac per
+  reading, and a solar return also moves, by about 20 minutes for each year
+  of age; stay tropical and say so; or choose per chart", answered "Follow
+  the natal reading" (2026-12-23). Saved tropical records stay as they are.
+  Outcome: new. Phases: P16.
+
+  Links: area zodiac · draws on astrology-gaps D4 · summary transits, progressions, returns, synastry and composites use the natal reading's zodiac, and saved tropical records stay
 
 ### Round 1: blocks P0, P1, P2
 

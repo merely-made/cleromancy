@@ -104,6 +104,13 @@ area = "zodiac"
 summary = "the linear ayanamsa rules are subtracted from apparent longitude with no nutation term"
 amends = ["astrology-gaps D4"]
 
+[decisions."astrology-gaps D17"]
+title = "timing charts follow the natal zodiac"
+source = "design_docs/2026-12-08_astrology_gaps_plan.md"
+area = "zodiac"
+summary = "transits, progressions, returns, synastry and composites use the natal reading's zodiac, and saved tropical records stay"
+draws_on = ["astrology-gaps D4"]
+
 [decisions."divination-mere D7"]
 title = "the reader is a peer studying traditions"
 source = "design_docs/2026-11-01_divination_mere_plan.md"
