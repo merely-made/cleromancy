@@ -2135,6 +2135,12 @@ longitudes as printed. Found 2026-12-09.
   main before this branch overflows too is unchecked.
 - 2026-12-15, the two P7 questions are ruled as built (D15, D16). No code
   changed.
+- 2026-12-23, the debug build's stack overflow of 2026-12-10 is closed.
+  `50d5868` (2026-12-12) traced it to the consultation state, which debug
+  frames copied by value under the GPU driver's `vkCreateDevice`, and boxed it;
+  a test bounds the size. A debug build of `3e794fa` with the default 1 MiB
+  stack opened its window, stayed up for a minute and passed
+  `reading-table-reopen` on the laptop, so the program needs no larger stack.
 
 ## Decisions
 
