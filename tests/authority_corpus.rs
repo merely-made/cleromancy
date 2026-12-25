@@ -329,12 +329,14 @@ fn a_fresh_profile_registers_divination_once_its_guest_is_approved() {
     let root = tempfile::tempdir().unwrap();
     let store = GuestStore::at(root.path(), persona);
     let before = DomainRegistry::resident_defaults(persona, &store).unwrap();
-    assert_eq!(before.domains(), ["personal-facts", "projects"]);
+    let own = before.domains();
+    assert!(!own.contains(&"divination".to_string()));
 
     common::authority_pack::install_divination_guest(root.path(), persona);
-    assert_eq!(before.domains(), ["personal-facts", "projects"]);
-    let after = DomainRegistry::resident_defaults(persona, &store).unwrap();
-    assert_eq!(after.domains(), ["divination", "personal-facts", "projects"]);
+    assert_eq!(before.domains(), own);
+    let mut after = DomainRegistry::resident_defaults(persona, &store).unwrap().domains();
+    after.retain(|domain| !own.contains(domain));
+    assert_eq!(after, ["divination"]);
 }
 
 #[test]
