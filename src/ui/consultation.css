@@ -61,9 +61,9 @@ button:focus, input:focus, textarea:focus, select:focus, [role='textbox']:focus 
 .reading-card { flex: 1 1 180px; min-width: 0; }
 .control [role='combobox'] { padding: 9px 10px; border: 1px solid var(--tabard-color-text-disabled,#7b725f); border-radius: 5px; background: var(--tabard-color-surface-2,#302d26); cursor: pointer; }
 
-.select[aria-expanded='true'] { z-index: 20; }
-.select-list { z-index: 1; padding: 4px; border: 1px solid var(--tabard-color-primary,#897550); background: var(--tabard-color-surface-2,#302d26); }
+.select-list { z-index: 20; padding: 4px; border: 1px solid var(--tabard-color-primary,#897550); background: var(--tabard-color-surface-2,#302d26); }
 .select-option { padding: 8px 10px; cursor: pointer; }
+.select-option.highlighted { background: var(--tabard-color-surface-hover,#453f33); box-shadow: inset 3px 0 0 var(--tabard-color-text-header,#fff0cf); }
 .select-option[aria-selected='true'] { background: var(--tabard-color-primary,#6e522a); }
 
 .reading-scene {

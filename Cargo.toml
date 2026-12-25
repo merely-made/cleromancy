@@ -151,6 +151,7 @@ uuid = { version = "1", features = ["v4"] }
 djinn = { version = ">=0.0.3", git = "https://github.com/merely-made/armillary.git", branch = "main", features = ["door", "door-native"] }
 
 [patch.crates-io]
+gopher-protocol = { git = "https://github.com/merely-made/errand.git", branch = "main" }
 totp-rs = { git = "https://github.com/constantoine/totp-rs", branch = "master" }
 sceno = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
 scenotime = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
@@ -189,6 +190,7 @@ oxjsonld = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5"
 oxrdf = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 oxrdfio = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 oxrdfxml = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
+oxsdatatypes = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 oxttl = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 # end house patches
 

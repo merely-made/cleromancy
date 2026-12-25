@@ -207,7 +207,7 @@ fn chart_surface_projects_stored_values_and_keeps_manual_import_available() {
     }
     assert!(h.click_on(&Selector::role("combobox").with_attr("aria-label", "Aspect relation")));
     h.press_key(&KeyPress::named(NamedKey::End));
-    h.press_key(&KeyPress::named(NamedKey::Escape));
+    h.press_key(&KeyPress::named(NamedKey::Enter));
     assert!(take_action(&mut h).is_none());
     let second_aspect = text_at_key(&h, "chart-selected-aspect");
     for expected in [

@@ -389,6 +389,7 @@ pub(super) const PRODUCT_DEFAULT_CSS: &str = r#"
 .cleromancy-desktop .cleromancy-consultation [role='radio'][aria-checked='true'] { background: #6e522a; border-color: #d7b46a; }
 .cleromancy-desktop .cleromancy-consultation .control [role='combobox'] { border: 1px solid #7b725f; background: #302d26; }
 .cleromancy-desktop .cleromancy-consultation .select-list { border: 1px solid #897550; background: #302d26; }
+.cleromancy-desktop .cleromancy-consultation .select-option.highlighted { background: #453f33; box-shadow: inset 3px 0 0 #fff0cf; }
 .cleromancy-desktop .cleromancy-consultation .select-option[aria-selected='true'] { background: #6e522a; }
 .cleromancy-desktop .cleromancy-consultation .scene-card { background: transparent; border: 0; }
 .cleromancy-desktop .cleromancy-consultation .scene-card[aria-pressed='true'] .card-side { border-color: #e4cf9f; }
