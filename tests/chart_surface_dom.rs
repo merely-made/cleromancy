@@ -174,7 +174,7 @@ fn chart_surface_projects_stored_values_and_keeps_manual_import_available() {
             "missing `{expected}` in `{aspects}`"
         );
     }
-    assert_eq!(count_attr(&h, "role", "grid"), 2);
+    assert_eq!(count_attr(&h, "role", "table"), 2);
     assert_eq!(
         attr_at_key(&h, "chart-aspects", "aria-label").as_deref(),
         Some("Stored aspects")

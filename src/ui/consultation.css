@@ -65,6 +65,13 @@ button:focus, input:focus, textarea:focus, select:focus, [role='textbox']:focus 
 .select-option { padding: 8px 10px; cursor: pointer; }
 .select-option.highlighted { background: var(--tabard-color-surface-hover,#453f33); box-shadow: inset 3px 0 0 var(--tabard-color-text-header,#fff0cf); }
 .select-option[aria-selected='true'] { background: var(--tabard-color-primary,#6e522a); }
+.range-scrubber-control { display: flex; align-items: center; height: 24px; cursor: pointer; }
+.range-scrubber-track { width: 100%; height: 4px; border-radius: 2px; background: var(--tabard-color-text-disabled,#7b725f); }
+.range-scrubber-track::after { content: ""; position: absolute; left: var(--range-scrubber-thumb,0%); top: -5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 7px; background: var(--tabard-color-primary,#d7b46a); }
+.range-scrubber-pins { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.range-scrubber-pin { color: var(--tabard-color-text-dim,#d7c9a9); font-size: 13px; line-height: 24px; cursor: pointer; }
+.range-scrubber.disabled .range-scrubber-control { opacity: 0.55; cursor: default; }
+.range-scrubber-disabled-reason { color: var(--tabard-color-text-dim,#c4bcad); font-size: 13px; }
 
 .reading-scene {
   margin: 14px 0; border: 1px solid var(--tabard-color-text-disabled,#625d50);
